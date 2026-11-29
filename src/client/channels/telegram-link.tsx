@@ -24,11 +24,11 @@ export function LinkBadge({ link }: { link: TelegramItemLinkDto | null }) {
       {src && <img className="tg-link-poster" src={src} alt="" loading="lazy" />}
       {link.status === 'linked' ? (
         <Badge tone="accent">
-          vinculado · {name} · {episodeLabel(link)}
+          Vinculado · {name} · {episodeLabel(link)}
         </Badge>
       ) : (
         <Badge>
-          sugerido{pct}: {name} · {episodeLabel(link)} — confirme
+          Sugerido{pct}: {name} · {episodeLabel(link)}, confirme
         </Badge>
       )}
     </div>
@@ -95,7 +95,7 @@ function LinkDialog({ opts, onClose }: { opts: LinkDialogOptions; onClose: () =>
       .then(finish)
       .catch(() => {
         setBusy(false);
-        showToast('não foi possível remover o vínculo agora');
+        showToast('Não foi possível remover o vínculo agora');
       });
   };
 
@@ -121,7 +121,7 @@ function LinkDialog({ opts, onClose }: { opts: LinkDialogOptions; onClose: () =>
       <SearchField label="Buscar na biblioteca" value={q} onChange={setQ} autoFocus autoComplete="off" />
       <div className="tg-link-list">
         {loadFailed ? (
-          <p className="hint">não foi possível carregar a biblioteca agora</p>
+          <p className="hint">Não foi possível carregar a biblioteca agora</p>
         ) : series === null ? (
           <p className="hint">carregando…</p>
         ) : matches.length ? (

@@ -18,7 +18,7 @@ function StreamAction({ stream, onPlay, playing }: StreamCardProps) {
   if (stream.kind === 'error') {
     return (
       <Badge tone="warning">
-        <Icon name="alert" size="sm" /> aviso do addon
+        <Icon name="alert" size="sm" /> Aviso do addon
       </Badge>
     );
   }

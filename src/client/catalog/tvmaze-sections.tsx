@@ -136,7 +136,7 @@ export function Agenda({ more }: { more: TvmazeMoreDto }) {
     <SideCard title="Agenda">
       <EpisodeLine label="Próximo episódio" e={more.nextEpisode} />
       <EpisodeLine label="Último episódio" e={more.previousEpisode} />
-      {empty && <p className="hint">sem próximo episódio anunciado</p>}
+      {empty && <p className="hint">Sem próximo episódio anunciado</p>}
     </SideCard>
   );
 }

@@ -15,7 +15,7 @@ function RemoteAction({ label, run, onDone }: { label: string; run: () => Promis
         onDone(added);
       })
       .catch((err) => {
-        showToast(err instanceof Error ? err.message : 'não foi possível falar com o Telegram agora');
+        showToast(err instanceof Error ? err.message : 'Não foi possível falar com o Telegram agora');
         setBusy(false);
       });
   };
@@ -41,7 +41,7 @@ export function VideosFooter({ d, matches, visible, query, onShowMore, onLoaded 
   if (matches > visible) {
     return (
       <Button variant="ghost" onClick={onShowMore}>
-        mostrar mais ({matches - visible})
+        Mostrar mais ({matches - visible})
       </Button>
     );
   }
@@ -51,7 +51,7 @@ export function VideosFooter({ d, matches, visible, query, onShowMore, onLoaded 
     return (
       <RemoteAction
         key={`search-${q}`}
-        label={`buscar “${q}” no Telegram`}
+        label={`Buscar “${q}” no Telegram`}
         onDone={onLoaded}
         run={async () => {
           const res = await searchTelegramHistory(d.titleId, q);
@@ -65,15 +65,15 @@ export function VideosFooter({ d, matches, visible, query, onShowMore, onLoaded 
     return (
       <RemoteAction
         key="older"
-        label="carregar vídeos mais antigos"
+        label="Carregar vídeos mais antigos"
         onDone={onLoaded}
         run={async () => {
           const res = await loadMoreTelegramHistory(d.titleId);
-          const message = res.exhausted ? `${res.added} vídeo(s) a mais — esse é o começo do histórico` : `${res.added} vídeo(s) mais antigos carregados`;
+          const message = res.exhausted ? `${res.added} vídeo(s) a mais: esse é o começo do histórico` : `${res.added} vídeo(s) mais antigos carregados`;
           return { message, added: res.added };
         }}
       />
     );
   }
-  return d.items.length > 0 ? <p className="hint">fim do histórico: todos os vídeos desse canal já estão aqui.</p> : null;
+  return d.items.length > 0 ? <p className="hint">Fim do histórico: todos os vídeos desse canal já estão aqui.</p> : null;
 }

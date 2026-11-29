@@ -63,7 +63,7 @@ export function EpisodeStreams({ seriesTitle, ep, streams, playPath, onClose }: 
   if (res.status === 'error') {
     return (
       <p className="hint" role="alert">
-        não foi possível consultar os addons agora.
+        Não foi possível consultar os addons agora.
       </p>
     );
   }

@@ -26,13 +26,13 @@ const LOCAL_MAX_BYTES = 2 * 1024 * 1024;
 
 /** Arquivo escolhido ou arrastado pelo usuário, convertido para WebVTT; a falha já vem com a frase para mostrar. */
 export const readLocalCaption = async (file: File): Promise<{ ok: true; vtt: string } | { ok: false; message: string }> => {
-  if (file.size > LOCAL_MAX_BYTES) return { ok: false, message: 'arquivo grande demais para legenda (limite de 2 MB)' };
+  if (file.size > LOCAL_MAX_BYTES) return { ok: false, message: 'Arquivo grande demais para legenda (limite de 2 MB)' };
   try {
     const converted = toWebVtt(decodeSubtitleBytes(new Uint8Array(await file.arrayBuffer())));
-    if (!converted.ok) return { ok: false, message: `não foi possível usar este arquivo: ${localFailure(converted.reason)}` };
+    if (!converted.ok) return { ok: false, message: `Não foi possível usar este arquivo: ${localFailure(converted.reason)}` };
     return { ok: true, vtt: converted.vtt };
   } catch {
-    return { ok: false, message: 'não foi possível ler este arquivo' };
+    return { ok: false, message: 'Não foi possível ler este arquivo' };
   }
 };
 

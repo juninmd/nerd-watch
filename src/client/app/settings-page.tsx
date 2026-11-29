@@ -146,7 +146,7 @@ export function SettingsPage() {
         <p className="view-subtitle">Aparência, atalhos e o estado dos avisos de lançamento.</p>
       </header>
       <SearchField className="settings-search" value={query} onChange={setQuery} label="Buscar nos ajustes" placeholder="tema, avisos, versão…" autoComplete="off" />
-      {!anyShown && <EmptyState icon={<Icon name="search" />} title={`nenhum ajuste para "${query}"`} />}
+      {!anyShown && <EmptyState icon={<Icon name="search" />} title={`Nenhum ajuste para "${query}"`} />}
       <div className="conn-grid">
         {shown.has('theme') && <ThemeCard />}
         {shown.has('shortcuts') && (

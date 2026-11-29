@@ -72,7 +72,7 @@ export function ChannelPage({ titleId }: { titleId: string }) {
   const topic = view.topic !== ALL && !tabs.some((t) => t.id === view.topic) ? ALL : view.topic;
   const list = useMemo(() => buildChannelList(d?.items ?? [], view.order, topic, tabs, view.q), [d, view.order, topic, tabs, view.q]);
 
-  if (failed && !d) return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar esse canal" />;
+  if (failed && !d) return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar esse canal" />;
   if (!d) return <ChannelSkeleton />;
 
   // O vídeo abre na tela de reprodução, com os próximos do canal ao lado; o player fixo só vem de "Minimizar".
@@ -85,11 +85,11 @@ export function ChannelPage({ titleId }: { titleId: string }) {
     setDeleting(true);
     deleteTelegramChannel(d.titleId)
       .then(() => {
-        showToast('canal removido');
+        showToast('Canal removido');
         navigate('/telegram');
       })
       .catch((err) => {
-        showToast(err instanceof Error ? err.message : 'falha ao remover');
+        showToast(err instanceof Error ? err.message : 'Falha ao remover');
         setDeleting(false);
       });
   };
@@ -117,12 +117,12 @@ export function ChannelPage({ titleId }: { titleId: string }) {
             className="tg-delete"
             size="sm"
             ask={`Remover ${handleLabel(d.handle, d.title)} do app? Os vídeos importados e o seu status somem (o canal no Telegram não é afetado).`}
-            confirmLabel="remover"
+            confirmLabel="Remover"
             iconStart={<Icon name="trash" size="sm" />}
             loading={deleting}
             onConfirm={remove}
           >
-            remover canal
+            Remover canal
           </ConfirmButton>
         </aside>
       </div>

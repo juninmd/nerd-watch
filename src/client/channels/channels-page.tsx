@@ -89,7 +89,7 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
         setSelecting(false);
         load();
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : 'falha ao remover'))
+      .catch((err) => showToast(err instanceof Error ? err.message : 'Falha ao remover'))
       .finally(() => setDeleting(false));
   };
 
@@ -110,7 +110,7 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
       <TelegramFeed hideWhenEmpty channelsLink={false} />
       <div className="toolbar">
         <Button variant="ghost" size="sm" iconStart={<Icon name="send" size="sm" />} onClick={() => openMyChannelsDialog(load)}>
-          meus canais
+          Meus canais
         </Button>
         <Button variant="ghost" size="sm" aria-pressed={selecting} iconStart={<Icon name={selecting ? 'x' : 'select'} size="sm" />} onClick={toggleSelecting}>
           {selecting ? 'cancelar seleção' : 'selecionar'}
@@ -129,20 +129,20 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
               loading={deleting}
               iconStart={<Icon name="trash" size="sm" />}
               ask={`Remover ${picked.size} canal(is) do app? Os vídeos importados e o status deles somem (os canais no Telegram não são afetados).`}
-              confirmLabel="remover"
+              confirmLabel="Remover"
               onConfirm={removePicked}
             >
-              remover
+              Remover
             </ConfirmButton>
           </span>
         )}
       </div>
       {failed && channels === null ? (
-        <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar os canais" />
+        <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar os canais" />
       ) : channels === null ? (
-        <Skeleton label="carregando canais" rows={6} media />
+        <Skeleton label="Carregando canais" rows={6} media />
       ) : list.length === 0 ? (
-        <EmptyState icon={<Icon name="send" />} title="nenhum canal adicionado ainda" description='adicione um @usuário ou link acima, ou use "meus canais"' />
+        <EmptyState icon={<Icon name="send" />} title="Nenhum canal adicionado ainda" description='Adicione um @usuário ou link acima, ou use "Meus canais"' />
       ) : (
         <div className="grid">
           {list.map((ch) => (

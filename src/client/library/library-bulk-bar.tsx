@@ -4,7 +4,7 @@ import { Icon } from '../ui/icon.tsx';
 import { BulkAddToList } from './library-bulk-lists.tsx';
 
 const STATUS_OPTIONS = [
-  { value: '', label: 'mudar status…' },
+  { value: '', label: 'Mudar status…' },
   { value: 'watching', label: 'Assistindo' },
   { value: 'want', label: 'Quero ver' },
   { value: 'watched', label: 'Assistido' },
@@ -40,7 +40,7 @@ export function LibraryBulkBar({ picked, shown, busy, onToggleAll, onStatus, onR
       />
       <BulkAddToList ids={picked} disabled={none} />
       <Button variant="danger" size="sm" iconStart={<Icon name="trash" size="sm" />} disabled={none} onClick={onRemove}>
-        remover da lista
+        Remover da lista
       </Button>
     </div>
   );

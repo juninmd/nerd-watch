@@ -53,7 +53,7 @@ export function WhereToWatch({ providers }: { providers: WatchProviders }) {
       ))}
       {providers.link && (
         <LinkButton href={providers.link} variant="primary">
-          ver todas as opções no TMDB
+          Ver todas as opções no TMDB
         </LinkButton>
       )}
     </>

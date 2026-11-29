@@ -10,10 +10,10 @@ const undoMark = (titleId: string, result: MarkThroughResult, onChange: (m: Epis
     : removeFromLibrary(result.item.id);
   restore
     .then(() => {
-      showToast('progresso desfeito');
+      showToast('Progresso desfeito');
       onChange(prev?.currentSeason != null && prev.currentEpisode != null ? { season: prev.currentSeason, episode: prev.currentEpisode } : null);
     })
-    .catch(() => showToast('não foi possível desfazer'));
+    .catch(() => showToast('Não foi possível desfazer'));
 };
 
 /**
@@ -24,14 +24,14 @@ export const markThrough = (titleId: string, season: number, episode: number, on
   markProgressThrough(titleId, season, episode).then(
     (res) => {
       if (!res.changed) {
-        showToast('já estava marcado até aqui');
+        showToast('Já estava marcado até aqui');
         return;
       }
       onChange({ season, episode });
-      showToast(`marcado até T${season} · Ep ${episode}`, { label: 'Desfazer', run: () => undoMark(titleId, res, onChange) });
+      showToast(`Marcado até T${season} · Ep ${episode}`, { label: 'Desfazer', run: () => undoMark(titleId, res, onChange) });
     },
     (err: unknown) => {
-      showToast('não foi possível marcar');
+      showToast('Não foi possível marcar');
       throw err;
     },
   );

@@ -79,7 +79,7 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
       () => patchLibrary(titleId, { watchStatus: option.key }).then(toEntryDto),
       'não foi possível atualizar',
       () => {
-        showToast(`marcado como "${option.label.toLowerCase()}"`);
+        showToast(`Marcado como "${option.label.toLowerCase()}"`);
         if (option.key === 'watched' && from?.isConnected) burst(from);
       },
     );
@@ -113,7 +113,7 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
                   'rewatch',
                   () => rewatchLibrary(titleId).then(toEntryDto),
                   'não foi possível rever',
-                  () => showToast('revisão iniciada'),
+                  () => showToast('Revisão iniciada'),
                 )
               }
             >
@@ -149,11 +149,11 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
                   'remove',
                   () => removeFromLibrary(entryId).then(() => null),
                   'não foi possível remover',
-                  () => showToast('removido da lista'),
+                  () => showToast('Removido da lista'),
                 )
               }
             >
-              remover da lista
+              Remover da lista
             </Button>
           )}
         </>

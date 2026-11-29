@@ -30,12 +30,12 @@ export function VideoCard({ item, resumeAt, watched, row, onPlay }: VideoCardPro
       {item.durationSeconds ? <Badge appearance="solid">{formatDuration(item.durationSeconds)}</Badge> : null}
       {resumeAt !== null && (
         <Badge tone="accent" appearance="solid">
-          continuar {formatDuration(resumeAt)}
+          Continuar {formatDuration(resumeAt)}
         </Badge>
       )}
       {watched && (
         <Badge tone="success" appearance="solid">
-          assistido
+          Assistido
         </Badge>
       )}
     </>
@@ -83,5 +83,5 @@ export function VideoCard({ item, resumeAt, watched, row, onPlay }: VideoCardPro
 
 /** Esqueleto do canal enquanto carrega. */
 export function ChannelSkeleton() {
-  return <Skeleton className="tg-skel" label="carregando vídeos" rows={8} media />;
+  return <Skeleton className="tg-skel" label="Carregando vídeos" rows={8} media />;
 }

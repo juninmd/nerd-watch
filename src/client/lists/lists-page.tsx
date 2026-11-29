@@ -38,7 +38,7 @@ export function ListsPage() {
       .catch(() => {
         if (!alive.current) return;
         if (offset === 0) setPage('error');
-        else showToast('não foi possível carregar mais listas');
+        else showToast('Não foi possível carregar mais listas');
       })
       .finally(() => alive.current && setLoadingMore(false));
   };
@@ -58,25 +58,25 @@ export function ListsPage() {
     setCreating(true);
     createList({ name: trimmed })
       .then((list) => {
-        showToast(`lista "${list.name}" criada`);
+        showToast(`Lista "${list.name}" criada`);
         if (alive.current) navigate(`/lists/${encodeURIComponent(list.id)}`);
       })
       .catch((err: unknown) => {
         if (alive.current) setCreating(false);
-        showToast(err instanceof Error ? err.message : 'não foi possível criar a lista');
+        showToast(err instanceof Error ? err.message : 'Não foi possível criar a lista');
       });
   };
 
   const grid = (() => {
     if (page === 'loading') return <Skeleton label="Carregando listas…" />;
     if (page === 'error')
-      return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar as listas" />;
+      return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar as listas" />;
     if (page.shown.length === 0) {
       return (
         <EmptyState
           icon={<Icon name="folder" />}
-          title="nenhuma lista ainda"
-          description="crie a primeira acima, ou adicione títulos a uma lista pela página do título"
+          title="Nenhuma lista ainda"
+          description="Crie a primeira acima, ou adicione títulos a uma lista pela página do título"
         />
       );
     }
@@ -113,13 +113,13 @@ export function ListsPage() {
           onChange={(e) => setName(e.target.value)}
         />
         <Button type="submit" variant="primary" size="sm" iconStart={<Icon name="plus" size="sm" />} loading={creating}>
-          criar lista
+          Criar lista
         </Button>
       </form>
       {grid}
       {typeof page === 'object' && page.shown.length < page.total && (
         <Button variant="ghost" size="sm" loading={loadingMore} onClick={() => load(page.shown.length)}>
-          carregar mais ({page.total - page.shown.length})
+          Carregar mais ({page.total - page.shown.length})
         </Button>
       )}
       {(smart === 'error' || smart.length > 0) && (
@@ -130,7 +130,7 @@ export function ListsPage() {
             <a href="#/library">biblioteca</a>.
           </p>
           {smart === 'error' ? (
-            <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar as listas inteligentes agora" />
+            <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar as listas inteligentes agora" />
           ) : (
             <div className="list-grid">
               {smart.map((l) => (

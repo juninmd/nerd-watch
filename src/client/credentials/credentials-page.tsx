@@ -31,7 +31,7 @@ export function CredentialsPage() {
     };
   }, [load]);
 
-  if (failed && !sections) return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar as credenciais" />;
+  if (failed && !sections) return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar as credenciais" />;
 
   return (
     <>
@@ -44,7 +44,7 @@ export function CredentialsPage() {
         }
       />
       {sections === null ? (
-        <Skeleton label="carregando credenciais" rows={6} />
+        <Skeleton label="Carregando credenciais" rows={6} />
       ) : (
         <div className="conn-grid">
           {sections.map((s) => (

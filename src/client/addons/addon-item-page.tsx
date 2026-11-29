@@ -33,8 +33,8 @@ const jumpToTrailer = () => {
 function StreamsBody({ state, ...panel }: { state: StreamsState } & Omit<Parameters<typeof StreamsPanel>[0], 'dto'>) {
   if (state === 'loading') return <Skeleton label="Carregando streams…" rows={2} />;
   if (state === 'pick-episode') return <p className="hint">Escolha um episódio abaixo para carregar os streams.</p>;
-  if (state === 'error') return <Alert tone="danger">não foi possível consultar os addons agora; tente de novo mais tarde.</Alert>;
-  if (state === 'empty') return <p className="hint">nenhum stream para este título.</p>;
+  if (state === 'error') return <Alert tone="danger">Não foi possível consultar os addons agora; tente de novo mais tarde.</Alert>;
+  if (state === 'empty') return <p className="hint">Nenhum stream para este título.</p>;
   return <StreamsPanel dto={state} {...panel} />;
 }
 
@@ -114,7 +114,7 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
         <div>
           <div ref={streamsCard}>
             <Card className="side-card">
-              <h3>{ep ? `Streams — ${episodeLabel(ep)}` : 'Streams'}</h3>
+              <h3>{ep ? `Streams: ${episodeLabel(ep)}` : 'Streams'}</h3>
               <div aria-busy={streams === 'loading' || undefined}>
                 <StreamsBody
                   state={streams}
@@ -166,7 +166,7 @@ export function AddonItemPage({ addonId, type, itemId }: ItemProps) {
         <Skeleton label="Carregando item…" rows={5} media />
       ) : meta === 'error' ? (
         <div role="alert">
-          <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar este item do addon" />
+          <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar este item do addon" />
         </div>
       ) : (
         <AddonItem addonId={addonId} type={type} itemId={itemId} meta={meta} />

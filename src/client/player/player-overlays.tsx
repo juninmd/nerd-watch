@@ -47,7 +47,7 @@ function UpNext({
       <span className="upnext-text" aria-hidden="true">
         <small>Próximo vídeo</small>
         <b>{title}</b>
-        <span className="upnext-count">começa em {remaining}s</span>
+        <span className="upnext-count">Começa em {remaining}s</span>
       </span>
       <span className="upnext-actions">
         <Button variant="primary" size="sm" onClick={onPlayNow}>

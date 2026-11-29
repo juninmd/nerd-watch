@@ -53,9 +53,9 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
       try {
         const { failed: n } = await syncAllChannels();
         if (manual && n > 0) showToast(`${n} canal(is) não puderam ser atualizados agora`);
-        else if (manual) showToast('vídeos atualizados');
+        else if (manual) showToast('Vídeos atualizados');
       } catch {
-        if (manual) showToast('não foi possível atualizar agora');
+        if (manual) showToast('Não foi possível atualizar agora');
       } finally {
         feedSyncGate.finish();
         if (alive.current) setBusy(false);
@@ -87,7 +87,7 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
   const actions = (
     <span className="section-head-actions">
       <Button variant="ghost" size="sm" aria-label="Atualizar vídeos dos canais" iconStart={<Icon name="refresh" size="sm" />} loading={busy} onClick={() => void refresh(true)}>
-        atualizar
+        Atualizar
       </Button>
       {channelsLink && <a href="#/telegram">ver canais</a>}
     </span>
@@ -100,7 +100,7 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
           <h2>{TITLE}</h2>
           {actions}
         </div>
-        <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar os vídeos dos canais" />
+        <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar os vídeos dos canais" />
       </section>
     );
   }
@@ -114,7 +114,7 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
         </div>
         <EmptyState
           icon={<Icon name="send" />}
-          title="nenhum vídeo de canal ainda"
+          title="Nenhum vídeo de canal ainda"
           description={
             <>
               <a href="#/telegram">adicione um canal</a> ou <a href="#/connections">conecte sua conta</a>
@@ -130,7 +130,7 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
     <div className="section">
       <Carousel title={TITLE} action={actions} itemWidth={168}>
         {items === null
-          ? Array.from({ length: 5 }, (_, i) => <Skeleton key={`s${i}`} media rows={1} label={i === 0 ? 'carregando vídeos dos canais' : undefined} />)
+          ? Array.from({ length: 5 }, (_, i) => <Skeleton key={`s${i}`} media rows={1} label={i === 0 ? 'Carregando vídeos dos canais' : undefined} />)
           : items.map((item) => (
               <PosterCard
                 key={`${item.channelId}:${item.messageId}`}

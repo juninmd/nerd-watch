@@ -58,7 +58,7 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
     marker,
   );
   const next = more?.nextEpisode
-    ? `T${more.nextEpisode.season} · E${more.nextEpisode.number ?? '?'} — ${more.nextEpisode.name}`
+    ? `T${more.nextEpisode.season} · E${more.nextEpisode.number ?? '?'} · ${more.nextEpisode.name}`
     : marker
       ? `parou em T${marker.season} · Ep ${marker.episode}`
       : null;
@@ -67,7 +67,7 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
     episodes.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     episodes.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
   };
-  const year = d.premiered?.slice(0, 4) ?? '—';
+  const year = d.premiered?.slice(0, 4) ?? '–';
   const episodeTotal = d.seasons.reduce((n, s) => n + s.episodes.length, 0);
 
   return (
@@ -196,11 +196,11 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
           <SideCard title="Fonte" className="side-card--stack">
             {more && <ExternalLinks more={more} />}
             <LinkButton href={d.pageUrl ?? d.attribution.url} block>
-              ver na TVmaze
+              Ver na TVmaze
             </LinkButton>
             {d.officialUrl && (
               <LinkButton href={d.officialUrl} block>
-                site oficial da série
+                Site oficial da série
               </LinkButton>
             )}
             <p className="hint">

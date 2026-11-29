@@ -37,7 +37,7 @@ export const entryKey = (e: AgendaEntry): string => `${e.titleSource}:${e.mediaT
 
 export const episodeLine = (e: AgendaEntry): string =>
   e.kind === 'episode'
-    ? `T${e.seasonNumber} · Ep ${e.episodeNumber}${e.episodeName ? ` — ${e.episodeName}` : ''}`
+    ? `T${e.seasonNumber} · Ep ${e.episodeNumber}${e.episodeName ? `: ${e.episodeName}` : ''}`
     : 'Estreia do filme';
 
 export const ratingText = (rating: number | null | undefined): string => (rating ? rating.toFixed(1) : '');

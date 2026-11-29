@@ -15,7 +15,7 @@ export function TrailerFrame({ trailerKey }: { trailerKey: string | null | undef
       <iframe
         src={src}
         allowFullScreen
-        title="trailer"
+        title="Trailer"
         sandbox={EMBED_SANDBOX}
         allow={EMBED_ALLOW}
         referrerPolicy="strict-origin-when-cross-origin"

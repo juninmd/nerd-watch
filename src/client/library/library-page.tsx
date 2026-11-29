@@ -29,18 +29,18 @@ const STATUS_CHIPS: Array<{ key: WatchStatus; label: string }> = [
 ];
 
 const SOURCES: Array<{ value: SourceFilter; label: string }> = [
-  { value: 'all', label: 'todas as origens' },
-  { value: 'tmdb', label: 'filmes e séries' },
-  { value: 'archive', label: 'domínio público' },
+  { value: 'all', label: 'Todas as origens' },
+  { value: 'tmdb', label: 'Filmes e séries' },
+  { value: 'archive', label: 'Domínio público' },
   { value: 'tvmaze', label: 'TVmaze' },
   { value: 'anilist', label: 'AniList' },
   { value: 'telegram', label: 'Telegram' },
 ];
 
 const SORTS: Array<{ value: SavedViewSort; label: string }> = [
-  { value: 'recent', label: 'mais recentes' },
-  { value: 'title', label: 'título A–Z' },
-  { value: 'rating', label: 'maior nota' },
+  { value: 'recent', label: 'Mais recentes' },
+  { value: 'title', label: 'Título A–Z' },
+  { value: 'rating', label: 'Maior nota' },
 ];
 
 /** Biblioteca: tudo que o usuário marcou, com abas por status, filtro de origem, grade/lista e ações em lote. */
@@ -86,7 +86,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
           return data.items;
         })
         .catch(() => {
-          showToast('não foi possível carregar as visões salvas');
+          showToast('Não foi possível carregar as visões salvas');
           return [] as SavedViewDto[];
         }),
     [alive],
@@ -142,7 +142,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         setSelecting(false);
         load();
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : 'falha ao aplicar a ação'))
+      .catch((err) => showToast(err instanceof Error ? err.message : 'Falha ao aplicar a ação'))
       .finally(() => alive.current && setBusy(false));
   };
 
@@ -156,12 +156,12 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   const body = (() => {
     if (items === 'loading') return <Skeleton label="Carregando biblioteca…" rows={6} media />;
     if (items === 'error')
-      return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar sua biblioteca" />;
+      return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar sua biblioteca" />;
     if (shown.length === 0) {
       return items.length === 0 ? (
         <EmptyState
           icon={<Icon name="inbox" />}
-          title="sua biblioteca está vazia"
+          title="Sua biblioteca está vazia"
           description={
             <>
               <a href="#/search">busque algo</a> para adicionar
@@ -171,10 +171,10 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
       ) : (
         <EmptyState
           icon={<Icon name="inbox" />}
-          title="nada neste filtro"
+          title="Nada neste filtro"
           action={
             <Button variant="ghost" size="sm" onClick={clearFilters}>
-              limpar filtros
+              Limpar filtros
             </Button>
           }
         />
@@ -225,10 +225,10 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
         <span className="toolbar-spacer" />
         <Button variant="ghost" size="sm" href="#/lists" iconStart={<Icon name="bookmark" size="sm" />}>
-          listas
+          Listas
         </Button>
         <Button variant="ghost" size="sm" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
-          o que assistir hoje
+          O que assistir hoje
         </Button>
         {/* Rótulo fixo + aria-pressed: o estado é lido pelo leitor de tela, não pelo texto do botão. */}
         <Button
@@ -242,7 +242,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
             saveLayout(next);
           }}
         >
-          lista
+          Lista
         </Button>
         <Button
           variant="ghost"

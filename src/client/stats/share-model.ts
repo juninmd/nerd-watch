@@ -32,13 +32,13 @@ export const shareCardModel = (s: StatsSummary): ShareCardModel => {
     { label: 'Dias com atividade', value: formatCount(p.activeDays) },
     {
       label: 'Maior sequência',
-      value: streak ? `${formatCount(streak.days)} ${plural(streak.days, 'dia', 'dias')}` : '—',
+      value: streak ? `${formatCount(streak.days)} ${plural(streak.days, 'dia', 'dias')}` : '–',
     },
     {
       label: 'Nota média',
-      value: p.ratings.average === null ? '—' : p.ratings.average.toLocaleString('pt-BR', { maximumFractionDigits: 1 }),
+      value: p.ratings.average === null ? '–' : p.ratings.average.toLocaleString('pt-BR', { maximumFractionDigits: 1 }),
     },
-    { label: 'Gênero mais visto', value: p.genres.top[0]?.name ?? '—' },
+    { label: 'Gênero mais visto', value: p.genres.top[0]?.name ?? '–' },
   ];
   return {
     year: s.year,

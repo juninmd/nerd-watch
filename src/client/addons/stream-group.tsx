@@ -15,7 +15,7 @@ export interface StreamGroupProps {
 
 function GroupBody({ group, expanded, onToggle, onPlay, playingIndex }: StreamGroupProps) {
   if (group.error) return <Alert tone="danger">erro: {group.error}</Alert>;
-  if (group.streams.length === 0) return <p className="hint">nenhum stream para este título.</p>;
+  if (group.streams.length === 0) return <p className="hint">Nenhum stream para este título.</p>;
 
   const preview = previewStreams(group.streams, expanded);
   // Um botão só (troca o rótulo): o foco fica nele ao abrir e fechar a lista longa.
@@ -33,7 +33,7 @@ function GroupBody({ group, expanded, onToggle, onPlay, playingIndex }: StreamGr
         </Button>
       )}
       {/* Teto do addon: a lista "acaba" em 500 porque o addon para ali, não porque o catálogo acabou. */}
-      {atAddonCap(preview.total) && <p className="hint">o addon devolveu o limite dele de streams; refine a configuração do addon para ver menos.</p>}
+      {atAddonCap(preview.total) && <p className="hint">O addon devolveu o limite dele de streams; refine a configuração do addon para ver menos.</p>}
     </>
   );
 }

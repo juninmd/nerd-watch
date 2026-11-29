@@ -50,7 +50,7 @@ export function LibraryIo() {
       URL.revokeObjectURL(url);
       showToast('CSV da biblioteca baixado');
     } catch {
-      showToast('falha ao baixar o CSV');
+      showToast('Falha ao baixar o CSV');
     } finally {
       if (alive.current) setBusy(null);
     }
@@ -73,8 +73,8 @@ export function LibraryIo() {
         showToast(`${label} concluído`);
       } catch (err) {
         if (!alive.current) return;
-        setReport({ text: err instanceof Error ? err.message : `falha ao importar ${label}` });
-        showToast(`falha ao importar ${label}`);
+        setReport({ text: err instanceof Error ? err.message : `Falha ao importar ${label}` });
+        showToast(`Falha ao importar ${label}`);
       } finally {
         if (alive.current) setBusy(null);
       }

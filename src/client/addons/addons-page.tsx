@@ -9,8 +9,8 @@ type ListState = AddonDto[] | 'loading' | 'error';
 
 function AddonList({ list, onChanged }: { list: ListState; onChanged: () => void }) {
   if (list === 'loading') return <Skeleton label="Carregando addons…" rows={3} media />;
-  if (list === 'error') return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar os addons" />;
-  if (list.length === 0) return <EmptyState icon={<Icon name="plug" />} title="nenhum addon instalado ainda" />;
+  if (list === 'error') return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar os addons" />;
+  if (list.length === 0) return <EmptyState icon={<Icon name="plug" />} title="Nenhum addon instalado ainda" />;
   return (
     <ul className="addon-list">
       {list.map((a) => (
@@ -94,7 +94,7 @@ export function AddonsPage() {
         <TextField
           id={inputId}
           className="grow"
-          label="link do manifest do addon"
+          label="Link do manifest do addon"
           type="text"
           inputMode="url"
           placeholder="https://…/manifest.json"
@@ -105,13 +105,13 @@ export function AddonsPage() {
           error={error || undefined}
         />
         <Button type="submit" size="sm" loading={installing} iconStart={<Icon name="plus" size="sm" />}>
-          instalar
+          Instalar
         </Button>
       </form>
       {hasCatalog && (
         <p className="chip-row">
           <Button variant="ghost" size="sm" href="#/descobrir" iconStart={<Icon name="grid" size="sm" />}>
-            descobrir nos catálogos
+            Descobrir nos catálogos
           </Button>
         </p>
       )}

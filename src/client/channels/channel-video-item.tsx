@@ -33,18 +33,18 @@ export function VideoItem({ channelId, item, row, onPlay, onLinked }: VideoItemP
             <Button
               variant="ghost"
               size="sm"
-              aria-label={`copiar link de “${title}”`}
+              aria-label={`Copiar link de “${title}”`}
               iconStart={<Icon name="link" size="sm" />}
               onClick={() => copyAppLink(watchPath(channelId, item.messageId), { at: resumeAt, label: 'Link do vídeo' })}
             >
-              link
+              Link
             </Button>
           )}
           {bind && (
             <Button
               variant="ghost"
               size="sm"
-              aria-label={`vincular “${title}” a um título`}
+              aria-label={`Vincular “${title}” a um título`}
               onClick={() => openLinkDialog({ channelId, messageId: item.messageId, current: item.link ?? null, onDone: onLinked })}
             >
               {item.link ? 'alterar vínculo' : 'vincular a um título'}

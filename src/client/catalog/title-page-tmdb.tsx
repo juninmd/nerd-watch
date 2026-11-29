@@ -81,7 +81,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
         title={d.title}
         posterUrl={d.posterUrl}
         backdropUrl={d.backdropUrl}
-        meta={[tv ? 'Série' : 'Filme', year ?? '—', d.voteAverage ? `⭐ ${d.voteAverage.toFixed(1)}` : null, imdb, d.status]}
+        meta={[tv ? 'Série' : 'Filme', year ?? '–', d.voteAverage ? `⭐ ${d.voteAverage.toFixed(1)}` : null, imdb, d.status]}
         overview={d.overview}
         actions={
           <>
@@ -122,10 +122,10 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
           {!tv && (
             <EmptyState
               icon={<Icon name="film" />}
-              title="filmes protegidos por direitos autorais não são reproduzidos dentro do app"
+              title="Filmes protegidos por direitos autorais não são reproduzidos dentro do app"
               description={
                 <>
-                  use os streamings ao lado, ou confira o acervo de <a href="#/public-domain">domínio público</a> se
+                  Use os streamings ao lado, ou confira o acervo de <a href="#/public-domain">domínio público</a> se
                   este título já for livre.
                 </>
               }

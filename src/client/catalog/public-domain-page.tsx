@@ -52,7 +52,7 @@ function Shelf({ source, query }: { source: string; query: string }) {
       </div>
     );
   }
-  if (data.length === 0) return <EmptyState icon={<Icon name="search" />} title="nada encontrado nesse acervo" />;
+  if (data.length === 0) return <EmptyState icon={<Icon name="search" />} title="Nada encontrado nesse acervo" />;
   return (
     <div className="grid">
       {data.map(({ key, ...card }) => (
@@ -94,7 +94,7 @@ export function PublicDomainPage() {
       {/* Sempre há uma fonte escolhida: clicar na ativa não a desliga. */}
       {/* Todo item desta tela é de domínio público ou licença livre: o selo em cada cartão seria redundante.
           No celular, 15 chips ocupavam a tela inteira: lá a fonte vira uma lista de opções. */}
-      <FilterChips className="pd-chips" label="fonte do acervo" chips={sources} value={source} onChange={(k) => k && setSource(k)} />
+      <FilterChips className="pd-chips" label="Fonte do acervo" chips={sources} value={source} onChange={(k) => k && setSource(k)} />
       <Select
         className="pd-select"
         label="Fonte do acervo"
@@ -107,7 +107,7 @@ export function PublicDomainPage() {
           className="grow"
           value={text}
           onChange={setText}
-          label="buscar no acervo"
+          label="Buscar no acervo"
           placeholder="Buscar no acervo (ex: Chaplin, terror, faroeste)..."
           autoComplete="off"
         />

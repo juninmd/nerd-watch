@@ -15,11 +15,11 @@ export function RefreshMetadata({ titleId, onDone }: { titleId: string; onDone: 
     setBusy(true);
     refreshTitleMetadata(titleId)
       .then((r) => {
-        showToast(`metadados atualizados: ${r.seasons} temporada(s), ${r.episodes} episódio(s)`);
+        showToast(`Metadados atualizados: ${r.seasons} temporada(s), ${r.episodes} episódio(s)`);
         if (alive.current) onDone();
       })
       .catch((err: unknown) => {
-        showToast(err instanceof Error ? err.message : 'não foi possível atualizar');
+        showToast(err instanceof Error ? err.message : 'Não foi possível atualizar');
         if (alive.current) setBusy(false);
       });
   };

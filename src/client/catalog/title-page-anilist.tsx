@@ -103,7 +103,7 @@ export function AnilistTitle({ id }: { id: string }) {
           </SideCard>
           <SideCard title="Fonte">
             <LinkButton href={d.pageUrl ?? d.attribution.url} block>
-              ver no AniList
+              Ver no AniList
             </LinkButton>
           </SideCard>
         </div>

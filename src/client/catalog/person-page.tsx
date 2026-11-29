@@ -46,12 +46,12 @@ export function TvmazePersonPage({ id }: { id: string }) {
         <div>
           <h1 className="view-title">{p.name}</h1>
           <p className="view-subtitle">{facts.join(' · ') || 'sem dados pessoais na TVmaze'}</p>
-          {p.pageUrl && <LinkButton href={p.pageUrl}>ver na TVmaze</LinkButton>}
+          {p.pageUrl && <LinkButton href={p.pageUrl}>Ver na TVmaze</LinkButton>}
         </div>
       </div>
       <Credits heading="Atuação" credits={p.cast} />
       <Credits heading="Equipe" credits={p.crew} />
-      {p.cast.length + p.crew.length === 0 && <EmptyState title="sem créditos listados" />}
+      {p.cast.length + p.crew.length === 0 && <EmptyState title="Sem créditos listados" />}
       <p className="hint">
         Dados:{' '}
         <a href={p.attribution.url} target="_blank" rel="noopener noreferrer">

@@ -84,20 +84,20 @@ function MyChannelsDialog({ onImported, onClose }: { onImported: () => void; onC
 
   return (
     <Dialog open onClose={onClose} title="Meus canais do Telegram" footer={footer}>
-      <SearchField label="filtrar canais" placeholder="filtrar por nome ou @usuário" autoComplete="off" value={filter} onChange={setFilter} />
+      <SearchField label="Filtrar canais" placeholder="filtrar por nome ou @usuário" autoComplete="off" value={filter} onChange={setFilter} />
       <div className="dialog-body" aria-live="polite">
         {error ? (
           <p className="hint" role="alert">
             {error}
           </p>
         ) : channels === null ? (
-          <p className="hint">carregando seus canais…</p>
+          <p className="hint">Carregando seus canais…</p>
         ) : visible.length === 0 ? (
           <p className="hint">{all.length === 0 ? 'você não participa de nenhum canal ou grupo.' : 'nenhum canal bate com o filtro.'}</p>
         ) : (
           <>
             <Checkbox
-              label="selecionar todos os visíveis"
+              label="Selecionar todos os visíveis"
               checked={allVisiblePicked}
               onChange={(on) =>
                 toggle(

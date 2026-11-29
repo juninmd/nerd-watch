@@ -8,9 +8,9 @@ import { ConnCard, type ConnStatus } from './conn-card.tsx';
 import { useOAuthFlow } from './use-oauth-flow.ts';
 
 const statusOf = (s: SourceDto): ConnStatus => {
-  if (s.connected) return { ok: true, label: s.oauth ? 'conectado' : 'configurado' };
-  if (s.oauth && s.configured) return { ok: false, label: 'falta autorizar' };
-  return { ok: false, label: 'não configurado' };
+  if (s.connected) return { ok: true, label: s.oauth ? 'Conectado' : 'Configurado' };
+  if (s.oauth && s.configured) return { ok: false, label: 'Falta autorizar' };
+  return { ok: false, label: 'Não configurado' };
 };
 
 /** Passo a passo do cadastro, vindo do descritor do servidor. */
@@ -77,7 +77,7 @@ export function SourceCard({ initial, onChange }: SourceCardProps) {
         showToast(`${next.title}: configuração salva`);
         onChange?.();
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : 'não foi possível salvar'))
+      .catch((err) => showToast(err instanceof Error ? err.message : 'Não foi possível salvar'))
       .finally(() => setSaving(false));
   };
 
@@ -89,7 +89,7 @@ export function SourceCard({ initial, onChange }: SourceCardProps) {
         showToast(`${next.title} desconectado`);
         onChange?.();
       })
-      .catch(() => showToast('não foi possível desconectar'))
+      .catch(() => showToast('Não foi possível desconectar'))
       .finally(() => setDisconnecting(false));
   };
 
@@ -108,7 +108,7 @@ export function SourceCard({ initial, onChange }: SourceCardProps) {
               spellCheck={false}
               readOnly={f.readOnly}
               hint={f.readOnly ? 'Só o arquivo .env altera este campo (por segurança).' : undefined}
-              placeholder={f.secret && f.set ? '•••••••• (já definido — deixe vazio para manter)' : f.placeholder}
+              placeholder={f.secret && f.set ? '•••••••• (já definido; deixe vazio para manter)' : f.placeholder}
               value={values[f.key] ?? ''}
               onChange={(e) => {
                 const value = e.currentTarget.value;
@@ -142,7 +142,7 @@ export function SourceCard({ initial, onChange }: SourceCardProps) {
       )}
       {oauth.waiting && (
         <p className="hint" role="status">
-          Conclua a autorização na aba que abriu — esta tela atualiza sozinha.
+          Conclua a autorização na aba que abriu: esta tela atualiza sozinha.
         </p>
       )}
       {source.add && source.connected && (

@@ -76,7 +76,7 @@ export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViews
   const save = (name: string) =>
     createSavedView(name, current)
       .then((view) => {
-        showToast(`visão "${view.name}" salva`);
+        showToast(`Visão "${view.name}" salva`);
         if (alive.current) setEditing(null);
         return onRefresh();
       })
@@ -85,7 +85,7 @@ export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViews
   const rename = (view: SavedViewDto, name: string) =>
     updateSavedView(view.id, { name })
       .then((updated) => {
-        showToast(`visão renomeada para "${updated.name}"`);
+        showToast(`Visão renomeada para "${updated.name}"`);
         if (alive.current) setEditing(null);
         return onRefresh();
       })
@@ -95,7 +95,7 @@ export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViews
     if (!confirm(`Excluir a visão "${view.name}"? As listas e os títulos não mudam.`)) return;
     deleteSavedView(view.id)
       .then(() => {
-        showToast(`visão "${view.name}" excluída`);
+        showToast(`Visão "${view.name}" excluída`);
         return onRefresh();
       })
       .catch((err: unknown) => showToast(errorText(err, 'não foi possível excluir')));

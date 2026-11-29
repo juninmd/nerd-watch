@@ -46,7 +46,7 @@ export function ChannelHero({ d, topicCount, onPlayAll }: ChannelHeroProps) {
         )}
         {share && (
           <Button variant="ghost" title="Copiar link deste canal no app" iconStart={<Icon name="link" size="sm" />} onClick={() => copyAppLink(`/telegram/${d.titleId}`, { label: 'Link do canal' })}>
-            copiar link
+            Copiar link
           </Button>
         )}
         {d.link && (

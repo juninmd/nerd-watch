@@ -32,7 +32,7 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
       className="resume-card"
       role="link"
       tabIndex={0}
-      aria-label={`continuar ${meta.title} de ${formatDuration(resumeAt)}`}
+      aria-label={`Continuar ${meta.title} de ${formatDuration(resumeAt)}`}
       onClick={go}
       onKeyDown={(e) => {
         if (e.target === e.currentTarget && e.key === 'Enter') go();
@@ -56,7 +56,7 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
           className="resume-action"
           variant="ghost"
           size="icon"
-          aria-label={`marcar ${meta.title} como visto`}
+          aria-label={`Marcar ${meta.title} como visto`}
           title="Marcar como visto"
           onClick={(e) => {
             e.stopPropagation();
@@ -71,7 +71,7 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
             className="resume-action"
             variant="ghost"
             size="icon"
-            aria-label={`copiar link para continuar ${meta.title}`}
+            aria-label={`Copiar link para continuar ${meta.title}`}
             title="Copiar link para continuar"
             onClick={(e) => {
               e.stopPropagation();
@@ -85,7 +85,7 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
           className="resume-action"
           variant="ghost"
           size="icon"
-          aria-label={`remover ${meta.title} de continuar assistindo`}
+          aria-label={`Remover ${meta.title} de continuar assistindo`}
           title="Remover de continuar assistindo"
           onClick={(e) => {
             e.stopPropagation();

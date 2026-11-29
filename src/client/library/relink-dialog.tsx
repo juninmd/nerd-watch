@@ -51,11 +51,11 @@ function RelinkDialog({ titleId, current, initialQuery, onClose }: RelinkProps &
     })
       .then((moved) => {
         onClose();
-        showToast(`vínculo trocado para ${r.title}`);
+        showToast(`Vínculo trocado para ${r.title}`);
         navigate(titlePath(moved.source, moved.mediaType, moved.sourceId));
       })
       .catch((err: unknown) => {
-        showToast(err instanceof Error ? err.message : 'não foi possível trocar o vínculo');
+        showToast(err instanceof Error ? err.message : 'Não foi possível trocar o vínculo');
         if (alive.current) setBusy(null);
       });
   };
@@ -75,8 +75,8 @@ function RelinkDialog({ titleId, current, initialQuery, onClose }: RelinkProps &
       <SearchField value={query} onChange={setQuery} label="Buscar o título certo" placeholder="Nome e ano" autoFocus />
       <div className="relink-results" aria-live="polite">
         {results === 'loading' && <Spinner label="Buscando…" />}
-        {results === 'error' && <EmptyState icon={<Icon name="alert" />} title="a busca falhou; tente de novo" />}
-        {Array.isArray(results) && results.length === 0 && <EmptyState title="nada encontrado com esse nome" />}
+        {results === 'error' && <EmptyState icon={<Icon name="alert" />} title="A busca falhou; tente de novo" />}
+        {Array.isArray(results) && results.length === 0 && <EmptyState title="Nada encontrado com esse nome" />}
         {Array.isArray(results) &&
           results.map((r) => (
             <button

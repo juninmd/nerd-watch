@@ -59,7 +59,7 @@ function FeedRail({ boards, load }: { boards: AddonBoardDto[]; load: LoadBoard }
       {items === null ? (
         <Skeleton label="Montando seu feed…" rows={2} media />
       ) : items.length === 0 ? (
-        <EmptyState title="nada nos catálogos visíveis agora" />
+        <EmptyState title="Nada nos catálogos visíveis agora" />
       ) : (
         items.map((x) => itemCard(x.addonId, x.item))
       )}
@@ -89,7 +89,7 @@ function DiscoverRail({ board, load }: { board: AddonBoardDto; load: LoadBoard }
   let body: ReactNode;
   if (state === 'loading') body = <Skeleton label={`Carregando ${board.name}…`} rows={2} media />;
   else if ('error' in state) body = <EmptyState icon={<Icon name="alert" />} title={state.error} />;
-  else if (state.length === 0) body = <EmptyState title="este catálogo está vazio agora" />;
+  else if (state.length === 0) body = <EmptyState title="Este catálogo está vazio agora" />;
   else body = state.slice(0, RAIL_ITEMS).map((item) => itemCard(board.addonId, item));
 
   return (
@@ -134,7 +134,7 @@ export function DiscoverPage() {
   }
   if (boards === 'error') {
     return (
-      <EmptyState icon={<Icon name="alert" />} title="não foi possível listar os catálogos dos addons" />
+      <EmptyState icon={<Icon name="alert" />} title="Não foi possível listar os catálogos dos addons" />
     );
   }
   const groups = groupBoards(boards);
@@ -147,11 +147,11 @@ export function DiscoverPage() {
         <PageHeader titleAs="h1" title="Descobrir nos addons" />
         <EmptyState
           icon={<Icon name="puzzle" />}
-          title="nenhum addon instalado publica catálogo"
-          description="os que só entregam streams aparecem na página do título."
+          title="Nenhum addon instalado publica catálogo"
+          description="Os que só entregam streams aparecem na página do título."
           action={
             <Button size="sm" href="#/addons">
-              gerenciar addons
+              Gerenciar addons
             </Button>
           }
         />
@@ -165,12 +165,12 @@ export function DiscoverPage() {
         description={`${rails.length} catálogo(s) de ${groups.length} addon(s). O conteúdo é de quem publica cada addon.`}
         actions={
           <Button size="sm" variant="ghost" iconStart={<Icon name="sliders" size="sm" />} onClick={() => openCatalogManager({ boards: all, prefs, onChange: changePrefs })}>
-            gerenciar catálogos
+            Gerenciar catálogos
           </Button>
         }
       />
       {prefs.feed && rails.length > 0 && <FeedRail boards={rails} load={load} />}
-      {rails.length === 0 && <EmptyState title="todos os catálogos estão ocultos" description="use “gerenciar catálogos” para mostrar de novo." />}
+      {rails.length === 0 && <EmptyState title="Todos os catálogos estão ocultos" description="Use “Gerenciar catálogos” para mostrar de novo." />}
       {rails.map((board) => (
         <DiscoverRail key={board.key} board={board} load={load} />
       ))}

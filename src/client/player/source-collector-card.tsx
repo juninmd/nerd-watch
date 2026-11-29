@@ -17,8 +17,8 @@ export function SourceCollectorCard({ collected, onPlayNow }: { collected: Colle
         {collected.addons.map((a) => (
           <li key={a.addonId} className={`is-${a.status}`}>
             <span>{a.name}</span>
-            {a.status === 'pending' && <span className="dim">aguardando</span>}
-            {a.status === 'error' && <Badge tone="danger">sem resposta</Badge>}
+            {a.status === 'pending' && <span className="dim">Aguardando</span>}
+            {a.status === 'error' && <Badge tone="danger">Sem resposta</Badge>}
             {a.status === 'done' && (
               <Badge tone={a.count ? 'success' : 'neutral'}>
                 {a.count ? `${a.count} fonte${a.count === 1 ? '' : 's'}${a.bestHeight ? ` · até ${a.bestHeight}p` : ''}` : 'nada'}

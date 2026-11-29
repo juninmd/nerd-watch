@@ -8,10 +8,10 @@ export const notFoundPage = (): ReactNode => (
   <EmptyState
     titleAs="h1"
     icon={<Icon name="search" />}
-    title="página não encontrada"
+    title="Página não encontrada"
     action={
       <Button size="sm" href="#/" iconStart={<Icon name="home" size="sm" />}>
-        voltar ao início
+        Voltar ao início
       </Button>
     }
   />
@@ -32,15 +32,15 @@ function LoadError() {
     <EmptyState
       titleAs="h1"
       icon={<Icon name={online ? 'alert' : 'globe'} />}
-      title={online ? 'não foi possível carregar esta tela' : 'você está sem internet'}
+      title={online ? 'Não foi possível carregar esta tela' : 'Você está sem internet'}
       description={
         online
-          ? 'o servidor do nerd-watch pode estar parado.'
-          : 'a biblioteca volta assim que a conexão voltar; esta tela recarrega sozinha.'
+          ? 'O servidor do nerd-watch pode estar parado.'
+          : 'A biblioteca volta assim que a conexão voltar; esta tela recarrega sozinha.'
       }
       action={
         <Button variant="ghost" size="sm" onClick={retry}>
-          tentar de novo
+          Tentar de novo
         </Button>
       }
     />

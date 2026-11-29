@@ -83,7 +83,7 @@ export function HomeYearStrip({ strip }: { strip: YearStrip }) {
       ))}
       <Sparkline className="ys-spark" data={strip.months} area />
       <span className="ys-more">
-        ver estatísticas <Icon name="forward" size="sm" />
+        Ver estatísticas <Icon name="forward" size="sm" />
       </span>
     </a>
   );
@@ -91,7 +91,7 @@ export function HomeYearStrip({ strip }: { strip: YearStrip }) {
 
 const entryLine = (e: CalendarEntryDto): string =>
   e.kind === 'episode'
-    ? `T${e.seasonNumber} · Ep ${e.episodeNumber}${e.episodeName ? ` — ${e.episodeName}` : ''}`
+    ? `T${e.seasonNumber} · Ep ${e.episodeNumber}${e.episodeName ? `: ${e.episodeName}` : ''}`
     : 'estreia do filme';
 
 /** "Hoje e amanhã": lançamentos dos dois dias; cada linha leva à página do título. */

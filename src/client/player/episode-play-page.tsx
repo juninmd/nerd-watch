@@ -53,7 +53,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
   const query = ctx.query(ep);
 
   useEffect(() => {
-    document.title = `${ctx.seriesTitle} ${episodeCode(ep)} — nerd-watch`;
+    document.title = `${ctx.seriesTitle} ${episodeCode(ep)} · nerd-watch`;
   }, [ctx, ep]);
 
   const titleKey = `${ctx.source}:${ctx.id}`;
@@ -146,7 +146,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
                   <>
                     {' '}
                     <Button size="sm" variant="primary" href="#/addons">
-                      instalar um addon
+                      Instalar um addon
                     </Button>
                   </>
                 )}
@@ -197,7 +197,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
             Marcar visto até aqui
           </Button>
           <Switch
-            label="próximo episódio automático"
+            label="Próximo episódio automático"
             checked={autoplay}
             onChange={(on) => {
               setAutoplay(on);
@@ -265,14 +265,14 @@ export function EpisodePlayPage({ source, id, season, episode, query }: EpisodeP
     };
   }, [source, id, season, episode]);
 
-  if (load.kind === 'loading') return <Skeleton media label="carregando o episódio" />;
+  if (load.kind === 'loading') return <Skeleton media label="Carregando o episódio" />;
   if (load.kind === 'error')
-    return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar este episódio" />;
+    return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar este episódio" />;
   if (load.kind === 'missing') {
     return (
       <EmptyState
         icon={<Icon name="film" />}
-        title="episódio não encontrado"
+        title="Episódio não encontrado"
         action={<a href={load.backHref}>voltar à série</a>}
       />
     );

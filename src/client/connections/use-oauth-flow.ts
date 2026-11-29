@@ -75,7 +75,7 @@ export const useOAuthFlow = (start: () => Promise<{ authUrl: string }>, check: (
         setWaiting(true);
         poll(generation.current, Date.now());
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : 'não foi possível iniciar'))
+      .catch((err) => showToast(err instanceof Error ? err.message : 'Não foi possível iniciar'))
       .finally(() => {
         if (mounted.current) setStarting(false);
       });

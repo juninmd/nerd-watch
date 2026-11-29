@@ -150,7 +150,7 @@ export function CalendarPage() {
     return (
       <>
         {head}
-        <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar a agenda" />
+        <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar a agenda" />
       </>
     );
 
@@ -168,7 +168,7 @@ export function CalendarPage() {
       passes(e) &&
       !shown.some((s) => s.titleSource === e.titleSource && s.titleSourceId === e.titleSourceId && s.date === e.date),
   );
-  const warn = data.failed.length > 0 && <EmptyState title={`fontes indisponíveis agora: ${data.failed.join(', ')}`} />;
+  const warn = data.failed.length > 0 && <EmptyState title={`Fontes indisponíveis agora: ${data.failed.join(', ')}`} />;
 
   if (shown.length === 0 && found.length === 0) {
     return (
@@ -176,20 +176,20 @@ export function CalendarPage() {
         {head}
         {dayFilter ? (
           <EmptyState
-            title={`nada previsto para ${dayLabel(dayFilter)}`}
+            title={`Nada previsto para ${dayLabel(dayFilter)}`}
             action={
               <Button variant="ghost" size="sm" onClick={() => setDayFilter(null)}>
-                ver todos os dias
+                Ver todos os dias
               </Button>
             }
           />
         ) : (
           <EmptyState
             icon={<Icon name="inbox" />}
-            title={`nada previsto nos próximos ${days} dias`}
+            title={`Nada previsto nos próximos ${days} dias`}
             description={
               <>
-                acompanhe algo em <a href="#/library">Biblioteca</a>
+                Acompanhe algo em <a href="#/library">Biblioteca</a>
               </>
             }
           />

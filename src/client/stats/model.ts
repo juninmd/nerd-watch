@@ -85,31 +85,31 @@ export const kpiCards = (s: StatsSummary): Kpi[] => {
       value: formatCount(p.activeDays),
       count: p.activeDays,
       hint: streak
-        ? `maior sequência: ${formatCount(streak.days)} ${plural(streak.days, 'dia', 'dias')}`
-        : 'nenhuma sequência ainda',
+        ? `Maior sequência: ${formatCount(streak.days)} ${plural(streak.days, 'dia', 'dias')}`
+        : 'Nenhuma sequência ainda',
     },
     {
       id: 'rating',
       label: 'Nota média',
-      value: p.ratings.average === null ? '—' : nf(1).format(p.ratings.average),
+      value: p.ratings.average === null ? '–' : nf(1).format(p.ratings.average),
       hint:
         p.ratings.rated > 0
           ? `de ${formatCount(p.ratings.rated)} ${plural(p.ratings.rated, 'nota', 'notas')}`
-          : 'nenhuma nota neste ano',
+          : 'Nenhuma nota neste ano',
     },
     {
       id: 'genre',
       label: 'Gênero mais visto',
-      value: genre ? genre.name : '—',
+      value: genre ? genre.name : '–',
       hint: genre
         ? `${formatCount(genre.titles)} ${plural(genre.titles, 'título', 'títulos')}`
-        : 'sem gêneros no catálogo',
+        : 'Sem gêneros no catálogo',
     },
     {
       id: 'weekday',
       label: 'Dia mais ativo',
-      value: busiest === null ? '—' : (WEEKDAY_LONG[busiest] ?? '—'),
-      hint: busiest === null ? 'sem atividade neste ano' : 'pelos eventos da lista',
+      value: busiest === null ? '–' : (WEEKDAY_LONG[busiest] ?? '–'),
+      hint: busiest === null ? 'Sem atividade neste ano' : 'Pelos eventos da lista',
     },
   ];
 };

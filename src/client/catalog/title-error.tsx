@@ -17,14 +17,14 @@ export function TitleError({ onRetry }: { onRetry: () => void }) {
       <EmptyState
         titleAs="h1"
         icon={<Icon name="alert" />}
-        title="não foi possível carregar este título"
+        title="Não foi possível carregar este título"
         action={
           <>
             <Button variant="ghost" size="sm" onClick={back}>
-              voltar
+              Voltar
             </Button>
             <Button size="sm" onClick={onRetry}>
-              tentar de novo
+              Tentar de novo
             </Button>
           </>
         }

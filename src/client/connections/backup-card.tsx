@@ -22,9 +22,9 @@ export function BackupCard() {
       a.download = datedFileName('nerd-watch-backup', 'json');
       a.click();
       URL.revokeObjectURL(url);
-      showToast('backup exportado');
+      showToast('Backup exportado');
     } catch {
-      showToast('falha ao exportar backup');
+      showToast('Falha ao exportar backup');
     } finally {
       setExporting(false);
     }
@@ -37,9 +37,9 @@ export function BackupCard() {
     setImporting(true);
     try {
       const res = await importBackup(JSON.parse(await picked.text()));
-      showToast(`backup importado: ${res.imported.titles} títulos, ${res.imported.libraryEntries} na lista`);
+      showToast(`Backup importado: ${res.imported.titles} títulos, ${res.imported.libraryEntries} na lista`);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'falha ao importar backup');
+      showToast(err instanceof Error ? err.message : 'Falha ao importar backup');
     } finally {
       setImporting(false);
     }

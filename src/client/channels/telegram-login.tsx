@@ -127,7 +127,7 @@ export function TelegramLogin() {
         if (gen !== generation.current) return;
         setStatus({
           ok: s.personalConfigured,
-          label: s.personalConfigured ? 'conectado' : s.apiCredentialsConfigured ? 'desconectado' : 'não configurado',
+          label: s.personalConfigured ? 'Conectado' : s.apiCredentialsConfigured ? 'Desconectado' : 'Não configurado',
         });
         if (s.personalConfigured) {
           remember(true);
@@ -164,7 +164,7 @@ export function TelegramLogin() {
       .then(() => {
         if (gen === generation.current) poll(gen);
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : 'não foi possível iniciar o login'))
+      .catch((err) => showToast(err instanceof Error ? err.message : 'Não foi possível iniciar o login'))
       .finally(() => setStarting(false));
   };
 
@@ -177,12 +177,12 @@ export function TelegramLogin() {
     remember(false);
     return logoutTelegram().then(
       () => {
-        showToast('sessão encerrada');
+        showToast('Sessão encerrada');
         announce();
         refresh();
       },
       (err: unknown) => {
-        showToast('não foi possível encerrar a sessão');
+        showToast('Não foi possível encerrar a sessão');
         throw err;
       },
     );
@@ -192,9 +192,9 @@ export function TelegramLogin() {
   const body = (() => {
     switch (stage.kind) {
       case 'loading':
-        return <p className="hint">consultando o Telegram…</p>;
+        return <p className="hint">Consultando o Telegram…</p>;
       case 'unavailable':
-        return <p className="hint">não foi possível consultar o Telegram agora</p>;
+        return <p className="hint">Não foi possível consultar o Telegram agora</p>;
       case 'credentials':
         return (
           <>

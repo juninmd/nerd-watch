@@ -22,7 +22,7 @@ export function CredentialField({ field: f, onChanged }: { field: CredentialDto;
       showToast(`${f.label} salva`);
       onChanged();
     } catch (err) {
-      setMsg({ text: err instanceof Error ? err.message : 'não foi possível salvar', ok: false });
+      setMsg({ text: err instanceof Error ? err.message : 'Não foi possível salvar', ok: false });
     } finally {
       setBusy(false);
     }
@@ -35,7 +35,7 @@ export function CredentialField({ field: f, onChanged }: { field: CredentialDto;
       const r = await testCredentialValue(f.key);
       setMsg({ text: r.message, ok: r.ok });
     } catch {
-      setMsg({ text: 'não foi possível testar', ok: false });
+      setMsg({ text: 'Não foi possível testar', ok: false });
     } finally {
       setBusy(false);
     }
@@ -48,7 +48,7 @@ export function CredentialField({ field: f, onChanged }: { field: CredentialDto;
       showToast(`${f.label} removida`);
       onChanged();
     } catch (err) {
-      setMsg({ text: err instanceof Error ? err.message : 'não foi possível remover', ok: false });
+      setMsg({ text: err instanceof Error ? err.message : 'Não foi possível remover', ok: false });
     } finally {
       setBusy(false);
     }

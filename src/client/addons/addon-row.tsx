@@ -12,7 +12,7 @@ const useStatus = (id: string): string => {
     let alive = true;
     getAddonStatus(id)
       .then((s) => {
-        if (alive) setStatus(s.ok ? 'status: respondendo' : `status: erro — ${s.error ?? 'sem resposta'}`);
+        if (alive) setStatus(s.ok ? 'Status: respondendo' : `Status: erro (${s.error ?? 'sem resposta'})`);
       })
       .catch(() => {
         if (alive) setStatus('status: não foi possível verificar');
@@ -57,7 +57,7 @@ export function AddonRow({ addon: a, onChanged }: { addon: AddonDto; onChanged: 
       </div>
       <div className="addon-body">
         <h3>
-          {a.name} {a.version && <small>v{a.version}</small>} {!a.enabled && <Badge tone="neutral">desligado</Badge>}
+          {a.name} {a.version && <small>v{a.version}</small>} {!a.enabled && <Badge tone="neutral">Desligado</Badge>}
         </h3>
         <p className="hint">{a.host}</p>
         {a.description && <p className="addon-desc">{a.description}</p>}
@@ -74,7 +74,7 @@ export function AddonRow({ addon: a, onChanged }: { addon: AddonDto; onChanged: 
       <div className="addon-actions">
         {canBrowse(a) && (
           <Button size="sm" onClick={() => navigate(addonPath(a.id))}>
-            explorar
+            Explorar
           </Button>
         )}
         <Tooltip content={a.enabled ? 'desligar: para de ser consultado nos títulos, busca e quadros' : 'ligar de novo'}>
@@ -86,14 +86,14 @@ export function AddonRow({ addon: a, onChanged }: { addon: AddonDto; onChanged: 
           variant="ghost"
           size="sm"
           disabled={busy}
-          aria-label={`remover ${a.name}`}
+          aria-label={`Remover ${a.name}`}
           iconStart={<Icon name="trash" size="sm" />}
           ask={`Remover o addon "${a.name}"? Nada do seu histórico muda; para voltar a usar, cole o link de novo.`}
-          confirmLabel="remover"
+          confirmLabel="Remover"
           cancelLabel="cancelar"
           onConfirm={remove}
         >
-          remover
+          Remover
         </ConfirmButton>
       </div>
     </li>

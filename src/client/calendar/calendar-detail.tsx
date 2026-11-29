@@ -99,7 +99,7 @@ function CalendarDetail({
           </div>
         </div>
       ) : (
-        <EmptyState title="não foi possível carregar os detalhes agora" />
+        <EmptyState title="Não foi possível carregar os detalhes agora" />
       )}
     </Dialog>
   );

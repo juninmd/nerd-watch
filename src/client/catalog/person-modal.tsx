@@ -39,7 +39,7 @@ function Shows({
               title={s.name}
               src={s.posterUrl ?? undefined}
               ratio="poster"
-              badge={s.voice ? <Badge tone="aqua">voz</Badge> : undefined}
+              badge={s.voice ? <Badge tone="aqua">Voz</Badge> : undefined}
             />
             <strong>{s.name}</strong>
             {s.role && <span className="dim">{s.role}</span>}

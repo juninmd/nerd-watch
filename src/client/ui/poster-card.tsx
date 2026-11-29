@@ -50,7 +50,7 @@ export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, sco
     </Badge>
   ) : isPublicDomain ? (
     <Badge tone="gold" appearance="solid">
-      domínio público
+      Domínio público
     </Badge>
   ) : undefined;
   return (
@@ -64,7 +64,7 @@ export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, sco
       aria-checked={selection ? selection.selected : undefined}
       aria-label={[title, meta, flag?.label, watched ? STATUS_LABEL.watched : null, scoreText ? `nota ${scoreText}` : null]
         .filter(Boolean)
-        .join(' — ')}
+        .join(' · ')}
       onClick={activate}
       onKeyDown={onKeyDown}
     >
@@ -72,7 +72,7 @@ export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, sco
         <Artwork title={title} src={posterUrl ?? undefined} ratio="poster" badge={badge} />
         {stamped && (
           <span className="poster-card__stamp" aria-hidden="true">
-            <Stamp tone="true">assistido</Stamp>
+            <Stamp tone="true">Assistido</Stamp>
           </span>
         )}
         {scoreText && (
