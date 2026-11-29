@@ -12,6 +12,7 @@ import {
   openArchiveTorrent,
   torrentStatus,
 } from '../torrent/engine.ts';
+import { serveTorrentLive } from '../torrent/live.ts';
 import { serveTorrentFile } from '../torrent/serve.ts';
 
 export { parseRange } from '../torrent/range.ts';
@@ -75,3 +76,11 @@ const streamHandler = (c: Context) => {
 // Só GET: o Hono despacha HEAD para o handler de GET mantendo `c.req.method === 'HEAD'`, que é o
 // que `serveTorrentFile` usa. Registrar 'HEAD' separado seria código morto.
 torrentRoutes.on('GET', '/:infoHash/stream/:fileIndex', streamHandler);
+
+/** Arquivo que o navegador não toca (mkv de addon): convertido ao vivo pelo ffmpeg. */
+torrentRoutes.on('GET', '/:infoHash/live/:fileIndex', (c) => {
+  const infoHash = c.req.param('infoHash');
+  const rawIndex = c.req.param('fileIndex') ?? '';
+  if (!infoHash || !/^\d{1,6}$/.test(rawIndex)) return Response.json({ error: 'torrent não está aberto' }, { status: 404 });
+  return serveTorrentLive(infoHash, Number(rawIndex));
+});

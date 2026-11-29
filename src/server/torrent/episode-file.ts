@@ -1,4 +1,4 @@
-import { isPlayableVideo } from '../media/playable.ts';
+import { isConvertibleVideo, isPlayableVideo } from '../media/playable.ts';
 
 /**
  * Escolha do episódio dentro de um pack de série baixado por torrent.
@@ -40,12 +40,12 @@ const matches = (name: string, hint: EpisodeHint): boolean => seasonEpisode(hint
  * Entre vários candidatos (ex.: duas versões do mesmo episódio), fica o menor vídeo tocável — começa
  * a tocar mais rápido.
  */
-export const episodeFileIndex = (files: readonly EpisodeFileLike[], hint: EpisodeHint): number | null => {
+export const episodeFileIndex = (files: readonly EpisodeFileLike[], hint: EpisodeHint, opts: { convert?: boolean } = {}): number | null => {
   let bestIndex: number | null = null;
   let bestLength = Number.POSITIVE_INFINITY;
   for (let index = 0; index < files.length; index++) {
     const file = files[index] as EpisodeFileLike;
-    if (!isPlayableVideo(file.name) || !matches(file.name, hint)) continue;
+    if (!(isPlayableVideo(file.name) || (opts.convert === true && isConvertibleVideo(file.name))) || !matches(file.name, hint)) continue;
     if (file.length < bestLength) {
       bestIndex = index;
       bestLength = file.length;

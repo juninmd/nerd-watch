@@ -22,6 +22,7 @@ import {
   TorrentUnavailableError,
   openP2pVideo,
 } from '../torrent/engine.ts';
+import { torrentConversionAvailable } from '../torrent/live.ts';
 import { MagnetError } from '../torrent/magnet.ts';
 
 export const stremioRoutes = new Hono();
@@ -278,7 +279,7 @@ stremioRoutes.post('/addons/:id/streams/:type/:itemId/:index/open', (c) =>
     // Série: o id do protocolo carrega temporada/episódio, e o engine usa isso para achar o arquivo
     // certo quando o pack não vem com `fileIdx`.
     const episode = episodeHintOf(c.req.param('itemId'));
-    const open = (index?: number) => openP2pVideo(ref.infoHash, addonMagnet(ref), index, episode ?? undefined);
+    const open = (index?: number) => openP2pVideo(ref.infoHash, addonMagnet(ref), index, episode ?? undefined, torrentConversionAvailable());
     let failure: unknown;
     try {
       // Sem escolha do usuário, o `fileIdx` do addon aponta o episódio certo do pack; trocar arquivo no painel manda `fileIndex`.

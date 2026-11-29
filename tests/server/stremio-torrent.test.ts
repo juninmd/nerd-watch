@@ -6,6 +6,7 @@ import { setAddonFetch } from '../../src/server/providers/stremio/client.ts';
 import { stremioRoutes } from '../../src/server/routes/stremio.ts';
 import { setHostResolver } from '../../src/server/subtitles/load.ts';
 import { setTorrentClientForTests, stopTorrents } from '../../src/server/torrent/engine.ts';
+import { torrentRoutes } from '../../src/server/routes/torrent.ts';
 
 /**
  * Stream de addon em torrent, ponta a ponta no servidor: o addon é falso (sem rede) e o WebTorrent
@@ -30,17 +31,17 @@ const manifest = {
 
 const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-type FileSpec = { path: string; length: number };
+type FileSpec = { path: string; length: number; bytes?: Uint8Array };
 const specs = new Map<string, FileSpec[]>();
 const added: string[] = [];
 
-const fakeFile = ({ path, length }: FileSpec) => ({
+const fakeFile = ({ path, length, bytes }: FileSpec) => ({
   name: path.split('/').pop() ?? path,
   path,
   length,
   progress: 0,
   async *[Symbol.asyncIterator]() {
-    yield new Uint8Array(0);
+    yield bytes ?? new Uint8Array(0);
   },
 });
 
@@ -318,5 +319,46 @@ describe('pack de temporada sem fileIdx', () => {
     const res = await openEpisode(addonId, 'tt1:1:2', '?fileIndex=0');
     expect(res.status).toBe(200);
     expect((await res.json()).selected).toMatchObject({ index: 0 });
+  });
+});
+
+// Addon de torrent publica quase só `.mkv`; com ffmpeg o servidor converte ao vivo em vez de responder 422.
+describe.skipIf(!Bun.which('ffmpeg'))('mkv de addon (conversão ao vivo)', () => {
+  test('pack só de mkv abre e aponta para a rota de conversão', async () => {
+    specs.set(HASH, [
+      { path: 'Show.S02E21.1080p.x265.mkv', length: 800_000_000 },
+      { path: 'Show.S02E22.1080p.x265.mkv', length: 700_000_000 },
+    ]);
+    serveStreams([{ ...torrentStream, fileIdx: 1, behaviorHints: { filename: 'Show.S02E22.1080p.x265.mkv' } }]);
+    const addonId = await install();
+    const res = await open(addonId, 0);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.selected).toMatchObject({ index: 1, convert: true });
+    expect(body.streamUrl).toBe(`/api/torrent/${HASH}/live/1`);
+  });
+
+  test('a rota live devolve MP4 H.264 convertido do mkv que o torrent entrega', async () => {
+    const dir = (await Bun.$`mktemp -d`.text()).trim();
+    const src = `${dir}/in.mkv`;
+    await Bun.$`ffmpeg -v error -f lavfi -i testsrc=duration=1:size=160x120:rate=10 -c:v libx265 ${src}`.quiet();
+    const bytes = new Uint8Array(await Bun.file(src).arrayBuffer());
+    specs.set(HASH, [{ path: 'Show.S01E01.mkv', length: bytes.length, bytes }]);
+    serveStreams([{ ...torrentStream, fileIdx: 0 }]);
+    const addonId = await install();
+    const opened = await (await open(addonId, 0)).json();
+
+    const res = await torrentRoutes.request(opened.streamUrl.replace('/api/torrent', ''));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('video/mp4');
+    const out = new Uint8Array(await res.arrayBuffer());
+    await Bun.write(`${dir}/out.mp4`, out);
+    const codec = (await Bun.$`ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 ${dir}/out.mp4`.text()).trim();
+    expect(codec).toBe('h264');
+    await Bun.$`rm -rf ${dir}`.quiet();
+  });
+
+  test('live de arquivo que não está aberto é 404', async () => {
+    expect((await torrentRoutes.request(`/${HASH}/live/0`)).status).toBe(404);
   });
 });

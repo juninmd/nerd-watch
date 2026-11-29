@@ -266,6 +266,8 @@ interface Handle {
   lastAccess: number;
   /** Leituras em andamento. Enquanto houver uma, o handle não pode ser destruído. */
   activeStreams: number;
+  /** Aceita contêineres que o navegador não toca (mkv...): o stream sai convertido pelo ffmpeg. */
+  convert: boolean;
 }
 
 const handles = new Map<string, Handle>();
@@ -363,14 +365,16 @@ export interface OpenTorrentResult {
   streamUrl: string;
 }
 
-const streamUrlFor = (infoHash: string, fileIndex: number): string => `/api/torrent/${infoHash}/stream/${fileIndex}`;
+const streamUrlFor = (infoHash: string, fileIndex: number, convert = false): string =>
+  `/api/torrent/${infoHash}/${convert ? 'live' : 'stream'}/${fileIndex}`;
 
 /** Troca o derivado de um handle já aberto (ou só descreve o atual, se `fileIndex` for omitido). */
 const applyFileIndex = (handle: Handle, fileIndex: number | undefined): OpenTorrentResult => {
-  const candidates = rankVideoFiles(filesOf(handle.torrent));
+  const opts = { convert: handle.convert };
+  const candidates = rankVideoFiles(filesOf(handle.torrent), opts);
   if (candidates.length === 0) throw new TorrentNoPlayableVideoError();
 
-  const selected = resolveVideoIndex(filesOf(handle.torrent), fileIndex);
+  const selected = resolveVideoIndex(filesOf(handle.torrent), fileIndex, opts);
   if (!selected) throw new TorrentBadFileIndexError(fileIndex ?? -1);
 
   handle.fileIndex = selected.index;
@@ -382,7 +386,7 @@ const applyFileIndex = (handle: Handle, fileIndex: number | undefined): OpenTorr
     totalLength: handle.torrent.length,
     videoFiles: candidates,
     selected,
-    streamUrl: streamUrlFor(handle.infoHash, selected.index),
+    streamUrl: streamUrlFor(handle.infoHash, selected.index, selected.convert),
   };
 };
 
@@ -390,7 +394,7 @@ const applyFileIndex = (handle: Handle, fileIndex: number | undefined): OpenTorr
  * Adiciona ao engine um torrent já validado pela fronteira (buffer da Archive ou magnet normalizado) e
  * espera a metadata. Quem chama garante que `torrentId` passou pela validação de fontes.
  */
-const openFresh = async (torrentId: string | Buffer, identifier: string, requirePlayable: boolean): Promise<Handle> => {
+const openFresh = async (torrentId: string | Buffer, identifier: string, requirePlayable: boolean, convert = false): Promise<Handle> => {
   evictIfNeeded();
   // `path` e `destroyStoreOnDestroy` só são lidos das options do `add` (o client não as repassa ao
   // construir o Torrent — ver `new Torrent(torrentId, this, opts)` no webtorrent). Sem repetir
@@ -408,7 +412,7 @@ const openFresh = async (torrentId: string | Buffer, identifier: string, require
     // Antes de qualquer pedaço ser gravado: o webtorrent escreve em `path.join(pasta, file.path)` com
     // nomes vindos de peers. Um caminho hostil recusa o torrent inteiro (falha fechada).
     if (torrent.files.some((f) => !isSafeTorrentPath(f.path))) throw new TorrentUnsafePathError();
-    if (requirePlayable && rankVideoFiles(filesOf(torrent)).length === 0) throw new TorrentNoPlayableVideoError();
+    if (requirePlayable && rankVideoFiles(filesOf(torrent), { convert }).length === 0) throw new TorrentNoPlayableVideoError();
   } catch (err) {
     torrent.destroy();
     throw err;
@@ -421,6 +425,7 @@ const openFresh = async (torrentId: string | Buffer, identifier: string, require
     fileIndex: 0,
     lastAccess: Date.now(),
     activeStreams: 0,
+    convert,
   };
   handles.set(handle.infoHash, handle);
   return handle;
@@ -471,12 +476,14 @@ export const openP2pVideo = async (
   magnet: string,
   fileIndex?: number,
   episode?: EpisodeHint,
+  convert = false,
 ): Promise<OpenTorrentResult> => {
   if (!torrentEnabled()) throw new TorrentDisabledError();
   const key = `torrent:${infoHash}`;
-  const handle = await openShared(key, () => openFresh(magnet, key, false));
+  const handle = await openShared(key, () => openFresh(magnet, key, false, convert));
+  handle.convert = handle.convert || convert;
   if (fileIndex === undefined && episode) {
-    const matched = episodeFileIndex(filesOf(handle.torrent), episode);
+    const matched = episodeFileIndex(filesOf(handle.torrent), episode, { convert: handle.convert });
     if (matched !== null) return applyFileIndex(handle, matched);
   }
   return applyFileIndex(handle, fileIndex);
@@ -548,7 +555,7 @@ export const torrentStatus = (infoHash: string): TorrentStatus | null => {
     numPeers: handle.torrent.numPeers,
     downloaded: handle.torrent.downloaded,
     totalLength: file.length,
-    streamUrl: streamUrlFor(infoHash, handle.fileIndex),
+    streamUrl: streamUrlFor(infoHash, handle.fileIndex, handle.convert && !isPlayableVideo(file.name)),
   };
 };
 

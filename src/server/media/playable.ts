@@ -8,3 +8,8 @@
 export const PLAYABLE_EXTENSIONS = /\.(mp4|m4v|webm)$/i;
 
 export const isPlayableVideo = (fileName: string): boolean => PLAYABLE_EXTENSIONS.test(fileName);
+
+/** Contêineres que o navegador não abre, mas o ffmpeg converte ao vivo (addons de torrent publicam quase só `.mkv`). */
+export const CONVERTIBLE_EXTENSIONS = /\.(mkv|avi|mov|wmv|flv|ts|m2ts|mpg|mpeg)$/i;
+
+export const isConvertibleVideo = (fileName: string): boolean => CONVERTIBLE_EXTENSIONS.test(fileName);

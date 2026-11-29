@@ -15,7 +15,7 @@
  * Tudo aqui é função pura, pra ser testável sem rede nem torrent.
  */
 
-import { isPlayableVideo } from '../media/playable.ts';
+import { isConvertibleVideo, isPlayableVideo } from '../media/playable.ts';
 
 /**
  * Convenção de derivados de vídeo da Archive.org, do mais leve/rápido ao mais pesado.
@@ -55,7 +55,12 @@ export interface VideoCandidate {
   preference: number;
   /** Rótulo curto pro seletor da interface. */
   label: string;
+  /** Contêiner que o navegador não toca: o servidor converte ao vivo com ffmpeg. */
+  convert: boolean;
 }
+
+/** Abaixo de todo derivado nativo: converter custa CPU, então só entra quando é a única opção ou foi escolhido. */
+const CONVERT_PREFERENCE = 95;
 
 const labelFor = (name: string, preference: number): string => {
   const matched = DERIVATIVE_PREFERENCE.find((entry) => entry.match.test(name));
@@ -71,14 +76,18 @@ const labelFor = (name: string, preference: number): string => {
  * Vídeos que o navegador toca, ordenados por preferência (mais leve primeiro) e, dentro do
  * mesmo tier, do menor pro maior. `index` é a posição no array original de arquivos do torrent.
  */
-export const rankVideoFiles = (files: readonly TorrentFileLike[]): VideoCandidate[] =>
+export const rankVideoFiles = (files: readonly TorrentFileLike[], opts: { convert?: boolean } = {}): VideoCandidate[] =>
   files
     .map((file, index) => ({ file, index }))
-    .filter(({ file }) => isPlayableVideo(file.name))
+    .filter(({ file }) => isPlayableVideo(file.name) || (opts.convert === true && isConvertibleVideo(file.name)))
     .map(({ file, index }) => {
+      if (!isPlayableVideo(file.name)) {
+        const ext = file.name.slice(file.name.lastIndexOf('.') + 1).toUpperCase();
+        return { index, name: file.name, length: file.length, preference: CONVERT_PREFERENCE, label: `${ext} · convertido ao vivo`, convert: true };
+      }
       const matched = DERIVATIVE_PREFERENCE.find((entry) => entry.match.test(file.name));
       const preference = matched?.rank ?? UNKNOWN_DERIVATIVE;
-      return { index, name: file.name, length: file.length, preference, label: labelFor(file.name, preference) };
+      return { index, name: file.name, length: file.length, preference, label: labelFor(file.name, preference), convert: false };
     })
     .sort((a, b) => a.preference - b.preference || a.length - b.length);
 
@@ -87,15 +96,19 @@ export const rankVideoFiles = (files: readonly TorrentFileLike[]): VideoCandidat
  * atingir o piso (item só com derivados curtos), cai no primeiro da ordem de preferência —
  * melhor tocar algo do que travar o botão.
  */
-export const pickDefaultVideo = (files: readonly TorrentFileLike[]): VideoCandidate | null => {
-  const ranked = rankVideoFiles(files);
+export const pickDefaultVideo = (files: readonly TorrentFileLike[], opts: { convert?: boolean } = {}): VideoCandidate | null => {
+  const ranked = rankVideoFiles(files, opts);
   return ranked.find((candidate) => candidate.length >= MIN_FEATURE_BYTES) ?? ranked[0] ?? null;
 };
 
 /** O `index` pedido pelo cliente é válido e aponta para um vídeo tocável? */
-export const resolveVideoIndex = (files: readonly TorrentFileLike[], index: number | undefined): VideoCandidate | null => {
-  if (index === undefined) return pickDefaultVideo(files);
-  return rankVideoFiles(files).find((candidate) => candidate.index === index) ?? null;
+export const resolveVideoIndex = (
+  files: readonly TorrentFileLike[],
+  index: number | undefined,
+  opts: { convert?: boolean } = {},
+): VideoCandidate | null => {
+  if (index === undefined) return pickDefaultVideo(files, opts);
+  return rankVideoFiles(files, opts).find((candidate) => candidate.index === index) ?? null;
 };
 
 export { MIN_FEATURE_BYTES };
