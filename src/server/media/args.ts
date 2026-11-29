@@ -144,6 +144,52 @@ export const liveArgs = (o: LiveOptions): string[] => {
   ];
 };
 
+/**
+ * Converte um vídeo que chega pelo stdin (arquivo de torrent) para H.264 + AAC em MP4 fragmentado no stdout.
+ * Só o protocolo `pipe` é liberado: o ffmpeg não abre nenhum outro endereço. Sem seek: o stdin é sequencial.
+ */
+export const torrentLiveArgs = (): string[] => [
+  '-hide_banner',
+  '-nostdin',
+  '-loglevel',
+  'error',
+  '-protocol_whitelist',
+  'pipe',
+  '-i',
+  'pipe:0',
+  '-map',
+  '0:v:0',
+  '-map',
+  '0:a:0?',
+  '-c:a',
+  'aac',
+  '-b:a',
+  '160k',
+  '-ac',
+  '2',
+  '-c:v',
+  'libx264',
+  '-preset',
+  'veryfast',
+  '-crf',
+  '23',
+  '-maxrate',
+  '4M',
+  '-bufsize',
+  '8M',
+  '-pix_fmt',
+  'yuv420p',
+  '-vf',
+  LIVE_FILTER,
+  '-sn',
+  '-dn',
+  '-f',
+  'mp4',
+  '-movflags',
+  'frag_keyframe+empty_moov+default_base_moof',
+  'pipe:1',
+];
+
 /** Uma legenda de texto para WebVTT no stdout. */
 export const subtitleArgs = (input: string, ordinal: number): string[] => {
   assertInput(input);

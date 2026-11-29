@@ -1,6 +1,6 @@
 import type { Subprocess } from 'bun';
 import type { Binaries } from './binaries.ts';
-import { liveArgs, type LiveOptions } from './args.ts';
+import { type LiveOptions, liveArgs } from './args.ts';
 import { killProcess, type Slots, spawnTracked } from './process.ts';
 
 export interface LiveDeps {
@@ -8,7 +8,7 @@ export interface LiveDeps {
   slots: Slots;
   /** Sem leitura do cliente por esse tempo (aba pausada, rede sumiu), o ffmpeg é morto e o slot liberado. */
   idleMs: number;
-  spawn?: (cmd: string, args: string[]) => Subprocess<'ignore', 'pipe', 'pipe'>;
+  spawn?: (cmd: string, args: string[], stdin?: ReadableStream<Uint8Array>) => Subprocess<'ignore', 'pipe', 'pipe'>;
 }
 
 /**
@@ -16,13 +16,17 @@ export interface LiveDeps {
  * quando o navegador pede o próximo pedaço (`pull`). Cancelar a resposta (fechar a aba) mata o processo.
  * Devolve `busy` quando não há slot livre.
  */
-export const startLive = (deps: LiveDeps, opts: LiveOptions): Response | { busy: true } => {
+export const startLive = (deps: LiveDeps, opts: LiveOptions): Response | { busy: true } =>
+  streamFfmpeg(deps, () => liveArgs(opts));
+
+/** Mesmo laço de vida do `startLive` para qualquer conversão; `stdin` alimenta entradas que não são arquivo (torrent). */
+export const streamFfmpeg = (deps: LiveDeps, buildArgs: () => string[], stdin?: ReadableStream<Uint8Array>): Response | { busy: true } => {
   const release = deps.slots.acquire();
   if (!release) return { busy: true };
 
   let proc: Subprocess<'ignore', 'pipe', 'pipe'>;
   try {
-    proc = (deps.spawn ?? spawnTracked)(deps.bins.ffmpeg, liveArgs(opts));
+    proc = (deps.spawn ?? spawnTracked)(deps.bins.ffmpeg, buildArgs(), stdin);
   } catch (err) {
     // Binário sumiu ou sem permissão: o slot volta, senão o teto de jobs fica preso até reiniciar.
     release();

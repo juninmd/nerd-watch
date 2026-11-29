@@ -106,6 +106,12 @@ URL de arquivo. O app toca isso no mesmo motor P2P do Internet Archive:
   (`S01E02`, `1x02`, `Season 1 Episode 2`), então o pack abre no episódio certo em vez do primeiro
   vídeo tocável. Só `mp4`/`m4v`/`webm` entram na busca — mkv daria 404 no stream;
 - trocar de arquivo no painel manda `fileIndex` explícito e vence a busca por episódio;
+- **`.mkv` (e avi/mov/ts...)**: quase todo stream de addon de torrent é mkv/HEVC, que o navegador não toca. Com ffmpeg
+  no servidor (`TRANSCODE_ENABLED` ≠ `false`), esses arquivos entram na lista como "MKV · convertido ao vivo" (depois
+  dos mp4/webm nativos) e tocam por `GET /api/torrent/:infoHash/live/:fileIndex`: o stream do torrent vai no stdin
+  do ffmpeg (só protocolo `pipe`) e sai H.264 + AAC em MP4 fragmentado. Respeita `TRANSCODE_MAX_JOBS` (503 quando
+  ocupado) e fechar a aba mata o ffmpeg. **Sem seek**: a barra só anda no que já chegou. Sem ffmpeg, o comportamento
+  é o antigo (422 "sem vídeo tocável");
 - vale `TORRENT_ENABLED=false` (o botão some), `TORRENT_MAX_ACTIVE` (LRU) e o sweeper de ociosidade:
   sair da tela fecha o torrent, nada fica semeando;
 - o texto do título/trackers vem de terceiros: passa por `cleanName`, `safeTrackers` e `escapeHtml`.

@@ -59,8 +59,8 @@ export const killProcess = (proc: Subprocess): void => {
  * Sobe o processo sem shell (`cmd` e `args` separados) e o registra para o desligamento. O stderr é consumido com um
  * teto: nunca vai para log (pode carregar caminho), e um processo com stderr cheio não trava.
  */
-export const spawnTracked = (cmd: string, args: string[]): Subprocess<'ignore', 'pipe', 'pipe'> => {
-  const proc = Bun.spawn([cmd, ...args], { stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' });
+export const spawnTracked = (cmd: string, args: string[], stdin?: ReadableStream<Uint8Array>): Subprocess<'ignore', 'pipe', 'pipe'> => {
+  const proc = Bun.spawn([cmd, ...args], { stdin: stdin ?? 'ignore', stdout: 'pipe', stderr: 'pipe' });
   live.add(proc);
   void proc.exited.then(() => live.delete(proc));
   void drainCapped(proc.stderr, 4096);
