@@ -42,8 +42,8 @@ describe('destaque Continuar', () => {
     const list = [item({ titleId: 'a' }), item({ titleId: 'b' }), item({ titleId: 'c' })];
     const slides = heroSlides(list, new Map([['c', 2]]));
     expect(slides.map((s) => s.item.titleId)).toEqual(['c', 'a', 'b']);
-    expect(slides[0]?.kicker).toBe('2 episódios novos');
-    expect(slides[1]?.kicker).toBe('Nº 1 em andamento');
+    expect(slides[0]?.highlight).toBe('2 episódios novos');
+    expect(slides[1]?.highlight).toBeUndefined();
   });
 
   test('o slide usa o próximo episódio da fila quando existe', () => {

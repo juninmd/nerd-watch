@@ -45,11 +45,12 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
           className="home-hero__slide"
           title={item.title.title}
           titleAs="h2"
-          // Pôster borrado como fundo fica lamacento: sem imagem larga, vale o ambiente do tema.
-          backdrop={item.title.backdropUrl ?? undefined}
+          // Sem imagem larga, o pôster borrado dá a cor do título ao fundo (como na ficha) em vez de um card vazio.
+          backdrop={item.title.backdropUrl ?? item.title.posterUrl ?? undefined}
+          poster={item.title.posterUrl ? <Artwork title={item.title.title} src={item.title.posterUrl} ratio="poster" /> : undefined}
           meta={
             <>
-              <span className="home-hero__kicker">{slide.kicker}</span>
+              {slide.highlight && <span className="home-hero__new">{slide.highlight}</span>}
               <span>{[slide.meta, item.title.releaseDate?.slice(0, 4), score ? `★ ${score}` : null].filter(Boolean).join(' · ')}</span>
             </>
           }
@@ -58,7 +59,6 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
               Continuar
             </Button>
           }
-          aside={item.title.posterUrl ? <Artwork title={item.title.title} src={item.title.posterUrl} ratio="poster" /> : undefined}
         />
       </div>
       {count > 1 && (

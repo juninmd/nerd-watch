@@ -31,8 +31,8 @@ export const HERO_INTERVAL_MS = 9000;
 export interface HeroSlide {
   item: LibraryItemDto;
   meta: string;
-  /** Linha de destaque ("3 ep. novos", "Nº 1 em andamento"). */
-  kicker: string;
+  /** Novidade do título ("3 episódios novos"); sem episódio novo, nada: posição na fila não é informação. */
+  highlight?: string;
 }
 
 /**
@@ -46,10 +46,10 @@ export const heroSlides = (
 ): HeroSlide[] => {
   const ranked = watching.map((item, rank) => ({ item, rank, fresh: newEpisodes.get(item.titleId) ?? 0 }));
   ranked.sort((a, b) => Number(b.fresh > 0) - Number(a.fresh > 0) || a.rank - b.rank);
-  return ranked.slice(0, HERO_MAX).map(({ item, rank, fresh }) => ({
+  return ranked.slice(0, HERO_MAX).map(({ item, fresh }) => ({
     item,
     meta: heroMeta(item, nextEpisode.get(item.titleId)),
-    kicker: fresh > 0 ? (fresh === 1 ? '1 episódio novo' : `${fresh} episódios novos`) : `Nº ${rank + 1} em andamento`,
+    highlight: fresh > 0 ? (fresh === 1 ? '1 episódio novo' : `${fresh} episódios novos`) : undefined,
   }));
 };
 
