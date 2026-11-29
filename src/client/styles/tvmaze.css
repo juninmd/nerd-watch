@@ -25,13 +25,13 @@
 }
 
 .tvm-person-name {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .tvm-person-sub {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-faint);
   overflow-wrap: anywhere;
 }
@@ -70,7 +70,7 @@
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--text-sm);
   text-decoration: none;
 }
 
@@ -90,11 +90,9 @@ a.tvm-chip:focus-visible {
 }
 
 .tvm-crew-row h3 {
-  font-size: 12px;
+  font-size: var(--text-sm);
   margin: 0 0 6px;
   color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .tvm-gallery {
@@ -133,7 +131,7 @@ a.tvm-chip:focus-visible {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .tvm-fact dt {
@@ -152,20 +150,18 @@ a.tvm-chip:focus-visible {
   padding: 0;
   display: grid;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .tvm-next {
   display: grid;
   gap: 2px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   margin-bottom: 10px;
 }
 
 .tvm-next-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: var(--text-sm);
   color: var(--signal);
 }
 

@@ -6,9 +6,9 @@ import { showToast } from '../app/state.ts';
 import { handleLabel, isTelegramMode } from '../connections/source-modes.ts';
 
 const TELEGRAM_OPTIONS = [
-  { value: 'public', label: 'canal público (sem login)' },
-  { value: 'bot', label: 'bot (precisa de TELEGRAM_BOT_TOKEN)' },
-  { value: 'personal', label: 'conta pessoal (sem limite de tamanho)' },
+  { value: 'public', label: 'Canal público (sem login)' },
+  { value: 'bot', label: 'Bot (precisa de TELEGRAM_BOT_TOKEN)' },
+  { value: 'personal', label: 'Conta pessoal (sem limite de tamanho)' },
 ];
 
 const DEFAULT_PLACEHOLDER = '@usuario ou link do t.me (inclui t.me/c/… de canal privado)';
@@ -16,7 +16,7 @@ const DEFAULT_PLACEHOLDER = '@usuario ou link do t.me (inclui t.me/c/… de cana
 /** O rótulo da fonte pode não citar o serviço ("biblioteca…", "bucket…"): sem prefixo as opções ficam ambíguas. */
 const sourceLabel = (s: SourceDto & { add: NonNullable<SourceDto['add']> }): string => {
   const label = s.add.label.toLowerCase().includes(s.title.toLowerCase()) ? s.add.label : `${s.title}: ${s.add.label}`;
-  return s.configured ? label : `${label} — configure em Conexões`;
+  return s.configured ? label : `${label}: configure em Conexões`;
 };
 
 /** Adicionar canal do Telegram ou fonte de vídeo (Drive, WebDAV…, vindas do descritor do servidor). */
@@ -53,10 +53,10 @@ export function ChannelAddForm({ onAdded }: { onAdded: () => void }) {
     try {
       const channel = isTelegramMode(mode) ? await addTelegramChannel(value, mode) : await addSourceChannel(mode, value);
       setHandle('');
-      showToast(`${isTelegramMode(mode) ? `canal ${handleLabel(channel.handle, channel.title)}` : channel.title} adicionado — ${channel.itemCount} vídeo(s)`);
+      showToast(`${isTelegramMode(mode) ? `canal ${handleLabel(channel.handle, channel.title)}` : channel.title} adicionado: ${channel.itemCount} vídeo(s)`);
       onAdded();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'falha ao adicionar canal');
+      showToast(err instanceof Error ? err.message : 'Falha ao adicionar canal');
     } finally {
       setBusy(false);
     }
@@ -73,9 +73,9 @@ export function ChannelAddForm({ onAdded }: { onAdded: () => void }) {
         value={handle}
         onChange={(e) => setHandle(e.currentTarget.value)}
       />
-      <Select label="modo do canal" options={options} value={mode} onChange={(v) => setMode(v as TelegramChannelMode)} />
+      <Select label="Modo do canal" options={options} value={mode} onChange={(v) => setMode(v as TelegramChannelMode)} />
       <Button variant="primary" size="sm" type="submit" loading={busy}>
-        adicionar
+        Adicionar
       </Button>
     </form>
   );

@@ -1,4 +1,4 @@
-import { Badge, Button, Dialog, RadioGroup, SearchField, TextField } from '@juninmd/sonido';
+import { Button, Dialog, RadioGroup, SearchField, TextField } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type LibraryItemDto, linkTelegramItem, listLibrary, type TelegramItemLinkDto, unlinkTelegramItem } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
@@ -23,13 +23,13 @@ export function LinkBadge({ link }: { link: TelegramItemLinkDto | null }) {
     <div className="tg-link-line">
       {src && <img className="tg-link-poster" src={src} alt="" loading="lazy" />}
       {link.status === 'linked' ? (
-        <Badge tone="accent">
-          vinculado · {name} · {episodeLabel(link)}
-        </Badge>
+        <span className="tg-link-text is-linked">
+          Vinculado · {name} · {episodeLabel(link)}
+        </span>
       ) : (
-        <Badge>
-          sugerido{pct}: {name} · {episodeLabel(link)} — confirme
-        </Badge>
+        <span className="tg-link-text">
+          Sugerido{pct}: {name} · {episodeLabel(link)}, confirme
+        </span>
       )}
     </div>
   );
@@ -95,7 +95,7 @@ function LinkDialog({ opts, onClose }: { opts: LinkDialogOptions; onClose: () =>
       .then(finish)
       .catch(() => {
         setBusy(false);
-        showToast('não foi possível remover o vínculo agora');
+        showToast('Não foi possível remover o vínculo agora');
       });
   };
 
@@ -121,7 +121,7 @@ function LinkDialog({ opts, onClose }: { opts: LinkDialogOptions; onClose: () =>
       <SearchField label="Buscar na biblioteca" value={q} onChange={setQ} autoFocus autoComplete="off" />
       <div className="tg-link-list">
         {loadFailed ? (
-          <p className="hint">não foi possível carregar a biblioteca agora</p>
+          <p className="hint">Não foi possível carregar a biblioteca agora</p>
         ) : series === null ? (
           <p className="hint">carregando…</p>
         ) : matches.length ? (

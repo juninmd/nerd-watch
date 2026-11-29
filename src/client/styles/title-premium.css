@@ -120,13 +120,14 @@
 }
 
 .ep-code {
-  font: 600 11px var(--font-mono);
+  font: 600 var(--text-sm) var(--font);
+  font-variant-numeric: tabular-nums;
   color: var(--link);
 }
 
 .ep-info h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-md);
   line-height: 1.3;
 }
 
@@ -135,7 +136,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
 }
 
@@ -144,11 +145,26 @@
   font-weight: 600;
 }
 
+/* Marcas de texto no lugar de selos: cor com função (novidade em ciano, onde parou em verde), sem cápsula. */
+.ep-tag {
+  color: var(--signal);
+  font-weight: 700;
+}
+
+.ep-here {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.tvm-chip-text {
+  color: var(--text-dim);
+}
+
 .ep-info p {
   display: -webkit-box;
   margin: 2px 0 0;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--text-dim);
   -webkit-line-clamp: 2;
@@ -268,7 +284,7 @@
 
 .ep-modal-body h3 {
   margin: 0 0 10px;
-  font-size: 17px;
+  font-size: var(--text-lg);
 }
 
 .ep-stream-tools {
@@ -279,16 +295,7 @@
   flex: 1 1 auto;
 }
 
-.eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-}
-
 .mono {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -313,15 +320,13 @@
 }
 
 .prem-ring strong {
-  font: 700 22px var(--font-mono);
+  font: 700 var(--text-xl) var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 
 .prem-next {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
   margin: 12px 0 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -362,12 +367,12 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   line-height: 1.3;
 }
 
 .prem-cast-list strong {
-  font-size: 13.5px;
+  font-size: var(--text-sm);
 }
 
 .prem-seasons ol {
@@ -387,7 +392,7 @@
   border-radius: 6px;
   background: transparent;
   color: inherit;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .prem-seasons button:hover {
@@ -434,11 +439,12 @@
   justify-content: space-between;
   gap: 10px;
   margin: 0 0 12px;
-  font-size: 17px;
+  font-size: var(--text-lg);
 }
 
 .person-modal-body h3 .dim {
-  font: 500 12px var(--font-mono);
+  font: 500 var(--text-sm) var(--font);
+  font-variant-numeric: tabular-nums;
 }
 
 .prem-credits {
@@ -451,13 +457,13 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   text-decoration: none;
   color: inherit;
 }
 
 .prem-credits strong {
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.25;
 }
 
@@ -513,18 +519,8 @@
 }
 
 .pd-select {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  .pd-chips {
-    display: none;
-  }
-
-  .pd-select {
-    display: block;
-    margin-bottom: 10px;
-  }
+  max-width: 420px;
+  margin-bottom: 10px;
 }
 
 /* Anti-spoiler (stream-goat): episódio depois do marcador fica com a cena desfocada até a pessoa pedir. */
@@ -540,4 +536,10 @@
 
 .ep-season-select {
   max-width: 320px;
+}
+
+.title-genres {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--text-dim);
 }

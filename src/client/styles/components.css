@@ -42,7 +42,7 @@
 }
 
 .card .meta .title {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 700;
   line-height: 1.3;
   display: -webkit-box;
@@ -53,7 +53,7 @@
 }
 
 .card .meta .sub {
-  font-size: 11px;
+  font-size: var(--text-sm);
   color: var(--text-faint);
   display: flex;
   align-items: center;
@@ -64,12 +64,10 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10.5px;
+  font-size: var(--text-sm);
   font-weight: 700;
   padding: 4px 9px;
   border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   backdrop-filter: blur(6px);
 }
 
@@ -80,7 +78,7 @@
   padding: 10px 18px;
   border-radius: 999px;
   border: none;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 700;
   transition: transform 0.15s var(--ease), filter 0.15s var(--ease);
 }
@@ -103,7 +101,7 @@
 
 .btn-sm {
   padding: 7px 12px;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .chip-row {
@@ -141,7 +139,7 @@
   padding: 12px 18px;
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-pop);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   z-index: 50;
   animation: toast-in 0.25s var(--ease);
@@ -164,7 +162,7 @@
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  font-size: 11px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
 }
 
@@ -181,7 +179,7 @@
 .tg-links-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0; }
 .tg-link-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow: auto; }
 .tg-link-episode { display: flex; gap: 12px; }
-.tg-link-episode label { display: flex; flex-direction: column; gap: 4px; flex: 1; font-size: 0.9rem; }
+.tg-link-episode label { display: flex; flex-direction: column; gap: 4px; flex: 1; font-size: var(--text-sm); }
 .tg-link-error:empty { display: none; }
 
 .back-link {
@@ -192,7 +190,7 @@
   min-height: 24px;
   margin-bottom: 12px;
   color: var(--text-dim);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .back-link:hover {
@@ -213,14 +211,14 @@
 
 /* Subgrupos (tópicos do fórum) e fixadas do canal. */
 .tg-topics { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: thin; }
-.tg-topic-head { grid-column: 1 / -1; margin: 12px 0 0; padding-bottom: 6px; font-size: 14px; border-bottom: 1px solid var(--border-soft); color: var(--text-dim); }
+.tg-topic-head { grid-column: 1 / -1; margin: 12px 0 0; padding-bottom: 6px; font-size: var(--text-md); border-bottom: 1px solid var(--border-soft); color: var(--text-dim); }
 .tg-topic-head:first-child { margin-top: 0; }
 .tg-pins summary { cursor: pointer; list-style: none; }
 .tg-pins summary::-webkit-details-marker { display: none; }
 .tg-pins summary h3 { margin: 0; }
 .tg-pins[open] summary h3 { margin-bottom: 12px; }
 .tg-pin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.tg-pin-link { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: var(--bg-soft); color: var(--text); font: inherit; font-size: 13px; text-align: left; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; }
+.tg-pin-link { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: var(--bg-soft); color: var(--text); font: inherit; font-size: var(--text-sm); text-align: left; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; }
 .tg-pin-link:hover, .tg-pin-link:focus-visible { background: var(--surface-hover, var(--surface)); }
 .tg-pin-link small { color: var(--text-faint); }
 /* Desktop: a coluna da direita acompanha a rolagem. Celular: sobe para antes da lista e vira seção recolhível. */
@@ -239,43 +237,23 @@
 
 .poster-card__sub {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
 }
 
-/* Selos sobre o pôster: nota embaixo à esquerda e carimbo de assistido por cima (ideia do stream-goat). */
+/* Pôster limpo: status, nota e novidade ficam no texto abaixo; assistido só esmaece a imagem. */
 .poster-card__art {
   position: relative;
 }
 
 .poster-card__art.is-watched img {
-  filter: brightness(0.6) saturate(0.7);
+  filter: brightness(0.7) saturate(0.75);
 }
 
-.poster-card__stamp {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.poster-card__stamp > * {
-  transform: rotate(-14deg);
-}
-
-.poster-card__score {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  padding: 2px 7px;
-  border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  background: rgba(0, 0, 0, 0.72);
-  color: var(--gold);
-  font-size: 11px;
+.poster-card__flag {
+  font-size: var(--text-sm);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  color: var(--signal);
 }
 
 /* "Vínculo errado?": resultados da busca como linhas clicáveis com miniatura. */
@@ -315,14 +293,43 @@
 /* Destaque rotativo do início (home-hero-carousel.tsx). */
 .home-hero {
   position: relative;
+  margin-bottom: var(--space-4);
 }
 
-.home-hero__kicker {
+/* Destaque é atalho para continuar, não vitrine: título contido e card baixo, para a fila aparecer na primeira tela. */
+.home-hero .sn-hero {
+  min-height: 0;
+  padding: clamp(20px, 3vw, 36px);
+}
+.home-hero .sn-hero__title {
+  --sn-hero-title-size: clamp(2rem, 3.6vw, 3.25rem);
+  max-width: 20ch;
+}
+.home-hero .sn-hero__poster {
+  width: clamp(88px, 9vw, 132px);
+}
+.home-hero .sn-hero__meta {
+  font-size: var(--text-md);
+}
+/* Imagem larga nítida de fundo; o degradê escurece só a base, onde ficam título e botão. */
+.home-hero .sn-hero__backdrop > * {
+  filter: saturate(115%);
+  opacity: 0.95;
+  transform: none;
+  object-position: center 25%;
+}
+.home-hero .sn-hero__shade {
+  background: linear-gradient(0deg, var(--surface) 4%, color-mix(in srgb, var(--surface) 70%, transparent) 38%, transparent 85%);
+}
+/* Sem backdrop, o pôster vertical esticado vira pixels: aí o desfoque continua, mais leve que o padrão. */
+.home-hero .is-poster-bg .sn-hero__backdrop > * {
+  filter: blur(14px) saturate(130%);
+  transform: scale(1.15);
+  opacity: 0.8;
+}
+.home-hero__new {
   color: var(--signal);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 12px;
 }
 
 .home-hero__dots {
@@ -405,6 +412,58 @@
   background: var(--sn-color-surface-2);
   border-bottom: 1px solid var(--sn-color-warning);
   color: var(--sn-color-text);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   margin-bottom: var(--space-4);
+}
+
+/* Fatos em linha separados por ponto médio: substitui fileiras de selos (resolução, duração, estado). */
+.inline-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.inline-facts > * + *::before {
+  content: '·';
+  margin-right: 6px;
+  color: var(--text-faint);
+}
+.inline-facts .is-resume,
+.inline-facts .is-accent {
+  color: var(--link);
+  font-weight: 600;
+}
+.inline-facts .is-done {
+  color: var(--success);
+  font-weight: 600;
+}
+.inline-facts .is-warn,
+.stream-warn {
+  color: var(--warning);
+  font-weight: 600;
+}
+.stream-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+}
+
+/* Estado como texto com ponto colorido, sem cápsula (Badge do Sonido em modo texto). */
+.sn-badge.badge-text {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.tg-link-text {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+.tg-link-text.is-linked {
+  color: var(--link);
+  font-weight: 600;
 }

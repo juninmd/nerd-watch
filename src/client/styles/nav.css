@@ -10,7 +10,7 @@
 @media (min-width: 881px) {
   .shell {
     grid-template-columns: var(--sidebar-w) 1fr;
-    transition: grid-template-columns 0.3s var(--ease);
+    transition: grid-template-columns var(--dur) var(--ease);
   }
 
   .shell.nav-compact {

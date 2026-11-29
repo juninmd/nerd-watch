@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Skeleton } from '@juninmd/sonido';
+import { Card, EmptyState, Skeleton } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type CommonsVideoDto, getCommonsVideo } from '../api/index.ts';
 import { InlinePlayer } from '../player/inline-player.tsx';
@@ -14,7 +14,7 @@ function CommonsVideo({ v }: { v: CommonsVideoDto }) {
         <BackButton fallback="/public-domain" />
         <h1 className="view-title">{v.name}</h1>
         <p className="view-subtitle">
-          <Badge tone="gold">{v.license}</Badge> Wikimedia Commons{v.author ? ` · ${v.author}` : ''}
+          {[v.license, 'Wikimedia Commons', v.author].filter(Boolean).join(' · ')}
         </p>
       </header>
       <div className="detail-grid">
@@ -34,7 +34,7 @@ function CommonsVideo({ v }: { v: CommonsVideoDto }) {
             }}
             minimizable
             onUnsupported={() =>
-              setNote('O navegador não tocou este formato (comum em .ogv); use "baixar o arquivo" ou abra no Commons.')
+              setNote('O navegador não tocou este formato (comum em .ogv); use "Baixar o arquivo" ou abra no Commons.')
             }
           />
           <p className="hint">{note}</p>
@@ -53,7 +53,7 @@ function CommonsVideo({ v }: { v: CommonsVideoDto }) {
               )}
             </p>
             <a className="btn btn-ghost btn-sm commons-link" href={v.pageUrl} target="_blank" rel="noopener noreferrer">
-              <Icon name="forward" size="sm" /> página no Commons
+              <Icon name="forward" size="sm" /> Página no Commons
             </a>
             <a
               className="btn btn-ghost btn-sm commons-link"
@@ -62,7 +62,7 @@ function CommonsVideo({ v }: { v: CommonsVideoDto }) {
               rel="noopener noreferrer"
               download
             >
-              <Icon name="download" size="sm" /> baixar o arquivo
+              <Icon name="download" size="sm" /> Baixar o arquivo
             </a>
           </Card>
         </div>
@@ -92,10 +92,10 @@ export function CommonsPage({ title }: { title: string }) {
     <>
       <BackButton fallback="/public-domain" />
       {load.kind === 'loading' ? (
-        <Skeleton media label="carregando o vídeo" />
+        <Skeleton media label="Carregando o vídeo" />
       ) : (
         <div role="alert">
-          <EmptyState icon={<Icon name="alert" />} title="vídeo indisponível no Commons agora" />
+          <EmptyState icon={<Icon name="alert" />} title="Vídeo indisponível no Commons agora" />
         </div>
       )}
     </>

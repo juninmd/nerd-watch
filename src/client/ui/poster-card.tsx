@@ -1,17 +1,10 @@
 /** Cartão de título (pôster + nome + meta) com os componentes do Sonido. Substitui `renderCard`. */
-import { Artwork, Badge, type BadgeTone, Card, Stamp } from '@juninmd/sonido';
+import { Artwork, Card } from '@juninmd/sonido';
 import type { KeyboardEvent } from 'react';
 import type { WatchStatus } from '../../server/types.ts';
-import { type PosterFlag, scoreLabel } from './poster-badges.ts';
+import { type PosterFlag, posterFacts } from './poster-badges.ts';
 
-export const STATUS_LABEL: Record<WatchStatus, string> = {
-  want: 'quero ver',
-  watching: 'assistindo',
-  watched: 'assistido',
-  dropped: 'abandonado',
-};
-
-const STATUS_TONE: Record<WatchStatus, BadgeTone> = { want: 'violet', watching: 'accent', watched: 'success', dropped: 'neutral' };
+export { STATUS_LABEL } from './poster-badges.ts';
 
 export interface PosterCardProps {
   title: string;
@@ -19,9 +12,9 @@ export interface PosterCardProps {
   meta?: string;
   status?: WatchStatus;
   isPublicDomain?: boolean;
-  /** Nota 0–10 do catálogo, mostrada no canto de baixo do pôster. */
+  /** Nota 0–10 do catálogo, na linha de fatos. */
   score?: number | null;
-  /** Selo de ação ("novos ep.", "continuar"); toma o lugar do selo de status. */
+  /** Episódios novos: destacados antes dos fatos. */
   flag?: PosterFlag | null;
   /** Modo seleção: o clique alterna a marca em vez de abrir o item. */
   selection?: { selected: boolean; onToggle: () => void };
@@ -36,23 +29,7 @@ export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, sco
       activate();
     }
   };
-  const scoreText = scoreLabel(score);
-  const watched = status === 'watched';
-  // Sem imagem, o carimbo cobriria as iniciais do Artwork e nenhum dos dois seria lido: vira o selo de status.
-  const stamped = watched && Boolean(posterUrl);
-  const badge = flag ? (
-    <Badge tone={flag.kind === 'new' ? 'warning' : 'aqua'} appearance="solid">
-      {flag.label}
-    </Badge>
-  ) : status && !stamped ? (
-    <Badge tone={STATUS_TONE[status]} appearance="solid">
-      {STATUS_LABEL[status]}
-    </Badge>
-  ) : isPublicDomain ? (
-    <Badge tone="gold" appearance="solid">
-      domínio público
-    </Badge>
-  ) : undefined;
+  const facts = posterFacts({ meta, status, isPublicDomain, score });
   return (
     <Card
       className={`poster-card${selection?.selected ? ' is-selected' : ''}`}
@@ -62,28 +39,17 @@ export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, sco
       tabIndex={0}
       role={selection ? 'checkbox' : 'link'}
       aria-checked={selection ? selection.selected : undefined}
-      aria-label={[title, meta, flag?.label, watched ? STATUS_LABEL.watched : null, scoreText ? `nota ${scoreText}` : null]
-        .filter(Boolean)
-        .join(' — ')}
+      aria-label={[title, flag?.label, facts.replace('★', 'nota')].filter(Boolean).join(' · ')}
       onClick={activate}
       onKeyDown={onKeyDown}
     >
-      <div className={`poster-card__art${stamped ? ' is-watched' : ''}`}>
-        <Artwork title={title} src={posterUrl ?? undefined} ratio="poster" badge={badge} />
-        {stamped && (
-          <span className="poster-card__stamp" aria-hidden="true">
-            <Stamp tone="true">assistido</Stamp>
-          </span>
-        )}
-        {scoreText && (
-          <span className="poster-card__score" aria-hidden="true">
-            ★ {scoreText}
-          </span>
-        )}
+      <div className={`poster-card__art${status === 'watched' && posterUrl ? ' is-watched' : ''}`}>
+        <Artwork title={title} src={posterUrl ?? undefined} ratio="poster" />
       </div>
       <div className="poster-card__meta">
         <div className="poster-card__title">{title}</div>
-        {meta && <div className="poster-card__sub">{meta}</div>}
+        {flag && <div className="poster-card__flag">{flag.label}</div>}
+        {facts && <div className="poster-card__sub">{facts}</div>}
       </div>
     </Card>
   );

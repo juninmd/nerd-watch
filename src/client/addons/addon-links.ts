@@ -20,7 +20,7 @@ export const capabilitySummary = (addon: AddonDto): string => {
     addon.idPrefixes.length > 0 && !addon.idPrefixes.includes('tt')
       ? ` Só responde a ${addon.idPrefixes.slice(0, 3).join(', ')}: não entra nos títulos por IMDb.`
       : '';
-  if (canBrowse(addon)) return `${addon.catalogs.length} ${addon.catalogs.length === 1 ? 'catálogo' : 'catálogos'}: use "explorar" para ver os títulos.${prefixNote}`;
+  if (canBrowse(addon)) return `${addon.catalogs.length} ${addon.catalogs.length === 1 ? 'catálogo' : 'catálogos'}: use "Explorar" para ver os títulos.${prefixNote}`;
   if (has('catalog')) return 'declara catálogo, mas não listou nenhum: não há títulos para explorar.';
   if (has('stream'))
     return `só streams, sem catálogo: não lista títulos. Abra um filme ou série e os streams dele aparecem na página do título (via IMDb).${prefixNote}`;

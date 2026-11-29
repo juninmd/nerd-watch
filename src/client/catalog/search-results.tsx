@@ -41,7 +41,7 @@ export function ResultCard({ r }: { r: SearchResultDto }) {
       voteAverage: r.voteAverage,
     })
       .then(() => showToast(`"${r.title}" adicionado à sua lista`))
-      .catch(() => showToast('não foi possível adicionar'))
+      .catch(() => showToast('Não foi possível adicionar'))
       .finally(() => setBusy(false));
   };
   return (

@@ -1,4 +1,4 @@
-import { Badge, TextField } from '@juninmd/sonido';
+import { TextField } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { parseTagInput } from '../../shared/tags.ts';
 
@@ -34,11 +34,7 @@ export function TagField({ tags, busy, onSave }: TagFieldProps) {
         }}
       />
       {tags.length > 0 && (
-        <div className="tag-field__list">
-          {tags.map((t) => (
-            <Badge key={t}>{t}</Badge>
-          ))}
-        </div>
+        <p className="tag-field__list">{tags.map((t) => `#${t}`).join(' · ')}</p>
       )}
     </div>
   );

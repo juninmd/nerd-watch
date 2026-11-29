@@ -51,17 +51,16 @@
   --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI Variable Display", "SF Pro Display", var(--font);
   --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
 
-  /* Movimento: uma curva e três durações, usadas por todas as telas. */
+  /* Movimento: uma curva e três durações, usadas por todas as telas. Interação fica entre 140 e 240 ms. */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* Movimento: uma curva e três durações, usadas por todas as telas. */
   --dur-fast: 0.15s;
-  --dur: 0.3s;
-  --dur-slow: 0.55s;
+  --dur: 0.2s;
+  --dur-slow: 0.4s;
 
-  /* Escala tipográfica: use estes degraus em vez de tamanhos soltos em telas novas. */
-  --text-xs: 12px;
-  --text-sm: 13.5px;
+  /* Três tamanhos no corpo (13/15/18, os mesmos do Sonido); só h1 e números de destaque usam xl/display.
+     Nada abaixo de 13 px. xs fica como apelido de sm para quem já usa. */
+  --text-xs: 13px;
+  --text-sm: 13px;
   --text-md: 15px;
   --text-lg: 18px;
   --text-xl: clamp(24px, 3.2vw, 32px);

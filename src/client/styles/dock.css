@@ -40,7 +40,7 @@
   padding: 0;
   text-align: left;
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -55,7 +55,7 @@
 
 .dock-sub {
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -88,7 +88,7 @@
 }
 
 .dock-time {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
   white-space: nowrap;
 }
@@ -136,7 +136,7 @@ body.has-dock .main {
   color: #fff;
   font: inherit;
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--text-md);
   cursor: pointer;
 }
 
@@ -152,7 +152,7 @@ body.has-dock .main {
 .upnext-text small,
 .upnext-count {
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .upnext-text b {
@@ -160,7 +160,7 @@ body.has-dock .main {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .upnext-actions {

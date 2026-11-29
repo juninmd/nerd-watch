@@ -11,18 +11,18 @@ const GUIDE = {
   summary: 'Como gerar o client ID e o secret (uma vez, grátis)',
   steps: [
     'Em <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a>, crie um projeto e ative a <b>Google Drive API</b>.',
-    'Em <b>Tela de consentimento OAuth</b>, escolha "Externo" e <b>publique o app ("Em produção")</b> — em "Teste" o Google expira a autorização a cada 7 dias.',
+    'Em <b>Tela de consentimento OAuth</b>, escolha "Externo" e <b>publique o app ("Em produção")</b>: em "Teste" o Google expira a autorização a cada 7 dias.',
     'Em <b>Credenciais</b>, crie um <b>ID do cliente OAuth</b> do tipo <b>App para computador</b> e copie o ID e o secret para cá.',
     'Ao conectar, o Google avisará que o app não foi verificado: é o seu próprio app, clique em "Avançado" e continue. O acesso é <b>somente leitura</b>.',
   ],
 };
 
 const statusOf = (s: DriveStatusDto | null, failed: boolean): ConnStatus => {
-  if (failed) return { ok: false, label: 'indisponível' };
+  if (failed) return { ok: false, label: 'Indisponível' };
   if (!s) return { ok: false, label: 'verificando…' };
   return {
     ok: s.connected,
-    label: s.connected ? 'conectado' : s.clientConfigured ? 'falta autorizar' : 'não configurado',
+    label: s.connected ? 'Conectado' : s.clientConfigured ? 'Falta autorizar' : 'Não configurado',
   };
 };
 
@@ -32,13 +32,13 @@ function CredentialsForm({ replacing, onSaved }: { replacing: boolean; onSaved: 
   const [busy, setBusy] = useState(false);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!clientId.trim() || !clientSecret.trim()) return showToast('preencha o client ID e o client secret');
+    if (!clientId.trim() || !clientSecret.trim()) return showToast('Preencha o client ID e o client secret');
     setBusy(true);
     saveDriveSettings({ clientId: clientId.trim(), clientSecret: clientSecret.trim() })
       .then(onSaved)
       .catch((err) => {
         setBusy(false);
-        showToast(err instanceof Error ? err.message : 'não foi possível salvar');
+        showToast(err instanceof Error ? err.message : 'Não foi possível salvar');
       });
   };
   return (
@@ -47,8 +47,8 @@ function CredentialsForm({ replacing, onSaved }: { replacing: boolean; onSaved: 
         O Google exige um <b>client ID</b> e um <b>client secret</b> do seu próprio app (acesso só leitura). Eles ficam só no seu computador.
       </p>
       <form className="conn-form" noValidate onSubmit={submit}>
-        <TextField label="client ID" placeholder="123456-abc.apps.googleusercontent.com" spellCheck={false} autoComplete="off" value={clientId} onChange={(e) => setClientId(e.currentTarget.value)} />
-        <TextField label="client secret" type="password" placeholder="GOCSPX-…" spellCheck={false} autoComplete="off" value={clientSecret} onChange={(e) => setClientSecret(e.currentTarget.value)} />
+        <TextField label="Client ID" placeholder="123456-abc.apps.googleusercontent.com" spellCheck={false} autoComplete="off" value={clientId} onChange={(e) => setClientId(e.currentTarget.value)} />
+        <TextField label="Client secret" type="password" placeholder="GOCSPX-…" spellCheck={false} autoComplete="off" value={clientSecret} onChange={(e) => setClientSecret(e.currentTarget.value)} />
         <Button variant="primary" type="submit" loading={busy}>
           Salvar{replacing ? ' (substituir)' : ''}
         </Button>
@@ -99,13 +99,13 @@ export function DriveConnect() {
         showToast('Google Drive desconectado');
         load();
       })
-      .catch(() => showToast('não foi possível desconectar'))
+      .catch(() => showToast('Não foi possível desconectar'))
       .finally(() => setDisconnecting(false));
   };
 
   const body = (() => {
-    if (failed) return <p className="hint">não foi possível consultar o servidor</p>;
-    if (!status) return <p className="hint">consultando o Drive…</p>;
+    if (failed) return <p className="hint">Não foi possível consultar o servidor</p>;
+    if (!status) return <p className="hint">Consultando o Drive…</p>;
     if (status.connected) {
       return (
         <>
@@ -147,7 +147,7 @@ export function DriveConnect() {
         </div>
         {oauth.waiting && (
           <p className="hint" role="status">
-            Conclua a autorização na aba que abriu — esta tela atualiza sozinha.
+            Conclua a autorização na aba que abriu: esta tela atualiza sozinha.
           </p>
         )}
         <SourceGuide guide={GUIDE} />

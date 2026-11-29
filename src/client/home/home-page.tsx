@@ -99,7 +99,7 @@ export function HomePage() {
   const body = (() => {
     if (data === 'loading') return <Skeleton label="Carregando o início…" rows={6} media />;
     if (data === 'error')
-      return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar o início agora" />;
+      return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar o início agora" />;
     const newByTitle = new Map(data.upNext.map((u) => [u.titleId, u.newEpisodes]));
     const nextByTitle = new Map(data.upNext.map((u) => [u.titleId, { season: u.seasonNumber, episode: u.episodeNumber }]));
     const slides = heroSlides(data.watching, newByTitle, nextByTitle);
@@ -130,7 +130,7 @@ export function HomePage() {
             <>
               {resumeCount > 0 && (
                 <Button variant="ghost" size="sm" className="resume-clear" onClick={confirmClearContinueWatching}>
-                  limpar tudo
+                  Limpar tudo
                 </Button>
               )}
               <a href="#/library">ver biblioteca</a>
@@ -153,10 +153,10 @@ export function HomePage() {
           ))}
           {data.watching.length === 0 && resumeCount === 0 && (
             <EmptyState
-              title="nada em andamento"
+              title="Nada em andamento"
               description={
                 <>
-                  busque algo (<Kbd>{paletteKeyLabel(navigator.platform)}</Kbd>) e marque como "assistindo"
+                  Busque algo (<Kbd>{paletteKeyLabel(navigator.platform)}</Kbd>) e marque como "assistindo"
                 </>
               }
             />
@@ -171,7 +171,7 @@ export function HomePage() {
                 key={`${item.titleId}:${item.seasonNumber}:${item.episodeNumber}`}
                 title={item.title.title}
                 posterUrl={item.title.posterUrl}
-                meta={`T${item.seasonNumber} · Ep ${item.episodeNumber}${item.episodeName ? ` — ${item.episodeName}` : ''}`}
+                meta={`T${item.seasonNumber} · Ep ${item.episodeNumber}${item.episodeName ? `: ${item.episodeName}` : ''}`}
                 flag={item.newEpisodes > 0 ? posterFlag('watching', item.newEpisodes) : null}
                 onClick={() => navigate(upNextPath(item))}
               />
@@ -181,7 +181,7 @@ export function HomePage() {
       // Seção vazia só ocupa espaço: some quando não há lançamento nos dois dias.
       soon: soon.length > 0 && (
           <section className="section">
-            <SectionHead icon="calendar" title="Hoje e amanhã" link={{ href: '#/agenda', label: 'ver agenda' }} />
+            <SectionHead icon="calendar" title="Hoje e amanhã" link={{ href: '#/agenda', label: 'Ver agenda' }} />
             <HomeUpcoming entries={soon} todayIso={todayIso} />
           </section>
       ),
@@ -208,7 +208,7 @@ export function HomePage() {
             <Skeleton label="Carregando o acervo…" media />
           ) : archive.length === 0 ? (
             <EmptyState
-              title="acervo do Internet Archive indisponível agora"
+              title="Acervo do Internet Archive indisponível agora"
               description={<a href="#/public-domain">tentar na página do acervo</a>}
             />
           ) : (

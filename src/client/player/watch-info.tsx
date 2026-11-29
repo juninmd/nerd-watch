@@ -33,7 +33,7 @@ export function WatchInfo({ channel: d, detail, title, embed, onCopyLink, onMini
   return (
     <div>
       <a className="btn btn-ghost btn-sm watch-back" href={channelHref}>
-        <Icon name="back" size="sm" /> voltar ao canal
+        <Icon name="back" size="sm" /> Voltar ao canal
       </a>
       <h1 className="watch-title">{title}</h1>
       {fileName && <p className="watch-file">arquivo: {fileName}</p>}
@@ -61,7 +61,7 @@ export function WatchInfo({ channel: d, detail, title, embed, onCopyLink, onMini
               iconStart={<Icon name="link" size="sm" />}
               onClick={onCopyLink}
             >
-              link
+              Link
             </Button>
           )}
           {!embed && (

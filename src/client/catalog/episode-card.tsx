@@ -1,4 +1,4 @@
-import { Artwork, Badge, Button, Card } from '@juninmd/sonido';
+import { Artwork, Button, Card } from '@juninmd/sonido';
 import { useState } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { episodeCode, type EpisodeState, type EpisodeView } from './episode-browser-model.ts';
@@ -42,10 +42,10 @@ export function EpisodeCard({ ep, state, onOpen, onMark, spoiler = false }: Epis
         </span>
         <h3>{ep.name}</h3>
         <div className="ep-meta">
-          {ep.tag && <Badge>{ep.tag}</Badge>}
+          {ep.tag && <span className="ep-tag">{ep.tag}</span>}
           {ep.rating ? <span className="ep-rate">★ {ep.rating.toFixed(1)}</span> : null}
           {ep.runtime ? <span>{ep.runtime} min</span> : null}
-          <span>{ep.airDate ? dateLabel(ep.airDate) : 'data a confirmar'}</span>
+          <span>{ep.airDate ? dateLabel(ep.airDate) : 'Data a confirmar'}</span>
         </div>
         {ep.overview && !hidden && <p>{ep.overview}</p>}
         {ep.overview && hidden && (

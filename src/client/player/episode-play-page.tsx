@@ -53,7 +53,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
   const query = ctx.query(ep);
 
   useEffect(() => {
-    document.title = `${ctx.seriesTitle} ${episodeCode(ep)} — nerd-watch`;
+    document.title = `${ctx.seriesTitle} ${episodeCode(ep)} · nerd-watch`;
   }, [ctx, ep]);
 
   const titleKey = `${ctx.source}:${ctx.id}`;
@@ -146,7 +146,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
                   <>
                     {' '}
                     <Button size="sm" variant="primary" href="#/addons">
-                      instalar um addon
+                      Instalar um addon
                     </Button>
                   </>
                 )}
@@ -157,7 +157,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
             <WatchEndCard
               caption={`Fim de ${episodeCode(ep)}`}
               title={`A seguir: T${next.season} · E${String(next.episode).padStart(2, '0')}`}
-              countText={left !== null ? `começa em ${left}s, com a mesma fonte` : ''}
+              countText={left !== null ? `Começa em ${left}s, com a mesma fonte` : ''}
               onGo={() => go(next)}
               onStay={end.stop}
             />
@@ -166,12 +166,9 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
         <a className="btn btn-ghost btn-sm watch-back" href={ctx.backHref}>
           <Icon name="back" size="sm" /> {ctx.seriesTitle}
         </a>
-        <p className="eyebrow">
-          {ctx.seriesTitle} · {episodeCode(ep)}
-        </p>
         <h1 className="watch-title">{ep.name}</h1>
         <p className="hint">
-          {[ep.runtime ? `${ep.runtime} min` : '', ep.airDate ? dateLabel(ep.airDate) : ''].filter(Boolean).join(' · ')}
+          {[episodeCode(ep), ep.runtime ? `${ep.runtime} min` : '', ep.airDate ? dateLabel(ep.airDate) : ''].filter(Boolean).join(' · ')}
         </p>
         <div className="watch-actions">
           <Button
@@ -197,7 +194,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
             Marcar visto até aqui
           </Button>
           <Switch
-            label="próximo episódio automático"
+            label="Próximo episódio automático"
             checked={autoplay}
             onChange={(on) => {
               setAutoplay(on);
@@ -265,14 +262,14 @@ export function EpisodePlayPage({ source, id, season, episode, query }: EpisodeP
     };
   }, [source, id, season, episode]);
 
-  if (load.kind === 'loading') return <Skeleton media label="carregando o episódio" />;
+  if (load.kind === 'loading') return <Skeleton media label="Carregando o episódio" />;
   if (load.kind === 'error')
-    return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar este episódio" />;
+    return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar este episódio" />;
   if (load.kind === 'missing') {
     return (
       <EmptyState
         icon={<Icon name="film" />}
-        title="episódio não encontrado"
+        title="Episódio não encontrado"
         action={<a href={load.backHref}>voltar à série</a>}
       />
     );

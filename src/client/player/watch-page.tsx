@@ -103,7 +103,7 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
     if (!now || !detail) return;
     const video = getVideo();
     if (video) video.hidden = embed;
-    document.title = `${now.item.title} — nerd-watch`;
+    document.title = `${now.item.title} · nerd-watch`;
     history.replaceState(null, '', `#${watchPath(d.titleId, now.item.messageId)}`);
   });
 
@@ -111,7 +111,7 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
     return (
       <EmptyState
         icon={<Icon name="film" />}
-        title="vídeo não encontrado neste canal"
+        title="Vídeo não encontrado neste canal"
         action={<a href={`#/telegram/${d.titleId}`}>voltar ao canal</a>}
       />
     );
@@ -160,7 +160,7 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
             <WatchEndCard
               caption={`Fim dos vídeos de ${d.title}`}
               title={`Próximo canal: ${nextChannel.title}`}
-              countText={left !== null ? `começa em ${left}s` : ''}
+              countText={left !== null ? `Começa em ${left}s` : ''}
               onGo={goNextChannel}
               onStay={end.stop}
             />
@@ -191,7 +191,7 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
         <div className="watch-next-head">
           <h2>Próximos vídeos</h2>
           <Switch
-            label="reprodução automática"
+            label="Reprodução automática"
             checked={autoplay}
             onChange={(on) => {
               setAutoplay(on);
@@ -255,8 +255,8 @@ export function WatchPage({
     };
   }, [channelId]);
 
-  if (load.kind === 'loading') return <Skeleton media label="carregando o vídeo" />;
+  if (load.kind === 'loading') return <Skeleton media label="Carregando o vídeo" />;
   if (load.kind === 'error')
-    return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar este vídeo" />;
+    return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar este vídeo" />;
   return <WatchView d={load.d} channels={load.channels} messageId={messageId} startAt={startAt} />;
 }

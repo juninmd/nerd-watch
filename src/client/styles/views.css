@@ -3,7 +3,7 @@
   gap: 12px;
   align-items: center;
   color: var(--text-dim);
-  font-size: 13px;
+  font-size: var(--text-sm);
   margin-bottom: 14px;
   flex-wrap: wrap;
 }
@@ -11,7 +11,7 @@
 .hero-overview {
   max-width: 680px;
   color: var(--text-dim);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.6;
   margin-bottom: 18px;
 }
@@ -50,10 +50,8 @@
 }
 
 .side-card h3 {
-  font-size: 13px;
+  font-size: var(--text-sm);
   margin: 0 0 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-faint);
 }
 
@@ -112,17 +110,17 @@
 
 .episode-row .head .name {
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .episode-row .head .date {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-faint);
   white-space: nowrap;
 }
 
 .episode-row .overview {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
   line-height: 1.5;
 }
@@ -142,7 +140,7 @@
   padding: 1px 7px;
   border-radius: 999px;
   background: var(--surface-2);
-  font-size: 11px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-dim);
 }
@@ -189,13 +187,14 @@
   margin-bottom: 22px;
 }
 
+.calendar-day-label::first-letter {
+  text-transform: uppercase;
+}
 .calendar-day-label {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 700;
   /* #7c5cff fica em 4.2-4.5:1 sobre as superfícies; este tom mantém 5.3:1+ sem perder o violeta. */
   color: #8f7bff;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   margin: 0 0 10px;
 }
 
@@ -220,7 +219,7 @@
   display: grid;
   place-items: center;
   font-weight: 800;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .calendar-item .info {
@@ -230,11 +229,11 @@
 
 .calendar-item .info .t {
   font-weight: 700;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
 }
 
 .calendar-item .info .s {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-faint);
 }
 
@@ -258,7 +257,7 @@
 }
 
 .rewatch-count {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-dim);
 }
@@ -266,7 +265,7 @@
 .history-list {
   margin: 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
@@ -280,7 +279,7 @@
   border: 0;
   padding: 0;
   line-height: 1;
-  font-size: 18px;
+  font-size: var(--text-lg);
   color: var(--border);
   cursor: pointer;
 }
@@ -364,13 +363,13 @@
 }
 
 .ys-item strong {
-  font-size: 22px;
+  font-size: var(--text-xl);
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
 
 .ys-item span {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
 }
 
@@ -396,7 +395,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-dim);
 }

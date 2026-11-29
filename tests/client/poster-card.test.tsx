@@ -2,20 +2,25 @@ import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PosterCard } from '../../src/client/ui/poster-card.tsx';
 
-const card = (posterUrl: string | null) =>
-  renderToStaticMarkup(<PosterCard title="Duas Luas" posterUrl={posterUrl} status="watched" onClick={() => undefined} />);
+const card = (props: Partial<Parameters<typeof PosterCard>[0]> = {}) =>
+  renderToStaticMarkup(<PosterCard title="Duas Luas" posterUrl="https://img.example/p.jpg" status="watched" onClick={() => undefined} {...props} />);
 
-describe('pôster assistido', () => {
-  test('com imagem, o carimbo marca o assistido', () => {
-    const html = card('https://img.example/p.jpg');
-    expect(html).toContain('poster-card__stamp');
+// Selos em cima do pôster competiam com a arte; status, nota e novidade agora são texto lido junto do nome.
+describe('pôster sem selos sobre a imagem', () => {
+  test('status e nota viram a linha de fatos', () => {
+    const html = card({ meta: '2011', score: 8.94 });
+    expect(html).toContain('2011 · Assistido · ★\u00a08.9');
+    expect(html).not.toContain('sn-badge');
   });
 
-  // Sem imagem o Artwork mostra as iniciais; o carimbo por cima deixava os dois ilegíveis.
-  test('sem imagem, vira selo de status e não cobre as iniciais', () => {
-    const html = card(null);
-    expect(html).not.toContain('poster-card__stamp');
-    expect(html).toContain('sn-badge');
-    expect(html).toContain('assistido');
+  test('assistido com imagem só esmaece o pôster', () => {
+    expect(card()).toContain('is-watched');
+    expect(card({ posterUrl: null })).not.toContain('is-watched');
+  });
+
+  test('episódio novo aparece antes dos fatos', () => {
+    const html = card({ status: 'watching', flag: { kind: 'new', label: '2 ep. novos' } });
+    expect(html).toContain('poster-card__flag');
+    expect(html.indexOf('2 ep. novos')).toBeLessThan(html.indexOf('Assistindo'));
   });
 });

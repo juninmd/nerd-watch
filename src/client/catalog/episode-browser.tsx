@@ -1,4 +1,4 @@
-import { EmptyState, FilterChips, SearchField, Select, Skeleton, Switch, Tabs } from '@juninmd/sonido';
+import { EmptyState, SearchField, Select, Skeleton, Switch, Tabs } from '@juninmd/sonido';
 import { type Ref, useEffect, useRef, useState } from 'react';
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import type { EpisodeMarker } from '../library/episode-progress.ts';
@@ -111,7 +111,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
   const markerRef = useRef(marker);
   markerRef.current = marker;
 
-  if (real.length === 0) return <EmptyState icon={<Icon name="inbox" />} title="sem episódios listados" />;
+  if (real.length === 0) return <EmptyState icon={<Icon name="inbox" />} title="Sem episódios listados" />;
 
   const episodes = res.status === 'ok' ? res.episodes : [];
   const shown = filterEpisodes(episodes, { query, onlyUnseen, sort }, marker);
@@ -162,12 +162,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
           autoComplete="off"
         />
         <Select label="Ordenar episódios" options={SORTS} value={sort} onChange={(v) => setSort(v as EpisodeSort)} />
-        <FilterChips
-          label="Filtro de episódios"
-          chips={[{ key: 'unseen', label: 'Só não vistos' }]}
-          value={onlyUnseen ? 'unseen' : null}
-          onChange={(v) => setOnlyUnseen(v === 'unseen')}
-        />
+        <Switch label="Só não vistos" checked={onlyUnseen} onChange={setOnlyUnseen} />
         {marker && (
           <Switch
             label="Mostrar sinopses futuras"
@@ -198,12 +193,12 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
           Array.from({ length: 6 }, (_, i) => <Skeleton key={i} media rows={2} label="Carregando episódios…" />)}
         {res.status === 'error' && (
           <div role="alert">
-            <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar os episódios" />
+            <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar os episódios" />
           </div>
         )}
         {res.status === 'ok' && shown.length === 0 && (
           <EmptyState
-            title={episodes.length ? 'nenhum episódio com esses filtros' : 'sem episódios listados para esta temporada'}
+            title={episodes.length ? 'Nenhum episódio com esses filtros' : 'Sem episódios listados para esta temporada'}
           />
         )}
         {shown.map((ep, i) => (

@@ -74,7 +74,7 @@ function VersionInfo() {
   if (!status) return null;
   return (
     <p className="hint conn-version">
-      {status.installed ? versionLabel(status.version) : `versão: v${status.version}`}
+      {status.installed ? versionLabel(status.version) : `Versão: v${status.version}`}
       {status.latest && (
         <a href={status.latest.url} target="_blank" rel="noopener noreferrer">
           Nova versão v{status.latest.version} disponível
@@ -113,7 +113,7 @@ export function ConnectionsPage({ query }: { query: URLSearchParams }) {
       <div className="conn-grid">
         <TelegramLogin />
         <DriveConnect />
-        {sourcesFailed && <p className="hint">não foi possível listar as fontes de vídeo</p>}
+        {sourcesFailed && <p className="hint">Não foi possível listar as fontes de vídeo</p>}
         {/* Uma fonte de vídeo = um cartão desenhado a partir do descritor do servidor (campos, passo a passo, OAuth). */}
         {sources?.map((s) =>
           s.id === 'trakt' ? (
@@ -126,10 +126,10 @@ export function ConnectionsPage({ query }: { query: URLSearchParams }) {
             <SourceCard key={s.id} initial={s} />
           ),
         )}
-        {healthFailed && <p className="hint">não foi possível consultar o estado do servidor</p>}
+        {healthFailed && <p className="hint">Não foi possível consultar o estado do servidor</p>}
         {healthInfo &&
           integrations(healthInfo).map((i) => (
-            <ConnCard key={i.title} icon={i.icon} title={i.title} description={i.on ? i.onText : i.offText} status={{ ok: i.on, label: i.on ? 'ativo' : 'desligado' }} />
+            <ConnCard key={i.title} icon={i.icon} title={i.title} description={i.on ? i.onText : i.offText} status={{ ok: i.on, label: i.on ? 'Ativo' : 'Desligado' }} />
           ))}
       </div>
       <VersionInfo />

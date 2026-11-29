@@ -141,11 +141,6 @@ body::before {
     radial-gradient(40% 35% at 20% 25%, rgba(124, 92, 255, 0.16), transparent 70%),
     radial-gradient(35% 30% at 80% 15%, rgba(255, 61, 110, 0.13), transparent 70%),
     radial-gradient(40% 35% at 60% 90%, rgba(52, 211, 153, 0.07), transparent 70%);
-  animation: aurora 28s ease-in-out infinite alternate;
-}
-
-@keyframes aurora {
-  to { transform: translate3d(4%, -3%, 0) rotate(6deg) scale(1.08); }
 }
 
 /* Menu: o ícone do item dá um pulinho no hover (a barra do ativo já vem do NavRail do Sonido). */
@@ -155,41 +150,10 @@ body::before {
   }
 }
 
-/* Marca com respiração suave. */
-.brand {
-  animation: brand-glow 4s ease-in-out infinite;
-}
-
-@keyframes brand-glow {
-  50% { box-shadow: 0 10px 30px -4px rgba(124, 92, 255, 0.7); }
-}
-
 /* Cards: vidro com borda que acende no hover. */
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
     box-shadow: 0 18px 40px -14px rgba(124, 92, 255, 0.45), 0 0 0 1px rgba(169, 150, 255, 0.35);
-  }
-}
-
-/* Botão primário com varredura de brilho. */
-.btn.primary {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn.primary::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
-  transform: translateX(-120%);
-  pointer-events: none;
-}
-
-@media (hover: hover) {
-  .btn.primary:hover::after {
-    transform: translateX(120%);
-    transition: transform 0.7s var(--ease);
   }
 }
 

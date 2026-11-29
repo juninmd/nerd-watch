@@ -1,9 +1,7 @@
-import { Badge, type BadgeTone as SonidoTone, Button } from '@juninmd/sonido';
+import { Button } from '@juninmd/sonido';
 import type { AddonStreamDto } from '../api/stremio.ts';
 import { Icon } from '../ui/icon.tsx';
-import { type BadgeTone, parseStreamDetails } from './stream-details.ts';
-
-const TONE: Record<BadgeTone, SonidoTone> = { accent: 'accent', neutral: 'neutral', warn: 'warning' };
+import { parseStreamDetails } from './stream-details.ts';
 
 export interface StreamCardProps {
   stream: AddonStreamDto;
@@ -17,9 +15,9 @@ function StreamAction({ stream, onPlay, playing }: StreamCardProps) {
   // `error`: o addon devolveu um vídeo de aviso (token/cache). Não há o que tocar: mostra só o texto.
   if (stream.kind === 'error') {
     return (
-      <Badge tone="warning">
-        <Icon name="alert" size="sm" /> aviso do addon
-      </Badge>
+      <span className="stream-warn">
+        <Icon name="alert" size="sm" /> Aviso do addon
+      </span>
     );
   }
   if (stream.kind === 'external') {
@@ -66,13 +64,13 @@ export function StreamCard(props: StreamCardProps) {
         <StreamAction {...props} />
       </div>
       {details.badges.length > 0 && (
-        <div className="stream-badges">
+        <p className="inline-facts stream-badges">
           {details.badges.map((b) => (
-            <Badge key={b.label} tone={TONE[b.tone]}>
+            <span key={b.label} className={`is-${b.tone}`}>
               {b.label}
-            </Badge>
+            </span>
           ))}
-        </div>
+        </p>
       )}
       {details.lines.length > 0 && (
         <div className="stream-desc">

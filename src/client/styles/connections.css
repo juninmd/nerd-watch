@@ -2,7 +2,7 @@
 .hint {
   margin: 0 0 14px;
   color: var(--text-dim);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 
@@ -78,13 +78,13 @@
 
 .conn-head h2 {
   margin: 0 0 3px;
-  font-size: 17px;
+  font-size: var(--text-lg);
 }
 
 .conn-head p {
   margin: 0;
   color: var(--text-dim);
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
@@ -118,7 +118,7 @@
 .conn-report {
   margin-top: 14px;
   color: var(--text-dim);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 
@@ -146,7 +146,7 @@
 }
 
 .field label {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--text-dim);
 }
@@ -167,7 +167,7 @@
   margin-bottom: 14px;
   padding: 12px 14px;
   border-radius: var(--radius);
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
@@ -200,7 +200,7 @@
   padding-left: 20px;
   line-height: 1.8;
   color: var(--text-dim);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .diag {
@@ -208,7 +208,7 @@
   padding-left: 20px;
   line-height: 1.7;
   color: var(--text-dim);
-  font-size: 13.5px;
+  font-size: var(--text-sm);
 }
 
 /* Conta do Telegram logada: inicial num círculo + nome e @usuário. */
@@ -235,12 +235,12 @@
 
 .tg-account strong {
   display: block;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .tg-account-handle {
   color: var(--text-dim);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .cred-field {
@@ -264,7 +264,7 @@
 .cred-msg {
   margin: 6px 0 0;
   color: var(--danger);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
 }
 
 .cred-msg.is-ok {

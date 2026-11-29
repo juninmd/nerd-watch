@@ -1,4 +1,4 @@
-import { Badge, Button, Dialog, Kbd } from '@juninmd/sonido';
+import { Button, Dialog, Kbd } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import { hdStill } from '../player/episode-play-model.ts';
@@ -114,7 +114,7 @@ function EpisodeDialog({ opts, onClose }: { opts: EpisodeModalOptions; onClose: 
             </Button>
           </div>
           <div className="ep-modal-title">
-            <span className="eyebrow">
+            <span className="dim">
               {opts.seriesTitle} · {episodeCode(ep)}
             </span>
             <EpisodeMeta ep={ep} />
@@ -126,7 +126,7 @@ function EpisodeDialog({ opts, onClose }: { opts: EpisodeModalOptions; onClose: 
             {!opts.onMark ? (
               <span className="hint">Adicione a série à sua lista para marcar episódios.</span>
             ) : state === 'current' ? (
-              <Badge tone="success">✓ é onde você parou</Badge>
+              <span className="ep-here">✓ É onde você parou</span>
             ) : (
               <Button
                 variant={state === 'watched' ? 'ghost' : 'primary'}

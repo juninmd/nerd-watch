@@ -69,10 +69,10 @@ describe('kpiCards: números e dicas em pt-BR, vazio vira travessão e não zero
       },
     });
     const cards = Object.fromEntries(kpiCards(empty).map((k) => [k.id, k]));
-    expect(cards.rating?.value).toBe('—');
-    expect(cards.genre?.value).toBe('—');
-    expect(cards.weekday?.value).toBe('—');
-    expect(cards.days?.hint).toBe('nenhuma sequência ainda');
+    expect(cards.rating?.value).toBe('–');
+    expect(cards.genre?.value).toBe('–');
+    expect(cards.weekday?.value).toBe('–');
+    expect(cards.days?.hint).toBe('Nenhuma sequência ainda');
   });
 
   test('tempo sem nenhuma duração conhecida diz isso, não mostra 0 h como fato', () => {

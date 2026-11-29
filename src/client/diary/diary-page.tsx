@@ -29,7 +29,7 @@ export function DiaryPage() {
       .catch(() => {
         if (!alive.current) return;
         if (offset === 0) setState('error');
-        else showToast('não foi possível carregar mais');
+        else showToast('Não foi possível carregar mais');
       })
       .finally(() => alive.current && setMore(false));
   };
@@ -37,9 +37,9 @@ export function DiaryPage() {
 
   const body = (() => {
     if (state === 'loading') return <Skeleton label="Carregando o diário…" rows={6} />;
-    if (state === 'error') return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar o diário agora" />;
+    if (state === 'error') return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar o diário agora" />;
     if (state.items.length === 0)
-      return <EmptyState icon={<Icon name="clock" />} title="nada no diário ainda" description="ele se preenche sozinho quando você marca um título como assistido" />;
+      return <EmptyState icon={<Icon name="clock" />} title="Nada no diário ainda" description="Ele se preenche sozinho quando você marca um título como assistido" />;
     return (
       <>
         {groupByMonth(state.items).map((m) => (
@@ -73,7 +73,7 @@ export function DiaryPage() {
         ))}
         {state.items.length < state.total && (
           <Button variant="ghost" size="sm" loading={more} onClick={() => load(state.items.length)}>
-            carregar mais ({state.total - state.items.length})
+            Carregar mais ({state.total - state.items.length})
           </Button>
         )}
       </>

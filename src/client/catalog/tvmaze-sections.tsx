@@ -1,4 +1,4 @@
-import { Artwork, Badge, Button } from '@juninmd/sonido';
+import { Artwork, Button } from '@juninmd/sonido';
 import { useState } from 'react';
 import type { TvmazeCrewMember, TvmazeEpisodeMeta, TvmazeImage, TvmazeMoreDto, TvmazePerson } from '../api/index.ts';
 import { SideCard } from './side-card.tsx';
@@ -70,7 +70,7 @@ export function Crew({ crew }: { crew: TvmazeCrewMember[] }) {
       </div>
       {groups.length > CREW_PREVIEW && (
         <Button variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? 'mostrar menos' : `ver equipe completa (+${groups.length - CREW_PREVIEW} funções)`}
+          {all ? 'Mostrar menos' : `Ver equipe completa (+${groups.length - CREW_PREVIEW} funções)`}
         </Button>
       )}
     </>
@@ -136,7 +136,7 @@ export function Agenda({ more }: { more: TvmazeMoreDto }) {
     <SideCard title="Agenda">
       <EpisodeLine label="Próximo episódio" e={more.nextEpisode} />
       <EpisodeLine label="Último episódio" e={more.previousEpisode} />
-      {empty && <p className="hint">sem próximo episódio anunciado</p>}
+      {empty && <p className="hint">Sem próximo episódio anunciado</p>}
     </SideCard>
   );
 }
@@ -158,7 +158,9 @@ export function Channels({ more }: { more: TvmazeMoreDto }) {
               {label}
             </a>
           ) : (
-            <Badge key={c.name}>{label}</Badge>
+            <span className="tvm-chip-text" key={c.name}>
+              {label}
+            </span>
           );
         })}
       </div>

@@ -1,4 +1,4 @@
-import { Button, FilterChips, Rating } from '@juninmd/sonido';
+import { Button, RadioGroup, Rating } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import type { WatchStatus } from '../../server/types.ts';
 import {
@@ -83,7 +83,7 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
       () => patchLibrary(titleId, { watchStatus: option.key }).then(toEntryDto),
       'não foi possível atualizar',
       () => {
-        showToast(`marcado como "${option.label.toLowerCase()}"`);
+        showToast(`Marcado como "${option.label.toLowerCase()}"`);
         if (option.key === 'watched' && from?.isConnected) burst(from);
       },
     );
@@ -101,7 +101,13 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
   return (
     <div aria-busy={busy !== null}>
       <div className="status-select">
-        <FilterChips label="Status na biblioteca" chips={STATUS_OPTIONS} value={watchStatus} onChange={setStatus} />
+        {/* Rádios, não botões: é uma escolha única; sem status ainda, nenhum vem marcado. */}
+        <RadioGroup<WatchStatus | ''>
+          label="Status na biblioteca"
+          options={STATUS_OPTIONS.map((o) => ({ value: o.key, label: o.label }))}
+          value={watchStatus ?? ''}
+          onChange={(v) => v && setStatus(v)}
+        />
       </div>
       {(watchStatus === 'watched' || rewatchCount > 0) && (
         <div className="rewatch-row">
@@ -117,7 +123,7 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
                   'rewatch',
                   () => rewatchLibrary(titleId).then(toEntryDto),
                   'não foi possível rever',
-                  () => showToast('revisão iniciada'),
+                  () => showToast('Revisão iniciada'),
                 )
               }
             >
@@ -162,11 +168,11 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
                   'remove',
                   () => removeFromLibrary(entryId).then(() => null),
                   'não foi possível remover',
-                  () => showToast('removido da lista'),
+                  () => showToast('Removido da lista'),
                 )
               }
             >
-              remover da lista
+              Remover da lista
             </Button>
           )}
         </>

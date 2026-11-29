@@ -1,4 +1,4 @@
-import { Button, EmptyState, FilterChips, SearchField, Select, Skeleton } from '@juninmd/sonido';
+import { Button, EmptyState, SearchField, Select, Skeleton, SubTabs } from '@juninmd/sonido';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SavedViewSort } from '../../server/saved-views/schema.ts';
 import type { WatchStatus } from '../../server/types.ts';
@@ -79,7 +79,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
           return data.items;
         })
         .catch(() => {
-          showToast('não foi possível carregar as visões salvas');
+          showToast('Não foi possível carregar as visões salvas');
           return [] as SavedViewDto[];
         }),
     [alive],
@@ -135,7 +135,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         setSelecting(false);
         load();
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : 'falha ao aplicar a ação'))
+      .catch((err) => showToast(err instanceof Error ? err.message : 'Falha ao aplicar a ação'))
       .finally(() => alive.current && setBusy(false));
   };
 
@@ -149,12 +149,12 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   const body = (() => {
     if (items === 'loading') return <Skeleton label="Carregando biblioteca…" rows={6} media />;
     if (items === 'error')
-      return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar sua biblioteca" />;
+      return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar sua biblioteca" />;
     if (shown.length === 0) {
       return items.length === 0 ? (
         <EmptyState
           icon={<Icon name="inbox" />}
-          title="sua biblioteca está vazia"
+          title="Sua biblioteca está vazia"
           description={
             <>
               <a href="#/search">busque algo</a> para adicionar
@@ -164,10 +164,10 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
       ) : (
         <EmptyState
           icon={<Icon name="inbox" />}
-          title="nada neste filtro"
+          title="Nada neste filtro"
           action={
             <Button variant="ghost" size="sm" onClick={clearFilters}>
-              limpar filtros
+              Limpar filtros
             </Button>
           }
         />
@@ -183,16 +183,14 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         <p className="view-subtitle">Tudo o que você marcou, de "quero ver" a "abandonado".</p>
       </header>
       <div className="toolbar">
-        <FilterChips
+        <SubTabs
           label="Filtrar por status"
-          chips={STATUS_CHIPS.map((c) => ({ ...c, count: counts[c.key] }))}
-          value={status === 'all' ? null : status}
+          items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_CHIPS.map((c) => ({ ...c, badge: counts[c.key] }))]}
+          value={status}
           onChange={(v) => {
-            setStatus(v ?? 'all');
+            setStatus(v);
             resetSelection();
           }}
-          allLabel="Tudo"
-          allCount={counts.all}
         />
         <SearchField
           label="Filtrar por nome"
@@ -228,29 +226,25 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         )}
         <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
         <span className="toolbar-spacer" />
-        <Button variant="ghost" size="sm" href="#/lists" iconStart={<Icon name="bookmark" size="sm" />}>
-          listas
-        </Button>
         <Button variant="ghost" size="sm" iconStart={<Icon name="plus" size="sm" />} onClick={() => openManualTitleDialog()}>
-          adicionar à mão
+          Adicionar à mão
         </Button>
         <Button variant="ghost" size="sm" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
-          o que assistir hoje
+          O que assistir hoje
         </Button>
-        {/* Rótulo fixo + aria-pressed: o estado é lido pelo leitor de tela, não pelo texto do botão. */}
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-pressed={layout === 'list'}
-          iconStart={<Icon name="list" size="sm" />}
-          onClick={() => {
-            const next = layout === 'grid' ? 'list' : 'grid';
+        {/* Grade ou lista é uma escolha entre dois modos: controle segmentado, não botão que liga e desliga. */}
+        <SubTabs
+          label="Exibição"
+          items={[
+            { key: 'grid', label: 'Grade' },
+            { key: 'list', label: 'Lista' },
+          ]}
+          value={layout}
+          onChange={(next) => {
             setLayout(next);
             saveLayout(next);
           }}
-        >
-          lista
-        </Button>
+        />
         <Button
           variant="ghost"
           size="sm"
@@ -261,7 +255,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
             resetSelection();
           }}
         >
-          {selecting ? 'cancelar seleção' : 'selecionar'}
+          {selecting ? 'Cancelar seleção' : 'Selecionar'}
         </Button>
         <SavedViewsBar
           views={views}

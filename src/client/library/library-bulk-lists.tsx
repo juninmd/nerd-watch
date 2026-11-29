@@ -25,14 +25,14 @@ export function BulkAddToList({ ids, disabled }: { ids: string[]; disabled: bool
       .then((res) =>
         showToast(`${res.added} adicionado(s) a "${name}"${res.existing > 0 ? `; ${res.existing} já estavam` : ''}`),
       )
-      .catch((err: unknown) => showToast(err instanceof Error ? err.message : 'não foi possível adicionar à lista'));
+      .catch((err: unknown) => showToast(err instanceof Error ? err.message : 'Não foi possível adicionar à lista'));
   };
 
   return (
     <Select
       label="Adicionar à lista"
       options={[
-        { value: '', label: 'adicionar à lista…' },
+        { value: '', label: 'Adicionar à lista…' },
         ...(lists ?? []).map((l) => ({ value: l.id, label: l.name })),
       ]}
       value=""

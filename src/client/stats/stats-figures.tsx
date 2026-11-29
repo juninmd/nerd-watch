@@ -118,7 +118,7 @@ export function StatsCharts({ s, isCurrentYear }: { s: StatsSummary; isCurrentYe
         <NumbersTable
           caption="Conclusões e revisões por mês"
           headers={['Mês', 'Conclusões', 'Revisões', 'Marcações', 'Tempo']}
-          rows={months.map((m) => [m.label, String(m.finished), String(m.rewatches), String(m.progress), m.hours === null ? '—' : formatHours(m.hours)])}
+          rows={months.map((m) => [m.label, String(m.finished), String(m.rewatches), String(m.progress), m.hours === null ? '–' : formatHours(m.hours)])}
         />
       </Figure>
       <Figure title="Dia da semana">

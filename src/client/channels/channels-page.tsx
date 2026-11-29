@@ -89,7 +89,7 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
         setSelecting(false);
         load();
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : 'falha ao remover'))
+      .catch((err) => showToast(err instanceof Error ? err.message : 'Falha ao remover'))
       .finally(() => setDeleting(false));
   };
 
@@ -99,10 +99,8 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
         title="Canais e pastas"
         description={
           <>
-            Adicione um canal do Telegram pelo @usuário, importe os canais da sua conta pessoal ou aponte uma fonte de vídeos (Google Drive, pasta local, WebDAV, Jellyfin, YouTube…; configure em{' '}
-            <a href="#/connections">Conexões</a>) pra maratonar tudo aqui dentro. Modo bot exige um token grátis do @BotFather; modo conta pessoal exige um login único por QR code (faça em{' '}
-            <a href="#/connections">Conexões</a>) e não tem limite de tamanho de arquivo. Os canais do Telegram entram com os vídeos mais recentes; dentro do canal dá para carregar os mais antigos e
-            buscar pelo texto.
+            Assista a canais do Telegram e a pastas de vídeo (Drive, pasta local, WebDAV, Jellyfin, YouTube) aqui dentro. Login e tokens ficam
+            em <a href="#/connections">Conexões</a>.
           </>
         }
       />
@@ -110,10 +108,10 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
       <TelegramFeed hideWhenEmpty channelsLink={false} />
       <div className="toolbar">
         <Button variant="ghost" size="sm" iconStart={<Icon name="send" size="sm" />} onClick={() => openMyChannelsDialog(load)}>
-          meus canais
+          Meus canais
         </Button>
         <Button variant="ghost" size="sm" aria-pressed={selecting} iconStart={<Icon name={selecting ? 'x' : 'select'} size="sm" />} onClick={toggleSelecting}>
-          {selecting ? 'cancelar seleção' : 'selecionar'}
+          {selecting ? 'Cancelar seleção' : 'Selecionar'}
         </Button>
         {selecting && (
           <span className="toolbar-selection">
@@ -121,7 +119,7 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
               {picked.size} de {list.length} selecionado{picked.size === 1 ? '' : 's'}
             </span>
             <Button variant="ghost" size="sm" onClick={toggleAll}>
-              {picked.size === list.length ? 'nenhum' : 'todos'}
+              {picked.size === list.length ? 'Nenhum' : 'Todos'}
             </Button>
             <ConfirmButton
               size="sm"
@@ -129,20 +127,20 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
               loading={deleting}
               iconStart={<Icon name="trash" size="sm" />}
               ask={`Remover ${picked.size} canal(is) do app? Os vídeos importados e o status deles somem (os canais no Telegram não são afetados).`}
-              confirmLabel="remover"
+              confirmLabel="Remover"
               onConfirm={removePicked}
             >
-              remover
+              Remover
             </ConfirmButton>
           </span>
         )}
       </div>
       {failed && channels === null ? (
-        <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar os canais" />
+        <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar os canais" />
       ) : channels === null ? (
-        <Skeleton label="carregando canais" rows={6} media />
+        <Skeleton label="Carregando canais" rows={6} media />
       ) : list.length === 0 ? (
-        <EmptyState icon={<Icon name="send" />} title="nenhum canal adicionado ainda" description='adicione um @usuário ou link acima, ou use "meus canais"' />
+        <EmptyState icon={<Icon name="send" />} title="Nenhum canal adicionado ainda" description='Adicione um @usuário ou link acima, ou use "Meus canais"' />
       ) : (
         <div className="grid">
           {list.map((ch) => (

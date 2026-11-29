@@ -1,4 +1,4 @@
-import { Badge, Button, Skeleton } from '@juninmd/sonido';
+import { Button, Skeleton } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import {
   downloadSubtitle,
@@ -51,7 +51,7 @@ function DisabledMessage({ reason, unavailable }: { reason: SubtitleSearchRespon
   }
   return (
     <p className="hint">
-      Busca de legenda desligada — adicione <code>SUBTITLE_ADDONS</code> no <code>.env</code>. O padrão (
+      Busca de legenda desligada: adicione <code>SUBTITLE_ADDONS</code> no <code>.env</code>. O padrão (
       <code>https://opensubtitles-v3.strem.io</code>) é o addon OpenSubtitles do Stremio e{' '}
       <strong>não precisa de chave</strong>. A <code>OPENSUBTITLES_API_KEY</code> é opcional e só soma como segunda
       fonte.
@@ -74,11 +74,11 @@ function ResultRow({ r, opts, imdbId }: { r: SubtitleResultDto; opts: SubtitlesP
         window.open(res.url, '_blank', 'noopener,noreferrer');
         showToast(
           res.remaining === undefined
-            ? 'legenda baixada'
-            : `legenda baixada — ${res.remaining} downloads restantes hoje`,
+            ? 'Legenda baixada'
+            : `Legenda baixada: ${res.remaining} downloads restantes hoje`,
         );
       })
-      .catch(() => showToast('não foi possível baixar essa legenda'))
+      .catch(() => showToast('Não foi possível baixar essa legenda'))
       .finally(() => setBusy(false));
   };
   return (
@@ -87,10 +87,9 @@ function ResultRow({ r, opts, imdbId }: { r: SubtitleResultDto; opts: SubtitlesP
         <div className="head">
           <span className="name">{r.language}</span>
         </div>
-        <div className="overview">{r.release || 'release não informado'}</div>
+        <div className="overview">{r.release || 'Release não informado'}</div>
         <div className="overview">
-          <Badge>{r.source}</Badge>
-          {r.downloads !== null ? ` ${r.downloads.toLocaleString('pt-BR')} downloads` : ''}
+          {[r.source, r.downloads !== null ? `${r.downloads.toLocaleString('pt-BR')} downloads` : null].filter(Boolean).join(' · ')}
         </div>
       </div>
       <Button
@@ -101,7 +100,7 @@ function ResultRow({ r, opts, imdbId }: { r: SubtitleResultDto; opts: SubtitlesP
         iconStart={<Icon name="download" size="sm" />}
         onClick={download}
       >
-        baixar
+        Baixar
       </Button>
     </div>
   );
@@ -128,14 +127,14 @@ export function SubtitlesPanel(opts: SubtitlesPanelOptions) {
   }, [searchable, query, tmdbId, mediaType, season, episode]);
 
   // Sem consulta nem id não há o que buscar: fica o esqueleto, como antes.
-  if (!searchable || state.kind === 'loading') return <Skeleton rows={2} label="buscando legendas" />;
-  if (state.kind === 'error') return <p className="hint">não foi possível buscar legendas agora</p>;
+  if (!searchable || state.kind === 'loading') return <Skeleton rows={2} label="Buscando legendas" />;
+  if (state.kind === 'error') return <p className="hint">Não foi possível buscar legendas agora</p>;
   const { data } = state;
   if (!data.enabled) return <DisabledMessage reason={data.reason} unavailable={data.unavailable} />;
   if (data.results.length === 0) {
     return (
       <p className="hint">
-        nenhuma legenda encontrada para este título
+        Nenhuma legenda encontrada para este título
         {data.unavailable.length > 0 ? ` (fontes indisponíveis: ${data.unavailable.join('; ')})` : ''}
       </p>
     );

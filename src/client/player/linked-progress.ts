@@ -20,5 +20,5 @@ const undoLinkedProgress = (p: LinkedProgressDto): void => {
   } else {
     restore = Promise.resolve();
   }
-  restore.then(() => showToast('progresso desfeito')).catch(() => showToast('não foi possível desfazer'));
+  restore.then(() => showToast('Progresso desfeito')).catch(() => showToast('Não foi possível desfazer'));
 };

@@ -1,4 +1,3 @@
-import type { BadgeTone } from '@juninmd/sonido';
 import type { CalendarEntryDto, CalendarInfoDto, CalendarOrigin } from '../api/index.ts';
 
 /** Regras da Agenda sem DOM: origem, onde assistir, chaves e rótulos dos cartões. */
@@ -6,15 +5,6 @@ import type { CalendarEntryDto, CalendarInfoDto, CalendarOrigin } from '../api/i
 export type AgendaEntry = Omit<CalendarEntryDto, 'titleId'>;
 
 export const ORIGIN_LABEL: Record<CalendarOrigin, string> = { serie: 'Série', filme: 'Filme', anime: 'Anime' };
-
-export const ORIGIN_TONE: Record<CalendarOrigin, BadgeTone> = { serie: 'violet', filme: 'danger', anime: 'aqua' };
-
-export const WHERE_TONE: Record<CalendarInfoDto['where'], BadgeTone> = {
-  stream: 'success',
-  cinema: 'gold',
-  tv: 'neutral',
-  desconhecido: 'neutral',
-};
 
 /** Origem conhecida sem rede: a fonte do catálogo e o tipo já dizem se é anime, filme ou série. */
 export const originOf = (e: AgendaEntry, info?: CalendarInfoDto | null): CalendarOrigin =>
@@ -37,7 +27,7 @@ export const entryKey = (e: AgendaEntry): string => `${e.titleSource}:${e.mediaT
 
 export const episodeLine = (e: AgendaEntry): string =>
   e.kind === 'episode'
-    ? `T${e.seasonNumber} · Ep ${e.episodeNumber}${e.episodeName ? ` — ${e.episodeName}` : ''}`
+    ? `T${e.seasonNumber} · Ep ${e.episodeNumber}${e.episodeName ? `: ${e.episodeName}` : ''}`
     : 'Estreia do filme';
 
 export const ratingText = (rating: number | null | undefined): string => (rating ? rating.toFixed(1) : '');

@@ -95,7 +95,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
     return (
       <EmptyState
         icon={<Icon name="alert" />}
-        title="lista não encontrada ou indisponível"
+        title="Lista não encontrada ou indisponível"
         description={<a href="#/lists">voltar às listas</a>}
       />
     );
@@ -163,7 +163,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
     run(
       deleteList(listId),
       () => {
-        showToast(`lista "${list.name}" excluída`);
+        showToast(`Lista "${list.name}" excluída`);
         navigate('/lists');
       },
       'não foi possível excluir',
@@ -192,7 +192,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
             disabled={busy}
             onClick={destroy}
           >
-            excluir lista
+            Excluir lista
           </Button>
         </div>
       </header>
@@ -210,8 +210,8 @@ export function ListDetailPage({ listId }: { listId: string }) {
       {total === 0 ? (
         <EmptyState
           icon={<Icon name="folder" />}
-          title="lista vazia"
-          description={'adicione títulos pela página de cada um ("Adicionar à lista") ou pela Biblioteca'}
+          title="Lista vazia"
+          description={'Adicione títulos pela página de cada um ("Adicionar à lista") ou pela Biblioteca'}
         />
       ) : (
         <ol className="list-items" aria-label="Itens da lista, em ordem" ref={listRef}>

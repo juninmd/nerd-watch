@@ -1,4 +1,4 @@
-import { Artwork, Badge, Button, ConfirmButton, Tooltip } from '@juninmd/sonido';
+import { Artwork, Button, ConfirmButton, Tooltip } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type AddonDto, getAddonStatus, removeAddon, setAddonEnabled } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
@@ -12,7 +12,7 @@ const useStatus = (id: string): string => {
     let alive = true;
     getAddonStatus(id)
       .then((s) => {
-        if (alive) setStatus(s.ok ? 'status: respondendo' : `status: erro — ${s.error ?? 'sem resposta'}`);
+        if (alive) setStatus(s.ok ? 'Status: respondendo' : `Status: erro (${s.error ?? 'sem resposta'})`);
       })
       .catch(() => {
         if (alive) setStatus('status: não foi possível verificar');
@@ -57,43 +57,37 @@ export function AddonRow({ addon: a, onChanged }: { addon: AddonDto; onChanged: 
       </div>
       <div className="addon-body">
         <h3>
-          {a.name} {a.version && <small>v{a.version}</small>} {!a.enabled && <Badge tone="neutral">desligado</Badge>}
+          {a.name} {a.version && <small>v{a.version}</small>} {!a.enabled && <small>· desligado</small>}
         </h3>
         <p className="hint">{a.host}</p>
         {a.description && <p className="addon-desc">{a.description}</p>}
         <p className="hint addon-summary">{capabilitySummary(a)}</p>
         <p className="hint addon-status">{status}</p>
-        <div className="chip-row">
-          {a.resources.map((r) => (
-            <Badge key={r} tone="neutral">
-              {resourceLabel(r)}
-            </Badge>
-          ))}
-        </div>
+        <p className="hint">{a.resources.map(resourceLabel).join(' · ')}</p>
       </div>
       <div className="addon-actions">
         {canBrowse(a) && (
           <Button size="sm" onClick={() => navigate(addonPath(a.id))}>
-            explorar
+            Explorar
           </Button>
         )}
-        <Tooltip content={a.enabled ? 'desligar: para de ser consultado nos títulos, busca e quadros' : 'ligar de novo'}>
+        <Tooltip content={a.enabled ? 'Desligar: para de ser consultado nos títulos, busca e quadros' : 'Ligar de novo'}>
           <Button variant="ghost" size="sm" aria-pressed={a.enabled} disabled={busy} iconStart={<Icon name="power" size="sm" />} onClick={toggle}>
-            {a.enabled ? 'ligado' : 'desligado'}
+            {a.enabled ? 'Ligado' : 'Desligado'}
           </Button>
         </Tooltip>
         <ConfirmButton
           variant="ghost"
           size="sm"
           disabled={busy}
-          aria-label={`remover ${a.name}`}
+          aria-label={`Remover ${a.name}`}
           iconStart={<Icon name="trash" size="sm" />}
           ask={`Remover o addon "${a.name}"? Nada do seu histórico muda; para voltar a usar, cole o link de novo.`}
-          confirmLabel="remover"
+          confirmLabel="Remover"
           cancelLabel="cancelar"
           onConfirm={remove}
         >
-          remover
+          Remover
         </ConfirmButton>
       </div>
     </li>

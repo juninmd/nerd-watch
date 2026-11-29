@@ -26,19 +26,19 @@ function ManualTitleDialog({ sourceId, initial, onSaved, onClose }: Props & { on
   const year = new Date().getFullYear();
 
   const save = () => {
-    if (!form.title.trim()) return showToast('dê um nome ao título');
+    if (!form.title.trim()) return showToast('Dê um nome ao título');
     setBusy(true);
     const req = sourceId ? updateManualTitle(sourceId, form) : createManualTitle(form);
     req
       .then((item) => {
         onClose();
         onSaved?.();
-        showToast(sourceId ? 'título atualizado' : `${item.title.title} entrou em "quero ver"`);
+        showToast(sourceId ? 'Título atualizado' : `${item.title.title} entrou em "quero ver"`);
         if (!sourceId) navigate(titlePath('manual', item.title.mediaType, item.title.sourceId));
       })
       .catch((err: unknown) => {
         setBusy(false);
-        showToast(err instanceof Error ? err.message : 'não foi possível salvar');
+        showToast(err instanceof Error ? err.message : 'Não foi possível salvar');
       });
   };
 

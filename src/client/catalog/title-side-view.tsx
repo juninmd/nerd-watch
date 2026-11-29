@@ -27,8 +27,7 @@ export function ProgressCard({ watched, total, next }: { watched: number; total:
       </div>
       {next && (
         <p className="prem-next">
-          <span className="eyebrow">Próximo</span>
-          {next}
+          <strong>Próximo:</strong> {next}
         </p>
       )}
     </SideCard>

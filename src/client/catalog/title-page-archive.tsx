@@ -1,4 +1,4 @@
-import { Badge, Button } from '@juninmd/sonido';
+import { Button } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type ArchiveDetailDto, getArchiveTitle } from '../api/index.ts';
 import { StatusActions } from '../library/status-actions.tsx';
@@ -57,7 +57,7 @@ function ArchivePlayer({ d }: { d: ArchiveDetailDto }) {
         </div>
       )}
       <p className="view-subtitle archive-note">
-        Reprodução direta do Internet Archive — este título está em domínio público, sem custo e 100% legal.{' '}
+        Reprodução direta do Internet Archive: este título está em domínio público, sem custo e 100% legal.{' '}
         {mode.kind === 'app' && (
           <Button variant="link" size="sm" onClick={() => toEmbed('')}>
             Usar o player do Archive.org
@@ -89,9 +89,7 @@ export function ArchiveTitle({ identifier }: { identifier: string }) {
         title={d.title}
         posterUrl={d.posterUrl}
         meta={[
-          <Badge tone="gold" key="pd">
-            domínio público
-          </Badge>,
+          'Domínio público',
           d.year ? String(d.year) : null,
           'Internet Archive',
         ]}
@@ -118,16 +116,16 @@ export function ArchiveTitle({ identifier }: { identifier: string }) {
           </SideCard>
           <SideCard title="Baixar" className="side-card--stack">
             <LinkButton href={d.torrentUrl} icon="download" block>
-              torrent oficial (Internet Archive)
+              Torrent oficial (Internet Archive)
             </LinkButton>
             <LinkButton href={d.detailsUrl} icon="forward" block>
-              página no archive.org
+              Página no archive.org
             </LinkButton>
           </SideCard>
           <SideCard title="Assistir por P2P">
             {d.hasPlayableVideo === false ? (
               <p className="hint">
-                este item da Archive só tem formatos que o navegador não toca (OGV/AVI). Baixe pelo torrent ao lado para
+                Este item da Archive só tem formatos que o navegador não toca (OGV/AVI). Baixe pelo torrent ao lado para
                 ver num player de vídeo.
               </p>
             ) : (
@@ -137,7 +135,7 @@ export function ArchiveTitle({ identifier }: { identifier: string }) {
           <SideCard title="Legendas" className="side-card--stack">
             {d.subtitleUrl && (
               <LinkButton href={d.subtitleUrl} icon="download" variant="primary" block>
-                legenda hospedada na Archive.org
+                Legenda hospedada na Archive.org
               </LinkButton>
             )}
             <SubtitlesPanel query={query} />

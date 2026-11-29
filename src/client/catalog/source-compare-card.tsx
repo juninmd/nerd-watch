@@ -21,7 +21,7 @@ const COLUMNS = [
         {r.label}{' '}
         {r.differs && (
           <Badge tone="warning" appearance="soft">
-            diverge
+            Diverge
           </Badge>
         )}
       </>

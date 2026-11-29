@@ -5,7 +5,7 @@ describe('selos do pôster', () => {
   test('episódio novo vence "continuar": é o que muda o que a pessoa faz agora', () => {
     expect(posterFlag('watching', 3)).toEqual({ kind: 'new', label: '3 ep. novos' });
     expect(posterFlag('watching', 1)).toEqual({ kind: 'new', label: '1 ep. novo' });
-    expect(posterFlag('watching', 0)).toEqual({ kind: 'continue', label: 'continuar' });
+    expect(posterFlag('watching', 0)).toBeNull();
   });
 
   test('fora de "assistindo" e sem novidade não há selo de ação', () => {

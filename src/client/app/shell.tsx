@@ -53,9 +53,9 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
         pular para o conteúdo
       </a>
       <div className={`shell${s.compact ? ' nav-compact' : ''}`}>
-        <aside className={`navrail${s.drawerOpen ? ' is-open' : ''}`} id="sidebar" aria-label="menu lateral">
+        <aside className={`navrail${s.drawerOpen ? ' is-open' : ''}`} id="sidebar" aria-label="Menu lateral">
           <NavRail
-            label="principal"
+            label="Principal"
             compact={s.compact}
             groups={GROUPS}
             value={activeKey(s.activePath)}
@@ -130,12 +130,12 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
                 title="Copiar link desta tela"
                 onClick={actions.copyLink}
               >
-                <span className="pill-label">link</span>
+                <span className="pill-label">Link</span>
               </Button>
             )}
             <a className="conn-link" href="#/connections" aria-label={label}>
               {s.connected && s.account?.avatarUrl && <Avatar name={s.account.name} src={s.account.avatarUrl} size={20} />}
-              <Badge dot tone={s.connected ? 'success' : 'neutral'}>
+              <Badge className="badge-text" dot tone={s.connected ? 'success' : 'neutral'}>
                 <span className="pill-label">{label}</span>
               </Badge>
             </a>

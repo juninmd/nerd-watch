@@ -12,7 +12,6 @@
   padding-bottom: var(--space-2);
   font-family: var(--font-display);
   font-size: var(--text-md);
-  letter-spacing: 0.01em;
 }
 .tg-grid .tg-topic-head:first-child,
 .tg-list .tg-topic-head:first-child { margin-top: 0; }
@@ -42,10 +41,10 @@
   overflow-wrap: anywhere;
 }
 .tg-facts { margin: auto 0 0; padding-top: 4px; display: flex; flex-direction: column; gap: 4px; }
-.tg-fact { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11.5px; color: var(--text-faint); }
+.tg-fact { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--text-sm); color: var(--text-faint); }
 .tg-fact .i { flex: none; opacity: 0.8; }
 .tg-fact dd { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tg-file dd { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+.tg-file dd { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text-dim); }
 
 /* Lista: miniatura à esquerda, descrição por extenso. */
 .tg-card--row { flex-direction: row; align-items: stretch; gap: 14px; }

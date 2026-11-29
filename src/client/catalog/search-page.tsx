@@ -1,4 +1,4 @@
-import { EmptyState, FilterChips, Kbd, OmniSearch, Skeleton } from '@juninmd/sonido';
+import { EmptyState, Kbd, OmniSearch, Skeleton, SubTabs } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { SEARCH_SOURCES, searchSource, suggestTitles } from '../api/catalog.ts';
 import { searchTvmazePeople, type TvmazePerson } from '../api/index.ts';
@@ -66,7 +66,7 @@ function Results({ query }: { query: string }) {
   const waiting = progress.pending.length > 0;
   const empty = data.results.length === 0 && (data.addonResults ?? []).length === 0;
   if (!waiting && empty && progress.failed.length === SEARCH_SOURCES.length) {
-    return <EmptyState icon={<Icon name="alert" />} title="falha na busca, tente de novo" />;
+    return <EmptyState icon={<Icon name="alert" />} title="Falha na busca, tente de novo" />;
   }
   if (waiting && empty) {
     return (
@@ -99,8 +99,8 @@ function Results({ query }: { query: string }) {
         {tmdbOff}
         <EmptyState
           icon={<Icon name="search" />}
-          title={`nada encontrado para "${query}"`}
-          description="confira a grafia ou tente o nome original do título"
+          title={`Nada encontrado para "${query}"`}
+          description="Confira a grafia ou tente o nome original do título"
         />
       </>
     );
@@ -112,17 +112,15 @@ function Results({ query }: { query: string }) {
     <>
       {tmdbOff}
       {status}
-      <FilterChips
-        label="tipo de resultado"
-        allLabel="Tudo"
-        allCount={counts.all}
-        chips={SEARCH_KINDS.filter((k) => k.id !== 'all' && counts[k.id] > 0).map((k) => ({
+      <SubTabs
+        label="Tipo de resultado"
+        items={SEARCH_KINDS.filter((k) => k.id === 'all' || counts[k.id] > 0).map((k) => ({
           key: k.id,
           label: k.label,
-          count: counts[k.id],
+          badge: counts[k.id],
         }))}
-        value={kind === 'all' ? null : kind}
-        onChange={(k) => setKind(k ?? 'all')}
+        value={kind}
+        onChange={setKind}
       />
       <div className="grid">
         {shown.map((r) => (
@@ -198,10 +196,10 @@ export function SearchPage({ query }: { query: string }) {
       ) : (
         <EmptyState
           icon={<Icon name="search" />}
-          title="digite o nome de um título acima"
+          title="Digite o nome de um título acima"
           description={
             <>
-              ou use <Kbd>{paletteKeyLabel(navigator.platform)}</Kbd> de qualquer tela
+              Ou use <Kbd>{paletteKeyLabel(navigator.platform)}</Kbd> de qualquer tela
             </>
           }
         />

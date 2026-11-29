@@ -63,7 +63,7 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
       .catch((err: unknown) => {
         if (!alive) return;
         setBusy(false);
-        setLoad({ kind: 'error', message: err instanceof Error ? err.message : 'erro desconhecido' });
+        setLoad({ kind: 'error', message: err instanceof Error ? err.message : 'Erro desconhecido' });
       });
     return () => {
       alive = false;

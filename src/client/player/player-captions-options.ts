@@ -26,19 +26,19 @@ const LOCAL_MAX_BYTES = 2 * 1024 * 1024;
 
 /** Arquivo escolhido ou arrastado pelo usuário, convertido para WebVTT; a falha já vem com a frase para mostrar. */
 export const readLocalCaption = async (file: File): Promise<{ ok: true; vtt: string } | { ok: false; message: string }> => {
-  if (file.size > LOCAL_MAX_BYTES) return { ok: false, message: 'arquivo grande demais para legenda (limite de 2 MB)' };
+  if (file.size > LOCAL_MAX_BYTES) return { ok: false, message: 'Arquivo grande demais para legenda (limite de 2 MB)' };
   try {
     const converted = toWebVtt(decodeSubtitleBytes(new Uint8Array(await file.arrayBuffer())));
-    if (!converted.ok) return { ok: false, message: `não foi possível usar este arquivo: ${localFailure(converted.reason)}` };
+    if (!converted.ok) return { ok: false, message: `Não foi possível usar este arquivo: ${localFailure(converted.reason)}` };
     return { ok: true, vtt: converted.vtt };
   } catch {
-    return { ok: false, message: 'não foi possível ler este arquivo' };
+    return { ok: false, message: 'Não foi possível ler este arquivo' };
   }
 };
 
 /** Mensagem de erro do servidor é texto fixo; o resto cai numa frase genérica. */
 export const errorText = (err: unknown): string =>
-  err instanceof Error && err.message ? err.message : 'não foi possível carregar a legenda';
+  err instanceof Error && err.message ? err.message : 'Não foi possível carregar a legenda';
 
 /** Uma opção por idioma da busca. O download é pelo id da fonte, e o servidor reencontra a URL. */
 export const resultOption = (r: SubtitleResultDto, imdbId: string | null, forCtx: CaptionContext): CaptionOption => ({

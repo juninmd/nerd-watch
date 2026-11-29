@@ -59,10 +59,10 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, reload }: Ch
     setRefreshing(true);
     refreshTelegramChannel(d.titleId)
       .then((res) => {
-        showToast(`canal atualizado — ${res.itemCount} vídeo(s)`);
+        showToast(`Canal atualizado: ${res.itemCount} vídeo(s)`);
         reload();
       })
-      .catch(() => showToast('não foi possível atualizar agora'))
+      .catch(() => showToast('Não foi possível atualizar agora'))
       .finally(() => setRefreshing(false));
   };
 
@@ -73,7 +73,7 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, reload }: Ch
         showToast(`${res.accepted} vínculo(s) confirmado(s)`);
         reload();
       })
-      .catch(() => showToast('não foi possível confirmar as sugestões agora'))
+      .catch(() => showToast('Não foi possível confirmar as sugestões agora'))
       .finally(() => setAccepting(false));
   };
 
@@ -118,16 +118,16 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, reload }: Ch
         )}
         {canRefreshMode(d.mode) && (
           <Button variant="ghost" size="sm" iconStart={<Icon name="download" size="sm" />} loading={refreshing} onClick={refresh}>
-            atualizar
+            Atualizar
           </Button>
         )}
       </div>
-      {d.mode === 'bot' && <p className="hint">modo bot só recebe vídeos postados a partir de agora — sem histórico retroativo.</p>}
+      {d.mode === 'bot' && <p className="hint">Modo bot só recebe vídeos postados a partir de agora: sem histórico retroativo.</p>}
       {suggested > 0 && (
         <section className="tg-links-bar" aria-label="Sugestões de vínculo">
           <span>{suggested} sugestão(ões) de vínculo para confirmar</span>
           <Button variant="ghost" size="sm" loading={accepting} onClick={accept}>
-            aceitar sugestões
+            Aceitar sugestões
           </Button>
         </section>
       )}
@@ -159,14 +159,14 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, reload }: Ch
         <EmptyState
           icon={<Icon name="inbox" />}
           title={
-            d.mode === 'bot' ? 'nenhum vídeo ainda — o bot precisa estar adicionado como admin do canal, e só grava o que for postado a partir de agora' : 'nenhum vídeo encontrado nesse canal ainda'
+            d.mode === 'bot' ? 'Nenhum vídeo ainda: o bot precisa estar adicionado como admin do canal, e só grava o que for postado a partir de agora' : 'Nenhum vídeo encontrado nesse canal ainda'
           }
         />
       ) : list.matches.length === 0 ? (
         <EmptyState
           icon={<span aria-hidden="true">🔎</span>}
-          title={`nenhum vídeo com “${view.q.trim()}” entre os ${total} carregados`}
-          description={remote ? 'use o botão abaixo para procurar no canal inteiro' : undefined}
+          title={`Nenhum vídeo com “${view.q.trim()}” entre os ${total} carregados`}
+          description={remote ? 'Use o botão abaixo para procurar no canal inteiro' : undefined}
         />
       ) : null}
       <div className="tg-more">

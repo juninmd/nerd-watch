@@ -8,13 +8,13 @@ import { filterPickCandidates, type PickFilters, type PickType, pickRandom } fro
 import { useAlive } from './use-alive.ts';
 
 const TYPE_OPTIONS: Array<{ value: PickType; label: string }> = [
-  { value: 'all', label: 'filmes e séries' },
-  { value: 'movie', label: 'só filmes' },
-  { value: 'tv', label: 'só séries' },
+  { value: 'all', label: 'Filmes e séries' },
+  { value: 'movie', label: 'Só filmes' },
+  { value: 'tv', label: 'Só séries' },
 ];
 
 const RATING_OPTIONS = [
-  { value: '', label: 'qualquer' },
+  { value: '', label: 'Qualquer' },
   ...[6, 7, 8, 9].map((n) => ({ value: String(n), label: `${n}+` })),
 ];
 
@@ -69,8 +69,8 @@ function PickDialog({ onClose }: { onClose: () => void }) {
   };
 
   const result = (() => {
-    if (items === 'loading') return <EmptyState title="carregando sua lista…" />;
-    if (items === 'error') return <EmptyState title="não foi possível carregar sua lista agora" />;
+    if (items === 'loading') return <EmptyState title="Carregando sua lista…" />;
+    if (items === 'error') return <EmptyState title="Não foi possível carregar sua lista agora" />;
     if (items.length === 0) {
       const search = () => {
         onClose();
@@ -81,7 +81,7 @@ function PickDialog({ onClose }: { onClose: () => void }) {
           title={'Sua lista "quero ver" está vazia.'}
           action={
             <Button size="sm" variant="secondary" onClick={search}>
-              buscar títulos
+              Buscar títulos
             </Button>
           }
         />
@@ -93,7 +93,7 @@ function PickDialog({ onClose }: { onClose: () => void }) {
           title="Nenhum título da sua lista passa nesses filtros."
           action={
             <Button size="sm" variant="secondary" onClick={() => changeFilters(NO_FILTERS)}>
-              limpar filtros
+              Limpar filtros
             </Button>
           }
         />

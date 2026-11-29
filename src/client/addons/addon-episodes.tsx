@@ -37,7 +37,7 @@ export function AddonEpisodes({ episodes, current, onPick }: AddonEpisodesProps)
         {/* Uma temporada só não precisa de seletor. */}
         {seasons.length > 1 && (
           <Select
-            label="temporada"
+            label="Temporada"
             value={seasonValue(season)}
             options={seasons.map((s) => ({ value: seasonValue(s.season), label: `${s.label} (${s.episodes.length})` }))}
             onChange={(v) => setSeason(v === '' ? null : Number(v))}
@@ -45,7 +45,7 @@ export function AddonEpisodes({ episodes, current, onPick }: AddonEpisodesProps)
         )}
         <SearchField
           className="grow"
-          label="filtrar episódio"
+          label="Filtrar episódio"
           placeholder="filtrar episódio"
           autoComplete="off"
           value={filter}
@@ -68,7 +68,7 @@ export function AddonEpisodes({ episodes, current, onPick }: AddonEpisodesProps)
         ))}
       </ul>
       {/* Temporada sem resultado do filtro: mensagem em vez de lista vazia sem explicação. */}
-      {visible.length === 0 && <p className="hint">nenhum episódio com esse filtro.</p>}
+      {visible.length === 0 && <p className="hint">Nenhum episódio com esse filtro.</p>}
     </Card>
   );
 }

@@ -13,7 +13,7 @@ export const itemTitle = (item: { caption?: string | null; messageId: string; fi
   if (file) return file;
   // Sem legenda nem arquivo: data + id distinguem os vídeos na lista (só o id não diz quando foi postado).
   const posted = item.postedAt ? new Date(item.postedAt) : null;
-  return posted && !Number.isNaN(posted.getTime()) ? `Vídeo de ${posted.toLocaleDateString('pt-BR')} · mensagem ${item.messageId}` : `Vídeo — mensagem ${item.messageId}`;
+  return posted && !Number.isNaN(posted.getTime()) ? `Vídeo de ${posted.toLocaleDateString('pt-BR')} · mensagem ${item.messageId}` : `Vídeo: mensagem ${item.messageId}`;
 };
 
 /** Legenda ou nome de arquivo = o vídeo já se identifica sozinho; vincular a um título só faz sentido sem isso (ou para manter um vínculo existente). */

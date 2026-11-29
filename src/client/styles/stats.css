@@ -23,28 +23,28 @@
 .stat-label {
   margin: 0 0 8px;
   font-weight: 500;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
 }
 .stat-value {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--text-xl);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
 .stat-value-sm {
-  font-size: 20px;
+  font-size: var(--text-lg);
 }
 .stat-unit {
-  font-size: 15px;
+  font-size: var(--text-md);
   font-weight: 500;
   color: var(--text-dim);
 }
 .stat-hint {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-faint);
 }
 .stats-wide {
@@ -85,7 +85,7 @@
   grid-template-columns: auto repeat(var(--cols), minmax(0, 1fr));
   gap: 3px;
   margin-bottom: 4px;
-  font-size: 11px;
+  font-size: var(--text-sm);
   color: var(--text-faint);
   white-space: nowrap;
 }
@@ -113,11 +113,11 @@
   text-align: center;
 }
 .ring-center strong {
-  font-size: 24px;
+  font-size: var(--text-xl);
   line-height: 1.1;
 }
 .ring-center span {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
 }
 .goal-field {

@@ -1,4 +1,4 @@
-import { Badge, Button, Select, Skeleton } from '@juninmd/sonido';
+import { Button, Select, Skeleton } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import {
   closeTorrent,
@@ -65,7 +65,7 @@ export interface TorrentPanelOptions {
 }
 
 const ARCHIVE_HINT =
-  'Conecta direto nos peers que hospedam o torrent oficial da Internet Archive — não passa pela banda do archive.org.';
+  'Conecta direto nos peers que hospedam o torrent oficial da Internet Archive: não passa pela banda do archive.org.';
 
 type View =
   | { kind: 'checking' }
@@ -75,15 +75,15 @@ type View =
   | { kind: 'playing'; result: TorrentOpenResponse };
 
 function TorrentStats({ status, lost }: { status: TorrentStatusDto | null; lost: boolean }) {
-  if (lost) return <div className="torrent-stats">perdemos o torrent — use "parar" e tente de novo</div>;
-  if (!status) return <div className="torrent-stats">conectando aos peers...</div>;
+  if (lost) return <div className="torrent-stats">Perdemos o torrent: use "Parar e liberar o torrent" e tente de novo</div>;
+  if (!status) return <div className="torrent-stats">Conectando aos peers...</div>;
   return (
-    <div className="torrent-stats">
-      <Badge>{`${status.numPeers} peer${status.numPeers === 1 ? '' : 's'}`}</Badge>
-      <Badge>{`${formatBytes(status.downloadSpeed)}/s`}</Badge>
-      <Badge>{`${(status.progress * 100).toFixed(1)}% baixado`}</Badge>
-      <Badge>{`${formatBytes(status.downloaded)} de ${formatBytes(status.totalLength)}`}</Badge>
-    </div>
+    <p className="torrent-stats inline-facts">
+      <span>{`${status.numPeers} peer${status.numPeers === 1 ? '' : 's'}`}</span>
+      <span>{`${formatBytes(status.downloadSpeed)}/s`}</span>
+      <span>{`${(status.progress * 100).toFixed(1)}% baixado`}</span>
+      <span>{`${formatBytes(status.downloaded)} de ${formatBytes(status.totalLength)}`}</span>
+    </p>
   );
 }
 
@@ -119,7 +119,7 @@ export function TorrentPanel(opts: TorrentPanelOptions) {
     stopPlayback();
     setView({
       kind: 'loading',
-      message: fileIndex === undefined ? 'buscando a metadata do torrent e os peers...' : 'trocando de arquivo...',
+      message: fileIndex === undefined ? 'Buscando a metadata do torrent e os peers...' : 'Trocando de arquivo...',
     });
     const o = optsRef.current;
     const open = o.open ?? ((i?: number) => openTorrent(o.identifier, i));
@@ -137,7 +137,7 @@ export function TorrentPanel(opts: TorrentPanelOptions) {
     } catch (err) {
       if (s.disposed || seq !== s.seq) return;
       // A mensagem fica visível: a falha nunca é silenciosa (o botão volta com o motivo em cima).
-      setView({ kind: 'idle', message: err instanceof Error ? err.message : 'não foi possível abrir o torrent' });
+      setView({ kind: 'idle', message: err instanceof Error ? err.message : 'Não foi possível abrir o torrent' });
     }
   };
 
@@ -195,7 +195,7 @@ export function TorrentPanel(opts: TorrentPanelOptions) {
 
   return (
     <div className="torrent-panel" ref={wrap}>
-      {view.kind === 'checking' && <Skeleton rows={1} label="verificando o P2P" />}
+      {view.kind === 'checking' && <Skeleton rows={1} label="Verificando o P2P" />}
       {view.kind === 'disabled' && (
         <p className="hint">
           P2P desligado neste servidor (<code>TORRENT_ENABLED=false</code>).
@@ -212,7 +212,7 @@ export function TorrentPanel(opts: TorrentPanelOptions) {
             iconStart={<Icon name="download" size="sm" />}
             onClick={() => void start()}
           >
-            assistir via torrent (P2P)
+            Assistir via torrent (P2P)
           </Button>
           <p className="hint">{opts.hint ?? ARCHIVE_HINT}</p>
         </>
@@ -227,7 +227,7 @@ export function TorrentPanel(opts: TorrentPanelOptions) {
               onChange={(v) => void start(Number(v))}
               options={view.result.videoFiles.map((f) => ({
                 value: String(f.index),
-                label: `${f.label} — ${formatBytes(f.length)}`,
+                label: `${f.label} · ${formatBytes(f.length)}`,
               }))}
             />
           )}
@@ -258,7 +258,7 @@ export function TorrentPanel(opts: TorrentPanelOptions) {
               setView({ kind: 'idle', message: '' });
             }}
           >
-            parar e liberar o torrent
+            Parar e liberar o torrent
           </Button>
         </>
       )}

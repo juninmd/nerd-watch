@@ -8,7 +8,7 @@
 
 .cast-video-title {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -30,10 +30,8 @@
 
 .cast-section-head h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-dim);
 }
 
@@ -66,14 +64,14 @@
 }
 
 .cast-device-meta b {
-  font-size: 14px;
+  font-size: var(--text-md);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .cast-device-meta small {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
 }
 
@@ -95,16 +93,16 @@
 }
 
 .cast-remote-head b {
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .cast-remote-status {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
 }
 
 .cast-remote-time {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -146,7 +144,7 @@
 }
 
 .cast-url {
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--text-dim);
   word-break: break-all;

@@ -22,7 +22,7 @@ function BotTokenForm({ onSaved }: { onSaved: () => void }) {
     setBusy(true);
     saveTelegramSettings({ botToken: token.trim() })
       .then(() => {
-        showToast('token do bot salvo');
+        showToast('Token do bot salvo');
         setToken('');
         onSaved();
       })
@@ -118,7 +118,7 @@ export function QrStep({ dataUrl, expiresAt, onCancel }: { dataUrl: string; expi
           </li>
         </ol>
         <p className="hint" role="status">
-          {left === null ? '' : left > 0 ? `expira em ${left}s` : 'renovando o QR…'}
+          {left === null ? '' : left > 0 ? `Expira em ${left}s` : 'Renovando o QR…'}
         </p>
         <CancelButton onCancel={onCancel} />
       </div>
@@ -151,18 +151,18 @@ export function PasswordStep({ hint, onCancel }: { hint: string; onCancel: () =>
     setError('');
     setBusy(true);
     submitTelegramLoginPassword(password).catch(() => {
-      showToast('não foi possível enviar a senha');
+      showToast('Não foi possível enviar a senha');
       setBusy(false);
     });
   };
   return (
     <>
-      <p className="hint">QR lido. Sua conta tem verificação em duas etapas{hint ? ` (dica: ${hint})` : ''} — digite a senha para concluir.</p>
+      <p className="hint">QR lido. Sua conta tem verificação em duas etapas{hint ? ` (dica: ${hint})` : ''}: digite a senha para concluir.</p>
       <form className="conn-form" noValidate onSubmit={submit}>
         <div className="pw-row">
           <TextField label="Senha" type={show ? 'text' : 'password'} autoComplete="off" autoFocus value={password} error={error || undefined} onChange={(e) => setPassword(e.currentTarget.value)} />
           <Button variant="ghost" size="sm" aria-pressed={show} onClick={() => setShow((s) => !s)}>
-            {show ? 'ocultar' : 'mostrar'}
+            {show ? 'Ocultar' : 'Mostrar'}
           </Button>
         </div>
         <Button variant="primary" type="submit" loading={busy}>
@@ -177,7 +177,7 @@ export function PasswordStep({ hint, onCancel }: { hint: string; onCancel: () =>
 const DIAGNOSTICS = (
   <ul className="diag">
     <li>Confira se a internet funciona e se nada bloqueia conexões de saída para o Telegram (porta 443 / proxy / VPN).</li>
-    <li>Confira o relógio do computador — hora muito errada faz o Telegram recusar a conexão.</li>
+    <li>Confira o relógio do computador: hora muito errada faz o Telegram recusar a conexão.</li>
     <li>Tente de novo; se persistir, reinicie o app.</li>
   </ul>
 );
