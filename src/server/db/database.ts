@@ -350,6 +350,10 @@ export const migrateAddLibraryTags = (db: Database): void => {
 export const openDb = (path: string = config.dbPath): Database => {
   const db = new Database(path, { create: true });
   db.exec('PRAGMA journal_mode = WAL;');
+  // Sem espera, um segundo processo (dev + seed, desktop + script) recebe SQLITE_BUSY na hora.
+  db.exec('PRAGMA busy_timeout = 5000;');
+  // Em WAL, NORMAL mantém o banco consistente e evita um fsync por commit no caminho de escrita.
+  db.exec('PRAGMA synchronous = NORMAL;');
   migrateAddTelegramSource(db);
   migrateAddTelegramItemFileRef(db);
   migrateAddTelegramItemMediaAttrs(db);
@@ -365,6 +369,13 @@ export const openDb = (path: string = config.dbPath): Database => {
   migrateAddTelegramItemLink(db);
   migrateAddTelegramTopics(db);
   migrateAddStremioAddonEnabled(db);
+  // Consultas de toda abertura do Início: feed global do Telegram e vídeos vinculados por título.
+  // Sem estes índices o SQLite faz SCAN + temp b-tree em telegram_items.
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_library_status_updated ON library_entries(watch_status, updated_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_telegram_items_title_posted ON telegram_items(title_id, posted_at) WHERE link_status = 'linked';
+    CREATE INDEX IF NOT EXISTS idx_telegram_items_feed ON telegram_items((posted_at IS NULL), posted_at DESC, CAST(message_id AS INTEGER) DESC);
+  `);
   return db;
 };
 
@@ -379,7 +390,18 @@ export const getDb = async (): Promise<Database> => {
 /** Fecha o singleton aberto (útil em scripts e encerramento limpo para soltar o WAL). */
 export const closeDb = (): void => {
   if (!instance) return;
-  instance.close(true);
+  // `close(true)` lança "database is locked" quando uma leitura/escrita ainda segura a conexão
+  // (visto no bench e no import de backup). No shutdown não há o que fazer com o lock: tentar o
+  // fechamento normal e soltar a referência evita derrubar o processo por causa de um close.
+  try {
+    instance.close(true);
+  } catch {
+    try {
+      instance.close();
+    } catch {
+      /* o processo está encerrando; o WAL é recuperado no próximo boot */
+    }
+  }
   instance = undefined;
 };
 
