@@ -42,4 +42,20 @@ export const addonTorrentRef = (raw: { infoHash?: unknown; sources?: unknown; na
   };
 };
 
-export const addonMagnet = (ref: AddonTorrentRef): string => buildMagnet(ref);
+/**
+ * Trackers públicos de reserva. Muitos addons publicam o stream só com `dht:` (o Torrentio faz
+ * isso em releases antigos) e o motor fica dependente de DHT, que não acha peers atrás de
+ * NAT/firewall que bloqueia UDP. Anexar trackers públicos conhecidos destrava a metadata nesses
+ * casos; eles passam pelo mesmo `safeTrackers` (sem loopback/LAN) e só entram quando o addon não
+ * deu nenhum — tracker do addon continua tendo prioridade.
+ */
+export const FALLBACK_TRACKERS: readonly string[] = [
+  'udp://tracker.opentrackr.org:1337/announce',
+  'udp://open.demonii.com:1337/announce',
+  'udp://tracker.openbittorrent.com:80',
+  'udp://exodus.desync.com:6969',
+  'udp://tracker.torrent.eu.org:451/announce',
+];
+
+export const addonMagnet = (ref: AddonTorrentRef): string =>
+  buildMagnet(ref.trackers.length > 0 ? ref : { ...ref, trackers: safeTrackers(FALLBACK_TRACKERS) });

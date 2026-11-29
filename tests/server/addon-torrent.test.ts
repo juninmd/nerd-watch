@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { addonMagnet, addonTorrentRef, trackersFromSources } from '../../src/server/torrent/addon-torrent.ts';
+import { FALLBACK_TRACKERS, addonMagnet, addonTorrentRef, trackersFromSources } from '../../src/server/torrent/addon-torrent.ts';
+import { isPrivateHost } from '../../src/server/torrent/magnet.ts';
 
 /**
  * A ponte addon → engine é onde um dado de terceiro vira magnet. Os casos que importam são os de
@@ -59,5 +60,21 @@ describe('addonTorrentRef', () => {
   test('magnet final é canônico: xt do infohash, dn e um tr por tracker', () => {
     const ref = addonTorrentRef({ infoHash: HASH, name: 'Filme', sources: ['tracker:udp://tracker.example.org:1337/announce'] });
     expect(ref && addonMagnet(ref)).toBe(`magnet:?xt=urn:btih:${HASH}&dn=Filme&tr=udp%3A%2F%2Ftracker.example.org%3A1337%2Fannounce`);
+  });
+
+  test('sem tracker do addon (só dht:), o magnet ganha trackers públicos de reserva', () => {
+    // O Torrentio publica alguns releases com `sources: ['dht:…']`; sem `tr=`, o engine depende só
+    // de DHT e fica sem metadata. O magnet precisa sair com os trackers de reserva.
+    const ref = addonTorrentRef({ infoHash: HASH, name: 'Filme', sources: ['dht:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1'] });
+    expect(ref?.trackers).toEqual([]);
+    const magnet = ref && addonMagnet(ref);
+    expect(magnet).toContain('tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce');
+    for (const tracker of FALLBACK_TRACKERS) expect(isPrivateHost(new URL(tracker).hostname)).toBe(false);
+  });
+
+  test('tracker do addon continua tendo prioridade: a reserva não é anexada por cima', () => {
+    const ref = addonTorrentRef({ infoHash: HASH, name: 'Filme', sources: ['tracker:udp://tracker.example.org:1337/announce'] });
+    const magnet = ref && addonMagnet(ref);
+    expect(magnet).toBe(`magnet:?xt=urn:btih:${HASH}&dn=Filme&tr=udp%3A%2F%2Ftracker.example.org%3A1337%2Fannounce`);
   });
 });
