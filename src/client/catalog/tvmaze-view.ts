@@ -13,8 +13,18 @@ export const groupCrew = (crew: TvmazeCrewMember[]): Array<{ role: string; peopl
     people.set(c.person.id, c.person);
     byRole.set(c.role, people);
   }
-  return [...byRole.entries()].map(([role, people]) => ({ role, people: [...people.values()] }));
+  const groups = [...byRole.entries()].map(([role, people]) => ({ role, people: [...people.values()] }));
+  // Quem define a série vem antes; o resto segue a ordem da TVmaze (sort estável).
+  const rank = (role: string) => {
+    const i = KEY_ROLES.indexOf(role);
+    return i < 0 ? KEY_ROLES.length : i;
+  };
+  return groups.sort((a, b) => rank(a.role) - rank(b.role));
 };
+
+const KEY_ROLES = ['Creator', 'Developer', 'Showrunner', 'Executive Producer'];
+/** Funções mostradas antes de "ver equipe completa": a lista inteira chega a ocupar metade da ficha. */
+export const CREW_PREVIEW = 3;
 
 export const episodeCodeOf = (e: Pick<TvmazeEpisodeMeta, 'season' | 'number'>): string => `T${e.season}${e.number === null ? ' especial' : `·E${e.number}`}`;
 

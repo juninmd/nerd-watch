@@ -49,15 +49,31 @@
   outline-offset: 2px;
 }
 
+/* Selo ao lado do título, descrição na largura toda: o selo não espreme o texto em coluna estreita. */
 .conn-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 14px;
 }
 
 .conn-head > div {
-  flex: 1;
-  min-width: 0;
+  display: contents;
+}
+
+.conn-head h2 {
+  grid-column: 2;
+  align-self: center;
+}
+
+.conn-head p {
+  grid-column: 2 / -1;
+}
+
+.conn-head > .sn-badge {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
 }
 
 .conn-head h2 {
@@ -81,6 +97,10 @@
   border-radius: 12px;
   background: var(--surface-2);
   color: var(--link);
+}
+
+.conn-head > .conn-ic {
+  grid-row: 1 / span 2;
 }
 
 .conn-actions {

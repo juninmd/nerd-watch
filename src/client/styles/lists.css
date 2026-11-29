@@ -50,6 +50,7 @@
 .list-mosaic {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
   gap: 3px;
   aspect-ratio: 2 / 3;
   border-radius: 12px;
@@ -60,6 +61,12 @@
 .list-cover {
   min-height: 0;
   border-radius: 0;
+}
+
+/* A célula do mosaico manda no tamanho; a proporção de pôster deixaria sobra ao esticar por duas linhas. */
+.list-mosaic > .sn-artwork {
+  aspect-ratio: auto;
+  height: 100%;
 }
 
 .list-cover.empty {
@@ -202,4 +209,23 @@
   color: var(--text-dim);
   font-size: 13px;
   margin: 0;
+}
+
+/* Mosaico sem buraco: 1 capa ocupa tudo, 2 dividem a altura inteira, 3 deixam a primeira alta. */
+.list-mosaic[data-count="0"] > *,
+.list-mosaic[data-count="1"] > * {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+}
+
+.list-mosaic[data-count="2"] > * {
+  grid-row: 1 / -1;
+}
+
+.list-mosaic[data-count="3"] > :first-child {
+  grid-row: 1 / -1;
+}
+
+.lists-new {
+  align-items: flex-end;
 }

@@ -7,6 +7,7 @@ import { listLibraryHistory, parseHistoryPage } from '../repo/library-history.ts
 import { InvalidProgressError, markProgressThrough, ProgressNotFoundError } from '../repo/library-progress.ts';
 import { listUpNext } from '../repo/up-next.ts';
 import { parseCatalogTitle, TITLE_INPUT_ERROR, upsertCatalogTitle } from './library-title-input.ts';
+import { httpsUrlOrNull } from '../lib/catalog-text.ts';
 import { tmdbImageUrl } from '../providers/tmdb.ts';
 import { type TitleSource, WATCH_STATUSES, type WatchStatus } from '../types.ts';
 
@@ -23,6 +24,10 @@ export const posterUrl = (source: TitleSource, posterPath: string | null): strin
   ABSOLUTE_POSTER_SOURCES.has(source) ? posterPath : tmdbImageUrl(posterPath, 'w342');
 
 const posterUrlFor = (item: LibraryItem): string | null => posterUrl(item.title.source, item.title.poster_path);
+
+/** Fundo do destaque do início. URL completa só passa se for https: a entrada não valida o backdrop dessas fontes. */
+export const backdropUrl = (source: TitleSource, backdropPath: string | null): string | null =>
+  ABSOLUTE_POSTER_SOURCES.has(source) ? httpsUrlOrNull(backdropPath) : tmdbImageUrl(backdropPath, 'w780');
 
 const toResponse = (item: LibraryItem) => ({
   id: item.id,
@@ -42,6 +47,7 @@ const toResponse = (item: LibraryItem) => ({
     mediaType: item.title.media_type,
     title: item.title.title,
     posterUrl: posterUrlFor(item),
+    backdropUrl: backdropUrl(item.title.source, item.title.backdrop_path),
     releaseDate: item.title.release_date,
     voteAverage: item.title.vote_average,
   },

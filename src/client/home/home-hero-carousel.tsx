@@ -44,7 +44,9 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
           key={item.titleId}
           className="home-hero__slide"
           title={item.title.title}
-          backdrop={item.title.posterUrl ?? undefined}
+          titleAs="h2"
+          // Pôster borrado como fundo fica lamacento: sem imagem larga, vale o ambiente do tema.
+          backdrop={item.title.backdropUrl ?? undefined}
           meta={
             <>
               <span className="home-hero__kicker">{slide.kicker}</span>

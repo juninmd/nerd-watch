@@ -28,6 +28,17 @@ describe('tvmaze-view', () => {
     ]);
   });
 
+  // A prévia mostra só as primeiras funções: quem criou a série tem que estar nelas, não 20 produtores.
+  test('criador e showrunner vêm antes das outras funções', () => {
+    const groups = groupCrew([
+      { role: 'Producer', person: person(2, 'B') },
+      { role: 'Casting Director', person: person(3, 'C') },
+      { role: 'Showrunner', person: person(4, 'D') },
+      { role: 'Creator', person: person(1, 'A') },
+    ]);
+    expect(groups.map((g) => g.role)).toEqual(['Creator', 'Showrunner', 'Producer', 'Casting Director']);
+  });
+
   test('ficha técnica omite campos vazios', () => {
     const labels = factsOf(MORE({ type: null, language: null, scheduleDays: [], scheduleTime: null })).map(([k]) => k);
     expect(labels).not.toContain('Tipo');

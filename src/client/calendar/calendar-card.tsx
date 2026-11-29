@@ -149,6 +149,7 @@ export function CalendarSpotlight({
     <section className="cal-spot" aria-label="Em destaque">
       <Hero
         title={entry.titleName}
+        titleAs="h2"
         backdrop={info.backdropUrl ?? undefined}
         meta={
           <>

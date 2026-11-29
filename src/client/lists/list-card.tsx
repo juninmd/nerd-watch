@@ -14,7 +14,7 @@ export function ListCard({ href, name, sub, label, covers }: ListCardProps) {
   return (
     <a className="list-card" href={href} aria-label={label}>
       <Card interactive padding="sm">
-        <span className="list-mosaic" aria-hidden="true">
+        <span className="list-mosaic" data-count={shown.length} aria-hidden="true">
           {shown.length === 0 ? (
             <span className="list-cover empty" />
           ) : (

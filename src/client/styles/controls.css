@@ -66,6 +66,17 @@
 .form-row {
   margin-bottom: 20px;
   gap: 10px;
+  /* Campos têm rótulo em cima: o botão alinha com a caixa, não estica até a altura do rótulo. */
+  align-items: flex-end;
+}
+
+.form-row > .sn-field.grow {
+  flex: 2 1 280px;
+  min-width: 0;
+}
+
+.form-row > .sn-field:not(.grow) {
+  flex: 1 1 200px;
 }
 
 .btn:disabled {

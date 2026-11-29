@@ -183,8 +183,10 @@ export function ListDetailPage({ listId }: { listId: string }) {
           <Button ref={editBtn} variant="ghost" size="sm" aria-expanded={editing} onClick={() => setEditing(!editing)}>
             Editar nome e descrição
           </Button>
+          {/* Contorno em vez de vermelho cheio: a ação destrutiva não deve ser o que mais chama atenção na tela. */}
           <Button
             variant="danger"
+            appearance="outline"
             size="sm"
             iconStart={<Icon name="trash" size="sm" />}
             disabled={busy}

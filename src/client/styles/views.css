@@ -16,6 +16,18 @@
   margin-bottom: 18px;
 }
 
+.hero-overview.is-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.hero-overview-more {
+  margin-bottom: 14px;
+}
+
 .detail-grid {
   display: grid;
   grid-template-columns: 1fr 300px;
@@ -184,7 +196,7 @@
   color: #8f7bff;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  margin-bottom: 10px;
+  margin: 0 0 10px;
 }
 
 .calendar-item {

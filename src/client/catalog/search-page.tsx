@@ -5,7 +5,7 @@ import { searchTvmazePeople, type TvmazePerson } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
 import { paletteKeyLabel } from '../app/shortcut-keys.ts';
 import { Icon } from '../ui/icon.tsx';
-import { countByKind, filterByKind, SEARCH_KINDS, type SearchKind } from './search-filter.ts';
+import { countByKind, filterByKind, rankByMatch, SEARCH_KINDS, type SearchKind } from './search-filter.ts';
 import { readRecent, rememberSearch } from './search-history.ts';
 import { addPart, mergedResponse, SOURCE_LABEL, type SearchProgress, startProgress } from './search-progress.ts';
 import { AddonHitCard, ResultCard } from './search-results.tsx';
@@ -45,7 +45,7 @@ function People({ query }: { query: string }) {
   }, [query]);
   if (people.length === 0) return null;
   return (
-    <>
+    <section className="section search-people">
       <div className="section-head">
         <h2>Pessoas</h2>
       </div>
@@ -54,7 +54,7 @@ function People({ query }: { query: string }) {
           <PersonCard key={p.id} person={p} line1={p.country} line2={p.birthday ? p.birthday.slice(0, 4) : null} />
         ))}
       </div>
-    </>
+    </section>
   );
 }
 
@@ -106,7 +106,7 @@ function Results({ query }: { query: string }) {
     );
   }
   const counts = countByKind(data.results, addonHits.length);
-  const shown = filterByKind(data.results, kind);
+  const shown = filterByKind(rankByMatch(data.results, query), kind);
   const addonShown = kind === 'all' || kind === 'addon' ? addonHits : [];
   return (
     <>

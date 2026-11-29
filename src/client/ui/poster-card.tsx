@@ -38,11 +38,13 @@ export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, sco
   };
   const scoreText = scoreLabel(score);
   const watched = status === 'watched';
+  // Sem imagem, o carimbo cobriria as iniciais do Artwork e nenhum dos dois seria lido: vira o selo de status.
+  const stamped = watched && Boolean(posterUrl);
   const badge = flag ? (
     <Badge tone={flag.kind === 'new' ? 'warning' : 'aqua'} appearance="solid">
       {flag.label}
     </Badge>
-  ) : status && !watched ? (
+  ) : status && !stamped ? (
     <Badge tone={STATUS_TONE[status]} appearance="solid">
       {STATUS_LABEL[status]}
     </Badge>
@@ -66,9 +68,9 @@ export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, sco
       onClick={activate}
       onKeyDown={onKeyDown}
     >
-      <div className={`poster-card__art${watched ? ' is-watched' : ''}`}>
+      <div className={`poster-card__art${stamped ? ' is-watched' : ''}`}>
         <Artwork title={title} src={posterUrl ?? undefined} ratio="poster" badge={badge} />
-        {watched && (
+        {stamped && (
           <span className="poster-card__stamp" aria-hidden="true">
             <Stamp tone="true">assistido</Stamp>
           </span>

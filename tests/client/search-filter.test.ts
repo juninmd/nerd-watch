@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { countByKind, filterByKind, kindOf } from '../../src/client/catalog/search-filter.ts';
+import { countByKind, filterByKind, kindOf, rankByMatch } from '../../src/client/catalog/search-filter.ts';
 
 const r = (source: 'tmdb' | 'tvmaze' | 'anilist' | 'archive', mediaType: 'movie' | 'tv') => ({ source, mediaType });
 const items = [r('tmdb', 'movie'), r('tmdb', 'tv'), r('tvmaze', 'tv'), r('anilist', 'tv'), r('archive', 'movie')];
@@ -26,5 +26,19 @@ describe('search-filter', () => {
   test('"all" devolve tudo e um filtro vazio devolve lista vazia', () => {
     expect(filterByKind(items, 'all')).toHaveLength(5);
     expect(filterByKind([r('tmdb', 'movie')], 'anime')).toEqual([]);
+  });
+});
+
+describe('ordem por correspondência', () => {
+  const t = (title: string) => ({ title });
+  test('quem tem as palavras da busca vem antes, sem embaralhar o resto', () => {
+    const list = [t('Not Dead Yet'), t('Dune: Prophecy'), t('Hitler Youth'), t("Frank Herbert's Dune")];
+    expect(rankByMatch(list, 'dune').map((x) => x.title)).toEqual(['Dune: Prophecy', "Frank Herbert's Dune", 'Not Dead Yet', 'Hitler Youth']);
+  });
+
+  test('ignora acento e caixa; busca vazia não mexe na ordem', () => {
+    const list = [t('Outro'), t('Coração Valente')];
+    expect(rankByMatch(list, 'CORACAO')[0]?.title).toBe('Coração Valente');
+    expect(rankByMatch(list, '  ')).toBe(list);
   });
 });

@@ -188,6 +188,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  /* Área de toque de 24 px (WCAG 2.5.8) sem mudar o visual discreto. */
+  min-height: 24px;
   margin-bottom: 12px;
   color: var(--text-dim);
   font-size: 13px;
@@ -325,24 +327,34 @@
 
 .home-hero__dots {
   position: absolute;
-  right: 18px;
-  bottom: 14px;
+  right: 14px;
+  bottom: 8px;
   display: flex;
-  gap: 6px;
+  gap: 0;
 }
 
+/* Área de toque de 24 px (WCAG 2.5.8); o ponto visível é o ::before. */
 .home-hero__dots button {
-  width: 8px;
-  height: 8px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.home-hero__dots button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.4);
-  cursor: pointer;
   transition: width var(--dur-fast, 0.15s) var(--ease, ease);
 }
 
-.home-hero__dots button.is-on {
+.home-hero__dots button.is-on::before {
   width: 22px;
   background: var(--signal);
 }

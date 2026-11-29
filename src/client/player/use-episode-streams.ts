@@ -5,6 +5,9 @@ import { readStreamPref } from './episode-play-pref.ts';
 import type { Streams } from './episode-play-side.tsx';
 import { addAnswer, allAnswered, type Collected, readyToStart, startCollect } from './source-collector.ts';
 
+/** Mensagem de "nenhum addon": a tela usa para oferecer o atalho de instalar. */
+export const NO_ADDON = 'Nenhum addon de streams instalado.';
+
 /**
  * Fontes do episódio. Com vários addons, um pedido por addon: `collect` alimenta a tela de carregamento e a
  * escolha sai sem esperar o mais lento (ver source-collector.ts). `playNow` = "Tocar agora".
@@ -23,7 +26,7 @@ export const useEpisodeStreams = (
   const start = useCallback(
     (dto: TitleStreamsDto) => {
       started.current = true;
-      if (!dto.addons.length) setStreams({ kind: 'none', message: 'Nenhum addon de streams instalado.' });
+      if (!dto.addons.length) setStreams({ kind: 'none', message: NO_ADDON });
       else setStreams({ kind: 'ready', dto, pick: pickStream(dto, readStreamPref(titleKey), explicit) });
     },
     [titleKey, explicit],
