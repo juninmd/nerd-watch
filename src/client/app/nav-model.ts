@@ -28,6 +28,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { path: '/lists', label: 'Listas', icon: 'bookmark', key: 'l' },
       { path: '/agenda', label: 'Agenda', icon: 'calendar', key: 'a', primary: true },
       { path: '/stats', label: 'Estatísticas', icon: 'chart', key: 'e' },
+      { path: '/diary', label: 'Diário', icon: 'clock', key: 'r' },
     ],
   },
   {

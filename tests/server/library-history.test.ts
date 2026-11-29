@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from 'bun:test';
 import type { Database } from 'bun:sqlite';
 import { openDb } from '../../src/server/db/database.ts';
 import { bulkLibraryAction, getLibraryEntryByTitle, removeLibraryEntry, rewatchLibraryEntry, upsertLibraryEntry } from '../../src/server/repo/library.ts';
-import { listLibraryHistory } from '../../src/server/repo/library-history.ts';
+import { listDiary, listLibraryHistory } from '../../src/server/repo/library-history.ts';
 import { upsertTitle } from '../../src/server/repo/titles.ts';
 
 let db: Database;
@@ -147,5 +147,19 @@ describe('ação em lote', () => {
 
     expect(chronological(a.id)).toEqual(['added']);
     expect(chronological(b.id)).toEqual(['added', 'finished']);
+  });
+});
+
+describe('diário', () => {
+  test('cada sessão terminada guarda a nota da hora; nota dada depois vale para a última sessão', () => {
+    const t = seed();
+    upsertLibraryEntry(db, t.id, { watchStatus: 'watching' });
+    upsertLibraryEntry(db, t.id, { watchStatus: 'watched', rating: 8 });
+    rewatchLibraryEntry(db, t.id);
+    upsertLibraryEntry(db, t.id, { watchStatus: 'watched' });
+    upsertLibraryEntry(db, t.id, { rating: 6 });
+    const { items, total } = listDiary(db, { limit: 10, offset: 0 });
+    expect(total).toBe(2);
+    expect(items.map((r) => r.rating)).toEqual([6, 8]);
   });
 });

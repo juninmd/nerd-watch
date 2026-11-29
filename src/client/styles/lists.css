@@ -229,3 +229,22 @@
 .lists-new {
   align-items: flex-end;
 }
+
+.diary-month {
+  margin: 1rem 0 0.5rem;
+  font-size: var(--text-lg);
+}
+
+/* O Card do Sonido empilha em coluna; o diário quer a linha capa, título e data. */
+.calendar-item.diary-item {
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+.diary-item > .s {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-faint);
+}

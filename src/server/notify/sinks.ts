@@ -45,7 +45,7 @@ export const buildSinks = (options: SinkOptions): NotifySink[] => {
         deliver('webhook', webhookUrl, fetchImpl, timeoutMs, signal, {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            event: 'release',
+            event: message.kind === 'streaming' ? 'streaming' : 'release',
             kind: message.kind,
             title: message.title,
             date: message.date,
@@ -66,7 +66,7 @@ export const buildSinks = (options: SinkOptions): NotifySink[] => {
         deliver('ntfy', ntfyUrl, fetchImpl, timeoutMs, signal, {
           headers: {
             'Content-Type': 'text/plain; charset=utf-8',
-            Title: encodeHeader(Array.from(`Lançamento: ${message.title}`).slice(0, NTFY_TITLE_MAX).join('')),
+            Title: encodeHeader(Array.from(`${message.kind === 'streaming' ? 'No streaming' : 'Lançamento'}: ${message.title}`).slice(0, NTFY_TITLE_MAX).join('')),
           },
           body: message.text,
         }),

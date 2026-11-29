@@ -124,6 +124,13 @@ const uploadLimitEnv = (raw: string | undefined, fallback: number): number => {
 };
 
 /** Antecedência do aviso de lançamento, em dias (0 a 7). Fora disso (ou lixo) volta ao padrão 0: nunca vira NaN. */
+/** Horas entre reimportações do Trakt (1 a 168); vazio, 0 ou lixo desliga. */
+export const AUTO_IMPORT_MAX_HOURS = 168;
+export const autoImportHours = (raw: string | undefined): number => {
+  const n = Number(raw?.trim() || 0);
+  return Number.isInteger(n) && n >= 1 && n <= AUTO_IMPORT_MAX_HOURS ? n : 0;
+};
+
 export const leadDaysEnv = (raw: string | undefined): number => {
   if (raw === undefined || raw.trim() === '') return 0;
   const parsed = Number(raw.trim());
@@ -152,6 +159,8 @@ export const config = {
    * costuma carregar um token. Sem nenhuma URL válida o agendador nem sobe.
    */
   notify,
+  /** Reimportação periódica do Trakt em horas (1 a 168); vazio desliga. */
+  traktAutoImportHours: autoImportHours(process.env.TRAKT_AUTO_IMPORT_HOURS),
   dbPath: process.env.DB_PATH ?? 'data/nerd-watch.db',
   tmdb,
   opensubtitles,
