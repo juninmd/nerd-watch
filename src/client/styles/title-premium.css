@@ -543,3 +543,8 @@
   font-size: var(--text-md);
   color: var(--text-dim);
 }
+
+/* Sonido pill tabs are inline-flex: without a cap, 8 seasons stretch the page sideways. */
+section[aria-labelledby='ep-heading'] .sn-tabs {
+  max-width: 100%;
+}
