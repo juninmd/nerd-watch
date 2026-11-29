@@ -156,3 +156,9 @@ code {
   color: var(--text-dim);
   font-size: var(--text-xs);
 }
+
+.home-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

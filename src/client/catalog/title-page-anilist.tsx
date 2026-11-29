@@ -76,6 +76,10 @@ export function AnilistTitle({ id }: { id: string }) {
       <div className="detail-grid">
         <div>
           <TrailerFrame trailerKey={d.trailerKey} />
+          {/* Sem este h2 o "Sua lista" (h3) da coluna lateral pularia um nível de título. */}
+          <div className="section-head">
+            <h2>Episódios</h2>
+          </div>
           <p className="view-subtitle">
             Anime com dados do AniList. O AniList informa só o próximo episódio; a lista de episódios não está
             disponível aqui.

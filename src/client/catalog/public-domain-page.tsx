@@ -1,4 +1,4 @@
-import { EmptyState, FilterChips, SearchField, Skeleton } from '@juninmd/sonido';
+import { EmptyState, FilterChips, SearchField, Select, Skeleton } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type ArchiveCollectionDto, getArchiveCollections, searchArchive, searchCommons } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
@@ -21,7 +21,6 @@ const loadItems = (source: string, q: string): Promise<Item[]> =>
           title: v.name,
           posterUrl: v.thumbnailUrl,
           meta: v.license,
-          isPublicDomain: true,
           onClick: () => navigate(`/commons/${encodeURIComponent(v.title)}`),
         })),
       )
@@ -31,7 +30,6 @@ const loadItems = (source: string, q: string): Promise<Item[]> =>
           title: m.title,
           posterUrl: m.thumbnailUrl,
           meta: m.year ?? undefined,
-          isPublicDomain: true,
           onClick: () => navigate(titlePath('archive', '_', m.identifier)),
         })),
       );
@@ -81,7 +79,7 @@ export function PublicDomainPage() {
     return () => clearTimeout(t);
   }, [text]);
   const sources = [
-    ...collections.map((c) => ({ key: c.id, label: `Archive: ${c.label}` })),
+    ...collections.map((c) => ({ key: c.id, label: c.label })),
     { key: COMMONS, label: 'Wikimedia Commons' },
   ];
   return (
@@ -94,7 +92,16 @@ export function PublicDomainPage() {
         Confira sempre a licença mostrada em cada item.
       </p>
       {/* Sempre há uma fonte escolhida: clicar na ativa não a desliga. */}
-      <FilterChips label="fonte do acervo" chips={sources} value={source} onChange={(k) => k && setSource(k)} />
+      {/* Todo item desta tela é de domínio público ou licença livre: o selo em cada cartão seria redundante.
+          No celular, 15 chips ocupavam a tela inteira: lá a fonte vira uma lista de opções. */}
+      <FilterChips className="pd-chips" label="fonte do acervo" chips={sources} value={source} onChange={(k) => k && setSource(k)} />
+      <Select
+        className="pd-select"
+        label="Fonte do acervo"
+        options={sources.map((s) => ({ value: s.key, label: s.key === COMMONS ? s.label : `Internet Archive · ${s.label}` }))}
+        value={source}
+        onChange={setSource}
+      />
       <div className="chip-row pd-search">
         <SearchField
           className="grow"

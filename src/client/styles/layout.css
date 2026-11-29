@@ -164,6 +164,7 @@ kbd {
 
 /* Foco vai ao título/área principal ao trocar de tela: é programático, não precisa de contorno. */
 .view-title:focus,
+#view h1[tabindex="-1"]:focus,
 #view:focus {
   outline: none;
 }
@@ -187,7 +188,6 @@ kbd {
 .section-head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: 12px;
   margin-bottom: 14px;
 }
@@ -207,6 +207,13 @@ kbd {
 }
 
 .section-head a {
+  color: var(--link);
+}
+
+/* Link de ação ao lado do título, igual nas seções e nos carrosséis ("ver agenda", "ver biblioteca"). */
+.sn-carousel__head > a {
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--link);
 }
 

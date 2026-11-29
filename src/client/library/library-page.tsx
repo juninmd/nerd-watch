@@ -189,12 +189,6 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         <h1 className="view-title">Biblioteca</h1>
         <p className="view-subtitle">Tudo o que você marcou, de "quero ver" a "abandonado".</p>
       </header>
-      <SavedViewsBar
-        views={views}
-        current={{ status, source, layout, sort }}
-        onApply={applyView}
-        onRefresh={refreshViews}
-      />
       <div className="toolbar">
         <FilterChips
           label="Filtrar por status"
@@ -216,6 +210,9 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
             resetSelection();
           }}
         />
+      </div>
+      {/* Segunda linha: seletores rotulados alinhados pela base com as ações e as visões salvas. */}
+      <div className="toolbar library-toolbar">
         <Select
           label="Origem"
           options={SOURCES}
@@ -227,7 +224,9 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         />
         <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
         <span className="toolbar-spacer" />
-        <a href="#/lists">Listas</a>
+        <Button variant="ghost" size="sm" href="#/lists" iconStart={<Icon name="bookmark" size="sm" />}>
+          listas
+        </Button>
         <Button variant="ghost" size="sm" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
           o que assistir hoje
         </Button>
@@ -257,6 +256,12 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         >
           {selecting ? 'cancelar seleção' : 'selecionar'}
         </Button>
+        <SavedViewsBar
+          views={views}
+          current={{ status, source, layout, sort }}
+          onApply={applyView}
+          onRefresh={refreshViews}
+        />
       </div>
       {selecting && (
         <LibraryBulkBar

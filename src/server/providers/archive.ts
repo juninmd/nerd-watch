@@ -1,5 +1,6 @@
 import { withCache } from '../lib/cache.ts';
 import { isPlayableVideo } from '../media/playable.ts';
+import { isAdultTitle } from '../lib/adult-filter.ts';
 
 const MINUTES = 60_000;
 
@@ -150,7 +151,7 @@ export const archiveSearchPublicDomain = withCache(15 * MINUTES, async (query: s
     throw new Error(`Internet Archive respondeu ${res.status}`);
   }
   const data = (await res.json()) as { response?: { docs?: ArchiveDoc[] } };
-  return (data.response?.docs ?? []).filter((d) => d.title).map((doc) => toMovie(doc));
+  return (data.response?.docs ?? []).filter((d) => d.title && !isAdultTitle(d.title)).map((doc) => toMovie(doc));
 });
 
 export const archiveMovieDetails = withCache(24 * 60 * MINUTES, async (identifier: string): Promise<ArchiveMovie | null> => {

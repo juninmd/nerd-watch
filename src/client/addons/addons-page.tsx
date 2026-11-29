@@ -2,7 +2,6 @@ import { Button, EmptyState, PageHeader, Skeleton, TextField } from '@juninmd/so
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type AddonDto, installAddon, listAddons } from '../api/stremio.ts';
 import { showToast } from '../app/state.ts';
-import { BackButton } from '../ui/back.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { AddonRow } from './addon-row.tsx';
 
@@ -83,7 +82,6 @@ export function AddonsPage() {
     <div className="addons-page">
       <PageHeader titleAs="h1"
         title="Addons do Stremio"
-        leading={<BackButton fallback="/connections" />}
         description={
           <>
             Cole o link do <code>manifest.json</code> de um addon (ou <code>stremio://…</code>) para usar o catálogo, os detalhes, os streams e as

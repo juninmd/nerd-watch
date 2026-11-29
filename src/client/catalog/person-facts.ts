@@ -10,9 +10,12 @@ export const ageLabel = (p: Pick<TvmazePerson, 'birthday' | 'deathday'>, today: 
   return years >= 0 ? `${years} anos${p.deathday ? ' ao falecer' : ''}` : null;
 };
 
+/** A TVmaze devolve o gênero em inglês; o resto da tela é em português. Valor desconhecido fica de fora. */
+const GENDER_LABEL: Record<string, string> = { Male: 'masculino', Female: 'feminino' };
+
 /** Linha de fatos da pessoa (nascimento, morte, idade, país, gênero): só o que a TVmaze preencheu. */
 export const personFacts = (p: TvmazePerson, today?: Date): string[] =>
-  [p.birthday ? `nasc. ${dateLabel(p.birthday)}` : null, p.deathday ? `faleceu em ${dateLabel(p.deathday)}` : null, ageLabel(p, today), p.country, p.gender].filter(
+  [p.birthday ? `nasc. ${dateLabel(p.birthday)}` : null, p.deathday ? `faleceu em ${dateLabel(p.deathday)}` : null, ageLabel(p, today), p.country, p.gender ? GENDER_LABEL[p.gender] : null].filter(
     (f): f is string => Boolean(f),
   );
 

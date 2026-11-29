@@ -1,6 +1,7 @@
 import { type CalendarInfoDto, getCalendarInfo } from '../api/index.ts';
 import { type AgendaEntry, entryKey } from './calendar-model.ts';
 
+const NUMERIC_ID = /^[1-9]\d{0,9}$/;
 const cache = new Map<string, Promise<CalendarInfoDto | null>>();
 const MAX_PARALLEL = 2;
 let running = 0;
@@ -19,6 +20,8 @@ const slot = async <T>(job: () => Promise<T>): Promise<T> => {
 
 /** Ficha sob demanda, com no máximo 2 pedidos em voo (os limites das fontes são por IP). Falha vira `null` e não fica em cache. */
 export const loadInfo = (e: AgendaEntry): Promise<CalendarInfoDto | null> => {
+  // A ficha só existe para ids numéricos (TMDB, TVmaze, AniList); os outros dariam 400 a cada cartão.
+  if (!NUMERIC_ID.test(e.titleSourceId)) return Promise.resolve(null);
   const key = entryKey(e);
   const hit = cache.get(key);
   if (hit) return hit;

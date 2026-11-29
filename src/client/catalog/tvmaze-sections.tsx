@@ -1,7 +1,9 @@
-import { Artwork, Badge } from '@juninmd/sonido';
+import { Artwork, Badge, Button } from '@juninmd/sonido';
+import { useState } from 'react';
 import type { TvmazeCrewMember, TvmazeEpisodeMeta, TvmazeImage, TvmazeMoreDto, TvmazePerson } from '../api/index.ts';
 import { SideCard } from './side-card.tsx';
 import {
+  CREW_PREVIEW,
   channelKind,
   episodeCodeOf,
   externalLinks,
@@ -34,7 +36,7 @@ export function PersonCard({
 }) {
   return (
     <a className="tvm-person" href={personHref(person.id)} aria-label={person.name}>
-      <Artwork title={person.name} src={person.imageUrl ?? undefined} ratio="poster" />
+      <Artwork title={person.name} src={person.imageUrl ?? undefined} ratio="poster" decorative />
       <span className="tvm-person-name">{person.name}</span>
       {line1 && <span className="tvm-person-sub">{line1}</span>}
       {line2 && <span className="tvm-person-sub dim">{line2}</span>}
@@ -43,15 +45,17 @@ export function PersonCard({
 }
 
 export function Crew({ crew }: { crew: TvmazeCrewMember[] }) {
+  const [all, setAll] = useState(false);
   const groups = groupCrew(crew);
   if (groups.length === 0) return null;
+  const shown = all ? groups : groups.slice(0, CREW_PREVIEW);
   return (
     <>
       <div className="section-head">
         <h2>Equipe</h2>
       </div>
       <div className="tvm-crew">
-        {groups.map((g) => (
+        {shown.map((g) => (
           <div className="tvm-crew-row" key={g.role}>
             <h3>{g.role}</h3>
             <div className="tvm-chips">
@@ -64,6 +68,11 @@ export function Crew({ crew }: { crew: TvmazeCrewMember[] }) {
           </div>
         ))}
       </div>
+      {groups.length > CREW_PREVIEW && (
+        <Button variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? 'mostrar menos' : `ver equipe completa (+${groups.length - CREW_PREVIEW} funções)`}
+        </Button>
+      )}
     </>
   );
 }
@@ -86,7 +95,17 @@ export function Gallery({ images }: { images: TvmazeImage[] }) {
             aria-label={`${IMAGE_TYPE_LABEL[i.type] ?? i.type}: abrir imagem original`}
             key={i.url}
           >
-            <img src={i.thumbUrl} alt="" loading="lazy" decoding="async" />
+            {/* Miniatura que não carrega some, em vez de deixar um quadro vazio na grade. */}
+            <img
+              src={i.thumbUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              onError={(e) => {
+                const tile = e.currentTarget.parentElement;
+                if (tile) tile.hidden = true;
+              }}
+            />
           </a>
         ))}
       </div>

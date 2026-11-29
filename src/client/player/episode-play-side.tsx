@@ -6,6 +6,7 @@ import type { TitleStreamsDto } from '../api/stremio.ts';
 import { episodeCode, type EpisodeView } from '../catalog/episode-browser-model.ts';
 import { playPath, type StreamPick } from './episode-play-model.ts';
 import { EpisodeQueue } from './episode-play-queue.tsx';
+import { NO_ADDON } from './use-episode-streams.ts';
 import type { PlayContext } from './play-context.ts';
 
 export type Streams =
@@ -54,7 +55,7 @@ export function EpisodePlaySide({ ctx, list, ep, marker, streams, hd, host, onPi
       >
         {streams.kind === 'loading' && <p className="hint">Procurando fontes…</p>}
         {streams.kind === 'none' &&
-          (streams.message === 'Nenhum addon de streams instalado.' ? (
+          (streams.message === NO_ADDON ? (
             <p className="hint">
               Instale um addon de streams em <a href="#/addons">Addons</a> para assistir aqui.
             </p>

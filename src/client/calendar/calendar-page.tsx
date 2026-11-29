@@ -202,7 +202,7 @@ export function CalendarPage() {
   const groups = (list: AgendaEntry[]) =>
     Array.from(groupByDay(list).entries()).map(([date, items]) => (
       <div key={date} className="calendar-day-group">
-        <div className="calendar-day-label">{dayLabel(date)}</div>
+        <h2 className="calendar-day-label">{dayLabel(date)}</h2>
         <div className="calendar-list">
           {items.map((e) => (
             <CalendarCard

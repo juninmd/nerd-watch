@@ -60,7 +60,8 @@
 }
 
 .play-q .play-now {
-  background: var(--accent);
+  /* Coral puro com branco fica em 3.4:1; o gradiente da marca passa 4.5:1. */
+  background: var(--sn-gradient);
 }
 
 .play-side .stream-card.is-playing {

@@ -19,6 +19,7 @@ import { CastCard, ProgressCard, SeasonsCard, seasonRows } from './title-side-vi
 import { Agenda, Akas, Channels, Crew, ExternalLinks, Facts, Gallery } from './tvmaze-sections.tsx';
 import { episodeTypeTag, metaByEpisode, seasonSummaryText } from './tvmaze-view.ts';
 import { PlayTargetButton } from './play-target-button.tsx';
+import { useImdbRating } from './use-imdb-rating.ts';
 import { useLoad } from './use-load.ts';
 
 const markerOf = (d: TvmazeDetailDto): EpisodeMarker | null =>
@@ -43,6 +44,7 @@ const useMore = (id: string): TvmazeMoreDto | null => {
 
 function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reload: () => void }) {
   const more = useMore(id);
+  const imdb = useImdbRating('tv', more?.externals.imdb ?? undefined);
   const [marker, setMarker] = useState(() => markerOf(d));
   const [season, setSeason] = useState(
     () => markerOf(d)?.season ?? d.seasons.find((s) => s.seasonNumber > 0)?.seasonNumber ?? 1,
@@ -78,6 +80,7 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
           'Série',
           year,
           d.voteAverage ? `⭐ ${d.voteAverage.toFixed(1)}` : null,
+          imdb,
           d.status,
           pluralize(episodeTotal, 'episódio', 'episódios'),
         ]}

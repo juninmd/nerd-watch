@@ -9,7 +9,11 @@ export const notFoundPage = (): ReactNode => (
     titleAs="h1"
     icon={<Icon name="search" />}
     title="página não encontrada"
-    action={<a href="#/">voltar ao início</a>}
+    action={
+      <Button size="sm" href="#/" iconStart={<Icon name="home" size="sm" />}>
+        voltar ao início
+      </Button>
+    }
   />
 );
 

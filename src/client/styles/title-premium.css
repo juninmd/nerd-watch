@@ -9,10 +9,11 @@
   gap: 8px;
 }
 
+/* "Ordenar episódios" tem rótulo em cima: alinhar pela base deixa os controles na mesma linha. */
 .ep-toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 8px;
   margin-bottom: 16px;
 }
@@ -509,6 +510,21 @@
 
 .pd-search {
   margin-bottom: 20px;
+}
+
+.pd-select {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .pd-chips {
+    display: none;
+  }
+
+  .pd-select {
+    display: block;
+    margin-bottom: 10px;
+  }
 }
 
 /* Anti-spoiler (stream-goat): episódio depois do marcador fica com a cena desfocada até a pessoa pedir. */

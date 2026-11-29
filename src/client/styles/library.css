@@ -97,3 +97,15 @@
 #lib-list .grid.as-list > .poster-card {
   contain-intrinsic-size: auto 600px auto 102px;
 }
+
+/* Seletores com rótulo em cima: alinha tudo pela base para os botões não ficarem soltos no meio. */
+.library-toolbar {
+  align-items: flex-end;
+}
+
+.library-toolbar .views-bar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+}

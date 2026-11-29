@@ -46,6 +46,16 @@ describe('POST /api/library', () => {
   });
 });
 
+describe('backdropUrl do destaque', () => {
+  test('TMDB vira URL de imagem; URL completa só https', async () => {
+    const tmdb = await (await libraryRoutes.request('/', { method: 'POST', body: JSON.stringify({ ...addBody, backdropPath: '/fundo.jpg' }) })).json();
+    expect(tmdb.title.backdropUrl).toBe('https://image.tmdb.org/t/p/w780/fundo.jpg');
+    const evil = { ...addBody, source: 'tvmaze', sourceId: '7', mediaType: 'tv', backdropPath: 'javascript:alert(1)' };
+    const bad = await (await libraryRoutes.request('/', { method: 'POST', body: JSON.stringify(evil) })).json();
+    expect(bad.title.backdropUrl).toBeNull();
+  });
+});
+
 describe('GET /api/library', () => {
   test('lista itens adicionados e filtra por status', async () => {
     await libraryRoutes.request('/', { method: 'POST', body: JSON.stringify(addBody) });

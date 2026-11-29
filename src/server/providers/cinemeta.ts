@@ -1,3 +1,4 @@
+import { withCache } from '../lib/cache.ts';
 import { fetchCapped, makeFetch } from './public-http.ts';
 
 /**
@@ -52,3 +53,20 @@ export const cinemetaSearch = async (query: string): Promise<CinemetaHit[]> => {
   }
   return out;
 };
+
+/** Nota do IMDb que o Cinemeta publica no `meta` ("9.0"); ausente, vazia ou fora de 0–10 vira `null`. */
+export const parseImdbRating = (body: unknown): number | null => {
+  const meta = body && typeof body === 'object' ? (body as { meta?: unknown }).meta : null;
+  const raw = meta && typeof meta === 'object' ? (meta as { imdbRating?: unknown }).imdbRating : null;
+  const n = typeof raw === 'string' || typeof raw === 'number' ? Number(raw) : Number.NaN;
+  return Number.isFinite(n) && n > 0 && n <= 10 ? Math.round(n * 10) / 10 : null;
+};
+
+/** Nota do IMDb sem chave (o Cinemeta espelha o IMDb). Cache de 12 h: a nota muda devagar. Falha de rede propaga e não entra no cache. */
+export const cinemetaImdbRating = withCache(12 * 60 * 60_000, async (imdbId: string, mediaType: 'movie' | 'tv'): Promise<number | null> => {
+  const url = `${BASE}/meta/${mediaType === 'movie' ? 'movie' : 'series'}/${encodeURIComponent(imdbId)}.json`;
+  const res = await fetchCapped(http.get(), url, { headers: { Accept: 'application/json' } }, TIMEOUT_MS, MAX_BYTES);
+  if (res.status === 404) return null;
+  if (res.status < 200 || res.status >= 300 || !res.bytes) throw new Error(`cinemeta respondeu ${res.status}`);
+  return parseImdbRating(JSON.parse(new TextDecoder().decode(res.bytes)) as unknown);
+});

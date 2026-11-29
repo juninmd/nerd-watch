@@ -1,5 +1,5 @@
-import { Artwork, Hero } from '@juninmd/sonido';
-import type { ReactNode } from 'react';
+import { Artwork, Button, Hero } from '@juninmd/sonido';
+import { type ReactNode, useState } from 'react';
 
 export interface TitleHeroProps {
   title: string;
@@ -23,6 +23,9 @@ export const jumpTo = (target: HTMLElement | null | undefined): void => {
   target?.focus({ preventScroll: true });
 };
 
+/** Sinopse acima disso começa recolhida em 5 linhas: a do Archive passa de 2 mil caracteres e era cortada no meio. */
+export const LONG_OVERVIEW = 420;
+
 /** Hero das fichas: o Hero recolhível do Sonido, grudado logo abaixo da barra superior (também sticky). */
 const topbarHeight = (): number => document.querySelector<HTMLElement>('.topbar')?.offsetHeight ?? 0;
 
@@ -37,6 +40,9 @@ export function TitleHero({
   note,
   actions,
 }: TitleHeroProps) {
+  const [open, setOpen] = useState(false);
+  const text = overview || 'Sem sinopse disponível.';
+  const long = text.length > LONG_OVERVIEW;
   return (
     <Hero
       className="title-hero"
@@ -52,7 +58,12 @@ export function TitleHero({
     >
       {subtitle && <p className="view-subtitle hero-subtitle">{subtitle}</p>}
       {chips && <div className="tvm-chips">{chips}</div>}
-      <p className="hero-overview">{overview || 'Sem sinopse disponível.'}</p>
+      <p className={`hero-overview${long && !open ? ' is-clamped' : ''}`}>{text}</p>
+      {long && (
+        <Button variant="link" size="sm" className="hero-overview-more" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'ler menos' : 'ler mais'}
+        </Button>
+      )}
       {note}
     </Hero>
   );

@@ -33,6 +33,8 @@ export interface LibraryItemDto {
     mediaType: 'movie' | 'tv';
     title: string;
     posterUrl: string | null;
+    /** Imagem larga para o destaque; `null` quando a fonte não tem. */
+    backdropUrl?: string | null;
     releaseDate: string | null;
     voteAverage: number | null;
   };

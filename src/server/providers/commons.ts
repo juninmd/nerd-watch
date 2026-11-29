@@ -2,6 +2,7 @@ import { ValidationError } from '../lib/validation-error.ts';
 import { hasControlChar } from '../lib/text-guards.ts';
 import { withCache } from '../lib/cache.ts';
 import { readTextLimited } from './sources/http.ts';
+import { isAdultTitle } from '../lib/adult-filter.ts';
 
 const MINUTES = 60_000;
 const MAX_JSON_BYTES = 4 * 1024 * 1024;
@@ -112,7 +113,7 @@ const sanitize = (raw: string): string => raw.replace(/[+\-!(){}[\]^"~*?:\\/|<>]
 export const commonsSearchVideos = withCache(15 * MINUTES, async (query: string, limit = 24): Promise<CommonsVideo[]> => {
   const term = sanitize(query) || DEFAULT_QUERY;
   const pages = await callApi({ generator: 'search', gsrsearch: `${term} filetype:video`, gsrnamespace: '6', gsrlimit: String(limit) });
-  return pages.map(toVideo).filter((v): v is CommonsVideo => v !== null);
+  return pages.map(toVideo).filter((v): v is CommonsVideo => v !== null && !isAdultTitle(v.name));
 });
 
 const FILE_TITLE = /^File:[^|]{1,200}$/;

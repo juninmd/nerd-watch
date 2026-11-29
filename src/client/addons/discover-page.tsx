@@ -2,7 +2,6 @@ import { Button, Carousel, EmptyState, PageHeader, Skeleton } from '@juninmd/son
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { type AddonBoardDto, type AddonItemDto, getAddonCatalog, listBoards } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
-import { BackButton } from '../ui/back.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { PosterCard } from '../ui/poster-card.tsx';
 import { addonItemPath, addonPath } from './addon-links.ts';
@@ -128,21 +127,14 @@ export function DiscoverPage() {
     };
   }, []);
 
-  const back = <BackButton fallback="/addons" />;
   if (boards === 'loading') {
     return (
-      <>
-        {back}
-        <Skeleton label="Carregando catálogos…" rows={4} />
-      </>
+      <Skeleton label="Carregando catálogos…" rows={4} />
     );
   }
   if (boards === 'error') {
     return (
-      <>
-        {back}
-        <EmptyState icon={<Icon name="alert" />} title="não foi possível listar os catálogos dos addons" />
-      </>
+      <EmptyState icon={<Icon name="alert" />} title="não foi possível listar os catálogos dos addons" />
     );
   }
   const groups = groupBoards(boards);
@@ -152,7 +144,7 @@ export function DiscoverPage() {
   if (all.length === 0) {
     return (
       <>
-        <PageHeader titleAs="h1" title="Descobrir nos addons" leading={back} />
+        <PageHeader titleAs="h1" title="Descobrir nos addons" />
         <EmptyState
           icon={<Icon name="puzzle" />}
           title="nenhum addon instalado publica catálogo"
@@ -170,7 +162,6 @@ export function DiscoverPage() {
     <>
       <PageHeader titleAs="h1"
         title="Descobrir nos addons"
-        leading={back}
         description={`${rails.length} catálogo(s) de ${groups.length} addon(s). O conteúdo é de quem publica cada addon.`}
         actions={
           <Button size="sm" variant="ghost" iconStart={<Icon name="sliders" size="sm" />} onClick={() => openCatalogManager({ boards: all, prefs, onChange: changePrefs })}>

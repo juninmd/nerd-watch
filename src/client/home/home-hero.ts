@@ -1,9 +1,25 @@
 import type { LibraryItemDto } from '../api/index.ts';
 
-/** Texto do destaque "Continuar": série com episódio atual mostra "T2 · Ep 7"; sem episódio, o tipo. Sem DOM. */
-export const heroMeta = (item: LibraryItemDto): string => {
+export interface EpisodeRef {
+  season: number;
+  episode: number;
+}
+
+/**
+ * Episódio de uma série em andamento, no mesmo sentido do botão "Continuar T1 E4" da ficha: com o próximo
+ * episódio conhecido (fila de próximos), mostra ele; sem isso, diz onde a pessoa parou. Sem DOM.
+ */
+export const progressLabel = (item: LibraryItemDto, next?: EpisodeRef): string | undefined => {
+  if (next) return `T${next.season} · Ep ${next.episode}`;
   const { currentSeason: season, currentEpisode: episode } = item;
-  if (season && episode) return `Continuar · T${season} · Ep ${episode}`;
+  return season && episode ? `parou em T${season} · Ep ${episode}` : undefined;
+};
+
+/** Texto do destaque "Continuar": o próximo episódio ("Continuar · T2 · Ep 8"); sem episódio, o tipo. */
+export const heroMeta = (item: LibraryItemDto, next?: EpisodeRef): string => {
+  if (next) return `Continuar · T${next.season} · Ep ${next.episode}`;
+  const where = progressLabel(item);
+  if (where) return `Continuar · ${where}`;
   return item.title.mediaType === 'tv' ? 'Continuar · Série' : 'Continuar · Filme';
 };
 
@@ -23,12 +39,16 @@ export interface HeroSlide {
  * Slides do destaque: quem tem episódio novo vem antes (é a novidade), depois a ordem de atividade (o que a pessoa
  * largou por último). O primeiro continua sendo o "Continuar" de antes quando nada é novo.
  */
-export const heroSlides = (watching: LibraryItemDto[], newEpisodes: ReadonlyMap<string, number> = new Map()): HeroSlide[] => {
+export const heroSlides = (
+  watching: LibraryItemDto[],
+  newEpisodes: ReadonlyMap<string, number> = new Map(),
+  nextEpisode: ReadonlyMap<string, EpisodeRef> = new Map(),
+): HeroSlide[] => {
   const ranked = watching.map((item, rank) => ({ item, rank, fresh: newEpisodes.get(item.titleId) ?? 0 }));
   ranked.sort((a, b) => Number(b.fresh > 0) - Number(a.fresh > 0) || a.rank - b.rank);
   return ranked.slice(0, HERO_MAX).map(({ item, rank, fresh }) => ({
     item,
-    meta: heroMeta(item),
+    meta: heroMeta(item, nextEpisode.get(item.titleId)),
     kicker: fresh > 0 ? (fresh === 1 ? '1 episódio novo' : `${fresh} episódios novos`) : `Nº ${rank + 1} em andamento`,
   }));
 };

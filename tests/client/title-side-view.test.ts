@@ -36,6 +36,9 @@ describe('person-facts', () => {
     expect(ageLabel({ birthday: '1927-06-08', deathday: '2020-05-11' }, today)).toBe('92 anos ao falecer');
     expect(ageLabel({ birthday: null, deathday: null }, today)).toBeNull();
     expect(personFacts({ id: 1, name: 'A', imageUrl: null, country: 'United States', birthday: null, deathday: null, gender: null })).toEqual(['United States']);
+    // A TVmaze manda "Male"/"Female": a tela mostra em português e não exibe valor que não conhece.
+    expect(personFacts({ id: 1, name: 'A', imageUrl: null, country: null, birthday: null, deathday: null, gender: 'Male' })).toEqual(['masculino']);
+    expect(personFacts({ id: 1, name: 'A', imageUrl: null, country: null, birthday: null, deathday: null, gender: 'Other' })).toEqual([]);
   });
 
   test('créditos agrupam papéis por série e tiram a série aberta', () => {

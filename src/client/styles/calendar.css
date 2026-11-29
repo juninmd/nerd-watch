@@ -21,9 +21,9 @@
 
 .cal-card {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 14px;
-  padding: 12px;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px;
   border-radius: var(--radius);
   border: 1px solid var(--border-soft);
   background: var(--surface);
@@ -61,7 +61,8 @@
   color: var(--text-dim);
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  /* Duas linhas bastam na lista; a sinopse inteira fica no detalhe. */
+  -webkit-line-clamp: 2;
   overflow: hidden;
 }
 
@@ -96,4 +97,9 @@
 
 @media (max-width: 520px) {
   .cal-card { grid-template-columns: 78px minmax(0, 1fr); gap: 10px; }
+}
+
+/* O título é o botão de teclado do cartão: área de toque de pelo menos 24 px. */
+.cal-title .sn-button {
+  min-height: 24px;
 }

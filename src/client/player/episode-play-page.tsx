@@ -22,7 +22,7 @@ import { loadPlayContext, type PlayContext } from './play-context.ts';
 import { usePlayerChange } from './player-events.ts';
 import { creditsStart, getSkipSegments } from './skip-segments.ts';
 import { SourceCollectorCard } from './source-collector-card.tsx';
-import { useEpisodeStreams } from './use-episode-streams.ts';
+import { NO_ADDON, useEpisodeStreams } from './use-episode-streams.ts';
 import { useSkipTimes } from './use-skip-times.ts';
 import { getAutoplay, getVideo, setAutoplay, subscribeEnded } from './player-dock.ts';
 import { useEndCountdown, WatchEndCard } from './watch-end-card.tsx';
@@ -141,6 +141,15 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
             {status && !(streams.kind === 'loading' && collect) && (
               <p className="play-status" role="status">
                 {status}
+                {/* No celular o painel lateral fica lá embaixo: o atalho para resolver vai junto do aviso. */}
+                {streams.kind === 'none' && streams.message === NO_ADDON && (
+                  <>
+                    {' '}
+                    <Button size="sm" variant="primary" href="#/addons">
+                      instalar um addon
+                    </Button>
+                  </>
+                )}
               </p>
             )}
           </section>
@@ -174,9 +183,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
           >
             Anterior
           </Button>
-          <Button variant="primary" size="sm" onClick={() => void mark()}>
-            Marcar visto até aqui
-          </Button>
+          {/* Anterior e Próximo lado a lado: no celular "Próximo" caía sozinho na linha de baixo. */}
           <Button
             variant="ghost"
             size="sm"
@@ -185,6 +192,9 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
             onClick={() => go(next)}
           >
             Próximo
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => void mark()}>
+            Marcar visto até aqui
           </Button>
           <Switch
             label="próximo episódio automático"

@@ -1,4 +1,4 @@
-import { Accordion, Artwork, Card, EmptyState, Sparkline, StatTile } from '@juninmd/sonido';
+import { Accordion, Artwork, Card, Sparkline, StatTile } from '@juninmd/sonido';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { addonPath } from '../addons/addon-links.ts';
 import type { CalendarEntryDto, CatalogSource } from '../api/index.ts';
@@ -46,6 +46,7 @@ export function HomeStatus({ kpis, rows }: { kpis: HomeKpi[]; rows: SourceRow[] 
       ))}
       <Accordion
         className="home-sources"
+        headingAs="h2"
         items={[
           {
             key: 'sources',
@@ -95,14 +96,6 @@ const entryLine = (e: CalendarEntryDto): string =>
 
 /** "Hoje e amanhã": lançamentos dos dois dias; cada linha leva à página do título. */
 export function HomeUpcoming({ entries, todayIso }: { entries: CalendarEntryDto[]; todayIso: string }) {
-  if (entries.length === 0) {
-    return (
-      <EmptyState
-        title="nada previsto para hoje ou amanhã"
-        description={<a href="#/agenda">veja a agenda completa</a>}
-      />
-    );
-  }
   return (
     <div className="calendar-list">
       {entries.map((e) => {
