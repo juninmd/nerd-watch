@@ -54,7 +54,7 @@
 
 .pc-time {
   margin-inline: 8px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -74,7 +74,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -153,7 +153,7 @@
 
   .pc-time {
     margin-inline: 4px;
-    font-size: 12px;
+    font-size: var(--text-sm);
   }
 }
 
@@ -177,7 +177,7 @@
 
 /* Hora atual e de término (stream-goat): some em tela estreita, onde a barra já está cheia. */
 .pc-clock {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: rgba(255, 255, 255, 0.72);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

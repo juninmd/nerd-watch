@@ -29,7 +29,7 @@
 }
 
 kbd {
-  font: 700 11px var(--font);
+  font: 700 var(--text-sm) var(--font);
   padding: 3px 7px;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -171,13 +171,13 @@ kbd {
 
 .view-subtitle {
   color: var(--text-dim);
-  font-size: 14.5px;
+  font-size: var(--text-md);
   line-height: 1.55;
   margin: 0 0 24px;
 }
 
 .view-head .view-subtitle {
-  max-width: 72ch;
+  max-width: 65ch;
   margin-bottom: 0;
 }
 
@@ -193,7 +193,7 @@ kbd {
 }
 
 .section-head h2 {
-  font-size: 18px;
+  font-size: var(--text-lg);
   margin: 0;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -201,7 +201,7 @@ kbd {
 
 .section-head .hint,
 .section-head a {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-faint);
 }
@@ -212,7 +212,7 @@ kbd {
 
 /* Link de ação ao lado do título, igual nas seções e nos carrosséis ("ver agenda", "ver biblioteca"). */
 .sn-carousel__head > a {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--link);
 }

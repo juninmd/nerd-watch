@@ -44,7 +44,7 @@
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--surface-2);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
 }
 
 #where-card:focus-visible,
@@ -78,7 +78,7 @@
 
 .pick-card .pick-name {
   display: block;
-  font-size: 16px;
+  font-size: var(--text-md);
 }
 
 .pick-card .pick-meta {

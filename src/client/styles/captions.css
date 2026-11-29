@@ -26,7 +26,6 @@ video::cue,
   min-height: 44px;
   border-radius: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
 }
 
 .watch-stage .player-captions .captions-btn {
@@ -49,7 +48,7 @@ video::cue,
 .captions-hint {
   margin: 8px 4px 0;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .captions-drop {
@@ -58,7 +57,7 @@ video::cue,
   border: 1px dashed var(--border);
   border-radius: 8px;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: var(--text-sm);
   text-align: center;
 }
 
@@ -73,7 +72,7 @@ video::cue,
   padding: 8px 0 0;
   border: 0;
   border-top: 1px solid var(--border-soft);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 /* Prévia ao vivo do estilo, sobre um quadro com claro e escuro para julgar o contraste. */
