@@ -31,15 +31,20 @@ const storePost = (db: Database, post: TgVideoMessage): void => {
   const channel = getTelegramChannelByHandle(db, handle);
   if (channel?.mode !== 'bot') return;
 
-  upsertTelegramItems(db, channel.id, [
-    {
-      messageId: String(post.message_id),
-      caption: post.caption ?? null,
-      durationSeconds: post.video.duration ?? null,
-      postedAt: new Date(post.date * 1000).toISOString(),
-      fileRef: post.video.file_id,
-    },
-  ]);
+  upsertTelegramItems(
+    db,
+    channel.id,
+    [
+      {
+        messageId: String(post.message_id),
+        caption: post.caption ?? null,
+        durationSeconds: post.video.duration ?? null,
+        postedAt: new Date(post.date * 1000).toISOString(),
+        fileRef: post.video.file_id,
+      },
+    ],
+    false,
+  );
 };
 
 const loop = async (): Promise<void> => {
