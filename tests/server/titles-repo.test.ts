@@ -38,4 +38,21 @@ describe('getSeasonsWithEpisodes', () => {
     const title = upsertTitle(db, { source: 'tmdb', sourceId: '3', mediaType: 'tv', title: 'Sem Temporadas' });
     expect(getSeasonsWithEpisodes(db, title.id)).toEqual([]);
   });
+
+  test('replaceEpisodes remove episódio que sumiu da fonte (não deixa fantasma no calendário/up-next)', () => {
+    const title = upsertTitle(db, { source: 'tmdb', sourceId: '4', mediaType: 'tv', title: 'Série Renumerada' });
+    const season = upsertSeason(db, title.id, { seasonNumber: 1, name: 'Temporada 1' });
+    replaceEpisodes(db, season.id, [
+      { episodeNumber: 1, name: 'Um' },
+      { episodeNumber: 2, name: 'Dois' },
+      { episodeNumber: 3, name: 'Três' },
+    ]);
+
+    replaceEpisodes(db, season.id, [
+      { episodeNumber: 1, name: 'Um' },
+      { episodeNumber: 3, name: 'Três' },
+    ]);
+
+    expect(getSeasonsWithEpisodes(db, title.id)[0]?.episodes.map((e) => e.episode_number)).toEqual([1, 3]);
+  });
 });

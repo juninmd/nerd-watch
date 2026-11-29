@@ -409,6 +409,13 @@ const openFresh = async (torrentId: string | Buffer, identifier: string, require
 
   try {
     await waitForMetadata(torrent, identifier);
+    // Archive e P2P usam chaves diferentes no `openShared`; se o mesmo infoHash já está aberto por
+    // outro caminho, reaproveita o handle em vez de sobrescrevê-lo e deixar o antigo sem sweeper.
+    const existing = handles.get(torrent.infoHash);
+    if (existing && !existing.torrent.destroyed) {
+      if (existing.torrent !== torrent) torrent.destroy();
+      return existing;
+    }
     // Antes de qualquer pedaço ser gravado: o webtorrent escreve em `path.join(pasta, file.path)` com
     // nomes vindos de peers. Um caminho hostil recusa o torrent inteiro (falha fechada).
     if (torrent.files.some((f) => !isSafeTorrentPath(f.path))) throw new TorrentUnsafePathError();

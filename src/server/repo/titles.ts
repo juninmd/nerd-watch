@@ -185,6 +185,13 @@ export const replaceEpisodes = (
         $stillPath: ep.stillPath ?? null,
       });
     }
+    // A fonte é a verdade: episódio que sumiu/renumerou não pode continuar no calendário e no up-next.
+    const numbers = [...new Set(rows.map((ep) => ep.episodeNumber))];
+    if (numbers.length === 0) {
+      db.query('DELETE FROM episodes WHERE season_id = ?').run(seasonId);
+    } else {
+      db.query(`DELETE FROM episodes WHERE season_id = ? AND episode_number NOT IN (${numbers.map(() => '?').join(', ')})`).run(seasonId, ...numbers);
+    }
   });
   tx(episodes);
   return db.query<EpisodeRow, [string]>('SELECT * FROM episodes WHERE season_id = ? ORDER BY episode_number').all(seasonId);

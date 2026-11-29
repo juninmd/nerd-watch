@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import { mapLimit } from '../lib/map-limit.ts';
 import { TmdbRequestError, type TmdbEpisode, type TmdbSeasonSummary, type TmdbTitleDetails } from '../providers/tmdb.ts';
 import { replaceEpisodes, updateTitleMetadata, upsertSeason } from '../repo/titles.ts';
 import type { MediaType, TitleRow } from '../types.ts';
@@ -25,12 +26,12 @@ export const refreshTitle = async (deps: RefreshDeps, title: TitleRow): Promise<
   if (!Number.isInteger(tmdbId) || tmdbId <= 0) throw new TmdbRequestError(404, 'id TMDB inválido');
   const details = await deps.fetchDetails(title.media_type, tmdbId);
 
-  const seasons: Array<{ meta: TmdbSeasonSummary; episodes: TmdbEpisode[] }> = [];
-  if (title.media_type === 'tv') {
-    for (const meta of details.seasons ?? []) {
-      seasons.push({ meta, episodes: await deps.fetchSeasonEpisodes(tmdbId, meta.season_number) });
-    }
-  }
+  // Uma série de 20 temporadas não pode somar 20 chamadas em série: 3 em voo já reduz o tempo
+  // sem virar rajada na TMDB. A ordem é preservada para a gravação.
+  const seasons: Array<{ meta: TmdbSeasonSummary; episodes: TmdbEpisode[] }> =
+    title.media_type === 'tv'
+      ? await mapLimit(details.seasons ?? [], 3, async (meta) => ({ meta, episodes: await deps.fetchSeasonEpisodes(tmdbId, meta.season_number) }))
+      : [];
 
   const refreshedAt = (deps.now ?? (() => new Date()))().toISOString();
   deps.db.transaction(() => {
