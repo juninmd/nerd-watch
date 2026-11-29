@@ -9,6 +9,7 @@ export const notifySummary = (enabled: boolean, leadDays: number): string => {
 export const SETTINGS_SECTIONS = [
   { id: 'theme', words: 'tema aparência escuro claro sistema cores modo noturno' },
   { id: 'shortcuts', words: 'atalhos teclado paleta ctrl k comandos' },
+  { id: 'hide', words: 'esconder ocultar gêneros tipos filtro descobrir agenda estreias reality' },
   { id: 'notify', words: 'avisos lançamento notificações webhook ntfy discord telegram alerta' },
   { id: 'version', words: 'versão atualização baixar update release' },
   { id: 'report', words: 'relatar problema bug erro issue github suporte' },

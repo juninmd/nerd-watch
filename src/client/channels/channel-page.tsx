@@ -16,6 +16,7 @@ import { ALL, buildTopicTabs } from './channel-topics.ts';
 import { ChannelVideos, PAGE_SIZE, type ViewState } from './channel-videos.tsx';
 import { getListMode } from './list-mode.ts';
 import { watchPath } from './telegram-items.ts';
+import { parseStoredTags } from '../../shared/tags.ts';
 
 /** Tela de um canal (Telegram ou outra fonte de vídeo): cabeçalho, vídeos com busca/abas e barra lateral. */
 export function ChannelPage({ titleId }: { titleId: string }) {
@@ -110,6 +111,7 @@ export function ChannelPage({ titleId }: { titleId: string }) {
               watchStatus={d.library?.watch_status ?? null}
               rating={d.library?.rating ?? null}
               rewatchCount={d.library?.rewatch_count ?? 0}
+              tags={parseStoredTags(d.library?.tags ?? null)}
               onChange={load}
             />
           </div>

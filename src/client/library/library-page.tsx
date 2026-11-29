@@ -13,10 +13,14 @@ import {
   countByStatus,
   filterByName,
   filterBySource,
+  filterByTag,
   type SourceFilter,
   type StatusFilter,
+  tagCounts,
 } from './library-filter.ts';
 import { type Layout, LibraryGrid, loadLayout, saveLayout } from './library-grid.tsx';
+import { LIBRARY_SORTS as SORTS, LIBRARY_SOURCES as SOURCES } from './library-options.ts';
+import { openManualTitleDialog } from './manual-title-dialog.tsx';
 import { openPickDialog } from './pick-dialog.tsx';
 import { SavedViewsBar } from './saved-views-bar.tsx';
 import { useAlive } from './use-alive.ts';
@@ -28,21 +32,6 @@ const STATUS_CHIPS: Array<{ key: WatchStatus; label: string }> = [
   { key: 'dropped', label: 'Abandonado' },
 ];
 
-const SOURCES: Array<{ value: SourceFilter; label: string }> = [
-  { value: 'all', label: 'todas as origens' },
-  { value: 'tmdb', label: 'filmes e séries' },
-  { value: 'archive', label: 'domínio público' },
-  { value: 'tvmaze', label: 'TVmaze' },
-  { value: 'anilist', label: 'AniList' },
-  { value: 'telegram', label: 'Telegram' },
-];
-
-const SORTS: Array<{ value: SavedViewSort; label: string }> = [
-  { value: 'recent', label: 'mais recentes' },
-  { value: 'title', label: 'título A–Z' },
-  { value: 'rating', label: 'maior nota' },
-];
-
 /** Biblioteca: tudo que o usuário marcou, com abas por status, filtro de origem, grade/lista e ações em lote. */
 export function LibraryPage({ query }: { query: URLSearchParams }) {
   const [items, setItems] = useState<LibraryItemDto[] | 'loading' | 'error'>('loading');
@@ -50,6 +39,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   const [source, setSource] = useState<SourceFilter>('all');
   const [sort, setSort] = useState<SavedViewSort>('recent');
   const [nameQuery, setNameQuery] = useState('');
+  const [tag, setTag] = useState('');
   const [layout, setLayout] = useState<Layout>(loadLayout);
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -59,7 +49,10 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   const loadSeq = useRef(0);
 
   const list = useMemo(() => (Array.isArray(items) ? items : []), [items]);
-  const named = useMemo(() => filterByName(list, nameQuery), [list, nameQuery]);
+  const tags = useMemo(() => tagCounts(list), [list]);
+  // A tag escolhida pode sumir (removida de todos os títulos): aí o filtro volta a "todas".
+  const activeTag = tags.some((t) => t.tag === tag) ? tag : '';
+  const named = useMemo(() => filterByTag(filterByName(list, nameQuery), activeTag), [list, nameQuery, activeTag]);
   const shown = useMemo(() => applyLibraryQuery(named, { status, source, sort }), [named, status, source, sort]);
   const counts = useMemo(() => countByStatus(filterBySource(named, source)), [named, source]);
 
@@ -222,10 +215,24 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
             resetSelection();
           }}
         />
+        {tags.length > 0 && (
+          <Select
+            label="Tag"
+            options={[{ value: '', label: 'Todas' }, ...tags.map((t) => ({ value: t.tag, label: `${t.tag} (${t.count})` }))]}
+            value={activeTag}
+            onChange={(v) => {
+              setTag(v);
+              resetSelection();
+            }}
+          />
+        )}
         <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
         <span className="toolbar-spacer" />
         <Button variant="ghost" size="sm" href="#/lists" iconStart={<Icon name="bookmark" size="sm" />}>
           listas
+        </Button>
+        <Button variant="ghost" size="sm" iconStart={<Icon name="plus" size="sm" />} onClick={() => openManualTitleDialog()}>
+          adicionar à mão
         </Button>
         <Button variant="ghost" size="sm" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
           o que assistir hoje

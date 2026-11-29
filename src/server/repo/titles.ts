@@ -211,3 +211,20 @@ export const getSeasonsWithEpisodes = (db: Database, titleId: string): Array<Sea
   }
   return seasons.map((season) => ({ ...season, episodes: episodesBySeason.get(season.id) ?? [] }));
 };
+
+export interface ManualTitleFields {
+  title: string;
+  mediaType: TitleRow['media_type'];
+  overview: string | null;
+  posterPath: string | null;
+  releaseDate: string | null;
+}
+
+/** Edita um título manual; títulos de catálogo nunca passam por aqui (o catálogo é a fonte deles). */
+export const updateManualTitle = (db: Database, sourceId: string, f: ManualTitleFields): TitleRow | null => {
+  db.query(
+    `UPDATE titles SET title = $title, media_type = $mediaType, overview = $overview, poster_path = $posterPath, release_date = $releaseDate
+     WHERE source = 'manual' AND source_id = $sourceId`,
+  ).run({ $sourceId: sourceId, $title: f.title, $mediaType: f.mediaType, $overview: f.overview, $posterPath: f.posterPath, $releaseDate: f.releaseDate });
+  return db.query<TitleRow, [string]>("SELECT * FROM titles WHERE source = 'manual' AND source_id = ?").get(sourceId);
+};

@@ -41,3 +41,18 @@ export const countByStatus = (items: Array<Pick<LibraryItemDto, 'watchStatus'>>)
   for (const item of items) counts[item.watchStatus]++;
   return counts;
 };
+
+type Tagged = { tags?: string[] };
+
+/** Tag escolhida no filtro; `''` = todas. Item sem tags só aparece em "todas". */
+export const filterByTag = <T extends Tagged>(items: T[], tag: string): T[] =>
+  tag ? items.filter((i) => i.tags?.includes(tag)) : items;
+
+/** Tags em uso, da mais usada para a menos (empate em ordem alfabética), com a contagem para o rótulo. */
+export const tagCounts = (items: Tagged[]): Array<{ tag: string; count: number }> => {
+  const counts = new Map<string, number>();
+  for (const i of items) for (const t of i.tags ?? []) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return [...counts]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'pt-BR'));
+};

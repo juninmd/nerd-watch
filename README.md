@@ -56,6 +56,9 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 | 🛟 **Ajustes e ajuda** | busca dentro dos Ajustes, prévia ao vivo do estilo da legenda, faixa e tela amigável sem internet e **Relatar problema** (abre uma issue no GitHub já preenchida; nada é enviado sozinho) |
 | 💡 **Tela ligada** | enquanto um vídeo toca, o app pede ao navegador para não apagar a tela (Wake Lock); pausou ou trocou de aba, libera |
 | 🔞 **Filtro adulto** | a busca de domínio público (Internet Archive e Commons) descarta títulos com termos adultos |
+| 🏷️ **Tags** | tags livres em cada título (na ficha, separadas por vírgula), filtro por tag na Biblioteca; vão no backup |
+| 🙈 **Esconder** | em Ajustes, gêneros que somem das estreias da Agenda e tipos de catálogo que somem de Descobrir; sua lista nunca some |
+| ✍️ **Adicionar à mão** | para o que nenhum catálogo acha (curta, festival, vídeo de família): nome, tipo, ano, pôster e sinopse, editáveis na ficha (`POST /api/manual-titles`) |
 | 🔒 **Local-first** | sua lista e seu progresso ficam no `data/nerd-watch.db` (SQLite); consultas ao catálogo e ao Telegram usam os serviços externos correspondentes |
 
 Filmes e séries **protegidos por direitos autorais não são reproduzidos dentro do app** — o app te leva

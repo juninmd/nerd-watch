@@ -2,7 +2,7 @@ import type { LibraryEntryDto } from './library.ts';
 import { json } from './http.ts';
 
 /** Fontes de catálogo com página de detalhe própria. Telegram tem outra rota (canais). */
-export type CatalogSource = 'tmdb' | 'archive' | 'tvmaze' | 'anilist';
+export type CatalogSource = 'tmdb' | 'archive' | 'tvmaze' | 'anilist' | 'manual';
 
 export interface SearchResultDto {
   source: CatalogSource;
