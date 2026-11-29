@@ -7,6 +7,7 @@ export const HOME_SECTIONS = [
   { key: 'watching', label: 'Continuar assistindo' },
   { key: 'upnext', label: 'Próximos episódios' },
   { key: 'soon', label: 'Hoje e amanhã' },
+  { key: 'foryou', label: 'Para você' },
   { key: 'channels', label: 'Novo nos canais' },
   { key: 'addons', label: 'Dos seus addons' },
   { key: 'public', label: 'Domínio público' },

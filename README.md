@@ -60,6 +60,7 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 | 🙈 **Esconder** | em Ajustes, gêneros que somem das estreias da Agenda e tipos de catálogo que somem de Descobrir; sua lista nunca some |
 | ✍️ **Adicionar à mão** | para o que nenhum catálogo acha (curta, festival, vídeo de família): nome, tipo, ano, pôster e sinopse, editáveis na ficha (`POST /api/manual-titles`) |
 | 📡 **Scrobble do Jellyfin** | terminou no Jellyfin, marca aqui: filme vira "assisti" e série avança o marcador ([docs](docs/providers/scrobble.md)) |
+| ✨ **Para você** | trilho no Início com recomendações da TMDB a partir do que você avaliou bem (nota 7+ ou terminou sem nota), sem repetir o que já está na biblioteca; precisa de `TMDB_API_KEY` |
 | 🔒 **Local-first** | sua lista e seu progresso ficam no `data/nerd-watch.db` (SQLite); consultas ao catálogo e ao Telegram usam os serviços externos correspondentes |
 
 Filmes e séries **protegidos por direitos autorais não são reproduzidos dentro do app** — o app te leva

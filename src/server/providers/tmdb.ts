@@ -223,3 +223,19 @@ export const tmdbUpcomingMovies = withCache(3 * 60 * MINUTES, async (from: strin
   });
   return data.results.filter((m) => m.release_date);
 });
+
+export interface TmdbRecommendation {
+  id: number;
+  title?: string;
+  name?: string;
+  poster_path: string | null;
+  vote_average: number;
+  release_date?: string;
+  first_air_date?: string;
+}
+
+/** "Quem viu isto também viu" da própria TMDB: uma página basta para semear o trilho. */
+export const tmdbRecommendations = withCache(6 * 60 * MINUTES, async (mediaType: MediaType, id: number): Promise<TmdbRecommendation[]> => {
+  const data = await call<{ results: TmdbRecommendation[] }>(`/${mediaType}/${id}/recommendations`);
+  return data.results;
+});
