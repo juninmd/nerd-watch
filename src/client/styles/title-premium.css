@@ -519,18 +519,8 @@
 }
 
 .pd-select {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  .pd-chips {
-    display: none;
-  }
-
-  .pd-select {
-    display: block;
-    margin-bottom: 10px;
-  }
+  max-width: 420px;
+  margin-bottom: 10px;
 }
 
 /* Anti-spoiler (stream-goat): episódio depois do marcador fica com a cena desfocada até a pessoa pedir. */

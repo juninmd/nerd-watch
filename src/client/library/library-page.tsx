@@ -1,4 +1,4 @@
-import { Button, EmptyState, FilterChips, SearchField, Select, Skeleton } from '@juninmd/sonido';
+import { Button, EmptyState, SearchField, Select, Skeleton, SubTabs } from '@juninmd/sonido';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SavedViewSort } from '../../server/saved-views/schema.ts';
 import type { WatchStatus } from '../../server/types.ts';
@@ -190,16 +190,14 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         <p className="view-subtitle">Tudo o que você marcou, de "quero ver" a "abandonado".</p>
       </header>
       <div className="toolbar">
-        <FilterChips
+        <SubTabs
           label="Filtrar por status"
-          chips={STATUS_CHIPS.map((c) => ({ ...c, count: counts[c.key] }))}
-          value={status === 'all' ? null : status}
+          items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_CHIPS.map((c) => ({ ...c, badge: counts[c.key] }))]}
+          value={status}
           onChange={(v) => {
-            setStatus(v ?? 'all');
+            setStatus(v);
             resetSelection();
           }}
-          allLabel="Tudo"
-          allCount={counts.all}
         />
         <SearchField
           label="Filtrar por nome"

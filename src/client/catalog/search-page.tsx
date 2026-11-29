@@ -1,4 +1,4 @@
-import { EmptyState, FilterChips, Kbd, OmniSearch, Skeleton } from '@juninmd/sonido';
+import { EmptyState, Kbd, OmniSearch, Skeleton, SubTabs } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { SEARCH_SOURCES, searchSource, suggestTitles } from '../api/catalog.ts';
 import { searchTvmazePeople, type TvmazePerson } from '../api/index.ts';
@@ -112,17 +112,15 @@ function Results({ query }: { query: string }) {
     <>
       {tmdbOff}
       {status}
-      <FilterChips
+      <SubTabs
         label="Tipo de resultado"
-        allLabel="Tudo"
-        allCount={counts.all}
-        chips={SEARCH_KINDS.filter((k) => k.id !== 'all' && counts[k.id] > 0).map((k) => ({
+        items={SEARCH_KINDS.filter((k) => k.id === 'all' || counts[k.id] > 0).map((k) => ({
           key: k.id,
           label: k.label,
-          count: counts[k.id],
+          badge: counts[k.id],
         }))}
-        value={kind === 'all' ? null : kind}
-        onChange={(k) => setKind(k ?? 'all')}
+        value={kind}
+        onChange={setKind}
       />
       <div className="grid">
         {shown.map((r) => (

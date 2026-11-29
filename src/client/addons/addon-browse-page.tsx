@@ -1,4 +1,4 @@
-import { Button, EmptyState, FilterChips, Hero, SearchField, Select, Skeleton } from '@juninmd/sonido';
+import { Button, EmptyState, Hero, SearchField, Select, Skeleton } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import { type AddonDto, type AddonItemDto, getAddonCatalog, listAddons } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
@@ -119,12 +119,12 @@ function AddonBrowser({ addon }: { addon: AddonDto }) {
         />
       </div>
       {genres.length > 0 && (
-        <FilterChips
+        <Select
+          className="addon-genre"
           label="Filtrar por gênero"
-          allLabel="Todos"
-          chips={genres.map((g) => ({ key: g, label: g }))}
-          value={genre}
-          onChange={setGenre}
+          options={[{ value: '', label: 'Todos' }, ...genres.map((g) => ({ value: g, label: g }))]}
+          value={genre ?? ''}
+          onChange={(v) => setGenre(v || null)}
         />
       )}
       <CatalogGrid addon={addon} grid={grid} />

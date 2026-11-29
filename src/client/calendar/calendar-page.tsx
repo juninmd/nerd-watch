@@ -1,4 +1,4 @@
-import { Button, EmptyState, FilterChips, Skeleton, WeekStrip } from '@juninmd/sonido';
+import { Button, EmptyState, Skeleton, SubTabs, WeekStrip } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   type CalendarEntryDto,
@@ -120,20 +120,19 @@ export function CalendarPage() {
         />
       )}
       <div className="cal-filters">
-        <FilterChips label="Janela de dias" chips={RANGES} value={days} onChange={(v) => v && setDays(v)} />
-        <FilterChips
+        {/* Escolha única entre poucas opções: controle segmentado, não uma fileira de botões soltos. */}
+        <SubTabs label="Janela de dias" items={RANGES} value={days} onChange={setDays} />
+        <SubTabs
           label="Filtrar por tipo"
-          chips={ORIGIN_CHIPS}
-          value={origin}
-          onChange={setOrigin}
-          allLabel="Tudo"
+          items={[{ key: 'all', label: 'Tudo' }, ...ORIGIN_CHIPS]}
+          value={origin ?? 'all'}
+          onChange={(k) => setOrigin(k === 'all' ? null : k)}
         />
-        <FilterChips
+        <SubTabs
           label="Filtrar por onde assistir"
-          chips={WHERE_CHIPS}
-          value={where}
-          onChange={setWhere}
-          allLabel="Qualquer lugar"
+          items={[{ key: 'all', label: 'Qualquer lugar' }, ...WHERE_CHIPS]}
+          value={where ?? 'all'}
+          onChange={(k) => setWhere(k === 'all' ? null : k)}
         />
       </div>
     </>

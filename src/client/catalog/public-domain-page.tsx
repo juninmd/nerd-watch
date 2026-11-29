@@ -1,4 +1,4 @@
-import { EmptyState, FilterChips, SearchField, Select, Skeleton } from '@juninmd/sonido';
+import { EmptyState, SearchField, Select, Skeleton } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type ArchiveCollectionDto, getArchiveCollections, searchArchive, searchCommons } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
@@ -86,15 +86,9 @@ export function PublicDomainPage() {
     <div>
       <h1 className="view-title">Domínio público</h1>
       <p className="view-subtitle">
-        Filmes e vídeos de domínio público ou licença livre, de fontes que publicam a licença de cada item: coleções do
-        Internet Archive (longas clássicos, cinema mudo, film noir, ficção científica e terror, animação, TV clássica,
-        Prelinger, NASA) e a Wikimedia Commons (inclui os filmes abertos da Blender Foundation). Sem chave de API.
-        Confira sempre a licença mostrada em cada item.
+        Filmes livres do Internet Archive e da Wikimedia Commons, sem chave de API. Confira a licença mostrada em cada item.
       </p>
-      {/* Sempre há uma fonte escolhida: clicar na ativa não a desliga. */}
-      {/* Todo item desta tela é de domínio público ou licença livre: o selo em cada cartão seria redundante.
-          No celular, 15 chips ocupavam a tela inteira: lá a fonte vira uma lista de opções. */}
-      <FilterChips className="pd-chips" label="Fonte do acervo" chips={sources} value={source} onChange={(k) => k && setSource(k)} />
+      {/* Quinze fontes numa fileira de chips viravam parede de botões: uma lista de opções em toda largura de tela. */}
       <Select
         className="pd-select"
         label="Fonte do acervo"

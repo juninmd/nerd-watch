@@ -1,4 +1,4 @@
-import { EmptyState, FilterChips, SearchField, Select, Skeleton, Switch, Tabs } from '@juninmd/sonido';
+import { EmptyState, SearchField, Select, Skeleton, Switch, Tabs } from '@juninmd/sonido';
 import { type Ref, useEffect, useRef, useState } from 'react';
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import type { EpisodeMarker } from '../library/episode-progress.ts';
@@ -162,12 +162,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
           autoComplete="off"
         />
         <Select label="Ordenar episódios" options={SORTS} value={sort} onChange={(v) => setSort(v as EpisodeSort)} />
-        <FilterChips
-          label="Filtro de episódios"
-          chips={[{ key: 'unseen', label: 'Só não vistos' }]}
-          value={onlyUnseen ? 'unseen' : null}
-          onChange={(v) => setOnlyUnseen(v === 'unseen')}
-        />
+        <Switch label="Só não vistos" checked={onlyUnseen} onChange={setOnlyUnseen} />
         {marker && (
           <Switch
             label="Mostrar sinopses futuras"

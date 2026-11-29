@@ -1,4 +1,4 @@
-import { Button, FilterChips, Select, Skeleton } from '@juninmd/sonido';
+import { Button, Select, Skeleton, SubTabs } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import {
@@ -91,13 +91,11 @@ export function EpisodeStreams({ seriesTitle, ep, streams, playPath, onClose }: 
     <>
       {counts.all > 0 && (
         <div className="ep-stream-tools">
-          <FilterChips
+          <SubTabs<StreamKind>
             label="Tipo de link"
-            allLabel="Todos"
-            allCount={counts.all}
-            chips={kinds.map((k) => ({ key: k, label: KIND_LABEL[k], count: counts[k] }))}
-            value={filter.kind === 'all' ? null : filter.kind}
-            onChange={(k) => setFilter({ ...filter, kind: k ?? 'all' })}
+            items={[{ key: 'all', label: 'Todos', badge: counts.all }, ...kinds.map((k) => ({ key: k, label: KIND_LABEL[k], badge: counts[k] }))]}
+            value={filter.kind}
+            onChange={(k) => setFilter({ ...filter, kind: k })}
           />
           <Select
             label="Qualidade mínima"

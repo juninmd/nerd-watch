@@ -1,4 +1,4 @@
-import { Button, FilterChips, Menu, TextField } from '@juninmd/sonido';
+import { Button, Menu, Select, TextField } from '@juninmd/sonido';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { type LibraryViewQuery, serializeViewQuery } from '../../server/saved-views/schema.ts';
 import { createSavedView, deleteSavedView, type SavedViewDto, updateSavedView } from '../api/saved-views.ts';
@@ -114,10 +114,11 @@ export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViews
   return (
     <section className="views-bar" aria-label="Visões salvas">
       {views.length > 0 && (
-        <FilterChips
-          label="Aplicar visão salva"
-          chips={views.map((v) => ({ key: v.id, label: v.name }))}
-          value={active}
+        <Select
+          className="views-select"
+          label="Visão salva"
+          options={[{ value: '', label: 'Nenhuma' }, ...views.map((v) => ({ value: v.id, label: v.name }))]}
+          value={active ?? ''}
           onChange={(id) => {
             const view = views.find((v) => v.id === id);
             if (view) onApply(view);
