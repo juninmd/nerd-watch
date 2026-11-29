@@ -97,7 +97,9 @@ Addons de torrent publicam `infoHash` (+ `fileIdx`, `sources` e `behaviorHints.f
 URL de arquivo. O app toca isso no mesmo motor P2P do Internet Archive:
 
 - o infohash é validado (40 hex) e vira um magnet canônico (`xt` + `dn` + um `tr` por tracker). `dht:`
-  e esquemas que não são tracker saem; tracker em loopback/LAN também;
+  e esquemas que não são tracker saem; tracker em loopback/LAN também. Quando o addon não manda
+  nenhum tracker (só `dht:`), entram trackers públicos de reserva — sem isso o motor depende só de
+  DHT e a metadata nunca chega em redes que bloqueiam UDP;
 - **o cliente nunca manda infohash**: ele manda só a posição do stream na lista, e o servidor reconsulta
   o addon para pegar o que ele respondeu agora;
 - `fileIdx` escolhe o arquivo; se o podcast/mkv não tocar no navegador, a lista mostra o erro e o
