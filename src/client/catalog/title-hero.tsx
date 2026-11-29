@@ -4,7 +4,7 @@ import { type ReactNode, useState } from 'react';
 export interface TitleHeroProps {
   title: string;
   posterUrl: string | null;
-  /** Fundo próprio (TMDB); sem ele, o pôster desfocado faz o fundo. */
+  /** Imagem larga da série (TMDB, TVmaze, AniList); sem ela, o pôster desfocado faz o fundo. */
   backdropUrl?: string | null;
   subtitle?: string | null;
   /** Itens da linha de metadados (tipo, ano, nota…); vazios são omitidos. */
@@ -46,7 +46,7 @@ export function TitleHero({
   const long = text.length > LONG_OVERVIEW;
   return (
     <Hero
-      className="title-hero"
+      className={`title-hero${backdropUrl ? '' : ' is-poster-bg'}`}
       collapsible
       stickyOffset={topbarHeight}
       title={title}

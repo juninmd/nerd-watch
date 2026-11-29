@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { TvmazeMoreDto } from '../../src/client/api/index.ts';
-import { channelKind, episodeTypeTag, externalLinks, factsOf, groupCrew, metaByEpisode, seasonSummaryText, showAgenda } from '../../src/client/catalog/tvmaze-view.ts';
+import { backgroundOf, channelKind, episodeTypeTag, externalLinks, factsOf, groupCrew, metaByEpisode, seasonSummaryText, showAgenda } from '../../src/client/catalog/tvmaze-view.ts';
 
 const person = (id: number, name: string, over: Record<string, unknown> = {}) => ({ id, name, imageUrl: null, country: null, birthday: null, deathday: null, gender: null, ...over });
 
@@ -83,5 +83,20 @@ describe('tvmaze-view', () => {
     expect(text).toContain('CBS');
     expect(text).not.toContain('final');
     expect(seasonSummaryText({ seasons }, 2)).toBe('');
+  });
+});
+
+describe('backgroundOf', () => {
+  const img = (type: string, url: string, main = false) => ({ type, main, url, thumbUrl: url, width: 1920, height: 1080 });
+  test('usa a imagem larga principal; pôster e banner não entram', () => {
+    const images = [img('poster', 'https://t.example/p.jpg', true), img('background', 'https://t.example/b1.jpg'), img('background', 'https://t.example/b2.jpg', true), img('banner', 'https://t.example/n.jpg')];
+    expect(backgroundOf(images)).toBe('https://t.example/b2.jpg');
+    // Sem principal, vale a primeira que a TVmaze lista.
+    expect(backgroundOf(images.filter((i) => !i.main))).toBe('https://t.example/b1.jpg');
+  });
+  test('sem imagem larga (ou antes da segunda carga) devolve null e o hero usa o pôster', () => {
+    expect(backgroundOf([img('poster', 'https://t.example/p.jpg')])).toBeNull();
+    expect(backgroundOf([])).toBeNull();
+    expect(backgroundOf(undefined)).toBeNull();
   });
 });

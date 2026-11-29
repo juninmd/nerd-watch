@@ -96,3 +96,9 @@ export const episodeTypeTag = (e: Pick<TvmazeEpisodeMeta, 'type'> | undefined): 
   if (!e?.type || e.type === 'regular') return null;
   return e.type === 'significant_special' ? 'especial' : e.type === 'insignificant_special' ? 'extra' : e.type;
 };
+
+/** Imagem larga do TVmaze (tipo `background`, a principal primeiro); sem ela o hero cai no pôster desfocado. */
+export const backgroundOf = (images: Pick<TvmazeMoreDto, 'images'>['images'] | undefined): string | null => {
+  const bg = (images ?? []).filter((i) => i.type === 'background');
+  return (bg.find((i) => i.main) ?? bg[0])?.url ?? null;
+};
