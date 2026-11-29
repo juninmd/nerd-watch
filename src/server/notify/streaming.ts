@@ -7,12 +7,13 @@ import type { NotifySink } from './sinks.ts';
 
 /** Teto de títulos por rodada: cada um custa uma chamada à TMDB (com cache), então o limite protege a cota. */
 export const STREAMING_BATCH = 40;
+const INTERVAL_MS = 6 * 3_600_000;
 
 export interface StreamingDeps {
   db: Database;
   sinks: readonly NotifySink[];
   /** Serviços de assinatura (flatrate) do título na região configurada. */
-  services: (mediaType: MediaType, tmdbId: number) => Promise<string[]>;
+  services: (mediaType: MediaType, tmdbId: number) => Promise<string[] | null>;
   now: () => Date;
   log: (line: string) => void;
   signal?: AbortSignal;
@@ -20,11 +21,19 @@ export interface StreamingDeps {
 
 const listWanted = (db: Database): TitleRow[] =>
   db
-    .query<TitleRow, [number]>(
+    .query<TitleRow, []>(
       `SELECT t.* FROM library_entries le JOIN titles t ON t.id = le.title_id
-       WHERE t.source = 'tmdb' AND le.watch_status = 'want' ORDER BY le.updated_at DESC LIMIT ?`,
+       WHERE t.source = 'tmdb' AND le.watch_status = 'want' ORDER BY le.added_at, le.id`,
     )
-    .all(STREAMING_BATCH);
+    .all();
+
+/** Janela que gira a cada rodada: com mais de STREAMING_BATCH títulos, todos acabam sendo vistos. */
+const windowOf = (all: TitleRow[], now: Date): TitleRow[] => {
+  if (all.length <= STREAMING_BATCH) return all;
+  const round = Math.floor(now.getTime() / INTERVAL_MS);
+  const start = (round * STREAMING_BATCH) % all.length;
+  return [...all, ...all].slice(start, start + STREAMING_BATCH);
+};
 
 const baseKey = (mediaType: string, id: string): string => `streaming-base:${mediaType}:${id}`;
 const serviceKey = (mediaType: string, id: string, service: string): string => `streaming:${mediaType}:${id}:${service.toLowerCase()}`;
@@ -38,12 +47,12 @@ export const runStreamingTick = async (deps: StreamingDeps): Promise<number> => 
   if (deps.sinks.length === 0) return 0;
   const signal = deps.signal ?? new AbortController().signal;
   let sent = 0;
-  const wanted = listWanted(deps.db).filter((t) => /^\d+$/.test(t.source_id));
+  const wanted = windowOf(listWanted(deps.db), deps.now()).filter((t) => /^\d+$/.test(t.source_id));
   for (const t of wanted) {
     if (signal.aborted) break;
-    const services = await deps.services(t.media_type, Number(t.source_id)).catch(() => null);
+    const services = await deps.services(t.media_type, Number(t.source_id)).catch(() => null); // null: sem dados confiáveis
     if (!services) continue;
-    const unique = [...new Set(services)];
+    const unique = [...new Map(services.map((x) => [x.toLowerCase(), x])).values()];
     const keys = unique.map((s) => serviceKey(t.media_type, t.source_id, s));
     const known = sentKeys(deps.db, [baseKey(t.media_type, t.source_id), ...keys]);
     const nowIso = deps.now().toISOString();
@@ -66,7 +75,6 @@ export const runStreamingTick = async (deps: StreamingDeps): Promise<number> => 
   return sent;
 };
 
-const INTERVAL_MS = 6 * 3_600_000;
 const FIRST_DELAY_MS = 5 * 60_000;
 
 export const startStreamingWatch = (deps: StreamingDeps): (() => void) => {

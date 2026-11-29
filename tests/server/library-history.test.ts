@@ -86,7 +86,7 @@ describe('rewatch', () => {
     if (!outcome.ok) return;
     expect(outcome.item.watch_status).toBe('watching');
     expect(outcome.item.rewatch_count).toBe(1);
-    expect(chronological(t.id)).toEqual(['added', 'finished', 'rewatch_started']);
+    expect(chronological(t.id)).toEqual(['added', 'rewatch_started']);
   });
 
   test('rewatch não é permitido de novo até terminar a revisão (volta a ser assistido)', () => {
@@ -132,7 +132,7 @@ describe('ciclo de vida', () => {
     const t = seed();
     const entry = upsertLibraryEntry(db, t.id, { watchStatus: 'watched' });
     removeLibraryEntry(db, entry.id);
-    expect(chronological(t.id)).toEqual(['added', 'finished']);
+    expect(chronological(t.id)).toEqual(['added']);
   });
 });
 
@@ -145,7 +145,7 @@ describe('ação em lote', () => {
 
     bulkLibraryAction(db, [a.id, b.id], { type: 'status', watchStatus: 'watched' });
 
-    expect(chronological(a.id)).toEqual(['added', 'finished']);
+    expect(chronological(a.id)).toEqual(['added']);
     expect(chronological(b.id)).toEqual(['added', 'finished']);
   });
 });

@@ -155,8 +155,6 @@ export const upsertLibraryEntry = (db: Database, titleId: string, patch: Library
         $updatedAt: now,
       });
       recordAdded(db, titleId, now);
-      // Já entra como assistido (importação, título manual): conta como uma sessão no diário.
-      if (patch.watchStatus === 'watched') recordStatusChange(db, titleId, 'want', 'watched', now, patch.rating ?? null);
       return;
     }
     const watchStatus = patch.watchStatus ?? existing.watch_status;

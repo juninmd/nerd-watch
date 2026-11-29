@@ -63,7 +63,11 @@ export const startBackgroundJobs = (): void => {
       startStreamingWatch({
         db,
         sinks: notifySinks,
-        services: async (mediaType, id) => (await tmdbWatchProviders(mediaType, id)).flatrate.map((p) => p.provider_name),
+        services: async (mediaType, id) => {
+          const r = await tmdbWatchProviders(mediaType, id);
+          // Sem dados da região ainda: não registra baseline vazio (tudo pareceria novo quando os dados chegassem).
+          return r.regionKnown === false ? null : r.flatrate.map((p) => p.provider_name);
+        },
         now: () => new Date(),
         log: (line) => console.warn(line),
       }),

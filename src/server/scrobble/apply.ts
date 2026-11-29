@@ -43,7 +43,7 @@ const one = (c: Candidate[]): ScrobbleOutcome | Candidate =>
   c.length === 0 ? { status: 'ignored', reason: 'not_found' } : c.length > 1 ? { status: 'ignored', reason: 'ambiguous' } : (c[0] as Candidate);
 
 const applyMovie = (db: Database, e: Extract<ScrobbleEvent, { kind: 'movie' }>): ScrobbleOutcome => {
-  const byId = e.tmdbId ? findTmdbTitles(db, [e.tmdbId]).filter((t) => t.media_type === 'movie') : [];
+  const byId = e.tmdbId ? findTmdbTitles(db, [e.tmdbId]).filter((t) => t.media_type === 'movie' && getLibraryEntryByTitle(db, t.id)) : [];
   const found = byId[0] ? { id: byId[0].id } : one(libraryByName(db, 'movie', e.name, e.year));
   if ('status' in found) return found;
   if (getLibraryEntryByTitle(db, found.id)?.watch_status === 'watched') return { status: 'ignored', reason: 'not_newer' };

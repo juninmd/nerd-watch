@@ -18,20 +18,20 @@ describe('backup do histórico e de rewatch_count', () => {
     upsertLibraryEntry(db, title.id, { watchStatus: 'watched' });
     rewatchLibraryEntry(db, title.id);
     const dump = await exportDump();
-    expect(dump.libraryHistory.map((h: { kind: string }) => h.kind).sort()).toEqual(['added', 'finished', 'rewatch_started']);
+    expect(dump.libraryHistory.map((h: { kind: string }) => h.kind).sort()).toEqual(['added', 'rewatch_started']);
     expect(dump.libraryEntries[0].rewatch_count).toBe(1);
 
     resetDbForTests(openDb(':memory:'));
     const res = await importDump(dump);
     expect(res.status).toBe(200);
-    expect((await res.json()).imported.libraryHistory).toBe(3);
+    expect((await res.json()).imported.libraryHistory).toBe(2);
 
     const restored = await getDb();
     expect(restored.query<{ rewatch_count: number }, []>('SELECT rewatch_count FROM library_entries').get()?.rewatch_count).toBe(1);
 
     // Reimportar o mesmo backup não duplica eventos (ids preservados).
     await importDump(dump);
-    expect(restored.query<{ n: number }, []>('SELECT COUNT(*) as n FROM library_history').get()?.n).toBe(3);
+    expect(restored.query<{ n: number }, []>('SELECT COUNT(*) as n FROM library_history').get()?.n).toBe(2);
   });
 
   test('backup antigo (sem libraryHistory nem rewatch_count) continua importando', async () => {

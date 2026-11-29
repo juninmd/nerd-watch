@@ -163,12 +163,14 @@ export interface TmdbWatchProviders {
   flatrate: TmdbWatchProvider[];
   rent: TmdbWatchProvider[];
   buy: TmdbWatchProvider[];
+  /** false quando a TMDB não tem dados da região (diferente de região sem serviço). */
+  regionKnown?: boolean;
 }
 
 export const tmdbWatchProviders = withCache(30 * MINUTES, async (mediaType: MediaType, id: number): Promise<TmdbWatchProviders> => {
   const data = await call<{ results: Record<string, TmdbWatchProviders> }>(`/${mediaType}/${id}/watch/providers`);
   const region = data.results[config.tmdb.region];
-  return region ?? { link: null, flatrate: [], rent: [], buy: [] };
+  return region ? { ...region, regionKnown: true } : { link: null, flatrate: [], rent: [], buy: [], regionKnown: false };
 });
 
 interface TmdbVideo {

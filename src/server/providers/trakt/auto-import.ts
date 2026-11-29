@@ -14,12 +14,17 @@ export interface AutoImportDeps {
 }
 
 /** Uma rodada. Falha (sem conexão, Trakt fora) vira uma linha de log, sem token nem corpo de resposta. */
+let inFlight = false;
 export const runTraktAutoImport = async ({ db, run = importWatched, log }: AutoImportDeps): Promise<void> => {
+  if (inFlight) return;
+  inFlight = true;
   try {
     const counts = await run(await db());
     log(`[trakt] reimportação automática: ${JSON.stringify(counts)}`);
   } catch (err) {
     log(`[trakt] reimportação automática falhou (${err instanceof Error ? err.name : 'erro'})`);
+  } finally {
+    inFlight = false;
   }
 };
 

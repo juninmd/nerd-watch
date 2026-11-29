@@ -48,6 +48,7 @@ describe('evento do Jellyfin', () => {
 describe('POST /api/scrobble/jellyfin', () => {
   test('filme pelo id TMDB vira "assisti"', async () => {
     const t = title('603', 'movie', 'Matrix');
+    upsertLibraryEntry(db, t.id, { watchStatus: 'want' });
     const out = await send(stop({ ItemType: 'Movie', Provider_tmdb: '603', Name: 'The Matrix' }));
     expect(out).toEqual({ status: 'marked', titleId: t.id });
     expect(getLibraryEntryByTitle(db, t.id)?.watch_status).toBe('watched');
@@ -69,6 +70,11 @@ describe('POST /api/scrobble/jellyfin', () => {
     expect(await send(ep)).toEqual({ status: 'ignored', reason: 'not_found' });
     for (const id of ['2', '3']) upsertLibraryEntry(db, title(id, 'tv', 'The Office').id, { watchStatus: 'watching' });
     expect(await send(stop({ ItemType: 'Episode', SeriesName: 'The Office', SeasonNumber: '1', EpisodeNumber: '1' }))).toEqual({ status: 'ignored', reason: 'ambiguous' });
+  });
+
+  test('filme que só está no cache de busca, fora da biblioteca, não vira entrada', async () => {
+    title('604', 'movie', 'Só cache');
+    expect(await send(stop({ ItemType: 'Movie', Provider_tmdb: '604', Name: 'Outro nome' }))).toEqual({ status: 'ignored', reason: 'not_found' });
   });
 
   test('evento que não é fim de reprodução responde 200 sem gravar', async () => {
