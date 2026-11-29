@@ -51,7 +51,7 @@ export function DiaryPage() {
                 return (
                   <Card
                     key={e.id}
-                    className="calendar-item"
+                    className="calendar-item diary-item"
                     interactive
                     padding="sm"
                     role="link"
