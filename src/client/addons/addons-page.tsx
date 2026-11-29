@@ -84,9 +84,8 @@ export function AddonsPage() {
         title="Addons do Stremio"
         description={
           <>
-            Cole o link do <code>manifest.json</code> de um addon (ou <code>stremio://…</code>) para usar o catálogo, os detalhes, os streams e as
-            legendas dele aqui dentro. Não há addon pré-instalado nem lista automática: você instala só o que escolher, e o conteúdo e a licença dele
-            são responsabilidade de quem o publica. O link fica guardado só neste computador e não entra no backup.
+            Cole o link do <code>manifest.json</code> (ou <code>stremio://…</code>) para trazer catálogo, streams e legendas de um addon. Nada vem
+            instalado; o conteúdo e a licença são de quem publica o addon.
           </>
         }
       />
