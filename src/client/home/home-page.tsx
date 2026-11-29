@@ -1,5 +1,5 @@
-import { Alert, Button, Carousel, EmptyState, Kbd, Skeleton } from '@juninmd/sonido';
-import { useEffect, useState } from 'react';
+import { Button, Carousel, EmptyState, Kbd, Skeleton } from '@juninmd/sonido';
+import { Fragment, type ReactNode, useEffect, useState } from 'react';
 import type { StatsSummary } from '../../server/stats/summary.ts';
 import { healthSources, type SourceProbeDto } from '../api/health.ts';
 import {
@@ -30,8 +30,10 @@ import { posterFlag } from '../ui/poster-badges.ts';
 import { PosterCard } from '../ui/poster-card.tsx';
 import { addDays, browserTimeZone, localIsoDate } from '../ui/time-format.ts';
 import { libraryItemPath, titlePath } from '../ui/title-link.ts';
-import { heroSlides } from './home-hero.ts';
+import { heroSlides, progressLabel } from './home-hero.ts';
 import { HomeHeroCarousel } from './home-hero-carousel.tsx';
+import { type HomeSectionKey, homeSectionOrder, readHomeLayout, saveHomeLayout } from './home-layout.ts';
+import { openHomeLayoutManager } from './home-layout-manager.tsx';
 import { AddonTile, HomeStatus, HomeUpcoming, HomeYearStrip, SectionHead } from './home-sections.tsx';
 import { homeKpis, sourceRows } from './home-status.ts';
 
@@ -55,6 +57,7 @@ export function HomePage() {
   const [archive, setArchive] = useState<ArchiveSearchResponse['results'] | null>(null);
   const [addons, setAddons] = useState<AddonDto[]>([]);
   const [resumeCount, setResumeCount] = useState(0);
+  const [layout, setLayout] = useState(readHomeLayout);
   const alive = useAlive();
   const today = new Date();
   const todayIso = localIsoDate(today);
@@ -97,17 +100,15 @@ export function HomePage() {
     if (data === 'error')
       return <EmptyState icon={<Icon name="alert" />} title="não foi possível carregar o início agora" />;
     const newByTitle = new Map(data.upNext.map((u) => [u.titleId, u.newEpisodes]));
-    const slides = heroSlides(data.watching, newByTitle);
+    const nextByTitle = new Map(data.upNext.map((u) => [u.titleId, { season: u.seasonNumber, episode: u.episodeNumber }]));
+    const slides = heroSlides(data.watching, newByTitle, nextByTitle);
+    // Quem já está em "Continuar assistindo" não se repete em "Próximos episódios".
+    const watchingIds = new Set(data.watching.map((w) => w.titleId));
+    const upNextOnly = data.upNext.filter((u) => !watchingIds.has(u.titleId));
+    const soon = data.entries.filter((e) => e.date === todayIso || e.date === tomorrowIso);
     const strip = data.stats ? yearStrip(data.stats, today.getMonth()) : null;
-    return (
-      <>
-        {!data.h.tmdbEnabled && (
-          <Alert tone="warning">
-            Catálogo TMDB desligado — veja como ligar em <a href="#/connections">configurar conexões</a>. Domínio
-            público, Telegram e sua biblioteca funcionam normalmente.
-          </Alert>
-        )}
-        {slides.length > 0 && <HomeHeroCarousel slides={slides} />}
+    const sections: Record<HomeSectionKey, ReactNode> = {
+      status: (
         <HomeStatus
           kpis={homeKpis({
             watching: data.watching.length,
@@ -117,7 +118,9 @@ export function HomePage() {
           })}
           rows={sourceRows(data.h, data.probes)}
         />
-        {strip && <HomeYearStrip strip={strip} />}
+      ),
+      year: strip && <HomeYearStrip strip={strip} />,
+      watching: (
         <Carousel
           className="section"
           title="Continuar assistindo"
@@ -140,7 +143,7 @@ export function HomePage() {
               key={item.titleId}
               title={item.title.title}
               posterUrl={item.title.posterUrl}
-              meta={item.currentSeason ? `T${item.currentSeason} · Ep ${item.currentEpisode}` : undefined}
+              meta={progressLabel(item, nextByTitle.get(item.titleId))}
               status={item.watchStatus}
               score={item.title.voteAverage}
               flag={posterFlag(item.watchStatus, newByTitle.get(item.titleId))}
@@ -158,10 +161,11 @@ export function HomePage() {
             />
           )}
         </Carousel>
-        {/* Sem série em andamento com episódio seguinte, a seção some em vez de mostrar um trilho vazio. */}
-        {data.upNext.length > 0 && (
+      ),
+      // Sem série em andamento com episódio seguinte, a seção some em vez de mostrar um trilho vazio.
+      upnext: upNextOnly.length > 0 && (
           <Carousel className="section" title="Próximos episódios" icon={<Icon name="play" size="sm" />}>
-            {data.upNext.map((item) => (
+            {upNextOnly.map((item) => (
               <PosterCard
                 key={`${item.titleId}:${item.seasonNumber}:${item.episodeNumber}`}
                 title={item.title.title}
@@ -172,16 +176,16 @@ export function HomePage() {
               />
             ))}
           </Carousel>
-        )}
-        <section className="section">
-          <SectionHead icon="calendar" title="Hoje e amanhã" link={{ href: '#/agenda', label: 'ver agenda' }} />
-          <HomeUpcoming
-            entries={data.entries.filter((e) => e.date === todayIso || e.date === tomorrowIso)}
-            todayIso={todayIso}
-          />
-        </section>
-        <TelegramFeed />
-        {addons.length > 0 && (
+      ),
+      // Seção vazia só ocupa espaço: some quando não há lançamento nos dois dias.
+      soon: soon.length > 0 && (
+          <section className="section">
+            <SectionHead icon="calendar" title="Hoje e amanhã" link={{ href: '#/agenda', label: 'ver agenda' }} />
+            <HomeUpcoming entries={soon} todayIso={todayIso} />
+          </section>
+      ),
+      channels: <TelegramFeed hideWhenEmpty />,
+      addons: addons.length > 0 && (
           <Carousel
             className="section"
             title="Dos seus addons"
@@ -191,7 +195,8 @@ export function HomePage() {
               <AddonTile key={addon.id} addon={addon} />
             ))}
           </Carousel>
-        )}
+      ),
+      public: (
         <Carousel
           className="section"
           title="Domínio público"
@@ -219,9 +224,21 @@ export function HomePage() {
               ))
           )}
         </Carousel>
+      ),
+    };
+    return (
+      <>
+        {slides.length > 0 && <HomeHeroCarousel slides={slides} />}
+        {homeSectionOrder(layout).map((key) => (
+          <Fragment key={key}>{sections[key]}</Fragment>
+        ))}
       </>
     );
   })();
+  const changeLayout = (p: typeof layout) => {
+    setLayout(p);
+    saveHomeLayout(p);
+  };
 
   // O cabeçalho fica fora do corpo: o foco de teclado vai para o h1 ao abrir a tela, e trocar o h1 quando os
   // dados chegassem jogaria esse foco fora.
@@ -233,14 +250,22 @@ export function HomePage() {
           O que você está assistindo, o que sai hoje e amanhã, o que chegou nos seus canais e clássicos de domínio
           público.
         </p>
+        <div className="view-head-action home-head-actions">
         <Button
           variant="ghost"
-          className="view-head-action"
           iconStart={<Icon name="dice" size="sm" />}
           onClick={openPickDialog}
         >
           O que assistir hoje
         </Button>
+        <Button
+          variant="ghost"
+          iconStart={<Icon name="sliders" size="sm" />}
+          onClick={() => openHomeLayoutManager({ prefs: layout, onChange: changeLayout })}
+        >
+          Organizar início
+        </Button>
+        </div>
       </header>
       {body}
     </>
