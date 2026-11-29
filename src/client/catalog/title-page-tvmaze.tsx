@@ -21,6 +21,7 @@ import { episodeTypeTag, metaByEpisode, seasonSummaryText } from './tvmaze-view.
 import { PlayTargetButton } from './play-target-button.tsx';
 import { useImdbRating } from './use-imdb-rating.ts';
 import { useLoad } from './use-load.ts';
+import { parseStoredTags } from '../../shared/tags.ts';
 
 const markerOf = (d: TvmazeDetailDto): EpisodeMarker | null =>
   d.library?.current_season != null && d.library.current_episode != null
@@ -157,6 +158,7 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
               watchStatus={d.library?.watch_status ?? null}
               rating={d.library?.rating ?? null}
               rewatchCount={d.library?.rewatch_count ?? 0}
+              tags={parseStoredTags(d.library?.tags ?? null)}
               onChange={reload}
             />
             {d.library && (

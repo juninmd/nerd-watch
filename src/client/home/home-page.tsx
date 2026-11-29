@@ -31,6 +31,7 @@ import { PosterCard } from '../ui/poster-card.tsx';
 import { addDays, browserTimeZone, localIsoDate } from '../ui/time-format.ts';
 import { libraryItemPath, titlePath } from '../ui/title-link.ts';
 import { heroSlides, progressLabel } from './home-hero.ts';
+import { ForYouRail } from './for-you-rail.tsx';
 import { HomeHeroCarousel } from './home-hero-carousel.tsx';
 import { type HomeSectionKey, homeSectionOrder, readHomeLayout, saveHomeLayout } from './home-layout.ts';
 import { openHomeLayoutManager } from './home-layout-manager.tsx';
@@ -184,6 +185,7 @@ export function HomePage() {
             <HomeUpcoming entries={soon} todayIso={todayIso} />
           </section>
       ),
+      foryou: <ForYouRail />,
       channels: <TelegramFeed hideWhenEmpty />,
       addons: addons.length > 0 && (
           <Carousel

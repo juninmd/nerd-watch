@@ -163,12 +163,14 @@ export interface TmdbWatchProviders {
   flatrate: TmdbWatchProvider[];
   rent: TmdbWatchProvider[];
   buy: TmdbWatchProvider[];
+  /** false quando a TMDB não tem dados da região (diferente de região sem serviço). */
+  regionKnown?: boolean;
 }
 
 export const tmdbWatchProviders = withCache(30 * MINUTES, async (mediaType: MediaType, id: number): Promise<TmdbWatchProviders> => {
   const data = await call<{ results: Record<string, TmdbWatchProviders> }>(`/${mediaType}/${id}/watch/providers`);
   const region = data.results[config.tmdb.region];
-  return region ?? { link: null, flatrate: [], rent: [], buy: [] };
+  return region ? { ...region, regionKnown: true } : { link: null, flatrate: [], rent: [], buy: [], regionKnown: false };
 });
 
 interface TmdbVideo {
@@ -222,4 +224,20 @@ export const tmdbUpcomingMovies = withCache(3 * 60 * MINUTES, async (from: strin
     include_adult: 'false',
   });
   return data.results.filter((m) => m.release_date);
+});
+
+export interface TmdbRecommendation {
+  id: number;
+  title?: string;
+  name?: string;
+  poster_path: string | null;
+  vote_average: number;
+  release_date?: string;
+  first_air_date?: string;
+}
+
+/** "Quem viu isto também viu" da própria TMDB: uma página basta para semear o trilho. */
+export const tmdbRecommendations = withCache(6 * 60 * MINUTES, async (mediaType: MediaType, id: number): Promise<TmdbRecommendation[]> => {
+  const data = await call<{ results: TmdbRecommendation[] }>(`/${mediaType}/${id}/recommendations`);
+  return data.results;
 });

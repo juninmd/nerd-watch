@@ -8,6 +8,7 @@ import { addonItemPath, addonPath } from './addon-links.ts';
 import { openCatalogManager } from './catalog-manager.tsx';
 import { type CatalogPrefs, mergeFeed, readCatalogPrefs, saveCatalogPrefs, visibleBoards } from './catalog-prefs.ts';
 import { groupBoards, MAX_RAILS, RAIL_ITEMS, railsOf } from './discover-model.ts';
+import { isHiddenType, readHideRules } from '../app/hide-rules.ts';
 
 type LoadBoard = (board: AddonBoardDto) => Promise<AddonItemDto[]>;
 
@@ -139,7 +140,8 @@ export function DiscoverPage() {
   }
   const groups = groupBoards(boards);
   // Ordem padrão (filmes e séries primeiro) é a base; a escolha do usuário reordena e esconde por cima.
-  const all = railsOf(groups, boards.length);
+  const hide = readHideRules();
+  const all = railsOf(groups, boards.length).filter((b) => !isHiddenType(b.type, hide));
   const rails = visibleBoards(all, prefs).slice(0, MAX_RAILS);
   if (all.length === 0) {
     return (

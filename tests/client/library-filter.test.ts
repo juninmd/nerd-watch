@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { countByStatus, filterByName, filterBySource, filterByStatus } from '../../src/client/library/library-filter.ts';
+import { countByStatus, filterByName, filterBySource, filterByStatus, filterByTag, tagCounts } from '../../src/client/library/library-filter.ts';
 
 const item = (watchStatus: 'want' | 'watching' | 'watched' | 'dropped', source: 'tmdb' | 'archive' | 'telegram') => ({ watchStatus, title: { source } });
 
@@ -36,5 +36,19 @@ describe('filterByName', () => {
     expect(filterByName(items, 'queens').map((i) => i.title.title)).toEqual(['The King of Queens']);
     expect(filterByName(items, '  ')).toBe(items);
     expect(filterByName(items, 'zzz')).toEqual([]);
+  });
+});
+
+describe('tags na biblioteca', () => {
+  const items = [{ tags: ['terror', 'anime'] }, { tags: ['terror'] }, {}];
+  test('filtra pela tag e "todas" devolve tudo, inclusive sem tag', () => {
+    expect(filterByTag(items, 'terror')).toHaveLength(2);
+    expect(filterByTag(items, '')).toHaveLength(3);
+  });
+  test('conta da mais usada para a menos', () => {
+    expect(tagCounts(items)).toEqual([
+      { tag: 'terror', count: 2 },
+      { tag: 'anime', count: 1 },
+    ]);
   });
 });

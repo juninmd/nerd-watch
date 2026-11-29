@@ -12,6 +12,7 @@ import { LinkButton, SideCard } from './side-card.tsx';
 import { TitleError, TitleSkeleton } from './title-error.tsx';
 import { TitleHero } from './title-hero.tsx';
 import { useLoad } from './use-load.ts';
+import { parseStoredTags } from '../../shared/tags.ts';
 
 type PlayerMode = { kind: 'app'; src: string } | { kind: 'embed'; reason: string };
 
@@ -109,6 +110,7 @@ export function ArchiveTitle({ identifier }: { identifier: string }) {
               watchStatus={d.library?.watch_status ?? null}
               rating={d.library?.rating ?? null}
               rewatchCount={d.library?.rewatch_count ?? 0}
+              tags={parseStoredTags(d.library?.tags ?? null)}
               onChange={reload}
             />
           </SideCard>

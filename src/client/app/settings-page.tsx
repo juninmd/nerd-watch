@@ -4,6 +4,7 @@ import { type HealthResponse, health } from '../api/index.ts';
 import { resolveVersionStatus, type VersionStatus } from '../platform/version-info.ts';
 import { Icon } from '../ui/icon.tsx';
 import type { IconName } from '../ui/icons.ts';
+import { HideCard } from './hide-card.tsx';
 import { logout } from './logout.ts';
 import { openReportIssue } from './report-issue.ts';
 import { matchSettings, notifySummary } from './settings-model.ts';
@@ -159,6 +160,7 @@ export function SettingsPage() {
             </div>
           </Card>
         )}
+        {shown.has('hide') && <HideCard />}
         {shown.has('notify') && <NotifyCard status={status} />}
         {shown.has('version') && <VersionCard />}
         {shown.has('report') && (

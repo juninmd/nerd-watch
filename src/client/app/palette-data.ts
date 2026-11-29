@@ -17,6 +17,7 @@ export const staticActions = (): PaletteEntry[] => [
   { id: 'go-telegram', group: 'Ações', title: 'Ir para o Telegram', keys: 'g t', run: () => navigate('/telegram') },
   { id: 'go-lists', group: 'Ações', title: 'Ir para as Listas', keys: 'g l', run: () => navigate('/lists') },
   { id: 'go-stats', group: 'Ações', title: 'Ir para as Estatísticas', keys: 'g e', run: () => navigate('/stats') },
+  { id: 'go-diary', group: 'Ações', title: 'Ir para o Diário', keys: 'g r', run: () => navigate('/diary') },
   { id: 'go-agenda', group: 'Ações', title: 'Ir para a Agenda', keys: 'g a', run: () => navigate('/agenda') },
   { id: 'go-connections', group: 'Ações', title: 'Ir para as Conexões', keys: 'g c', run: () => navigate('/connections') },
   { id: 'pick', group: 'Ações', title: 'O que assistir hoje (sorteio)', run: () => openPickDialog() },

@@ -22,6 +22,7 @@ const PAGES = {
   listDetail: () => import('../lists/list-detail-page.tsx'),
   calendar: () => import('../calendar/calendar-page.tsx'),
   stats: () => import('../stats/stats-page.tsx'),
+  diary: () => import('../diary/diary-page.tsx'),
   channels: () => import('../channels/channels-page.tsx'),
   channel: () => import('../channels/channel-page.tsx'),
   watch: () => import('../player/watch-page.tsx'),
@@ -68,7 +69,7 @@ export const ROUTES: readonly RouteDef[] = [
   },
   {
     id: 'title',
-    pattern: /^\/title\/(tmdb|archive|tvmaze|anilist)\/(movie|tv|_)\/(.+)$/,
+    pattern: /^\/title\/(tmdb|archive|tvmaze|anilist|manual)\/(movie|tv|_)\/(.+)$/,
     open: async (params) => {
       const { TitlePage } = await PAGES.title();
       return () => (
@@ -114,6 +115,14 @@ export const ROUTES: readonly RouteDef[] = [
     open: async () => {
       const { CalendarPage } = await PAGES.calendar();
       return () => <CalendarPage />;
+    },
+  },
+  {
+    id: 'diary',
+    pattern: /^\/diary$/,
+    open: async () => {
+      const { DiaryPage } = await PAGES.diary();
+      return () => <DiaryPage />;
     },
   },
   {

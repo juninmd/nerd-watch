@@ -24,6 +24,7 @@ import { ProgressCard } from './title-side-view.tsx';
 import { useImdbRating } from './use-imdb-rating.ts';
 import { useLoad } from './use-load.ts';
 import { WhereToWatch } from './where-to-watch.tsx';
+import { parseStoredTags } from '../../shared/tags.ts';
 
 const markerOf = (d: TmdbDetailDto): EpisodeMarker | null =>
   d.library?.current_season != null && d.library.current_episode != null
@@ -144,6 +145,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
               watchStatus={d.library?.watch_status ?? null}
               rating={d.library?.rating ?? null}
               rewatchCount={d.library?.rewatch_count ?? 0}
+              tags={parseStoredTags(d.library?.tags ?? null)}
               onChange={reload}
             />
             {d.library && (

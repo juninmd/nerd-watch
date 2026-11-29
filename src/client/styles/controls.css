@@ -164,3 +164,9 @@ input[type="checkbox"] {
   margin: 0;
 }
 
+
+.hide-types {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}

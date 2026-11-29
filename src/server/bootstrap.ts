@@ -10,6 +10,9 @@ import { startTorrentSweeper } from './torrent/engine.ts';
 import { getDb } from './db/database.ts';
 import { buildSinks } from './notify/sinks.ts';
 import { startNotifyScheduler } from './notify/scheduler.ts';
+import { startStreamingWatch } from './notify/streaming.ts';
+import { tmdbEnabled, tmdbWatchProviders } from './providers/tmdb.ts';
+import { startTraktAutoImport } from './providers/trakt/auto-import.ts';
 
 /**
  * Trabalho de fundo que precisa existir em qualquer modo: HTTP (`index.ts`) e worker do desktop
@@ -32,6 +35,8 @@ export const startBackgroundJobs = (): void => {
     })
     .catch((err: unknown) => console.warn('[addons] semear do ambiente falhou:', err instanceof Error ? err.name : 'erro'));
 
+  startTraktAutoImport(config.traktAutoImportHours, { db: getDb, log: (line) => console.warn(line) });
+
   // Avisos de lançamento: só sobe com um destino configurado por env (nunca por request).
   const notifySinks = buildSinks({
     webhookUrl: config.notify.webhookUrl,
@@ -52,4 +57,20 @@ export const startBackgroundJobs = (): void => {
       }),
     )
     .catch((err: unknown) => console.warn('[notify] agendador não subiu:', err instanceof Error ? err.name : 'erro'));
+  if (!tmdbEnabled()) return;
+  void getDb()
+    .then((db) =>
+      startStreamingWatch({
+        db,
+        sinks: notifySinks,
+        services: async (mediaType, id) => {
+          const r = await tmdbWatchProviders(mediaType, id);
+          // Sem dados da região ainda: não registra baseline vazio (tudo pareceria novo quando os dados chegassem).
+          return r.regionKnown === false ? null : r.flatrate.map((p) => p.provider_name);
+        },
+        now: () => new Date(),
+        log: (line) => console.warn(line),
+      }),
+    )
+    .catch((err: unknown) => console.warn('[notify] streaming não subiu:', err instanceof Error ? err.name : 'erro'));
 };

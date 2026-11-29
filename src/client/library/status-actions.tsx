@@ -12,6 +12,7 @@ import { showToast } from '../app/state.ts';
 import { burst } from '@juninmd/sonido';
 import { Icon } from '../ui/icon.tsx';
 import { LibraryHistory } from './library-history.tsx';
+import { TagField } from './tag-field.tsx';
 import { useAlive } from './use-alive.ts';
 
 const STATUS_OPTIONS: Array<{ key: WatchStatus; label: string }> = [
@@ -27,6 +28,8 @@ export interface StatusActionsProps {
   watchStatus: WatchStatus | null;
   rating: number | null;
   rewatchCount: number;
+  /** Tags atuais; o campo só aparece com o título na biblioteca. */
+  tags?: string[];
   onChange: (entry: LibraryEntryDto | null) => void;
 }
 
@@ -39,13 +42,14 @@ const toEntryDto = (item: LibraryItemDto): LibraryEntryDto => ({
   current_season: item.currentSeason,
   current_episode: item.currentEpisode,
   rewatch_count: item.rewatchCount,
+  tags: item.tags?.length ? JSON.stringify(item.tags) : null,
   added_at: item.addedAt,
   updated_at: item.updatedAt,
 });
 
 /** Status, revisão, nota e remoção de um título da biblioteca, mais o histórico. Uma ação por vez. */
-export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCount, onChange }: StatusActionsProps) {
-  const [busy, setBusy] = useState<'status' | 'rewatch' | 'rating' | 'remove' | null>(null);
+export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCount, tags = [], onChange }: StatusActionsProps) {
+  const [busy, setBusy] = useState<'status' | 'rewatch' | 'rating' | 'tags' | 'remove' | null>(null);
   const alive = useAlive();
   // Props novas = a tela recarregou a entrada: a ação anterior terminou.
   useEffect(() => setBusy(null), [entryId, watchStatus, rating, rewatchCount]);
@@ -144,6 +148,15 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
               onChange={rate}
             />
           </div>
+          {entryId && (
+            <TagField
+              tags={tags}
+              busy={busy === 'tags'}
+              onSave={(next) =>
+                run('tags', () => patchLibrary(titleId, { tags: next }).then(toEntryDto), 'não foi possível salvar as tags')
+              }
+            />
+          )}
           {entryId && (
             <Button
               variant="ghost"

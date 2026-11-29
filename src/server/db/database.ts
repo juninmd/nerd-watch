@@ -15,7 +15,7 @@ const HISTORY_KINDS_SQL = LIBRARY_HISTORY_KINDS.map((k) => `'${k}'`).join(', ');
 const MIGRATIONS = `
   CREATE TABLE IF NOT EXISTS titles (
     id TEXT PRIMARY KEY,
-    source TEXT NOT NULL CHECK (source IN ('tmdb', 'archive', 'telegram', 'tvmaze', 'anilist')),
+    source TEXT NOT NULL CHECK (source IN ('tmdb', 'archive', 'telegram', 'tvmaze', 'anilist', 'manual')),
     source_id TEXT NOT NULL,
     media_type TEXT NOT NULL CHECK (media_type IN ('movie', 'tv')),
     title TEXT NOT NULL,
@@ -319,6 +319,34 @@ export const migrateAddStremioAddonEnabled = (db: Database): void => {
   db.exec('ALTER TABLE stremio_addons ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1;');
 };
 
+const MANUAL_SOURCE_CHECK = "'anilist', 'manual')";
+
+/**
+ * Título manual (o que nenhum catálogo acha) entra como `source = 'manual'`. SQLite não altera CHECK: recria
+ * `titles` a partir do próprio SQL atual com a lista nova, mantendo todas as colunas e os dados. Idempotente.
+ * Mesma técnica de `migrateAddCatalogSources`: a tabela nova é que ganha o nome `titles`, e as FKs seguem válidas.
+ */
+export const migrateAddManualSource = (db: Database): void => {
+  const row = db.query<{ sql: string }, []>("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'titles'").get();
+  if (!row || row.sql.includes("'manual'") || !row.sql.includes("'anilist')")) return;
+  const createNew = row.sql.replace(/^CREATE TABLE\s+"?titles"?/i, 'CREATE TABLE titles_new').replace("'anilist')", MANUAL_SOURCE_CHECK);
+  db.exec('PRAGMA foreign_keys = OFF;');
+  db.transaction(() => {
+    db.exec(createNew);
+    db.exec('INSERT INTO titles_new SELECT * FROM titles');
+    db.exec('DROP TABLE titles');
+    db.exec('ALTER TABLE titles_new RENAME TO titles');
+  })();
+  db.exec('PRAGMA foreign_keys = ON;');
+};
+
+/** `library_entries.tags` (JSON com a lista de tags livres). Aditivo e idempotente. */
+export const migrateAddLibraryTags = (db: Database): void => {
+  const columns = db.query<{ name: string }, []>('PRAGMA table_info(library_entries)').all();
+  if (columns.some((c) => c.name === 'tags')) return;
+  db.exec('ALTER TABLE library_entries ADD COLUMN tags TEXT;');
+};
+
 export const openDb = (path: string = config.dbPath): Database => {
   const db = new Database(path, { create: true });
   db.exec('PRAGMA journal_mode = WAL;');
@@ -329,9 +357,11 @@ export const openDb = (path: string = config.dbPath): Database => {
   migrateAddCatalogSources(db);
   migrateAddTitleMetadataRefresh(db);
   migrateAddTitleStats(db);
+  migrateAddManualSource(db);
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec(MIGRATIONS);
   migrateAddRewatchCount(db);
+  migrateAddLibraryTags(db);
   migrateAddTelegramItemLink(db);
   migrateAddTelegramTopics(db);
   migrateAddStremioAddonEnabled(db);

@@ -1,3 +1,4 @@
+import { parseStoredTags } from '../../shared/tags.ts';
 import type { Database } from 'bun:sqlite';
 import {
   LIBRARY_HISTORY_KINDS,
@@ -143,11 +144,11 @@ export const importBackup = (db: Database, backup: BackupData): ImportCounts => 
        overview = excluded.overview, air_date = excluded.air_date, runtime = excluded.runtime, still_path = excluded.still_path`,
   );
   const insertLibraryEntry = db.query(
-    `INSERT INTO library_entries (id, title_id, watch_status, rating, notes, current_season, current_episode, rewatch_count, added_at, updated_at)
-     VALUES ($id, $title_id, $watch_status, $rating, $notes, $current_season, $current_episode, $rewatch_count, $added_at, $updated_at)
+    `INSERT INTO library_entries (id, title_id, watch_status, rating, notes, current_season, current_episode, rewatch_count, tags, added_at, updated_at)
+     VALUES ($id, $title_id, $watch_status, $rating, $notes, $current_season, $current_episode, $rewatch_count, $tags, $added_at, $updated_at)
      ON CONFLICT (id) DO UPDATE SET
        title_id = excluded.title_id, watch_status = excluded.watch_status, rating = excluded.rating, notes = excluded.notes,
-       current_season = excluded.current_season, current_episode = excluded.current_episode, rewatch_count = excluded.rewatch_count,
+       current_season = excluded.current_season, current_episode = excluded.current_episode, rewatch_count = excluded.rewatch_count, tags = excluded.tags,
        added_at = excluded.added_at, updated_at = excluded.updated_at`,
   );
   // Histórico é só de acréscimo: reimportar o mesmo evento (mesmo id) não duplica.
@@ -232,6 +233,8 @@ export const importBackup = (db: Database, backup: BackupData): ImportCounts => 
         $current_episode: l.current_episode,
         // Backups antigos não têm o contador: entram com 0, como uma entrada nova.
         $rewatch_count: l.rewatch_count ?? 0,
+        // Normaliza ao restaurar: um backup editado à mão não grava tag fora da regra.
+        $tags: typeof l.tags === 'string' && parseStoredTags(l.tags).length ? JSON.stringify(parseStoredTags(l.tags)) : null,
         $added_at: l.added_at,
         $updated_at: l.updated_at,
       });

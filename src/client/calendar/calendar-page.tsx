@@ -17,6 +17,7 @@ import { CalendarCard, CalendarSpotlight } from './calendar-card.tsx';
 import { openCalendarDetail } from './calendar-detail.tsx';
 import { loadInfo, seedInfo } from './calendar-info.ts';
 import { type AgendaEntry, dayLabel, entryKey, groupByDay, originOf } from './calendar-model.ts';
+import { hasHiddenGenre, readHideRules } from '../app/hide-rules.ts';
 
 type Range = '7' | '14' | '30' | '60';
 const RANGES: Array<{ key: Range; label: string }> = (['7', '14', '30', '60'] as const).map((r) => ({
@@ -73,7 +74,9 @@ export function CalendarPage() {
         const d = await discoverP;
         if (seq !== loadSeq.current || !alive.current) return;
         for (const e of d.entries) if (e.info) seedInfo(e, e.info);
-        setData({ entries: res.entries, discover: d.entries, failed: d.failed });
+        // Estreias para descobrir respeitam os gêneros escondidos em Ajustes; a sua lista nunca some.
+        const rules = readHideRules();
+        setData({ entries: res.entries, discover: d.entries.filter((e) => !hasHiddenGenre(e.info?.genres, rules)), failed: d.failed });
       })
       .catch(() => {
         if (seq === loadSeq.current && alive.current) setData('error');
