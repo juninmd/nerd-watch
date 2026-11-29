@@ -31,6 +31,20 @@ describe('GET /api/archive/search', () => {
     expect(body.results[0].year).toBe('1994');
   });
 
+  test('título adulto do acervo não chega à tela', async () => {
+    globalThis.fetch = (async () =>
+      jsonResponse({
+        response: {
+          docs: [
+            { identifier: 'adulto-teste-rota', title: 'Sex Madness', year: 1938 },
+            { identifier: 'livre-teste-rota', title: 'His Girl Friday', year: 1940 },
+          ],
+        },
+      })) as unknown as typeof fetch;
+    const body = await (await archiveRoutes.request('/search?q=filtro-adulto-teste-rota')).json();
+    expect(body.results.map((r: { identifier: string }) => r.identifier)).toEqual(['livre-teste-rota']);
+  });
+
   test('coleção escolhida entra na query; fora da lista é 400 e não chega à rede', async () => {
     const urls: string[] = [];
     globalThis.fetch = (async (url: URL) => {
