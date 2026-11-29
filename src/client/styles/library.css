@@ -109,3 +109,15 @@
   align-items: center;
   margin: 0;
 }
+
+.tag-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tag-field__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

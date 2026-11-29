@@ -11,6 +11,8 @@ export interface LibraryEntryDto {
   current_season: number | null;
   current_episode: number | null;
   rewatch_count: number;
+  /** JSON cru da coluna; leia com `parseStoredTags`. Ausente em respostas antigas. */
+  tags?: string | null;
   added_at: string;
   updated_at: string;
 }
@@ -24,6 +26,7 @@ export interface LibraryItemDto {
   currentSeason: number | null;
   currentEpisode: number | null;
   rewatchCount: number;
+  tags?: string[];
   addedAt: string;
   updatedAt: string;
   title: {
@@ -88,6 +91,7 @@ export interface PatchLibraryInput {
   notes?: string | null;
   currentSeason?: number | null;
   currentEpisode?: number | null;
+  tags?: string[];
 }
 
 export const patchLibrary = (titleId: string, patch: PatchLibraryInput): Promise<LibraryItemDto> =>

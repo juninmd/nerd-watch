@@ -59,6 +59,8 @@ export interface LibraryEntryRow {
   current_season: number | null;
   current_episode: number | null;
   rewatch_count: number;
+  /** JSON com as tags livres (ver `src/shared/tags.ts`); `null` = nenhuma. */
+  tags: string | null;
   added_at: string;
   updated_at: string;
 }

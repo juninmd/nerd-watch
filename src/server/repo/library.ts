@@ -8,7 +8,7 @@ export type LibraryItem = LibraryEntryRow & { title: TitleRow };
 const JOIN_SELECT = `
   SELECT
     le.id, le.title_id, le.watch_status, le.rating, le.notes,
-    le.current_season, le.current_episode, le.rewatch_count, le.added_at, le.updated_at,
+    le.current_season, le.current_episode, le.rewatch_count, le.tags, le.added_at, le.updated_at,
     t.id as t_id, t.source as t_source, t.source_id as t_source_id, t.media_type as t_media_type,
     t.title as t_title, t.original_title as t_original_title, t.overview as t_overview,
     t.poster_path as t_poster_path, t.backdrop_path as t_backdrop_path,
@@ -27,6 +27,7 @@ interface JoinedRow {
   current_season: number | null;
   current_episode: number | null;
   rewatch_count: number;
+  tags: string | null;
   added_at: string;
   updated_at: string;
   t_id: string;
@@ -56,6 +57,7 @@ const toLibraryItem = (row: JoinedRow): LibraryItem => ({
   current_season: row.current_season,
   current_episode: row.current_episode,
   rewatch_count: row.rewatch_count,
+  tags: row.tags,
   added_at: row.added_at,
   updated_at: row.updated_at,
   title: {
@@ -119,7 +121,11 @@ export interface LibraryPatch {
   notes?: string | null;
   currentSeason?: number | null;
   currentEpisode?: number | null;
+  /** Já normalizadas (`normalizeTags`); lista vazia limpa. */
+  tags?: string[];
 }
+
+const tagsColumn = (tags: string[]): string | null => (tags.length ? JSON.stringify(tags) : null);
 
 const selectItem = (db: Database, titleId: string): LibraryItem => {
   const row = db.query<JoinedRow, [string]>(`${JOIN_SELECT} WHERE le.title_id = ?`).get(titleId);
@@ -134,8 +140,8 @@ export const upsertLibraryEntry = (db: Database, titleId: string, patch: Library
     const existing = getLibraryEntryByTitle(db, titleId);
     if (!existing) {
       db.query(
-        `INSERT INTO library_entries (id, title_id, watch_status, rating, notes, current_season, current_episode, added_at, updated_at)
-         VALUES ($id, $titleId, $watchStatus, $rating, $notes, $currentSeason, $currentEpisode, $addedAt, $updatedAt)`,
+        `INSERT INTO library_entries (id, title_id, watch_status, rating, notes, current_season, current_episode, tags, added_at, updated_at)
+         VALUES ($id, $titleId, $watchStatus, $rating, $notes, $currentSeason, $currentEpisode, $tags, $addedAt, $updatedAt)`,
       ).run({
         $id: crypto.randomUUID(),
         $titleId: titleId,
@@ -144,6 +150,7 @@ export const upsertLibraryEntry = (db: Database, titleId: string, patch: Library
         $notes: patch.notes ?? null,
         $currentSeason: patch.currentSeason ?? null,
         $currentEpisode: patch.currentEpisode ?? null,
+        $tags: tagsColumn(patch.tags ?? []),
         $addedAt: now,
         $updatedAt: now,
       });
@@ -156,7 +163,7 @@ export const upsertLibraryEntry = (db: Database, titleId: string, patch: Library
     db.query(
       `UPDATE library_entries SET
          watch_status = $watchStatus, rating = $rating, notes = $notes,
-         current_season = $currentSeason, current_episode = $currentEpisode, updated_at = $updatedAt
+         current_season = $currentSeason, current_episode = $currentEpisode, tags = $tags, updated_at = $updatedAt
        WHERE id = $id`,
     ).run({
       $id: existing.id,
@@ -165,6 +172,7 @@ export const upsertLibraryEntry = (db: Database, titleId: string, patch: Library
       $notes: patch.notes !== undefined ? patch.notes : existing.notes,
       $currentSeason: currentSeason,
       $currentEpisode: currentEpisode,
+      $tags: patch.tags !== undefined ? tagsColumn(patch.tags) : existing.tags,
       $updatedAt: now,
     });
     recordStatusChange(db, titleId, existing.watch_status, watchStatus, now);

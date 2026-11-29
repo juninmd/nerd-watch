@@ -9,6 +9,7 @@ import { listUpNext } from '../repo/up-next.ts';
 import { parseCatalogTitle, TITLE_INPUT_ERROR, upsertCatalogTitle } from './library-title-input.ts';
 import { httpsUrlOrNull } from '../lib/catalog-text.ts';
 import { tmdbImageUrl } from '../providers/tmdb.ts';
+import { normalizeTags, parseStoredTags, TAGS_PER_TITLE_MAX } from '../../shared/tags.ts';
 import { type TitleSource, WATCH_STATUSES, type WatchStatus } from '../types.ts';
 
 export const libraryRoutes = new Hono();
@@ -38,6 +39,7 @@ const toResponse = (item: LibraryItem) => ({
   currentSeason: item.current_season,
   currentEpisode: item.current_episode,
   rewatchCount: item.rewatch_count,
+  tags: parseStoredTags(item.tags),
   addedAt: item.added_at,
   updatedAt: item.updated_at,
   title: {
@@ -133,6 +135,7 @@ interface PatchLibraryBody {
   notes?: string | null;
   currentSeason?: number | null;
   currentEpisode?: number | null;
+  tags?: unknown;
 }
 
 const MAX_NOTES_LEN = 5000;
@@ -155,8 +158,12 @@ libraryRoutes.patch('/:titleId', (c) =>
       return c.json({ error: 'currentEpisode deve ser inteiro de 1 a 9999' }, 400);
     }
 
+    if (body.tags !== undefined && (!Array.isArray(body.tags) || body.tags.length > TAGS_PER_TITLE_MAX * 2)) {
+      return c.json({ error: `tags deve ser uma lista com até ${TAGS_PER_TITLE_MAX} textos` }, 400);
+    }
+    const { tags, ...rest } = body;
     const db = await getDb();
-    const item = upsertLibraryEntry(db, titleId, body);
+    const item = upsertLibraryEntry(db, titleId, { ...rest, tags: tags === undefined ? undefined : normalizeTags(tags as unknown[]) });
     return c.json(toResponse(item));
   }),
 );

@@ -319,6 +319,13 @@ export const migrateAddStremioAddonEnabled = (db: Database): void => {
   db.exec('ALTER TABLE stremio_addons ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1;');
 };
 
+/** `library_entries.tags` (JSON com a lista de tags livres). Aditivo e idempotente. */
+export const migrateAddLibraryTags = (db: Database): void => {
+  const columns = db.query<{ name: string }, []>('PRAGMA table_info(library_entries)').all();
+  if (columns.some((c) => c.name === 'tags')) return;
+  db.exec('ALTER TABLE library_entries ADD COLUMN tags TEXT;');
+};
+
 export const openDb = (path: string = config.dbPath): Database => {
   const db = new Database(path, { create: true });
   db.exec('PRAGMA journal_mode = WAL;');
@@ -332,6 +339,7 @@ export const openDb = (path: string = config.dbPath): Database => {
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec(MIGRATIONS);
   migrateAddRewatchCount(db);
+  migrateAddLibraryTags(db);
   migrateAddTelegramItemLink(db);
   migrateAddTelegramTopics(db);
   migrateAddStremioAddonEnabled(db);
