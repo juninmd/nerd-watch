@@ -10,6 +10,7 @@ import { startTorrentSweeper } from './torrent/engine.ts';
 import { getDb } from './db/database.ts';
 import { buildSinks } from './notify/sinks.ts';
 import { startNotifyScheduler } from './notify/scheduler.ts';
+import { startTraktAutoImport } from './providers/trakt/auto-import.ts';
 
 /**
  * Trabalho de fundo que precisa existir em qualquer modo: HTTP (`index.ts`) e worker do desktop
@@ -31,6 +32,8 @@ export const startBackgroundJobs = (): void => {
       if (added > 0) console.log(`addons: ${added} instalado(s) a partir do ambiente`);
     })
     .catch((err: unknown) => console.warn('[addons] semear do ambiente falhou:', err instanceof Error ? err.name : 'erro'));
+
+  startTraktAutoImport(config.traktAutoImportHours, { db: getDb, log: (line) => console.warn(line) });
 
   // Avisos de lançamento: só sobe com um destino configurado por env (nunca por request).
   const notifySinks = buildSinks({
