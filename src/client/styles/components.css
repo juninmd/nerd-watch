@@ -311,6 +311,22 @@
 .home-hero .sn-hero__meta {
   font-size: var(--text-md);
 }
+/* Imagem larga nítida de fundo; o degradê escurece só a base, onde ficam título e botão. */
+.home-hero .sn-hero__backdrop > * {
+  filter: saturate(115%);
+  opacity: 0.95;
+  transform: none;
+  object-position: center 25%;
+}
+.home-hero .sn-hero__shade {
+  background: linear-gradient(0deg, var(--surface) 4%, color-mix(in srgb, var(--surface) 70%, transparent) 38%, transparent 85%);
+}
+/* Sem backdrop, o pôster vertical esticado vira pixels: aí o desfoque continua, mais leve que o padrão. */
+.home-hero .is-poster-bg .sn-hero__backdrop > * {
+  filter: blur(14px) saturate(130%);
+  transform: scale(1.15);
+  opacity: 0.8;
+}
 .home-hero__new {
   color: var(--signal);
   font-weight: 700;

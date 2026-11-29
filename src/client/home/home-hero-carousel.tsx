@@ -42,7 +42,7 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
       <div aria-live={paused || calm ? 'polite' : 'off'} aria-atomic="true">
         <Hero
           key={item.titleId}
-          className="home-hero__slide"
+          className={`home-hero__slide${item.title.backdropUrl ? '' : ' is-poster-bg'}`}
           title={item.title.title}
           titleAs="h2"
           // Sem imagem larga, o pôster borrado dá a cor do título ao fundo (como na ficha) em vez de um card vazio.
