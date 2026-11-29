@@ -59,6 +59,7 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 | 🏷️ **Tags** | tags livres em cada título (na ficha, separadas por vírgula), filtro por tag na Biblioteca; vão no backup |
 | 🙈 **Esconder** | em Ajustes, gêneros que somem das estreias da Agenda e tipos de catálogo que somem de Descobrir; sua lista nunca some |
 | ✍️ **Adicionar à mão** | para o que nenhum catálogo acha (curta, festival, vídeo de família): nome, tipo, ano, pôster e sinopse, editáveis na ficha (`POST /api/manual-titles`) |
+| 📡 **Scrobble do Jellyfin** | terminou no Jellyfin, marca aqui: filme vira "assisti" e série avança o marcador ([docs](docs/providers/scrobble.md)) |
 | 🔒 **Local-first** | sua lista e seu progresso ficam no `data/nerd-watch.db` (SQLite); consultas ao catálogo e ao Telegram usam os serviços externos correspondentes |
 
 Filmes e séries **protegidos por direitos autorais não são reproduzidos dentro do app** — o app te leva
@@ -400,7 +401,7 @@ Cada fonte é configurada em **Conexões** (ou no `.env`) e adicionada em **Cana
 | Torrent (magnet / `.torrent` colado) | nada | [docs](docs/providers/torrent.md) |
 
 Catálogos e sincronização: [TVmaze](docs/providers/tvmaze.md), [AniList](docs/providers/anilist.md),
-[Trakt](docs/providers/trakt.md) e [progresso no servidor](docs/providers/progress-sync.md).
+[Trakt](docs/providers/trakt.md), [scrobble do Jellyfin](docs/providers/scrobble.md) e [progresso no servidor](docs/providers/progress-sync.md).
 
 **Formatos que o navegador não toca (MKV, AVI, MOV, TS, WMV, FLV, MPEG) em pasta local:** com o ffmpeg instalado
 (ou `FFMPEG_PATH`), o app copia o vídeo para MP4 quando ele já é H.264 (remux, sem perda) ou transcodifica para H.264

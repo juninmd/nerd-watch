@@ -32,6 +32,7 @@ import { credentialsRoutes } from './routes/credentials.ts';
 import { sourcesRoutes } from './routes/sources.ts';
 import { playbackRoutes } from './routes/playback.ts';
 import { traktRoutes } from './routes/trakt.ts';
+import { scrobbleRoutes } from './routes/scrobble.ts';
 import { commonsRoutes } from './routes/commons.ts';
 import { stremioRoutes } from './routes/stremio.ts';
 import { createMediaRoutes } from './routes/media.ts';
@@ -132,6 +133,7 @@ app.route('/api/credentials', credentialsRoutes);
 app.route('/api/sources', sourcesRoutes);
 app.route('/api/playback', playbackRoutes);
 app.route('/api/trakt', traktRoutes);
+app.route('/api/scrobble', scrobbleRoutes);
 app.route('/api/stremio', stremioRoutes);
 app.route('/api/commons', commonsRoutes);
 
