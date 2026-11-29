@@ -22,6 +22,6 @@ export const groupCredentials = (fields: readonly CredentialDto[], labels: Recor
 
 /** Estado de um campo em texto: segredo mostra só a pista mascarada, nunca o valor. */
 export const credentialStatus = (field: Pick<CredentialDto, 'configured' | 'secret' | 'hint' | 'value'>): string => {
-  if (!field.configured) return 'não configurada';
-  return field.secret ? `configurada ${field.hint ?? ''}`.trim() : 'configurada';
+  if (!field.configured) return 'Não configurada';
+  return field.secret ? `Configurada ${field.hint ?? ''}`.trim() : 'Configurada';
 };

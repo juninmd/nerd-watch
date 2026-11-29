@@ -9,7 +9,7 @@ const card = (props: Partial<Parameters<typeof PosterCard>[0]> = {}) =>
 describe('pôster sem selos sobre a imagem', () => {
   test('status e nota viram a linha de fatos', () => {
     const html = card({ meta: '2011', score: 8.94 });
-    expect(html).toContain('2011 · Assistido · ★ 8.9');
+    expect(html).toContain('2011 · Assistido · ★\u00a08.9');
     expect(html).not.toContain('sn-badge');
   });
 

@@ -22,6 +22,6 @@ export const STATUS_LABEL: Record<WatchStatus, string> = {
  * o pôster fica limpo e o leitor de tela lê a mesma coisa que se vê.
  */
 export const posterFacts = (p: { meta?: string; status?: WatchStatus; isPublicDomain?: boolean; score?: number | null }): string =>
-  [p.meta, p.status ? STATUS_LABEL[p.status] : p.isPublicDomain ? 'Domínio público' : null, scoreLabel(p.score) ? `★ ${scoreLabel(p.score)}` : null]
+  [p.meta, p.status ? STATUS_LABEL[p.status] : p.isPublicDomain ? 'Domínio público' : null, scoreLabel(p.score) ? `★\u00a0${scoreLabel(p.score)}` : null]
     .filter(Boolean)
     .join(' · ');

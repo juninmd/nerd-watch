@@ -16,10 +16,10 @@ describe('groupCredentials', () => {
 
 describe('credentialStatus', () => {
   test('segredo mostra só a pista mascarada', () => {
-    expect(credentialStatus(f({ configured: true, hint: '••••••••abcd' }))).toBe('configurada ••••••••abcd');
+    expect(credentialStatus(f({ configured: true, hint: '••••••••abcd' }))).toBe('Configurada ••••••••abcd');
   });
   test('sem configuração e campo público', () => {
-    expect(credentialStatus(f({}))).toBe('não configurada');
-    expect(credentialStatus(f({ configured: true, secret: false, value: '123' }))).toBe('configurada');
+    expect(credentialStatus(f({}))).toBe('Não configurada');
+    expect(credentialStatus(f({ configured: true, secret: false, value: '123' }))).toBe('Configurada');
   });
 });

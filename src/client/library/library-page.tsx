@@ -222,26 +222,22 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         />
         <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
         <span className="toolbar-spacer" />
-        <Button variant="ghost" size="sm" href="#/lists" iconStart={<Icon name="bookmark" size="sm" />}>
-          Listas
-        </Button>
         <Button variant="ghost" size="sm" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
           O que assistir hoje
         </Button>
-        {/* Rótulo fixo + aria-pressed: o estado é lido pelo leitor de tela, não pelo texto do botão. */}
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-pressed={layout === 'list'}
-          iconStart={<Icon name="list" size="sm" />}
-          onClick={() => {
-            const next = layout === 'grid' ? 'list' : 'grid';
+        {/* Grade ou lista é uma escolha entre dois modos: controle segmentado, não botão que liga e desliga. */}
+        <SubTabs
+          label="Exibição"
+          items={[
+            { key: 'grid', label: 'Grade' },
+            { key: 'list', label: 'Lista' },
+          ]}
+          value={layout}
+          onChange={(next) => {
             setLayout(next);
             saveLayout(next);
           }}
-        >
-          Lista
-        </Button>
+        />
         <Button
           variant="ghost"
           size="sm"

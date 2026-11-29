@@ -187,6 +187,9 @@
   margin-bottom: 22px;
 }
 
+.calendar-day-label::first-letter {
+  text-transform: uppercase;
+}
 .calendar-day-label {
   font-size: var(--text-sm);
   font-weight: 700;
