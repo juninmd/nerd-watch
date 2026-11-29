@@ -121,3 +121,8 @@
   flex-wrap: wrap;
   gap: 4px;
 }
+
+.manual-form {
+  display: grid;
+  gap: 12px;
+}

@@ -7,7 +7,7 @@ import { ValidationError } from '../lib/validation-error.ts';
  * em memória sobre a lista já carregada, e a validação é uma lista branca de chaves e valores.
  */
 export const SAVED_VIEW_STATUSES = ['all', ...WATCH_STATUSES] as const;
-export const SAVED_VIEW_SOURCES = ['all', 'tmdb', 'archive', 'tvmaze', 'anilist', 'telegram'] as const;
+export const SAVED_VIEW_SOURCES = ['all', 'tmdb', 'archive', 'tvmaze', 'anilist', 'telegram', 'manual'] as const;
 export const SAVED_VIEW_LAYOUTS = ['grid', 'list'] as const;
 export const SAVED_VIEW_SORTS = ['recent', 'title', 'rating'] as const;
 

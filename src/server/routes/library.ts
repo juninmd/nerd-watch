@@ -19,7 +19,7 @@ const isNonEmptyString = (v: unknown): v is string => typeof v === 'string' && v
 const isWatchStatus = (v: unknown): v is WatchStatus => typeof v === 'string' && WATCH_STATUSES.includes(v as WatchStatus);
 
 /** Fontes que guardam a URL completa do pôster; as demais guardam só o caminho da TMDB. */
-const ABSOLUTE_POSTER_SOURCES: ReadonlySet<TitleSource> = new Set(['archive', 'tvmaze', 'anilist']);
+const ABSOLUTE_POSTER_SOURCES: ReadonlySet<TitleSource> = new Set(['archive', 'tvmaze', 'anilist', 'manual']);
 
 export const posterUrl = (source: TitleSource, posterPath: string | null): string | null =>
   ABSOLUTE_POSTER_SOURCES.has(source) ? posterPath : tmdbImageUrl(posterPath, 'w342');
@@ -30,7 +30,7 @@ const posterUrlFor = (item: LibraryItem): string | null => posterUrl(item.title.
 export const backdropUrl = (source: TitleSource, backdropPath: string | null): string | null =>
   ABSOLUTE_POSTER_SOURCES.has(source) ? httpsUrlOrNull(backdropPath) : tmdbImageUrl(backdropPath, 'w780');
 
-const toResponse = (item: LibraryItem) => ({
+export const libraryItemResponse = (item: LibraryItem) => ({
   id: item.id,
   titleId: item.title_id,
   watchStatus: item.watch_status,
@@ -60,7 +60,7 @@ libraryRoutes.get('/', async (c) => {
   if (statusParam && !isWatchStatus(statusParam)) return c.json({ error: 'status inválido' }, 400);
   const db = await getDb();
   const items = listLibrary(db, statusParam as WatchStatus | undefined);
-  return c.json({ items: items.map(toResponse) });
+  return c.json({ items: items.map(libraryItemResponse) });
 });
 
 const UP_NEXT_LIMIT_MAX = 50;
@@ -104,7 +104,7 @@ libraryRoutes.post('/:titleId/progress', (c) =>
       return c.json({
         changed: result.changed,
         previous: result.previous,
-        item: toResponse(result.item),
+        item: libraryItemResponse(result.item),
       });
     } catch (err) {
       if (err instanceof ProgressNotFoundError) return c.json({ error: err.message }, 404);
@@ -125,7 +125,7 @@ libraryRoutes.post('/', (c) =>
     const titleRow = upsertCatalogTitle(db, input);
     const item = upsertLibraryEntry(db, titleRow.id, { watchStatus: isWatchStatus(body.watchStatus) ? body.watchStatus : 'want' });
     refreshAllChannelLinks(db);
-    return c.json(toResponse(item), 201);
+    return c.json(libraryItemResponse(item), 201);
   }),
 );
 
@@ -164,7 +164,7 @@ libraryRoutes.patch('/:titleId', (c) =>
     const { tags, ...rest } = body;
     const db = await getDb();
     const item = upsertLibraryEntry(db, titleId, { ...rest, tags: tags === undefined ? undefined : normalizeTags(tags as unknown[]) });
-    return c.json(toResponse(item));
+    return c.json(libraryItemResponse(item));
   }),
 );
 
@@ -189,7 +189,7 @@ libraryRoutes.get('/:titleId/history', async (c) => {
 
 libraryRoutes.post('/:titleId/rewatch', async (c) => {
   const outcome = rewatchLibraryEntry(await getDb(), c.req.param('titleId'));
-  if (outcome.ok) return c.json(toResponse(outcome.item));
+  if (outcome.ok) return c.json(libraryItemResponse(outcome.item));
   if (outcome.reason === 'not_found') return c.json({ error: 'título não está na lista' }, 404);
   return c.json({ error: 'só dá para rever um título marcado como assistido' }, 409);
 });

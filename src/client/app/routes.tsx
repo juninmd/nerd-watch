@@ -68,7 +68,7 @@ export const ROUTES: readonly RouteDef[] = [
   },
   {
     id: 'title',
-    pattern: /^\/title\/(tmdb|archive|tvmaze|anilist)\/(movie|tv|_)\/(.+)$/,
+    pattern: /^\/title\/(tmdb|archive|tvmaze|anilist|manual)\/(movie|tv|_)\/(.+)$/,
     open: async (params) => {
       const { TitlePage } = await PAGES.title();
       return () => (

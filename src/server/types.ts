@@ -1,5 +1,5 @@
 export type MediaType = 'movie' | 'tv';
-export type TitleSource = 'tmdb' | 'archive' | 'telegram' | 'tvmaze' | 'anilist';
+export type TitleSource = 'tmdb' | 'archive' | 'telegram' | 'tvmaze' | 'anilist' | 'manual';
 export type WatchStatus = 'want' | 'watching' | 'watched' | 'dropped';
 export const WATCH_STATUSES: WatchStatus[] = ['want', 'watching', 'watched', 'dropped'];
 /** Telegram + as fontes de arquivo (cada uma é um `FileSource`, ver providers/sources). A lista também vira o CHECK do banco. */

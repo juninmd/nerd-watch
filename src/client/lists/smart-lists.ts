@@ -23,6 +23,7 @@ const SOURCE_TEXT: Record<LibraryViewQuery['source'], string> = {
   tvmaze: 'TVmaze',
   anilist: 'AniList',
   telegram: 'Telegram',
+  manual: 'Adicionados à mão',
 };
 
 const SORT_TEXT: Record<LibraryViewQuery['sort'], string> = { recent: 'mais recentes', title: 'por nome', rating: 'melhor nota' };

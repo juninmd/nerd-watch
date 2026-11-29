@@ -24,6 +24,7 @@ describe('resolveRoute', () => {
 
   test('rotas com parâmetro devolvem os grupos na ordem', () => {
     expect(resolveRoute('/title/tmdb/tv/1399')).toMatchObject({ def: { id: 'title' }, params: ['tmdb', 'tv', '1399'] });
+    expect(resolveRoute('/title/manual/movie/6f1c')?.params).toEqual(['manual', 'movie', '6f1c']);
     expect(resolveRoute('/title/archive/_/night_of_the_living_dead')?.params).toEqual(['archive', '_', 'night_of_the_living_dead']);
     expect(resolveRoute('/telegram/abc%20def')).toMatchObject({ def: { id: 'channel' }, params: ['abc%20def'] });
     expect(resolveRoute('/play/tvmaze/552/1/4')).toMatchObject({ def: { id: 'play' }, params: ['tvmaze', '552', '1', '4'] });

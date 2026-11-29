@@ -19,6 +19,8 @@ import {
   tagCounts,
 } from './library-filter.ts';
 import { type Layout, LibraryGrid, loadLayout, saveLayout } from './library-grid.tsx';
+import { LIBRARY_SORTS as SORTS, LIBRARY_SOURCES as SOURCES } from './library-options.ts';
+import { openManualTitleDialog } from './manual-title-dialog.tsx';
 import { openPickDialog } from './pick-dialog.tsx';
 import { SavedViewsBar } from './saved-views-bar.tsx';
 import { useAlive } from './use-alive.ts';
@@ -28,21 +30,6 @@ const STATUS_CHIPS: Array<{ key: WatchStatus; label: string }> = [
   { key: 'want', label: 'Quero ver' },
   { key: 'watched', label: 'Assistido' },
   { key: 'dropped', label: 'Abandonado' },
-];
-
-const SOURCES: Array<{ value: SourceFilter; label: string }> = [
-  { value: 'all', label: 'todas as origens' },
-  { value: 'tmdb', label: 'filmes e séries' },
-  { value: 'archive', label: 'domínio público' },
-  { value: 'tvmaze', label: 'TVmaze' },
-  { value: 'anilist', label: 'AniList' },
-  { value: 'telegram', label: 'Telegram' },
-];
-
-const SORTS: Array<{ value: SavedViewSort; label: string }> = [
-  { value: 'recent', label: 'mais recentes' },
-  { value: 'title', label: 'título A–Z' },
-  { value: 'rating', label: 'maior nota' },
 ];
 
 /** Biblioteca: tudo que o usuário marcou, com abas por status, filtro de origem, grade/lista e ações em lote. */
@@ -243,6 +230,9 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         <span className="toolbar-spacer" />
         <Button variant="ghost" size="sm" href="#/lists" iconStart={<Icon name="bookmark" size="sm" />}>
           listas
+        </Button>
+        <Button variant="ghost" size="sm" iconStart={<Icon name="plus" size="sm" />} onClick={() => openManualTitleDialog()}>
+          adicionar à mão
         </Button>
         <Button variant="ghost" size="sm" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
           o que assistir hoje
