@@ -103,3 +103,8 @@
 .cal-title .sn-button {
   min-height: 24px;
 }
+
+/* O link do Sonido 2.9 fica em 4.4:1 sobre o cartão; o tom do app passa 4.5:1 (o Sonido 2.10.1 corrige na origem). */
+.cal-title .sn-button--link {
+  color: var(--link);
+}
