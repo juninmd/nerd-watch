@@ -1,4 +1,4 @@
-import { Artwork, Badge, Button, Dialog, EmptyState } from '@juninmd/sonido';
+import { Artwork, Button, Dialog, EmptyState } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import type { CalendarInfoDto } from '../api/index.ts';
 import { TrailerFrame } from '../player/trailer-embed.tsx';
@@ -19,7 +19,7 @@ function Providers({ info }: { info: CalendarInfoDto }) {
                 {p.name}
               </ExtLink>
             ) : (
-              <Badge key={p.name}>{p.name}</Badge>
+              <span key={p.name}>{p.name}</span>
             ),
           )}
         </div>
@@ -87,7 +87,7 @@ function CalendarDetail({
           {info.backdropUrl && <Artwork title={entry.titleName} src={info.backdropUrl} ratio="wide" />}
           <CalendarBadges entry={entry} info={info}>
             {info.genres.slice(0, 4).map((g) => (
-              <Badge key={g}>{g}</Badge>
+              <span key={g}>{g}</span>
             ))}
           </CalendarBadges>
           <p className="cal-syn full">{info.synopsis || 'Sem sinopse disponível.'}</p>

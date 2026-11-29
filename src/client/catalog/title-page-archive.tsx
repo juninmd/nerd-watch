@@ -1,4 +1,4 @@
-import { Badge, Button } from '@juninmd/sonido';
+import { Button } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type ArchiveDetailDto, getArchiveTitle } from '../api/index.ts';
 import { StatusActions } from '../library/status-actions.tsx';
@@ -88,9 +88,7 @@ export function ArchiveTitle({ identifier }: { identifier: string }) {
         title={d.title}
         posterUrl={d.posterUrl}
         meta={[
-          <Badge tone="gold" key="pd">
-            Domínio público
-          </Badge>,
+          'Domínio público',
           d.year ? String(d.year) : null,
           'Internet Archive',
         ]}

@@ -1,4 +1,4 @@
-import { Badge, Button, Select, Skeleton } from '@juninmd/sonido';
+import { Button, Select, Skeleton } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import {
   closeTorrent,
@@ -78,12 +78,12 @@ function TorrentStats({ status, lost }: { status: TorrentStatusDto | null; lost:
   if (lost) return <div className="torrent-stats">Perdemos o torrent: use "Parar e liberar o torrent" e tente de novo</div>;
   if (!status) return <div className="torrent-stats">Conectando aos peers...</div>;
   return (
-    <div className="torrent-stats">
-      <Badge>{`${status.numPeers} peer${status.numPeers === 1 ? '' : 's'}`}</Badge>
-      <Badge>{`${formatBytes(status.downloadSpeed)}/s`}</Badge>
-      <Badge>{`${(status.progress * 100).toFixed(1)}% baixado`}</Badge>
-      <Badge>{`${formatBytes(status.downloaded)} de ${formatBytes(status.totalLength)}`}</Badge>
-    </div>
+    <p className="torrent-stats inline-facts">
+      <span>{`${status.numPeers} peer${status.numPeers === 1 ? '' : 's'}`}</span>
+      <span>{`${formatBytes(status.downloadSpeed)}/s`}</span>
+      <span>{`${(status.progress * 100).toFixed(1)}% baixado`}</span>
+      <span>{`${formatBytes(status.downloaded)} de ${formatBytes(status.totalLength)}`}</span>
+    </p>
   );
 }
 

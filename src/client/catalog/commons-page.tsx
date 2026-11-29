@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Skeleton } from '@juninmd/sonido';
+import { Card, EmptyState, Skeleton } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type CommonsVideoDto, getCommonsVideo } from '../api/index.ts';
 import { InlinePlayer } from '../player/inline-player.tsx';
@@ -14,7 +14,7 @@ function CommonsVideo({ v }: { v: CommonsVideoDto }) {
         <BackButton fallback="/public-domain" />
         <h1 className="view-title">{v.name}</h1>
         <p className="view-subtitle">
-          <Badge tone="gold">{v.license}</Badge> Wikimedia Commons{v.author ? ` · ${v.author}` : ''}
+          {[v.license, 'Wikimedia Commons', v.author].filter(Boolean).join(' · ')}
         </p>
       </header>
       <div className="detail-grid">

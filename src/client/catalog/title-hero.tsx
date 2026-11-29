@@ -9,7 +9,8 @@ export interface TitleHeroProps {
   subtitle?: string | null;
   /** Itens da linha de metadados (tipo, ano, nota…); vazios são omitidos. */
   meta: ReactNode[];
-  chips?: ReactNode;
+  /** Gêneros em texto corrido (\"Comédia · Aventura\"), sem pílulas. */
+  genres?: string[];
   overview: string | null;
   /** Linha extra sob a sinopse (ex.: próximo episódio do AniList). */
   note?: ReactNode;
@@ -35,7 +36,7 @@ export function TitleHero({
   backdropUrl,
   subtitle,
   meta,
-  chips,
+  genres,
   overview,
   note,
   actions,
@@ -57,7 +58,7 @@ export function TitleHero({
       actions={actions}
     >
       {subtitle && <p className="view-subtitle hero-subtitle">{subtitle}</p>}
-      {chips && <div className="tvm-chips">{chips}</div>}
+      {genres && genres.length > 0 && <p className="title-genres">{genres.join(' · ')}</p>}
       <p className={`hero-overview${long && !open ? ' is-clamped' : ''}`}>{text}</p>
       {long && (
         <Button variant="link" size="sm" className="hero-overview-more" aria-expanded={open} onClick={() => setOpen(!open)}>

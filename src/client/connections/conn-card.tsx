@@ -34,7 +34,7 @@ export function ConnCard({ icon, title, description, status, wide, id, tabIndex,
           {description && <p>{description}</p>}
         </div>
         {status && (
-          <Badge tone={status.ok ? 'success' : 'neutral'} dot>
+          <Badge className="badge-text" tone={status.ok ? 'success' : 'neutral'} dot>
             {status.label}
           </Badge>
         )}

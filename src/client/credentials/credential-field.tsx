@@ -58,7 +58,7 @@ export function CredentialField({ field: f, onChanged }: { field: CredentialDto;
     <div className="cred-field">
       <div className="cred-top">
         <code>{f.key}</code>
-        <Badge tone={f.configured ? 'success' : 'neutral'} dot>
+        <Badge className="badge-text" tone={f.configured ? 'success' : 'neutral'} dot>
           {credentialStatus(f)}
         </Badge>
       </div>

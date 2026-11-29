@@ -1,4 +1,4 @@
-import { Artwork, Badge, Button, ConfirmButton, Tooltip } from '@juninmd/sonido';
+import { Artwork, Button, ConfirmButton, Tooltip } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type AddonDto, getAddonStatus, removeAddon, setAddonEnabled } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
@@ -57,19 +57,13 @@ export function AddonRow({ addon: a, onChanged }: { addon: AddonDto; onChanged: 
       </div>
       <div className="addon-body">
         <h3>
-          {a.name} {a.version && <small>v{a.version}</small>} {!a.enabled && <Badge tone="neutral">Desligado</Badge>}
+          {a.name} {a.version && <small>v{a.version}</small>} {!a.enabled && <small>· desligado</small>}
         </h3>
         <p className="hint">{a.host}</p>
         {a.description && <p className="addon-desc">{a.description}</p>}
         <p className="hint addon-summary">{capabilitySummary(a)}</p>
         <p className="hint addon-status">{status}</p>
-        <div className="chip-row">
-          {a.resources.map((r) => (
-            <Badge key={r} tone="neutral">
-              {resourceLabel(r)}
-            </Badge>
-          ))}
-        </div>
+        <p className="hint">{a.resources.map(resourceLabel).join(' · ')}</p>
       </div>
       <div className="addon-actions">
         {canBrowse(a) && (

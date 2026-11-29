@@ -135,7 +135,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
             )}
             <a className="conn-link" href="#/connections" aria-label={label}>
               {s.connected && s.account?.avatarUrl && <Avatar name={s.account.name} src={s.account.avatarUrl} size={20} />}
-              <Badge dot tone={s.connected ? 'success' : 'neutral'}>
+              <Badge className="badge-text" dot tone={s.connected ? 'success' : 'neutral'}>
                 <span className="pill-label">{label}</span>
               </Badge>
             </a>

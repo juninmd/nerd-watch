@@ -48,8 +48,8 @@ function NotifyCard({ status }: { status: HealthResponse | null | 'error' }) {
   const text =
     status === null ? 'Consultando o servidor…' : status === 'error' ? 'Não foi possível consultar o servidor.' : notifySummary(status.notifyEnabled, status.notifyLeadDays);
   const badge = ready ? (
-    <Badge tone={status.notifyEnabled ? 'success' : 'neutral'} dot>
-      {status.notifyEnabled ? 'ligados' : 'desligados'}
+    <Badge className="badge-text" tone={status.notifyEnabled ? 'success' : 'neutral'} dot>
+      {status.notifyEnabled ? 'Ligados' : 'Desligados'}
     </Badge>
   ) : undefined;
   return (
@@ -86,7 +86,7 @@ function VersionCard() {
         : `${status.installed ? 'Versão instalada' : 'Versão do servidor'}: v${status.version}${latest ? ` · disponível: v${latest.version}` : ''}`;
   return (
     <Card padding="md">
-      <SectionHead icon="download" title="Versão do app" text={text} badge={latest ? <Badge tone="accent">Nova v{latest.version}</Badge> : undefined} />
+      <SectionHead icon="download" title="Versão do app" text={text} />
       {latest && (
         <div className="sn-card__footer">
           {/* Link, não botão: o desktop abre `a[href]` externo no navegador do sistema. */}

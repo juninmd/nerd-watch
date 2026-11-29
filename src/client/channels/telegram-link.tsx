@@ -1,4 +1,4 @@
-import { Badge, Button, Dialog, RadioGroup, SearchField, TextField } from '@juninmd/sonido';
+import { Button, Dialog, RadioGroup, SearchField, TextField } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type LibraryItemDto, linkTelegramItem, listLibrary, type TelegramItemLinkDto, unlinkTelegramItem } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
@@ -23,13 +23,13 @@ export function LinkBadge({ link }: { link: TelegramItemLinkDto | null }) {
     <div className="tg-link-line">
       {src && <img className="tg-link-poster" src={src} alt="" loading="lazy" />}
       {link.status === 'linked' ? (
-        <Badge tone="accent">
+        <span className="tg-link-text is-linked">
           Vinculado · {name} · {episodeLabel(link)}
-        </Badge>
+        </span>
       ) : (
-        <Badge>
+        <span className="tg-link-text">
           Sugerido{pct}: {name} · {episodeLabel(link)}, confirme
-        </Badge>
+        </span>
       )}
     </div>
   );

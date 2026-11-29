@@ -1,4 +1,4 @@
-import { Artwork, Badge, Button, Hero } from '@juninmd/sonido';
+import { Artwork, Button, Hero } from '@juninmd/sonido';
 import { type ReactNode, useEffect, useRef } from 'react';
 import type { CalendarInfoDto } from '../api/index.ts';
 import { releaseIn } from '../home/home-status.ts';
@@ -10,10 +10,8 @@ import {
   dayLabel,
   episodeLine,
   ORIGIN_LABEL,
-  ORIGIN_TONE,
   originOf,
   ratingText,
-  WHERE_TONE,
   whereLabel,
 } from './calendar-model.ts';
 
@@ -34,7 +32,7 @@ export function ExtLink({
   );
 }
 
-/** Pílulas de origem, onde assistir e nota; `children` entra no fim (contagem regressiva, gêneros). */
+/** Origem, onde assistir e nota em uma linha de texto; `children` (spans) entra no fim: contagem regressiva, gêneros. */
 export function CalendarBadges({
   entry,
   info,
@@ -47,22 +45,12 @@ export function CalendarBadges({
   const origin = originOf(entry, info);
   const where = whereLabel(info);
   return (
-    <div className="cal-badges">
-      <Badge tone={ORIGIN_TONE[origin]} appearance="solid">
-        {ORIGIN_LABEL[origin]}
-      </Badge>
-      {info && where && (
-        <Badge tone={WHERE_TONE[info.where]} appearance="solid">
-          {where}
-        </Badge>
-      )}
-      {info?.rating ? (
-        <Badge tone="gold" title="Nota">
-          ★ {ratingText(info.rating)}
-        </Badge>
-      ) : null}
+    <p className="inline-facts cal-badges">
+      <span>{ORIGIN_LABEL[origin]}</span>
+      {info && where && <span>{where}</span>}
+      {info?.rating ? <span title="Nota">★ {ratingText(info.rating)}</span> : null}
       {children}
-    </div>
+    </p>
   );
 }
 
@@ -109,7 +97,7 @@ export function CalendarCard({ entry, info, onInfo, onOpen }: CalendarCardProps)
       </div>
       <div className="cal-body">
         <CalendarBadges entry={entry} info={info}>
-          {when && <Badge tone="accent">{when}</Badge>}
+          {when && <span className="is-accent">{when}</span>}
         </CalendarBadges>
         <h3 className="cal-title">
           <Button variant="link" aria-label={`${entry.titleName}: ver detalhes`} onClick={() => onOpen(entry)}>
@@ -153,10 +141,7 @@ export function CalendarSpotlight({
         backdrop={info.backdropUrl ?? undefined}
         meta={
           <>
-            <Badge tone={ORIGIN_TONE[info.origin]} appearance="solid">
-              {ORIGIN_LABEL[info.origin]}
-            </Badge>{' '}
-            {episodeLine(entry)} · {dayLabel(entry.date, false)}
+            {ORIGIN_LABEL[info.origin]} · {episodeLine(entry)} · {dayLabel(entry.date, false)}
             {where ? ` · ${where}` : ''}
             {info.synopsis && <p className="cal-syn">{info.synopsis}</p>}
           </>

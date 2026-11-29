@@ -241,39 +241,19 @@
   color: var(--text-dim);
 }
 
-/* Selos sobre o pôster: nota embaixo à esquerda e carimbo de assistido por cima (ideia do stream-goat). */
+/* Pôster limpo: status, nota e novidade ficam no texto abaixo; assistido só esmaece a imagem. */
 .poster-card__art {
   position: relative;
 }
 
 .poster-card__art.is-watched img {
-  filter: brightness(0.6) saturate(0.7);
+  filter: brightness(0.7) saturate(0.75);
 }
 
-.poster-card__stamp {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.poster-card__stamp > * {
-  transform: rotate(-14deg);
-}
-
-.poster-card__score {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  padding: 2px 7px;
-  border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  background: rgba(0, 0, 0, 0.72);
-  color: var(--gold);
+.poster-card__flag {
   font-size: var(--text-sm);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  color: var(--signal);
 }
 
 /* "Vínculo errado?": resultados da busca como linhas clicáveis com miniatura. */
@@ -418,4 +398,56 @@
   color: var(--sn-color-text);
   font-size: var(--text-sm);
   margin-bottom: var(--space-4);
+}
+
+/* Fatos em linha separados por ponto médio: substitui fileiras de selos (resolução, duração, estado). */
+.inline-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.inline-facts > * + *::before {
+  content: '·';
+  margin-right: 6px;
+  color: var(--text-faint);
+}
+.inline-facts .is-resume,
+.inline-facts .is-accent {
+  color: var(--link);
+  font-weight: 600;
+}
+.inline-facts .is-done {
+  color: var(--success);
+  font-weight: 600;
+}
+.inline-facts .is-warn,
+.stream-warn {
+  color: var(--warning);
+  font-weight: 600;
+}
+.stream-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+}
+
+/* Estado como texto com ponto colorido, sem cápsula (Badge do Sonido em modo texto). */
+.sn-badge.badge-text {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.tg-link-text {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+.tg-link-text.is-linked {
+  color: var(--link);
+  font-weight: 600;
 }

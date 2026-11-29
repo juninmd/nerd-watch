@@ -1,4 +1,4 @@
-import { Badge, Button, Spinner } from '@juninmd/sonido';
+import { Button, Spinner } from '@juninmd/sonido';
 import { Icon } from '../ui/icon.tsx';
 import { allAnswered, type Collected, hasPlayable } from './source-collector.ts';
 
@@ -18,11 +18,11 @@ export function SourceCollectorCard({ collected, onPlayNow }: { collected: Colle
           <li key={a.addonId} className={`is-${a.status}`}>
             <span>{a.name}</span>
             {a.status === 'pending' && <span className="dim">Aguardando</span>}
-            {a.status === 'error' && <Badge tone="danger">Sem resposta</Badge>}
+            {a.status === 'error' && <span className="collector-err">Sem resposta</span>}
             {a.status === 'done' && (
-              <Badge tone={a.count ? 'success' : 'neutral'}>
-                {a.count ? `${a.count} fonte${a.count === 1 ? '' : 's'}${a.bestHeight ? ` · até ${a.bestHeight}p` : ''}` : 'nada'}
-              </Badge>
+              <span className={a.count ? 'collector-ok' : 'dim'}>
+                {a.count ? `${a.count} fonte${a.count === 1 ? '' : 's'}${a.bestHeight ? ` · até ${a.bestHeight}p` : ''}` : 'Nada'}
+              </span>
             )}
           </li>
         ))}

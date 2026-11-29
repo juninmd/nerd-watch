@@ -1,4 +1,4 @@
-import { Avatar, Badge, Button, Hero } from '@juninmd/sonido';
+import { Avatar, Button, Hero } from '@juninmd/sonido';
 import type { TelegramChannelDetailDto } from '../api/index.ts';
 import { canShareAppLink, copyAppLink } from '../app/share-link.ts';
 import { MODE_INFO } from '../connections/source-modes.ts';
@@ -18,7 +18,7 @@ export function ChannelHero({ d, topicCount, onPlayAll }: ChannelHeroProps) {
   const meta = (
     <>
       <span className="hero-meta">
-        <Badge tone="violet">{MODE_INFO[d.mode].badge}</Badge>
+        <span>{MODE_INFO[d.mode].badge}</span>
         <span>
           {d.itemCount} vídeo{d.itemCount === 1 ? '' : 's'}
         </span>

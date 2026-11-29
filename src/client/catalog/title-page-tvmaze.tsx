@@ -1,4 +1,4 @@
-import { Badge, Button } from '@juninmd/sonido';
+import { Button } from '@juninmd/sonido';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getTvmazeMore, getTvmazeTitle, type TvmazeDetailDto, type TvmazeMoreDto } from '../api/index.ts';
 import type { EpisodeMarker } from '../library/episode-progress.ts';
@@ -84,7 +84,7 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
           d.status,
           pluralize(episodeTotal, 'episódio', 'episódios'),
         ]}
-        chips={more?.genres.map((g) => <Badge key={g}>{g}</Badge>)}
+        genres={more?.genres}
         overview={d.overview}
         actions={
           <>

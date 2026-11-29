@@ -145,6 +145,21 @@
   font-weight: 600;
 }
 
+/* Marcas de texto no lugar de selos: cor com função (novidade em ciano, onde parou em verde), sem cápsula. */
+.ep-tag {
+  color: var(--signal);
+  font-weight: 700;
+}
+
+.ep-here {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.tvm-chip-text {
+  color: var(--text-dim);
+}
+
 .ep-info p {
   display: -webkit-box;
   margin: 2px 0 0;
@@ -280,12 +295,6 @@
   flex: 1 1 auto;
 }
 
-.eyebrow {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--text-dim);
-}
-
 .mono {
   font-variant-numeric: tabular-nums;
 }
@@ -316,9 +325,6 @@
 }
 
 .prem-next {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
   margin: 12px 0 0;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -540,4 +546,10 @@
 
 .ep-season-select {
   max-width: 320px;
+}
+
+.title-genres {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--text-dim);
 }

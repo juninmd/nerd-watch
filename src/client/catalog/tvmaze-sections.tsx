@@ -1,4 +1,4 @@
-import { Artwork, Badge, Button } from '@juninmd/sonido';
+import { Artwork, Button } from '@juninmd/sonido';
 import { useState } from 'react';
 import type { TvmazeCrewMember, TvmazeEpisodeMeta, TvmazeImage, TvmazeMoreDto, TvmazePerson } from '../api/index.ts';
 import { SideCard } from './side-card.tsx';
@@ -158,7 +158,9 @@ export function Channels({ more }: { more: TvmazeMoreDto }) {
               {label}
             </a>
           ) : (
-            <Badge key={c.name}>{label}</Badge>
+            <span className="tvm-chip-text" key={c.name}>
+              {label}
+            </span>
           );
         })}
       </div>

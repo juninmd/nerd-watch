@@ -1,5 +1,5 @@
 import type { TelegramItemDto } from '../api/index.ts';
-import { Artwork, Badge, Card, Skeleton } from '@juninmd/sonido';
+import { Artwork, Card, Skeleton } from '@juninmd/sonido';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { formatDuration } from '../ui/time-format.ts';
@@ -25,20 +25,13 @@ export function VideoCard({ item, resumeAt, watched, row, onPlay }: VideoCardPro
       onPlay();
     }
   };
-  const badges = (
-    <>
-      {item.durationSeconds ? <Badge appearance="solid">{formatDuration(item.durationSeconds)}</Badge> : null}
-      {resumeAt !== null && (
-        <Badge tone="accent" appearance="solid">
-          Continuar {formatDuration(resumeAt)}
-        </Badge>
-      )}
-      {watched && (
-        <Badge tone="success" appearance="solid">
-          Assistido
-        </Badge>
-      )}
-    </>
+  // Duração, retomada e assistido como texto sob o título: a miniatura fica limpa.
+  const state = (
+    <p className="inline-facts tg-card-state">
+      {item.durationSeconds ? <span>{formatDuration(item.durationSeconds)}</span> : null}
+      {resumeAt !== null && <span className="is-resume">Continuar de {formatDuration(resumeAt)}</span>}
+      {watched && <span className="is-done">Assistido</span>}
+    </p>
   );
   return (
     <Card
@@ -47,13 +40,14 @@ export function VideoCard({ item, resumeAt, watched, row, onPlay }: VideoCardPro
       padding="none"
       tabIndex={0}
       role="button"
-      aria-label={`reproduzir: ${title}${resumeAt !== null ? ` (continuar de ${formatDuration(resumeAt)})` : ''}`}
+      aria-label={`Reproduzir: ${title}${resumeAt !== null ? ` (continuar de ${formatDuration(resumeAt)})` : ''}`}
       onClick={onPlay}
       onKeyDown={onKeyDown}
     >
-      <Artwork title={title} src={item.thumbnailUrl ?? undefined} ratio="wide" badge={badges} />
+      <Artwork title={title} src={item.thumbnailUrl ?? undefined} ratio="wide" />
       <div className="tg-card-meta">
         <div className="tg-card-title">{title}</div>
+        {(item.durationSeconds || resumeAt !== null || watched) && state}
         {description && <p className="tg-card-desc">{description}</p>}
         {facts.length > 0 && (
           <dl className="tg-facts">

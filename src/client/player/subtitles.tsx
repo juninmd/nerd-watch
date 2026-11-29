@@ -1,4 +1,4 @@
-import { Badge, Button, Skeleton } from '@juninmd/sonido';
+import { Button, Skeleton } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import {
   downloadSubtitle,
@@ -87,10 +87,9 @@ function ResultRow({ r, opts, imdbId }: { r: SubtitleResultDto; opts: SubtitlesP
         <div className="head">
           <span className="name">{r.language}</span>
         </div>
-        <div className="overview">{r.release || 'release não informado'}</div>
+        <div className="overview">{r.release || 'Release não informado'}</div>
         <div className="overview">
-          <Badge>{r.source}</Badge>
-          {r.downloads !== null ? ` ${r.downloads.toLocaleString('pt-BR')} downloads` : ''}
+          {[r.source, r.downloads !== null ? `${r.downloads.toLocaleString('pt-BR')} downloads` : null].filter(Boolean).join(' · ')}
         </div>
       </div>
       <Button

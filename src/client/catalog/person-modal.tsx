@@ -1,4 +1,4 @@
-import { Artwork, Avatar, Badge, Dialog, Skeleton } from '@juninmd/sonido';
+import { Artwork, Avatar, Dialog, Skeleton } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { getTvmazePersonCard, type TvmazePersonCardDto } from '../api/index.ts';
 import { openOverlay } from '../ui/overlay.tsx';
@@ -39,10 +39,9 @@ function Shows({
               title={s.name}
               src={s.posterUrl ?? undefined}
               ratio="poster"
-              badge={s.voice ? <Badge tone="aqua">Voz</Badge> : undefined}
             />
             <strong>{s.name}</strong>
-            {s.role && <span className="dim">{s.role}</span>}
+            {(s.role || s.voice) && <span className="dim">{[s.role, s.voice ? 'voz' : null].filter(Boolean).join(' · ')}</span>}
             <span className="dim mono">
               {[s.year, s.rating ? `★ ${s.rating.toFixed(1)}` : null].filter(Boolean).join(' · ')}
             </span>
@@ -70,7 +69,7 @@ function PersonDialog({ seed, onClose }: { seed: PersonModalSeed; onClose: () =>
       <div className="person-modal-head">
         <Avatar name={seed.name} src={seed.imageUrl ?? undefined} size={104} />
         <div className="person-modal-id">
-          <span className="eyebrow">Elenco · {seed.seriesTitle}</span>
+          <span className="dim">Elenco de {seed.seriesTitle}</span>
           {seed.role && <span className="dim">{seed.role}</span>}
           {res.status === 'ok' && <span className="hint">{personFacts(res.card.person).join(' · ')}</span>}
         </div>
