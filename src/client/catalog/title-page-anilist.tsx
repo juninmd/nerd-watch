@@ -56,6 +56,7 @@ export function AnilistTitle({ id }: { id: string }) {
       <TitleHero
         title={d.title}
         posterUrl={d.posterUrl}
+        backdropUrl={d.bannerUrl}
         subtitle={d.romaji && d.romaji !== d.title ? d.romaji : null}
         meta={[
           format,

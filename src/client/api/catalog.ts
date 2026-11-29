@@ -172,6 +172,8 @@ export interface AnilistDetailDto {
   episodes: number | null;
   /** Trailer do YouTube informado pelo AniList, quando existe. */
   trailerKey: string | null;
+  /** Capa larga do AniList (fundo do hero), quando existe. */
+  bannerUrl: string | null;
   pageUrl: string | null;
   nextEpisode: { episode: number; airDate: string } | null;
   attribution: AttributionDto;

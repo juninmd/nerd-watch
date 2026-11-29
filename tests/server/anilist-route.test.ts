@@ -60,6 +60,13 @@ describe('GET /api/anilist/:id', () => {
     expect(body.trailerKey).toBe('dQw4w9WgXcQ');
   });
 
+  test('devolve a capa larga (bannerImage) para o fundo do hero; sem ela, null', async () => {
+    globalThis.fetch = (async () => json({ data: { Media: media(9211, { bannerImage: 'https://s4.anilist.co/file/banner/9211.jpg' }) } })) as unknown as typeof fetch;
+    expect((await (await anilistRoutes.request('/9211')).json()).bannerUrl).toBe('https://s4.anilist.co/file/banner/9211.jpg');
+    globalThis.fetch = (async () => json({ data: { Media: media(9212, { bannerImage: null }) } })) as unknown as typeof fetch;
+    expect((await (await anilistRoutes.request('/9212')).json()).bannerUrl).toBeNull();
+  });
+
   test('próximo episódio entra no calendário com a data local do horário de exibição', async () => {
     const airingAt = Math.floor(Date.now() / 1000) + 86_400;
     globalThis.fetch = (async () => json({ data: { Media: media(9203, { nextAiringEpisode: { airingAt, episode: 4 } }) } })) as unknown as typeof fetch;

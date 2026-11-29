@@ -87,6 +87,7 @@ anilistRoutes.get('/:id', async (c) => {
       voteAverage: media.averageScore === null ? null : media.averageScore / 10,
       episodes: media.episodes,
       trailerKey: media.extras.trailerKey,
+      bannerUrl: media.extras.bannerUrl,
       pageUrl: media.siteUrl,
       nextEpisode: media.nextAiringEpisode
         ? { episode: media.nextAiringEpisode.episode, airDate: todayIso(new Date(media.nextAiringEpisode.airingAt * 1000)) }
