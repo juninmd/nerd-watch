@@ -35,7 +35,7 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 | 🎲 **O que assistir hoje** | sorteia um título da sua lista "quero ver" (filtro de tipo e nota mínima); "Outro" não repete o anterior. Botão na Biblioteca ou na Ctrl K |
 | 📺 **Episódios** | navegação por temporada, sinopse por episódio |
 | ✔️ **Marcar até aqui** | em um episódio, marca ele como "onde parei" e os anteriores (de todas as temporadas) ficam vistos de uma vez, com "Desfazer". O progresso é um marcador por série, então não há visto episódio a episódio |
-| 🎬 **Sinopse, nota e trailer** | via TMDB (filme e série) |
+| 🎬 **Sinopse, nota e trailer** | via TMDB (filme e série); nota do IMDb ao lado, pelo Cinemeta oficial do Stremio, sem chave (`GET /api/imdb-rating?imdbId=` ou `?tmdbId=&mediaType=`) |
 | 📡 **Onde assistir** | streamings disponíveis na sua região (TMDB watch/providers) |
 | 🎞️ **Domínio público** | Internet Archive (longas, cinema mudo, Prelinger, NASA) e Wikimedia Commons — **assiste dentro do app**, sem chave nenhuma ([fontes e licenças](docs/providers/public-domain.md)) |
 | 🧩 **Addons do Stremio** | cole o link do `manifest.json` para usar catálogo, streams (URL, embed ou **torrent P2P**) e legendas de um addon; instalação manual ou por `ADDON_MANIFEST_URLS` ([docs](docs/providers/stremio-addons.md)) |
@@ -52,8 +52,10 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 | 🏷️ **Selos e spoilers** | pôsteres com nota, "N novos" episódios e carimbo "assistido"; sinopse e imagem dos episódios ainda não vistos ficam borradas até você revelar (ou ligar "Mostrar sinopses futuras"). Séries com mais de 8 temporadas trocam as abas por uma lista |
 | 🔁 **Vínculo errado?** | na ficha de um título da biblioteca, troca o título do catálogo ligado; status, nota, histórico e listas vão junto (`POST /api/library/:id/relink`) |
 | 🔍 **Busca rápida** | sugestões de títulos enquanto digita (TMDB com chave; sem ela, o Cinemeta oficial do Stremio, sem chave), buscas recentes e resultados que aparecem fonte a fonte (`GET /api/search?source=`, `GET /api/search/suggest`) |
-| 🧭 **Catálogos e feed** | em Descobrir, "gerenciar catálogos" ordena e esconde catálogos dos addons e liga "Meu feed", um trilho que mistura todos. Início com destaque rotativo |
+| 🧭 **Catálogos e feed** | em Descobrir, "gerenciar catálogos" ordena e esconde catálogos dos addons e liga "Meu feed", um trilho que mistura todos. Início com destaque rotativo e "Organizar início" para reordenar ou esconder as seções (vale só no navegador) |
 | 🛟 **Ajustes e ajuda** | busca dentro dos Ajustes, prévia ao vivo do estilo da legenda, faixa e tela amigável sem internet e **Relatar problema** (abre uma issue no GitHub já preenchida; nada é enviado sozinho) |
+| 💡 **Tela ligada** | enquanto um vídeo toca, o app pede ao navegador para não apagar a tela (Wake Lock); pausou ou trocou de aba, libera |
+| 🔞 **Filtro adulto** | a busca de domínio público (Internet Archive e Commons) descarta títulos com termos adultos |
 | 🔒 **Local-first** | sua lista e seu progresso ficam no `data/nerd-watch.db` (SQLite); consultas ao catálogo e ao Telegram usam os serviços externos correspondentes |
 
 Filmes e séries **protegidos por direitos autorais não são reproduzidos dentro do app** — o app te leva
