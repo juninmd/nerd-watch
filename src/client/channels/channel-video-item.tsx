@@ -47,7 +47,7 @@ export function VideoItem({ channelId, item, row, onPlay, onLinked }: VideoItemP
               aria-label={`Vincular “${title}” a um título`}
               onClick={() => openLinkDialog({ channelId, messageId: item.messageId, current: item.link ?? null, onDone: onLinked })}
             >
-              {item.link ? 'alterar vínculo' : 'vincular a um título'}
+              {item.link ? 'alterar vínculo' : 'Vincular a um título'}
             </Button>
           )}
         </div>

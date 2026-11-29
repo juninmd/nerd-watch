@@ -38,7 +38,7 @@ export const readLocalCaption = async (file: File): Promise<{ ok: true; vtt: str
 
 /** Mensagem de erro do servidor é texto fixo; o resto cai numa frase genérica. */
 export const errorText = (err: unknown): string =>
-  err instanceof Error && err.message ? err.message : 'não foi possível carregar a legenda';
+  err instanceof Error && err.message ? err.message : 'Não foi possível carregar a legenda';
 
 /** Uma opção por idioma da busca. O download é pelo id da fonte, e o servidor reencontra a URL. */
 export const resultOption = (r: SubtitleResultDto, imdbId: string | null, forCtx: CaptionContext): CaptionOption => ({

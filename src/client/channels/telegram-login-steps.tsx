@@ -118,7 +118,7 @@ export function QrStep({ dataUrl, expiresAt, onCancel }: { dataUrl: string; expi
           </li>
         </ol>
         <p className="hint" role="status">
-          {left === null ? '' : left > 0 ? `expira em ${left}s` : 'renovando o QR…'}
+          {left === null ? '' : left > 0 ? `Expira em ${left}s` : 'Renovando o QR…'}
         </p>
         <CancelButton onCancel={onCancel} />
       </div>
@@ -162,7 +162,7 @@ export function PasswordStep({ hint, onCancel }: { hint: string; onCancel: () =>
         <div className="pw-row">
           <TextField label="Senha" type={show ? 'text' : 'password'} autoComplete="off" autoFocus value={password} error={error || undefined} onChange={(e) => setPassword(e.currentTarget.value)} />
           <Button variant="ghost" size="sm" aria-pressed={show} onClick={() => setShow((s) => !s)}>
-            {show ? 'ocultar' : 'mostrar'}
+            {show ? 'Ocultar' : 'Mostrar'}
           </Button>
         </div>
         <Button variant="primary" type="submit" loading={busy}>

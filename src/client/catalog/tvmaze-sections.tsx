@@ -70,7 +70,7 @@ export function Crew({ crew }: { crew: TvmazeCrewMember[] }) {
       </div>
       {groups.length > CREW_PREVIEW && (
         <Button variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? 'mostrar menos' : `ver equipe completa (+${groups.length - CREW_PREVIEW} funções)`}
+          {all ? 'Mostrar menos' : `Ver equipe completa (+${groups.length - CREW_PREVIEW} funções)`}
         </Button>
       )}
     </>

@@ -157,7 +157,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
             <WatchEndCard
               caption={`Fim de ${episodeCode(ep)}`}
               title={`A seguir: T${next.season} · E${String(next.episode).padStart(2, '0')}`}
-              countText={left !== null ? `começa em ${left}s, com a mesma fonte` : ''}
+              countText={left !== null ? `Começa em ${left}s, com a mesma fonte` : ''}
               onGo={() => go(next)}
               onStay={end.stop}
             />

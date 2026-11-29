@@ -74,7 +74,7 @@ function VersionInfo() {
   if (!status) return null;
   return (
     <p className="hint conn-version">
-      {status.installed ? versionLabel(status.version) : `versão: v${status.version}`}
+      {status.installed ? versionLabel(status.version) : `Versão: v${status.version}`}
       {status.latest && (
         <a href={status.latest.url} target="_blank" rel="noopener noreferrer">
           Nova versão v{status.latest.version} disponível

@@ -24,7 +24,7 @@ describe('homeKpis', () => {
     const k = homeKpis({ watching: 3, queued: 1, entries: [entry('2026-11-10'), entry('2026-11-25', 'B'), entry('2026-11-19', 'A')], todayIso: '2026-11-18' });
     expect(k.map((x) => x.value)).toEqual(['3', '1', 'amanhã']);
     expect(k[2]?.hint).toBe('A');
-    expect(k[1]?.label).toBe('episódio na fila');
+    expect(k[1]?.label).toBe('Episódio na fila');
   });
   test('sem agenda, não inventa o terceiro número', () => {
     expect(homeKpis({ watching: 0, queued: 5, entries: [], todayIso: '2026-11-18' })).toHaveLength(2);

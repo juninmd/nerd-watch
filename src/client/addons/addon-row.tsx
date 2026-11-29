@@ -71,9 +71,9 @@ export function AddonRow({ addon: a, onChanged }: { addon: AddonDto; onChanged: 
             Explorar
           </Button>
         )}
-        <Tooltip content={a.enabled ? 'desligar: para de ser consultado nos títulos, busca e quadros' : 'ligar de novo'}>
+        <Tooltip content={a.enabled ? 'Desligar: para de ser consultado nos títulos, busca e quadros' : 'Ligar de novo'}>
           <Button variant="ghost" size="sm" aria-pressed={a.enabled} disabled={busy} iconStart={<Icon name="power" size="sm" />} onClick={toggle}>
-            {a.enabled ? 'ligado' : 'desligado'}
+            {a.enabled ? 'Ligado' : 'Desligado'}
           </Button>
         </Tooltip>
         <ConfirmButton

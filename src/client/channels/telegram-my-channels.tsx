@@ -93,7 +93,7 @@ function MyChannelsDialog({ onImported, onClose }: { onImported: () => void; onC
         ) : channels === null ? (
           <p className="hint">Carregando seus canais…</p>
         ) : visible.length === 0 ? (
-          <p className="hint">{all.length === 0 ? 'você não participa de nenhum canal ou grupo.' : 'nenhum canal bate com o filtro.'}</p>
+          <p className="hint">{all.length === 0 ? 'Você não participa de nenhum canal ou grupo.' : 'Nenhum canal bate com o filtro.'}</p>
         ) : (
           <>
             <Checkbox

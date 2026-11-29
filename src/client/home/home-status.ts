@@ -37,11 +37,11 @@ export interface KpiInput {
 
 export const homeKpis = ({ watching, queued, entries, todayIso }: KpiInput): HomeKpi[] => {
   const kpis: HomeKpi[] = [
-    { value: String(watching), label: 'em andamento' },
-    { value: String(queued), label: plural(queued, 'episódio na fila', 'episódios na fila') },
+    { value: String(watching), label: 'Em andamento' },
+    { value: String(queued), label: plural(queued, 'Episódio na fila', 'Episódios na fila') },
   ];
   const next = nextRelease(entries, todayIso);
-  if (next) kpis.push({ value: releaseIn(next.date, todayIso) ?? '', label: 'próximo lançamento', hint: next.titleName });
+  if (next) kpis.push({ value: releaseIn(next.date, todayIso) ?? '', label: 'Próximo lançamento', hint: next.titleName });
   return kpis;
 };
 

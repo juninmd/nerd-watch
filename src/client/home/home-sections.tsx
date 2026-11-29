@@ -119,7 +119,7 @@ export function HomeUpcoming({ entries, todayIso }: { entries: CalendarEntryDto[
               <div className="t">{e.titleName}</div>
               <div className="s">{entryLine(e)}</div>
             </div>
-            <div className="s">{e.date === todayIso ? 'hoje' : 'amanhã'}</div>
+            <div className="s">{e.date === todayIso ? 'Hoje' : 'Amanhã'}</div>
           </Card>
         );
       })}

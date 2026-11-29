@@ -29,7 +29,7 @@ export function LibraryBulkBar({ picked, shown, busy, onToggleAll, onStatus, onR
         {picked.length} de {shown} selecionado{picked.length === 1 ? '' : 's'}
       </span>
       <Button variant="ghost" size="sm" onClick={onToggleAll}>
-        {shown > 0 && picked.length === shown ? 'nenhum' : 'todos'}
+        {shown > 0 && picked.length === shown ? 'Nenhum' : 'Todos'}
       </Button>
       <Select
         label="Mudar status dos selecionados"

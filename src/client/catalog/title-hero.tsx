@@ -62,7 +62,7 @@ export function TitleHero({
       <p className={`hero-overview${long && !open ? ' is-clamped' : ''}`}>{text}</p>
       {long && (
         <Button variant="link" size="sm" className="hero-overview-more" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'ler menos' : 'ler mais'}
+          {open ? 'Ler menos' : 'Ler mais'}
         </Button>
       )}
       {note}

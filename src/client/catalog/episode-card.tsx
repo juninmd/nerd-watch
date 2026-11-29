@@ -45,7 +45,7 @@ export function EpisodeCard({ ep, state, onOpen, onMark, spoiler = false }: Epis
           {ep.tag && <span className="ep-tag">{ep.tag}</span>}
           {ep.rating ? <span className="ep-rate">★ {ep.rating.toFixed(1)}</span> : null}
           {ep.runtime ? <span>{ep.runtime} min</span> : null}
-          <span>{ep.airDate ? dateLabel(ep.airDate) : 'data a confirmar'}</span>
+          <span>{ep.airDate ? dateLabel(ep.airDate) : 'Data a confirmar'}</span>
         </div>
         {ep.overview && !hidden && <p>{ep.overview}</p>}
         {ep.overview && hidden && (

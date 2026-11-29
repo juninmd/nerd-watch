@@ -142,7 +142,7 @@ export const createCastController = (host: CastHost): CastController => {
       devices = res.devices;
     } catch (err) {
       if (seq !== scanSeq) return;
-      errorMsg = err instanceof Error ? err.message : 'não foi possível buscar TVs na rede';
+      errorMsg = err instanceof Error ? err.message : 'Não foi possível buscar TVs na rede';
     } finally {
       if (seq === scanSeq) {
         scanning = false;
@@ -192,7 +192,7 @@ export const createCastController = (host: CastHost): CastController => {
       host.onStateChange();
     } catch (err) {
       if (seq !== launchSeq) return;
-      errorMsg = err instanceof Error ? err.message : 'falha ao iniciar transmissão';
+      errorMsg = err instanceof Error ? err.message : 'Falha ao iniciar transmissão';
     } finally {
       if (seq === launchSeq) {
         busy = false;
@@ -214,7 +214,7 @@ export const createCastController = (host: CastHost): CastController => {
       );
       if (session?.id === targetId && res.playback) playback = res.playback;
     } catch (err) {
-      if (session?.id === targetId) errorMsg = err instanceof Error ? err.message : 'falha ao controlar a TV';
+      if (session?.id === targetId) errorMsg = err instanceof Error ? err.message : 'Falha ao controlar a TV';
     } finally {
       busy = false;
       paint();

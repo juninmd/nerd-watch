@@ -113,7 +113,7 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
           Meus canais
         </Button>
         <Button variant="ghost" size="sm" aria-pressed={selecting} iconStart={<Icon name={selecting ? 'x' : 'select'} size="sm" />} onClick={toggleSelecting}>
-          {selecting ? 'cancelar seleção' : 'selecionar'}
+          {selecting ? 'Cancelar seleção' : 'Selecionar'}
         </Button>
         {selecting && (
           <span className="toolbar-selection">
@@ -121,7 +121,7 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
               {picked.size} de {list.length} selecionado{picked.size === 1 ? '' : 's'}
             </span>
             <Button variant="ghost" size="sm" onClick={toggleAll}>
-              {picked.size === list.length ? 'nenhum' : 'todos'}
+              {picked.size === list.length ? 'Nenhum' : 'Todos'}
             </Button>
             <ConfirmButton
               size="sm"

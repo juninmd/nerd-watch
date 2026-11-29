@@ -160,7 +160,7 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
             <WatchEndCard
               caption={`Fim dos vídeos de ${d.title}`}
               title={`Próximo canal: ${nextChannel.title}`}
-              countText={left !== null ? `começa em ${left}s` : ''}
+              countText={left !== null ? `Começa em ${left}s` : ''}
               onGo={goNextChannel}
               onStay={end.stop}
             />

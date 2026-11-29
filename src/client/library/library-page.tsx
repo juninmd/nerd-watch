@@ -254,7 +254,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
             resetSelection();
           }}
         >
-          {selecting ? 'cancelar seleção' : 'selecionar'}
+          {selecting ? 'Cancelar seleção' : 'Selecionar'}
         </Button>
         <SavedViewsBar
           views={views}

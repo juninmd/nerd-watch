@@ -21,7 +21,7 @@ function RemoteAction({ label, run, onDone }: { label: string; run: () => Promis
   };
   return (
     <Button variant="ghost" onClick={click} disabled={busy}>
-      {busy ? 'carregando do Telegram…' : label}
+      {busy ? 'Carregando do Telegram…' : label}
     </Button>
   );
 }
