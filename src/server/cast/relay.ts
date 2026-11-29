@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto';
+import { lookup } from 'node:dns/promises';
 import { safeRange } from '../providers/sources/http.ts';
+import { isIpLiteral } from '../subtitles/url-guard.ts';
 import type { CastDevice } from './dlna-xml.ts';
 import { renderTvWatchPage } from './tv-page.ts';
 
@@ -47,6 +49,8 @@ export interface CastRelayOptions {
   internalFetch: (req: Request) => Promise<Response> | Response;
   /** Fetch para URLs externas `http(s)://`. */
   externalFetch?: typeof fetch;
+  /** Resolve o nome antes de buscar; testes injetam um fake para não depender de DNS real. */
+  resolveHost?: (host: string) => Promise<string[]>;
   ttlMs?: number;
   now?: () => number;
 }
@@ -66,6 +70,20 @@ export interface CastRelay {
 
 const SAFE_INTERNAL_MEDIA_PATH =
   /^\/api\/(?:telegram\/(?:channels\/[^/]+\/(?:photo|items\/[^/]+\/(?:play|thumb))|[^/]+\/items\/[^/]+\/stream)|torrent\/[^/]+\/stream(?:\/[^/]+)?|media\/[^/]+\/[^/]+\/(?:file|live)|sources\/[^/]+\/stream)$/;
+
+/**
+ * `isSafeMediaSrc` aceita LAN de propósito (servidor de mídia na rede do usuário). A checagem de
+ * DNS aqui impede o pulo para loopback/link-local/metadata via nome público (ex.: localtest.me),
+ * sem quebrar 192.168/10/172.16.
+ */
+const isLoopbackOrLinkLocal = (address: string): boolean => {
+  if (address.includes(':')) {
+    const a = address.toLowerCase();
+    return a === '::1' || a === '::' || a.startsWith('fe80:') || a.startsWith('::ffff:127.') || a.startsWith('::ffff:169.254.');
+  }
+  const [a = -1, b = -1] = address.split('.').map(Number);
+  return a === 0 || a === 127 || (a === 169 && b === 254) || a >= 224;
+};
 
 const isBlockedExternalHost = (hostname: string): boolean => {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
@@ -147,6 +165,7 @@ const TV_PAGE_CSP =
 
 export const createCastRelay = (opts: CastRelayOptions): CastRelay => {
   const externalFetch = opts.externalFetch ?? fetch;
+  const resolveHost = opts.resolveHost ?? (async (host: string) => (await lookup(host, { all: true, verbatim: true })).map((r) => r.address));
   const ttlMs = opts.ttlMs ?? DEFAULT_TTL_MS;
   const now = opts.now ?? Date.now;
   const bindHost = opts.hostname ?? '0.0.0.0';
@@ -183,6 +202,11 @@ export const createCastRelay = (opts: CastRelayOptions): CastRelay => {
   const fetchExternal = async (startUrl: string, method: 'GET' | 'HEAD', headers: Headers): Promise<Response> => {
     let current = startUrl;
     for (let hop = 0; ; hop++) {
+      const host = new URL(current).hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+      if (!isIpLiteral(host)) {
+        const addresses = await resolveHost(host).catch(() => [] as string[]);
+        if (addresses.length === 0 || addresses.some(isLoopbackOrLinkLocal)) throw new Error('origem de mídia bloqueada');
+      }
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), EXTERNAL_HEAD_TIMEOUT_MS);
       let res: Response;
