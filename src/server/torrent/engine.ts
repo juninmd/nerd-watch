@@ -278,7 +278,9 @@ let sweeper: ReturnType<typeof setInterval> | null = null;
 let clientFactoryForTests: (() => InstanceType<typeof WebTorrent>) | null = null;
 
 const getClient = (): InstanceType<typeof WebTorrent> => {
-  if (client) return client;
+  // WebTorrent se autodestrói num erro de rede (listen TCP, DHT): sem recriar, todo torrent seguinte
+  // falharia com "client is destroyed" até reiniciar o servidor.
+  if (client && !(client as { destroyed?: boolean }).destroyed) return client;
   if (clientFactoryForTests) {
     client = clientFactoryForTests();
     return client;
