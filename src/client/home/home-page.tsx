@@ -38,6 +38,18 @@ import { openHomeLayoutManager } from './home-layout-manager.tsx';
 import { AddonTile, HomeStatus, HomeUpcoming, HomeYearStrip, SectionHead } from './home-sections.tsx';
 import { homeKpis, sourceRows } from './home-status.ts';
 
+/** Health é só flags para a casca: se ele falhar, o conteúdo local ainda deve aparecer. */
+const OFFLINE_HEALTH: HealthResponse = {
+  ok: false,
+  tmdbEnabled: false,
+  openSubtitlesEnabled: false,
+  torrentEnabled: false,
+  telegramBotEnabled: false,
+  notifyEnabled: false,
+  notifyLeadDays: 0,
+  accessEnabled: false,
+};
+
 interface HomeData {
   h: HealthResponse;
   watching: LibraryItemDto[];
@@ -75,8 +87,8 @@ export function HomePage() {
       .then((list) => alive.current && setAddons(list))
       .catch(() => undefined);
     Promise.all([
-      health(),
-      listLibrary('watching'),
+      health().catch(() => OFFLINE_HEALTH),
+      listLibrary('watching').catch(() => ({ items: [] as LibraryItemDto[] })),
       getCalendar(2).catch(() => ({ entries: [] as CalendarEntryDto[] })),
       listUpNext().catch(() => ({ items: [] as UpNextItemDto[] })),
       getStats({ year: today.getFullYear(), tz: browserTimeZone(), hpd: 1 }).catch(() => null),
