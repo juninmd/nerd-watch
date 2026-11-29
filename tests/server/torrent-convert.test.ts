@@ -1,4 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { removeTempDir } from '../helpers/temp-db.ts';
 import { torrentLiveArgs } from '../../src/server/media/args.ts';
 import { episodeFileIndex } from '../../src/server/torrent/episode-file.ts';
 import { pickDefaultVideo, rankVideoFiles, resolveVideoIndex } from '../../src/server/torrent/select.ts';
@@ -50,7 +54,7 @@ const ffprobe = Bun.which('ffprobe');
 
 describe.skipIf(!ffmpeg || !ffprobe)('conversão real (ffmpeg)', () => {
   test('mkv HEVC pelo stdin vira MP4 H.264/AAC que o navegador toca', async () => {
-    const dir = await Bun.$`mktemp -d`.text();
+    const dir = mkdtempSync(join(tmpdir(), 'nw-convert-'));
     const src = `${dir.trim()}/in.mkv`;
     await Bun.$`${ffmpeg} -v error -f lavfi -i testsrc=duration=2:size=320x240:rate=15 -f lavfi -i sine=duration=2 -c:v libx265 -pix_fmt yuv420p10le -c:a ac3 ${src}`.quiet();
 
@@ -64,6 +68,6 @@ describe.skipIf(!ffmpeg || !ffprobe)('conversão real (ffmpeg)', () => {
     const info = JSON.parse(await Bun.$`${ffprobe} -v error -print_format json -show_streams ${outFile}`.text());
     const codecs = info.streams.map((s: { codec_name: string; pix_fmt?: string }) => `${s.codec_name}${s.pix_fmt ? `/${s.pix_fmt}` : ''}`);
     expect(codecs).toEqual(['h264/yuv420p', 'aac']);
-    await Bun.$`rm -rf ${dir.trim()}`.quiet();
+    removeTempDir(dir);
   });
 });
