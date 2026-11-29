@@ -21,6 +21,7 @@ import { TitleError, TitleSkeleton } from './title-error.tsx';
 import { jumpTo, TitleHero } from './title-hero.tsx';
 import { TmdbSeasons } from './title-page-seasons.tsx';
 import { ProgressCard } from './title-side-view.tsx';
+import { useImdbRating } from './use-imdb-rating.ts';
 import { useLoad } from './use-load.ts';
 import { WhereToWatch } from './where-to-watch.tsx';
 
@@ -52,6 +53,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
   // O cartão dos streams fica na coluna lateral; o vídeo vai para a principal, acima dos episódios.
   const [playerHost, setPlayerHost] = useState<HTMLDivElement | null>(null);
   const [marker, setMarker] = useState<EpisodeMarker | null>(null);
+  const imdb = useImdbRating(mediaType, undefined, /^[1-9]\d{0,9}$/.test(id) ? Number(id) : undefined);
   useEffect(() => {
     if (d) setMarker(markerOf(d));
   }, [d]);
@@ -79,7 +81,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
         title={d.title}
         posterUrl={d.posterUrl}
         backdropUrl={d.backdropUrl}
-        meta={[tv ? 'Série' : 'Filme', year ?? '—', d.voteAverage ? `⭐ ${d.voteAverage.toFixed(1)}` : null, d.status]}
+        meta={[tv ? 'Série' : 'Filme', year ?? '—', d.voteAverage ? `⭐ ${d.voteAverage.toFixed(1)}` : null, imdb, d.status]}
         overview={d.overview}
         actions={
           <>
