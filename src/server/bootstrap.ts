@@ -10,6 +10,8 @@ import { startTorrentSweeper } from './torrent/engine.ts';
 import { getDb } from './db/database.ts';
 import { buildSinks } from './notify/sinks.ts';
 import { startNotifyScheduler } from './notify/scheduler.ts';
+import { startStreamingWatch } from './notify/streaming.ts';
+import { tmdbEnabled, tmdbWatchProviders } from './providers/tmdb.ts';
 import { startTraktAutoImport } from './providers/trakt/auto-import.ts';
 
 /**
@@ -55,4 +57,16 @@ export const startBackgroundJobs = (): void => {
       }),
     )
     .catch((err: unknown) => console.warn('[notify] agendador não subiu:', err instanceof Error ? err.name : 'erro'));
+  if (!tmdbEnabled()) return;
+  void getDb()
+    .then((db) =>
+      startStreamingWatch({
+        db,
+        sinks: notifySinks,
+        services: async (mediaType, id) => (await tmdbWatchProviders(mediaType, id)).flatrate.map((p) => p.provider_name),
+        now: () => new Date(),
+        log: (line) => console.warn(line),
+      }),
+    )
+    .catch((err: unknown) => console.warn('[notify] streaming não subiu:', err instanceof Error ? err.name : 'erro'));
 };

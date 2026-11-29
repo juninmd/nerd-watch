@@ -2,7 +2,7 @@ import type { CalendarEntry } from '../repo/calendar.ts';
 
 /** Conteúdo do aviso. Só título e datas: nada de conta, e-mail ou identificador do usuário. */
 export interface NotifyMessage {
-  kind: 'episode' | 'movie';
+  kind: 'episode' | 'movie' | 'streaming';
   title: string;
   date: string;
   seasonNumber: number | null;
@@ -24,3 +24,14 @@ export const buildMessage = (entry: CalendarEntry, daysUntil: number): NotifyMes
     text: `${entry.titleName}: ${what} sai ${when} (${entry.date})`,
   };
 };
+
+/** "Chegou no seu streaming": um título da lista "quero ver" apareceu num serviço da sua região. */
+export const buildStreamingMessage = (title: string, date: string, services: readonly string[]): NotifyMessage => ({
+  kind: 'streaming',
+  title,
+  date,
+  seasonNumber: null,
+  episodeNumber: null,
+  daysUntil: 0,
+  text: `${title} chegou em ${services.join(', ')}`,
+});
