@@ -20,6 +20,7 @@ import { rememberLoginHash, takeLoginHash, withLoginRedirect } from './app/auth-
 import { registerShellWorker } from './pwa/register.ts';
 import { installDesktopBridge } from './platform/tauri.ts';
 import { canShareAppLink, copyCurrentScreenLink } from './app/share-link.ts';
+import { installWakeLock } from './player/wake-lock.ts';
 
 // Tema antes de tudo: sem clarão do tema errado na primeira pintura.
 installTheme();
@@ -118,6 +119,7 @@ window.addEventListener('nw:connection-changed', refreshConnectionPill);
 refreshConnectionPill();
 
 installShortcuts();
+installWakeLock();
 
 const announcerEl = document.getElementById("route-announcer") as HTMLElement;
 let currentKey: string | null = null;
