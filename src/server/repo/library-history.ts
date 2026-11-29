@@ -41,9 +41,19 @@ export const statusEventKind = (from: WatchStatus, to: WatchStatus): { kind: Lib
 
 export const recordAdded = (db: Database, titleId: string, at: string): void => insertEvent(db, titleId, 'added', at, null);
 
-export const recordStatusChange = (db: Database, titleId: string, from: WatchStatus, to: WatchStatus, at: string): void => {
+/** Ao terminar, o evento guarda a nota da hora (`detail`): é o que o diário mostra para cada sessão. */
+export const recordStatusChange = (db: Database, titleId: string, from: WatchStatus, to: WatchStatus, at: string, rating: number | null = null): void => {
   const event = statusEventKind(from, to);
-  if (event) insertEvent(db, titleId, event.kind, at, event.detail);
+  if (!event) return;
+  insertEvent(db, titleId, event.kind, at, event.kind === 'finished' && rating !== null ? String(rating) : event.detail);
+};
+
+/** Nota dada depois de marcar como assistido vale para a sessão mais recente (a que a pessoa acabou de ver). */
+export const updateLatestFinishedRating = (db: Database, titleId: string, rating: number | null): void => {
+  db.query(
+    `UPDATE library_history SET detail = ? WHERE rowid = (
+       SELECT rowid FROM library_history WHERE title_id = ? AND kind = 'finished' ORDER BY at DESC, rowid DESC LIMIT 1)`,
+  ).run(rating === null ? null : String(rating), titleId);
 };
 
 /** Progresso só é registrado quando temporada ou episódio realmente muda. */
@@ -70,4 +80,30 @@ export const listLibraryHistory = (db: Database, titleId: string, page: HistoryP
     .all(titleId, page.limit, page.offset);
   const total = db.query<{ n: number }, [string]>('SELECT COUNT(*) as n FROM library_history WHERE title_id = ?').get(titleId)?.n ?? 0;
   return { items, total, limit: page.limit, offset: page.offset };
+};
+
+export interface DiaryRow {
+  id: string;
+  at: string;
+  rating: number | null;
+  titleId: string;
+  title: string;
+  source: string;
+  sourceId: string;
+  mediaType: string;
+  posterPath: string | null;
+}
+
+/** Diário: cada vez que um título foi terminado (revisões contam de novo), do mais recente ao mais antigo. */
+export const listDiary = (db: Database, page: HistoryPage): { items: DiaryRow[]; total: number } => {
+  const items = db
+    .query<Omit<DiaryRow, 'rating'> & { detail: string | null }, [number, number]>(
+      `SELECT h.id, h.at, h.detail, t.id AS titleId, t.title, t.source, t.source_id AS sourceId, t.media_type AS mediaType, t.poster_path AS posterPath
+       FROM library_history h JOIN titles t ON t.id = h.title_id WHERE h.kind = 'finished'
+       ORDER BY h.at DESC, h.rowid DESC LIMIT ? OFFSET ?`,
+    )
+    .all(page.limit, page.offset)
+    .map(({ detail, ...row }) => ({ ...row, rating: detail !== null && /^\d{1,2}$/.test(detail) ? Number(detail) : null }));
+  const total = db.query<{ n: number }, []>("SELECT COUNT(*) AS n FROM library_history WHERE kind = 'finished'").get()?.n ?? 0;
+  return { items, total };
 };

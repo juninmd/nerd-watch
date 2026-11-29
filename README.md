@@ -62,6 +62,7 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 | 📡 **Scrobble do Jellyfin** | terminou no Jellyfin, marca aqui: filme vira "assisti" e série avança o marcador ([docs](docs/providers/scrobble.md)) |
 | ✨ **Para você** | trilho no Início com recomendações da TMDB a partir do que você avaliou bem (nota 7+ ou terminou sem nota), sem repetir o que já está na biblioteca; precisa de `TMDB_API_KEY` |
 | 🔔 **Chegou no seu streaming** | título da lista "quero ver" que entra num serviço de assinatura da sua região vira aviso (mesmos destinos `NOTIFY_*`; precisa de `TMDB_API_KEY`); a primeira rodada só registra o que já estava lá |
+| 📖 **Diário** | cada vez que você terminou um título (revisões contam de novo), por mês, com a nota da hora; a nota dada logo depois vale para a última sessão (`#/diary`) |
 | 🔒 **Local-first** | sua lista e seu progresso ficam no `data/nerd-watch.db` (SQLite); consultas ao catálogo e ao Telegram usam os serviços externos correspondentes |
 
 Filmes e séries **protegidos por direitos autorais não são reproduzidos dentro do app** — o app te leva

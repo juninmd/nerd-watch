@@ -171,3 +171,20 @@ export const relinkLibrary = (titleId: string, target: RelinkTarget): Promise<{ 
   fetch(`/api/library/${titleId}/relink`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(target) }).then((r) =>
     json<{ titleId: string; source: CatalogSource; sourceId: string; mediaType: 'movie' | 'tv' }>(r),
   );
+
+export interface DiaryEntryDto {
+  id: string;
+  at: string;
+  rating: number | null;
+  title: { id: string; title: string; source: string; sourceId: string; mediaType: 'movie' | 'tv'; posterUrl: string | null };
+}
+
+export interface DiaryPageDto {
+  items: DiaryEntryDto[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export const getDiary = (limit: number, offset: number): Promise<DiaryPageDto> =>
+  fetch(`/api/library/diary/entries?limit=${limit}&offset=${offset}`).then((r) => json<DiaryPageDto>(r));

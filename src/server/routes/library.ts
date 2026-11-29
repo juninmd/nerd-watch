@@ -3,7 +3,7 @@ import { getDb } from '../db/database.ts';
 import { guardInput, readJsonObject } from '../http/json-body.ts';
 import { refreshAllChannelLinks } from '../repo/telegram-links.ts';
 import { type BulkLibraryAction, bulkLibraryAction, listLibrary, removeLibraryEntry, rewatchLibraryEntry, upsertLibraryEntry, type LibraryItem } from '../repo/library.ts';
-import { listLibraryHistory, parseHistoryPage } from '../repo/library-history.ts';
+import { listDiary, listLibraryHistory, parseHistoryPage } from '../repo/library-history.ts';
 import { InvalidProgressError, markProgressThrough, ProgressNotFoundError } from '../repo/library-progress.ts';
 import { listUpNext } from '../repo/up-next.ts';
 import { parseCatalogTitle, TITLE_INPUT_ERROR, upsertCatalogTitle } from './library-title-input.ts';
@@ -173,6 +173,24 @@ libraryRoutes.delete('/:entryId', async (c) => {
   removeLibraryEntry(db, c.req.param('entryId'));
   refreshAllChannelLinks(db);
   return c.body(null, 204);
+});
+
+/** Diário de visualizações. Registrada antes de `/:titleId/...` para "diary" não ser lido como id. */
+libraryRoutes.get('/diary/entries', async (c) => {
+  const page = parseHistoryPage(c.req.query('limit'), c.req.query('offset'));
+  if (!page) return c.json({ error: 'limit deve ser de 1 a 100 e offset um inteiro não negativo' }, 400);
+  const { items, total } = listDiary(await getDb(), page);
+  return c.json({
+    items: items.map((r) => ({
+      id: r.id,
+      at: r.at,
+      rating: r.rating,
+      title: { id: r.titleId, title: r.title, source: r.source, sourceId: r.sourceId, mediaType: r.mediaType, posterUrl: posterUrl(r.source as TitleSource, r.posterPath) },
+    })),
+    total,
+    limit: page.limit,
+    offset: page.offset,
+  });
 });
 
 libraryRoutes.get('/:titleId/history', async (c) => {

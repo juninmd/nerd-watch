@@ -1,7 +1,7 @@
 import type { Database } from 'bun:sqlite';
 import type { LibraryEntryRow, TitleRow, WatchStatus } from '../types.ts';
 import { SQL_BATCH } from './titles.ts';
-import { recordAdded, recordProgress, recordRewatchStarted, recordStatusChange } from './library-history.ts';
+import { recordAdded, recordProgress, recordRewatchStarted, recordStatusChange, updateLatestFinishedRating } from './library-history.ts';
 
 export type LibraryItem = LibraryEntryRow & { title: TitleRow };
 
@@ -155,6 +155,8 @@ export const upsertLibraryEntry = (db: Database, titleId: string, patch: Library
         $updatedAt: now,
       });
       recordAdded(db, titleId, now);
+      // Já entra como assistido (importação, título manual): conta como uma sessão no diário.
+      if (patch.watchStatus === 'watched') recordStatusChange(db, titleId, 'want', 'watched', now, patch.rating ?? null);
       return;
     }
     const watchStatus = patch.watchStatus ?? existing.watch_status;
@@ -175,7 +177,9 @@ export const upsertLibraryEntry = (db: Database, titleId: string, patch: Library
       $tags: patch.tags !== undefined ? tagsColumn(patch.tags) : existing.tags,
       $updatedAt: now,
     });
-    recordStatusChange(db, titleId, existing.watch_status, watchStatus, now);
+    const rating = patch.rating !== undefined ? patch.rating : existing.rating;
+    recordStatusChange(db, titleId, existing.watch_status, watchStatus, now, rating);
+    if (watchStatus === 'watched' && existing.watch_status === 'watched' && rating !== existing.rating) updateLatestFinishedRating(db, titleId, rating);
     if (currentSeason !== existing.current_season || currentEpisode !== existing.current_episode) {
       recordProgress(db, titleId, currentSeason, currentEpisode, now);
     }
@@ -230,12 +234,12 @@ export const bulkLibraryAction = (db: Database, titleIds: string[], action: Bulk
         continue;
       }
       const before = db
-        .query<{ title_id: string; watch_status: WatchStatus }, string[]>(`SELECT title_id, watch_status FROM library_entries WHERE title_id IN (${marks})`)
+        .query<{ title_id: string; watch_status: WatchStatus; rating: number | null }, string[]>(`SELECT title_id, watch_status, rating FROM library_entries WHERE title_id IN (${marks})`)
         .all(...chunk);
       const result = db
         .query(`UPDATE library_entries SET watch_status = ?, updated_at = ? WHERE title_id IN (${marks})`)
         .run(action.watchStatus, now, ...chunk);
-      for (const row of before) recordStatusChange(db, row.title_id, row.watch_status, action.watchStatus, now);
+      for (const row of before) recordStatusChange(db, row.title_id, row.watch_status, action.watchStatus, now, row.rating);
       total += result.changes;
     }
     return total;
