@@ -23,7 +23,19 @@ permissions:
   contents: write
 
 jobs:
+  # O Validate roda em paralelo no mesmo push; sem este gate um teste quebrado não impede
+  # tag, build assinado e auto-update chegarem no usuário.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+
   version:
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -37,9 +49,8 @@ jobs:
       - id: next
         run: bun run scripts/next-version.ts --bump "${{ inputs.bump || 'auto' }}"
 
-  # Sem `validate` aqui de propósito: o commit que chega em `main` já passou pelo
-  # workflow Validate (check obrigatório no PR) e o Validate roda de novo no push
-  # em `main`. Revalidar dentro do Release só somava ~25s antes do build.
+  # O `check` acima é o gate: sem ele o release podia publicar mesmo com o Validate vermelho,
+  # porque os dois workflows disparam em paralelo no mesmo push.
   release:
     needs: version
     if: needs.version.outputs.changed == 'true'
