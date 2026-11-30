@@ -226,24 +226,83 @@
 @media (max-width: 980px) { .tg-side { order: -1; } }
 
 /* Cartão de título (ui/poster-card.tsx): nome e meta abaixo do pôster do Sonido. */
+/* Arte colada na borda e texto logo abaixo: sem caixa de superfície em volta, como as
+   prateleiras de streaming. */
+.poster-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
 .poster-card__meta {
-  padding: 10px 12px 12px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 2px;
 }
 
 .poster-card__title {
-  font-weight: 700;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 650;
+  font-size: var(--text-md);
   line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
 .poster-card__sub {
-  margin-top: 2px;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: var(--text-sm);
+  line-height: 1.35;
   color: var(--text-dim);
 }
 
 /* Pôster limpo: status, nota e novidade ficam no texto abaixo; assistido só esmaece a imagem. */
 .poster-card__art {
   position: relative;
+  border-radius: var(--radius);
+  isolation: isolate;
+  transition:
+    transform var(--dur, 0.3s) var(--ease),
+    box-shadow var(--dur, 0.3s) var(--ease);
+}
+
+.poster-card__art .sn-artwork {
+  border-radius: inherit;
+}
+
+.poster-card:hover .poster-card__art,
+.poster-card:focus-visible .poster-card__art {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-pop);
+}
+
+.poster-card:focus-visible {
+  outline: none;
+}
+
+.poster-card:focus-visible .poster-card__art {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+.poster-card:active .poster-card__art {
+  transform: translateY(-1px) scale(0.995);
 }
 
 .poster-card__art.is-watched img {
@@ -254,6 +313,54 @@
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--signal);
+}
+
+/* Modo seleção: a marca fica sobre a arte, longe do texto, que continua legível. */
+.poster-card__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.poster-card:has(.poster-card__input:focus-visible) .poster-card__art {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+.poster-card__check {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(10, 11, 18, 0.72);
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  backdrop-filter: blur(6px);
+}
+
+.poster-card:has(.poster-card__input:checked) .poster-card__art {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.poster-card:has(.poster-card__input:checked) .poster-card__check {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-card:hover .poster-card__art,
+  .poster-card:focus-visible .poster-card__art {
+    transform: none;
+  }
 }
 
 /* "Vínculo errado?": resultados da busca como linhas clicáveis com miniatura. */
@@ -296,51 +403,90 @@
   margin-bottom: var(--space-4);
 }
 
-/* Destaque é atalho para continuar, não vitrine: título contido e card baixo, para a fila aparecer na primeira tela. */
+/* Destaque cinematográfico: arte larga nítida, coluna de texto escurecida à esquerda e base que
+   derrete no fundo da página. Altura contida para a fila aparecer na primeira tela. */
 .home-hero .sn-hero {
-  min-height: 0;
-  padding: clamp(20px, 3vw, 36px);
+  min-height: clamp(340px, 38vw, 460px);
+  padding: clamp(24px, 4vw, 52px);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-soft);
+  background: var(--surface);
 }
+
+.home-hero .sn-hero__copy {
+  max-width: min(100%, 620px);
+}
+
 .home-hero .sn-hero__title {
-  --sn-hero-title-size: clamp(2rem, 3.6vw, 3.25rem);
-  max-width: 20ch;
+  --sn-hero-title-size: clamp(2.35rem, 4.6vw, 4rem);
+  max-width: 15ch;
+  font-stretch: 100%;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
 }
-.home-hero .sn-hero__poster {
-  width: clamp(88px, 9vw, 132px);
-}
+
 .home-hero .sn-hero__meta {
+  gap: var(--space-2) var(--space-3);
   font-size: var(--text-md);
+  color: var(--text-dim);
 }
-/* Imagem larga nítida de fundo; o degradê escurece só a base, onde ficam título e botão. */
+
 .home-hero .sn-hero__backdrop > * {
-  filter: saturate(115%);
-  opacity: 0.95;
-  transform: none;
-  object-position: center 25%;
+  filter: none;
+  opacity: 1;
+  transform: scale(1.01);
+  object-position: center 28%;
 }
+
+/* Dois degradês: o horizontal abre espaço para o texto e o vertical funde a arte na página. */
 .home-hero .sn-hero__shade {
-  background: linear-gradient(0deg, var(--surface) 4%, color-mix(in srgb, var(--surface) 70%, transparent) 38%, transparent 85%);
+  background:
+    linear-gradient(0deg, var(--bg) 1%, color-mix(in srgb, var(--bg) 72%, transparent) 26%, transparent 62%),
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 38%, transparent 72%);
 }
+
 /* Sem backdrop, o pôster vertical esticado vira pixels: aí o desfoque continua, mais leve que o padrão. */
 .home-hero .is-poster-bg .sn-hero__backdrop > * {
   filter: blur(14px) saturate(130%);
   transform: scale(1.15);
   opacity: 0.8;
 }
-/* Fichas (TMDB, TVmaze, AniList): com imagem larga da série ela aparece nítida, como no destaque do início.
-   Sem ela (`is-poster-bg`), vale o desfoque padrão do Sonido sobre o pôster. */
-.title-hero:not(.is-poster-bg) .sn-hero__backdrop > * {
-  filter: saturate(115%);
-  opacity: 0.95;
-  transform: none;
-  object-position: center 25%;
+
+.home-hero .sn-hero__actions {
+  gap: var(--space-3);
+  margin-top: var(--space-1);
 }
-/* Título e sinopse ficam à esquerda e embaixo: o degradê escurece essas duas bordas, não a imagem toda. */
-.title-hero:not(.is-poster-bg) .sn-hero__shade {
-  background:
-    linear-gradient(0deg, var(--surface) 3%, color-mix(in srgb, var(--surface) 78%, transparent) 34%, transparent 82%),
-    linear-gradient(90deg, color-mix(in srgb, var(--surface) 84%, transparent) 0%, color-mix(in srgb, var(--surface) 40%, transparent) 45%, transparent 75%);
+
+.home-hero .sn-hero__actions .sn-button {
+  min-height: 44px;
+  padding-inline: var(--space-5);
+  border-radius: 999px;
+  font-weight: 700;
 }
+
+@media (max-width: 640px) {
+  .home-hero .sn-hero {
+    min-height: 320px;
+    padding: var(--space-4) var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg);
+  }
+
+  .home-hero .sn-hero__title {
+    --sn-hero-title-size: clamp(1.9rem, 9vw, 2.6rem);
+    max-width: 18ch;
+  }
+
+  .home-hero .sn-hero__shade {
+    background: linear-gradient(
+      0deg,
+      var(--bg) 4%,
+      color-mix(in srgb, var(--bg) 84%, transparent) 46%,
+      color-mix(in srgb, var(--bg) 30%, transparent) 100%
+    );
+  }
+}
+
 .home-hero__new {
   color: var(--signal);
   font-weight: 700;
