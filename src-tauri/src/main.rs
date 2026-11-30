@@ -200,16 +200,31 @@ async fn api_request(
 
 /// Abre no navegador do sistema. Só http(s): nada de `file://` ou esquema arbitrário.
 fn open_in_browser(url: &str) -> Result<(), String> {
-    if !(url.starts_with("https://") || url.starts_with("http://")) {
-        return Err("só links http(s) abrem no navegador".to_string());
-    }
+    validate_external_url(url)?;
     #[cfg(target_os = "windows")]
-    let spawned = Command::new("cmd").args(["/C", "start", "", url]).spawn();
+    // `cmd /C start` re-parses `&`, `|` e `^` como comandos; o handler de URL do
+    // rundll32 recebe o argumento direto do CreateProcess, sem shell no meio.
+    let spawned = Command::new("rundll32")
+        .args(["url.dll,FileProtocolHandler", url])
+        .spawn();
     #[cfg(target_os = "macos")]
     let spawned = Command::new("open").arg(url).spawn();
     #[cfg(all(unix, not(target_os = "macos")))]
     let spawned = Command::new("xdg-open").arg(url).spawn();
     spawned.map(|_| ()).map_err(|err| err.to_string())
+}
+
+/// A URL externa vem de addon e de página de terceiro: só http(s) e sem
+/// controle/aspas. O `rundll32` não passa por shell, então `&` e `%` de query
+/// string continuam válidos.
+fn validate_external_url(url: &str) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return Err("só links http(s) abrem no navegador".to_string());
+    }
+    if url.chars().any(|c| c.is_control() || c == '"') {
+        return Err("url contém caracteres não permitidos".to_string());
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -336,4 +351,24 @@ fn main() {
                 }
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validate_external_url;
+
+    #[test]
+    fn accepts_plain_http_urls() {
+        assert!(validate_external_url("https://example.com/watch?v=1").is_ok());
+        assert!(validate_external_url("https://example.com/watch?v=1&t=2").is_ok());
+        assert!(validate_external_url("http://127.0.0.1:8080/stream/abc").is_ok());
+    }
+
+    #[test]
+    fn rejects_control_characters_and_non_http_schemes() {
+        assert!(validate_external_url("https://evil.tld/\ncalc.exe").is_err());
+        assert!(validate_external_url("https://evil.tld/\r\ncalc.exe").is_err());
+        assert!(validate_external_url("file:///C:/Windows/System32/calc.exe").is_err());
+        assert!(validate_external_url("javascript:alert(1)").is_err());
+    }
 }

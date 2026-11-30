@@ -207,22 +207,25 @@ describe('login por formulário', () => {
 });
 
 describe('rate limit de tentativas falhas', () => {
-  test('10 falhas travam a janela: até o token correto recebe 429', async () => {
+  test('10 falhas bloqueiam tentativa errada, mas o token correto continua entrando', async () => {
     const app = buildApp({ now: () => 1_000 });
     for (let i = 0; i < 10; i++) {
       expect((await app.request(loginForm('fake-token-wrong-0000'))).status).toBe(401);
     }
     expect((await app.request(loginForm('fake-token-wrong-0000'))).status).toBe(429);
-    expect((await app.request(loginForm(TOKEN))).status).toBe(429);
-    expect((await get(app, '/api/search', { Authorization: `Bearer ${TOKEN}` })).status).toBe(429);
+    // O bloqueio existe para frear adivinhação, não para trancar o dono fora.
+    expect((await app.request(loginForm(TOKEN))).status).toBe(303);
+    expect((await get(app, '/api/search', { Authorization: `Bearer ${TOKEN}` })).status).toBe(200);
+    expect((await get(app, '/api/search', { Authorization: 'Bearer fake-token-wrong-0000' })).status).toBe(429);
   });
 
-  test('a janela desliza: passado o intervalo, o login volta a funcionar', async () => {
+  test('a janela desliza: passado o intervalo, tentativa errada volta a ser 401', async () => {
     let t = 1_000;
     const app = buildApp({ now: () => t });
     for (let i = 0; i < 10; i++) await app.request(loginForm('fake-token-wrong-0000'));
-    expect((await app.request(loginForm(TOKEN))).status).toBe(429);
+    expect((await app.request(loginForm('fake-token-wrong-0000'))).status).toBe(429);
     t += 15 * 60_000 + 1;
+    expect((await app.request(loginForm('fake-token-wrong-0000'))).status).toBe(401);
     expect((await app.request(loginForm(TOKEN))).status).toBe(303);
   });
 

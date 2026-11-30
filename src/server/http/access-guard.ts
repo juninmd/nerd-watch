@@ -97,12 +97,13 @@ export const createAccess = (opts: AccessOptions): Access => {
     if (isPublicPath(c.req.method, rawPath, c.req.path)) return next();
 
     const presented = bearerToken(c.req.header('Authorization'));
-    // Bloqueado: nenhuma credencial nova é aceita, mas a sessão já aberta no navegador segue valendo.
+    // A credencial correta entra mesmo com a janela cheia: o limite existe para
+    // frear tentativa errada, não para trancar o dono fora do próprio app.
+    if (presented !== undefined && safeEqual(presented, token)) return next();
     if (presented !== undefined && failures.isFull()) {
       c.header('Retry-After', String(Math.ceil(LOGIN_WINDOW_MS / 1000)));
       return c.json({ error: 'muitas tentativas, aguarde alguns minutos' }, 429);
     }
-    if (presented !== undefined && safeEqual(presented, token)) return next();
     if (hasValidSession(c)) return next();
     // Só erro de Bearer conta: uma requisição sem credenciais não é tentativa de adivinhar nada.
     if (presented !== undefined) failures.acquire();
@@ -122,11 +123,13 @@ export const createAccess = (opts: AccessOptions): Access => {
     const field = new URLSearchParams(body).get('token') ?? '';
     const candidate = field.length <= MAX_TOKEN_CHARS ? field : '';
 
-    if (failures.isFull()) {
+    // A credencial correta passa mesmo com a janela cheia; só a errada é limitada.
+    const validCandidate = candidate !== '' && safeEqual(candidate, token);
+    if (!validCandidate && failures.isFull()) {
       c.header('Retry-After', String(Math.ceil(LOGIN_WINDOW_MS / 1000)));
       return pageResponse(c, 'Muitas tentativas. Aguarde alguns minutos.', 429);
     }
-    if (candidate !== '' && safeEqual(candidate, token)) {
+    if (validCandidate) {
       setCookie(c, SESSION_COOKIE, sessionValue(token, generation), cookieFlags(c));
       return c.redirect('/', 303);
     }
