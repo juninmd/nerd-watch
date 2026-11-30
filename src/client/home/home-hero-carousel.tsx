@@ -1,9 +1,8 @@
 import { Button, Hero, useReducedMotion } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
-import type { CatalogSource } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
 import { scoreLabel } from '../ui/poster-badges.ts';
-import { libraryItemPath, titlePath } from '../ui/title-link.ts';
+import { libraryItemPath } from '../ui/title-link.ts';
 import { HERO_INTERVAL_MS, type HeroSlide, nextSlide } from './home-hero.ts';
 
 /**
@@ -28,8 +27,9 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
   if (!slide) return null;
   const { item } = slide;
   const score = scoreLabel(item.title.voteAverage);
-  const openTitle = () =>
-    navigate(titlePath(item.title.source as CatalogSource, item.title.mediaType, item.title.sourceId));
+  // `libraryItemPath` já manda título do Telegram para a página do canal.
+  const openDetails = () => navigate(libraryItemPath(item));
+  const isTelegram = item.title.source === 'telegram';
   return (
     <section
       className="home-hero"
@@ -63,9 +63,11 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
               <Button variant="primary" onClick={() => navigate(libraryItemPath(item))}>
                 Continuar
               </Button>
-              <Button variant="secondary" onClick={openTitle}>
-                Ver ficha
-              </Button>
+              {!isTelegram && (
+                <Button variant="secondary" onClick={openDetails}>
+                  Ver ficha
+                </Button>
+              )}
             </>
           }
         />

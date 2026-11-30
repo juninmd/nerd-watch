@@ -8,6 +8,11 @@ demonstração nos dois lados (`bun run seed` + arte de exemplo), então a compa
 |---|---|
 | ![Início antes](./antes-inicio.jpg) | ![Início depois](./depois-inicio.jpg) |
 | ![Biblioteca antes](./antes-biblioteca.jpg) | ![Biblioteca depois](./depois-biblioteca.jpg) |
+| ![Ficha antes](./antes-ficha.jpg) | ![Ficha depois](./depois-ficha.jpg) |
+
+Biblioteca no modo lista (a coluna única estava inerte por um comentário CSS sem fechamento, corrigido aqui):
+
+![Biblioteca em lista](./depois-biblioteca-lista.jpg)
 
 Celular:
 
@@ -37,6 +42,12 @@ Celular:
   ("Ver ficha"). O título ganhou escala `clamp(2.35rem, 4.6vw, 4rem)` sem brigar com o texto.
 - **`styles/components.css`**: herói e cartão reescritos com os tokens existentes; nada de hex novo.
 - **`styles/layout.css`**: "ver tudo"/"ver biblioteca" virou pílula com borda e fundo de superfície.
+- **Ficha**: as regras de arte nítida da ficha (`.title-hero:not(.is-poster-bg)`) foram preservadas — o patch do
+  destaque mexe só em `.home-hero`.
+- **Modo lista da biblioteca**: a coluna única nunca era aplicada porque um comentário CSS sem fechamento
+  (`library.css`) engolia as regras; o comentário foi removido e a linha ganhou superfície própria, já que o
+  cartão deixou de ter a caixa do `Card`.
+
 
 ## Deliberadamente deixado de fora
 
@@ -46,3 +57,9 @@ Celular:
   na troca de rota (`ui/effects.ts`). Também é PR próprio, porque mexe no roteador.
 - Tema claro continua com os mesmos tokens; as regras novas usam `var(--bg)`/`var(--surface)` e acompanham o
   tema automaticamente.
+
+## Altura do destaque
+
+O card do destaque é mais baixo de propósito (`clamp(340px, 38vw, 460px)` e não 640 px como no Nuvio): esta é uma
+tela de uso diário, e a fila precisa aparecer na primeira dobra. Não "corrija" isso para 640 px sem medir de novo
+o quanto da fila sai da tela.
