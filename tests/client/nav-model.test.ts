@@ -6,6 +6,8 @@ import {
   NAV_GROUPS,
   NAV_ITEMS,
   readNavCompact,
+  sectionFor,
+  SECTIONS,
   writeNavCompact,
 } from '../../src/client/app/nav-model.ts';
 import { resolveRoute } from '../../src/client/app/routes.tsx';
@@ -13,9 +15,24 @@ import { resolveRoute } from '../../src/client/app/routes.tsx';
 const item = (path: string) => NAV_ITEMS.find((i) => i.path === path) as (typeof NAV_ITEMS)[number];
 
 describe('menu lateral', () => {
-  test('quatro grupos, e todo item aponta para uma rota que existe', () => {
-    expect(NAV_GROUPS.map((g) => g.label)).toEqual(['Assistir', 'Descobrir', 'Fontes de vídeo', 'Conta e dados']);
+  test('seis destinos em três grupos, e todo item e aba aponta para uma rota que existe', () => {
+    expect(NAV_GROUPS.map((g) => g.label)).toEqual(['Meu espaço', 'Descobrir', 'Sistema']);
+    expect(NAV_ITEMS.map((i) => i.label)).toEqual(['Início', 'Biblioteca', 'Agenda', 'Explorar', 'Canais', 'Ajustes']);
     for (const i of NAV_ITEMS) expect(resolveRoute(i.path)).not.toBeNull();
+    for (const s of Object.values(SECTIONS)) for (const t of s.tabs) expect(resolveRoute(t.path)).not.toBeNull();
+  });
+
+  test('toda rota antiga acende um destino do menu e mostra as abas da família', () => {
+    const old = ['/lists', '/diary', '/stats', '/descobrir', '/public-domain', '/connections', '/addons', '/credentials', '/data'];
+    for (const path of old) {
+      expect(NAV_ITEMS.filter((i) => isNavActive(i, path)).length).toBe(1);
+      expect(sectionFor(path)?.active).toBe(path);
+    }
+    expect(isNavActive(item('/settings'), '/addons')).toBe(true);
+    expect(isNavActive(item('/search'), '/addons/abc/movie/tt1')).toBe(true);
+    expect(sectionFor('/addons/abc')).toBeNull();
+    expect(sectionFor('/title/tmdb/tv/1')).toBeNull();
+    expect(sectionFor('/lists/minha')?.active).toBe('/lists');
   });
 
   test('todo caminho do menu é único e todo grupo tem itens', () => {
@@ -33,7 +50,7 @@ describe('menu lateral', () => {
     expect(isNavActive(item('/library'), '/title/tmdb/tv/1')).toBe(true);
     expect(isNavActive(item('/telegram'), '/watch/abc/1')).toBe(true);
     expect(isNavActive(item('/'), '/library')).toBe(false);
-    for (const path of ['/', '/library', '/lists/abc', '/data', '/settings', '/telegram/x', '/public-domain']) {
+    for (const path of ['/', '/library', '/lists/abc', '/data', '/settings', '/telegram/x', '/public-domain', '/agenda']) {
       expect(NAV_ITEMS.filter((i) => isNavActive(i, path)).length).toBe(1);
     }
   });
@@ -46,12 +63,7 @@ describe('menu lateral', () => {
   test('telas filhas ativam o item da família', () => {
     expect(isNavActive(item('/library'), '/title/tmdb/tv/123')).toBe(true);
     expect(isNavActive(item('/telegram'), '/watch/abc')).toBe(true);
-    expect(isNavActive(item('/lists'), '/lists/minha-lista')).toBe(true);
-  });
-
-  test('listas e biblioteca não se confundem', () => {
-    expect(isNavActive(item('/library'), '/lists')).toBe(false);
-    expect(isNavActive(item('/lists'), '/library')).toBe(false);
+    expect(isNavActive(item('/library'), '/lists/minha-lista')).toBe(true);
   });
 
   test('a barra do celular tem 4 atalhos e todos existem no menu', () => {
@@ -68,6 +80,12 @@ describe('menu lateral', () => {
     expect(keys.c).toBe('/connections');
     expect(keys.x).toBe('/connections');
     expect(keys.d).toBe('/data');
+    expect(keys.l).toBe('/lists');
+    expect(keys.e).toBe('/stats');
+    expect(keys.r).toBe('/diary');
+    expect(keys.u).toBe('/descobrir');
+    expect(keys.o).toBe('/addons');
+    expect(keys.k).toBe('/credentials');
     expect(keys.j).toBe('/settings');
     expect(keys.s).toBe('/search');
     expect(keys.p).toBe('/public-domain');

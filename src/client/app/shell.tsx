@@ -12,6 +12,7 @@ import { OverlayHost } from '../ui/overlay.tsx';
 import { ToastBridge } from '../ui/toast-bridge.tsx';
 import { isNavActive, MOBILE_TABS, NAV_GROUPS } from './nav-model.ts';
 import { OfflineBanner } from './route-fallback.tsx';
+import { SectionTabs } from './section-tabs.tsx';
 import type { ShellStore } from './shell-store.ts';
 import { THEME_LABEL } from './theme.ts';
 
@@ -183,6 +184,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
             )}
           </header>
           <OfflineBanner />
+          <SectionTabs activePath={s.activePath} />
           <main id="view" tabIndex={-1}>
             <Fragment key={s.routeKey}>{s.page}</Fragment>
           </main>

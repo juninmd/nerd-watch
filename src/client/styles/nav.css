@@ -102,3 +102,14 @@
     justify-content: center;
   }
 }
+
+/* Abas do destino (Biblioteca, Explorar, Ajustes): colam sob a barra superior e rolam de lado no celular. */
+.section-tabs {
+  margin: -10px 0 22px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.section-tabs::-webkit-scrollbar {
+  display: none;
+}

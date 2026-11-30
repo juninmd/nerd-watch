@@ -19,49 +19,105 @@ export interface NavGroup {
   items: NavItem[];
 }
 
+/**
+ * Seis destinos no menu. Telas irmãs (Listas, Diário, Conexões…) viraram abas dentro do destino: o menu diz
+ * "onde estou", as abas dizem "qual parte". Os caminhos antigos continuam valendo, só ganharam uma família.
+ */
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
-    label: 'Assistir',
+    label: 'Meu espaço',
     items: [
       { path: '/', label: 'Início', icon: 'home', key: 'h' },
       { path: '/library', label: 'Biblioteca', icon: 'library', key: 'b' },
-      { path: '/lists', label: 'Listas', icon: 'bookmark', key: 'l' },
       { path: '/agenda', label: 'Agenda', icon: 'calendar', key: 'a' },
-      { path: '/stats', label: 'Estatísticas', icon: 'chart', key: 'e' },
-      { path: '/diary', label: 'Diário', icon: 'clock', key: 'r' },
     ],
   },
   {
     label: 'Descobrir',
     items: [
-      { path: '/search', label: 'Buscar títulos', shortLabel: 'Buscar', icon: 'search', key: 's' },
-      { path: '/descobrir', label: 'Catálogos dos addons', icon: 'grid', key: 'u' },
-      { path: '/public-domain', label: 'Domínio público', icon: 'film', key: 'p' },
+      { path: '/search', label: 'Explorar', icon: 'search', key: 's' },
+      { path: '/telegram', label: 'Canais', icon: 'send', key: 't' },
     ],
   },
   {
-    label: 'Fontes de vídeo',
-    items: [
-      { path: '/telegram', label: 'Canais e player', icon: 'send', key: 't' },
-      { path: '/connections', label: 'Conexões', icon: 'plug', key: 'c' },
-      { path: '/addons', label: 'Addons Stremio', icon: 'puzzle', key: 'o' },
-    ],
-  },
-  {
-    label: 'Conta e dados',
-    items: [
-      { path: '/data', label: 'Importar e backup', icon: 'database', key: 'd' },
-      { path: '/credentials', label: 'Credenciais', icon: 'key', key: 'k' },
-      { path: '/settings', label: 'Ajustes e avisos', icon: 'sliders', key: 'j' },
-    ],
+    label: 'Sistema',
+    items: [{ path: '/settings', label: 'Ajustes', icon: 'sliders', key: 'j' }],
   },
 ];
 
 export const NAV_ITEMS: readonly NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
 
+export interface SectionTab {
+  path: string;
+  label: string;
+  /** Letra do atalho "g + letra" desta aba (o destino do menu usa a dele). */
+  key?: string;
+}
+
+/** Abas de cada destino do menu, na ordem em que aparecem. */
+export const SECTIONS: Readonly<Record<string, { label: string; tabs: readonly SectionTab[] }>> = {
+  '/library': {
+    label: 'Biblioteca',
+    tabs: [
+      { path: '/library', label: 'Títulos' },
+      { path: '/lists', label: 'Listas', key: 'l' },
+      { path: '/diary', label: 'Diário', key: 'r' },
+      { path: '/stats', label: 'Estatísticas', key: 'e' },
+    ],
+  },
+  '/search': {
+    label: 'Explorar',
+    tabs: [
+      { path: '/search', label: 'Buscar' },
+      { path: '/descobrir', label: 'Catálogos', key: 'u' },
+      { path: '/public-domain', label: 'Domínio público', key: 'p' },
+    ],
+  },
+  '/settings': {
+    label: 'Ajustes',
+    tabs: [
+      { path: '/settings', label: 'Geral' },
+      { path: '/connections', label: 'Conexões', key: 'c' },
+      { path: '/addons', label: 'Addons', key: 'o' },
+      { path: '/credentials', label: 'Credenciais', key: 'k' },
+      { path: '/data', label: 'Dados', key: 'd' },
+    ],
+  },
+};
+
+const underPath = (path: string, base: string): boolean => path === base || path.startsWith(`${base}/`);
+
+/** Família de cada destino: caminhos (e filhos) que acendem o item do menu. */
+const FAMILY: Readonly<Record<string, readonly string[]>> = {
+  '/': [],
+  '/library': ['/library', '/title', '/lists', '/diary', '/stats'],
+  '/agenda': ['/agenda'],
+  '/search': ['/search', '/descobrir', '/public-domain', '/commons', '/person'],
+  '/telegram': ['/telegram', '/watch', '/play'],
+  '/settings': ['/settings', '/connections', '/credentials', '/data'],
+};
+
+export const isNavActive = (item: Pick<NavItem, 'path'>, activePath: string): boolean => {
+  if (item.path === '/') return activePath === '/';
+  // "/addons" exato é configuração; "/addons/<id>" é navegar no catálogo do addon.
+  if (activePath === '/addons') return item.path === '/settings';
+  if (activePath.startsWith('/addons/')) return item.path === '/search';
+  return (FAMILY[item.path] ?? [item.path]).some((base) => underPath(activePath, base));
+};
+
+/** Abas do destino que contém a tela atual; `null` quando a tela não tem irmãs (ficha de título, player…). */
+export const sectionFor = (activePath: string): { label: string; tabs: readonly SectionTab[]; active: string } | null => {
+  if (activePath.startsWith('/addons/')) return null;
+  for (const section of Object.values(SECTIONS)) {
+    const tab = section.tabs.find((t) => underPath(activePath, t.path));
+    if (tab) return { ...section, active: tab.path };
+  }
+  return null;
+};
+
 /**
- * Abas da barra inferior no celular. Quatro destinos cabem com alvo de toque confortável; o resto
- * (Listas, Estatísticas, Conexões…) fica em "Mais", que abre a gaveta completa. A ordem é a de uso.
+ * Abas da barra inferior no celular: quatro destinos cabem com alvo de toque confortável; Canais e Ajustes
+ * ficam em "Mais", que abre a gaveta completa.
  */
 const MOBILE_TAB_PATHS = ['/', '/search', '/library', '/agenda'] as const;
 
@@ -69,18 +125,18 @@ export const MOBILE_TABS: readonly NavItem[] = MOBILE_TAB_PATHS.map(
   (path) => NAV_ITEMS.find((item) => item.path === path) as NavItem,
 );
 
-/** Telas filhas contam como o item da família: título abre a partir da Biblioteca, player a partir de Canais. */
-export const isNavActive = (item: Pick<NavItem, 'path'>, activePath: string): boolean => {
-  if (item.path === '/') return activePath === '/';
-  if (item.path === '/library') return activePath.startsWith('/library') || activePath.startsWith('/title/');
-  if (item.path === '/telegram') return activePath.startsWith('/telegram') || activePath.startsWith('/watch');
-  return activePath === item.path || activePath.startsWith(`${item.path}/`);
-};
+/** Todo destino alcançável por "g + letra": os do menu e os das abas, com a tela a que levam. */
+export const GO_TARGETS: readonly { key: string; path: string; label: string }[] = [
+  ...NAV_ITEMS.map((i) => ({ key: i.key, path: i.path, label: i.label })),
+  ...Object.values(SECTIONS).flatMap((s) =>
+    s.tabs.flatMap((t) => (t.key ? [{ key: t.key, path: t.path, label: `${s.label}: ${t.label}` }] : [])),
+  ),
+];
 
-/** Atalhos "g + letra" derivados do menu, mais os apelidos antigos (`g i` = Início, `g x` = Conexões). */
+/** Atalhos "g + letra" derivados do menu e das abas, mais os apelidos antigos (`g i` = Início, `g x` = Conexões). */
 export const goKeys = (): Record<string, string> => {
   const keys: Record<string, string> = { i: '/', x: '/connections' };
-  for (const item of NAV_ITEMS) keys[item.key] = item.path;
+  for (const target of GO_TARGETS) keys[target.key] = target.path;
   return keys;
 };
 
