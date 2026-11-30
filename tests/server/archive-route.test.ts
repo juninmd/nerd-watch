@@ -58,6 +58,25 @@ describe('GET /api/archive/search', () => {
     expect(urls).toHaveLength(1);
   });
 
+  test('sem collection busca o acervo inteiro; "all" é aceito e as novas coleções aparecem na lista', async () => {
+    const urls: string[] = [];
+    globalThis.fetch = (async (url: URL) => {
+      urls.push(String(url));
+      return jsonResponse({ response: { docs: [] } });
+    }) as unknown as typeof fetch;
+    expect((await archiveRoutes.request('/search?q=acervo-todo-teste')).status).toBe(200);
+    expect((await archiveRoutes.request('/search?q=acervo-todo-teste2&collection=all')).status).toBe(200);
+    expect(decodeURIComponent(urls[0] as string)).toContain('collection:(feature_films+OR+silent_films');
+    expect(decodeURIComponent(urls[1] as string)).toContain('collection:(feature_films+OR+silent_films');
+
+    const { collections } = await (await archiveRoutes.request('/collections')).json();
+    const ids = collections.map((c: { id: string }) => c.id);
+    expect(ids[0]).toBe('all');
+    for (const id of ['universal_newsreels', 'usgovfilms', 'vintage_cartoons', 'more_animation', 'Comedy_Films', 'feature_films_picfixer', 'TheVideoCellarCollection', 'computersandtechvideos', 'culturalandacademicfilms']) {
+      expect(ids).toContain(id);
+    }
+  });
+
   test('502 quando o Internet Archive está fora do ar', async () => {
     globalThis.fetch = (async () => jsonResponse({}, 500)) as unknown as typeof fetch;
     const res = await archiveRoutes.request('/search?q=fora-do-ar-teste-rota');

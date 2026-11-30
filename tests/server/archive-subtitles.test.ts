@@ -43,7 +43,7 @@ describe('archiveSearchPublicDomain', () => {
       return new Response(JSON.stringify({ response: { docs: [] } }), { headers: { 'content-type': 'application/json' } });
     }) as unknown as typeof fetch;
 
-    await archiveSearchPublicDomain('injecao-teste-unico) OR (mediatype:texts');
+    await archiveSearchPublicDomain('injecao-teste-unico) OR (mediatype:texts', 24, 'feature_films');
 
     // parênteses, `:` e o "OR" maiúsculo do termo injetado viram texto literal minúsculo dentro do
     // grupo já escopado — não conseguem fechar o "(" nem introduzir uma cláusula OR/campo novos.
@@ -61,12 +61,36 @@ describe('archiveSearchPublicDomain', () => {
   };
 
   test('coleções de envio livre só devolvem itens com licença de domínio público/CC0 declarada', async () => {
-    for (const c of ['moviesandfilms', 'animationandcartoons', 'classic_cartoons', 'classic_tv'] as const) {
+    for (const c of [
+      'moviesandfilms',
+      'animationandcartoons',
+      'classic_cartoons',
+      'classic_tv',
+      'vintage_cartoons',
+      'more_animation',
+      'Comedy_Films',
+      'feature_films_picfixer',
+      'TheVideoCellarCollection',
+      'computersandtechvideos',
+      'culturalandacademicfilms',
+    ] as const) {
       expect(await capture(c, `filtro-${c}`)).toContain(PUBLIC_DOMAIN_LICENSE_CLAUSE);
     }
   });
 
   test('coleções curadas não ganham o filtro de licença', async () => {
     expect(await capture('Film_Noir', 'sem-filtro-noir')).not.toContain('licenseurl');
+    expect(await capture('universal_newsreels', 'sem-filtro-newsreel')).not.toContain('licenseurl');
+    expect(await capture('usgovfilms', 'sem-filtro-governo')).not.toContain('licenseurl');
+  });
+
+  test('"todo o acervo" une todas as coleções e aplica o filtro só nas de licença marcada', async () => {
+    const q = await capture('all', 'tudoteste');
+    for (const c of ['feature_films', 'silent_films', 'prelinger', 'nasa', 'Film_Noir', 'SciFi_Horror', 'universal_newsreels', 'usgovfilms']) {
+      expect(q).toContain(c);
+    }
+    expect(q).toContain(PUBLIC_DOMAIN_LICENSE_CLAUSE);
+    expect(q.startsWith('(collection:(')).toBe(true);
+    expect(q).toContain(') AND mediatype:(movies) AND (tudoteste)');
   });
 });

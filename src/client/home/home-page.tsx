@@ -80,7 +80,7 @@ export function HomePage() {
   useEffect(() => {
     // O acervo do Internet Archive depende de rede externa: sai do caminho da primeira pintura. A tela aparece
     // assim que os dados locais chegam e o trilho de domínio público se preenche quando o Archive responder.
-    void searchArchive('', 'feature_films', signal)
+    void searchArchive('', 'all', signal)
       .catch(() => ({ results: [] }))
       .then((res) => !signal.aborted && setArchive(res.results));
     // Addon é extra: sem resposta, o resto da tela continua.
