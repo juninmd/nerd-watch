@@ -26,6 +26,8 @@ const RANGES: Array<{ key: Range; label: string }> = (['7', '14', '30', '60'] as
   key: r,
   label: `${r} dias`,
 }));
+/** Estreias para descobrir: o Archive devolve dezenas; a agenda mostra um recorte e deixa expandir. */
+const DISCOVER_PREVIEW = 8;
 type OriginFilter = 'serie' | 'filme' | 'anime';
 type WhereFilter = 'stream' | 'cinema';
 const ORIGIN_CHIPS: Array<{ key: OriginFilter; label: string }> = [
@@ -59,6 +61,7 @@ export function CalendarPage() {
   const [origin, setOrigin] = useState<OriginFilter | null>(null);
   const [where, setWhere] = useState<WhereFilter | null>(null);
   const [infos, setInfos] = useState<ReadonlyMap<string, CalendarInfoDto>>(new Map());
+  const [allDiscover, setAllDiscover] = useState(false);
   const { signal, reload } = useAbortable();
 
   useEffect(() => {
@@ -221,6 +224,8 @@ export function CalendarPage() {
 
   const spot = [...shown, ...found].find((e) => infoOf(e)?.backdropUrl);
   const spotInfo = spot ? infoOf(spot) : null;
+  const discoverShown = allDiscover ? found : found.slice(0, DISCOVER_PREVIEW);
+  const hiddenDiscover = found.length - discoverShown.length;
   return (
     <>
       {head}
@@ -229,7 +234,14 @@ export function CalendarPage() {
       {found.length > 0 && (
         <>
           <h2 className="view-subtitle cal-discover-title">Estreias para descobrir</h2>
-          {groups(found)}
+          {groups(discoverShown)}
+          {hiddenDiscover > 0 && (
+            <div className="cal-discover-more">
+              <Button variant="secondary" size="sm" onClick={() => setAllDiscover(true)}>
+                Mostrar mais {hiddenDiscover} estreia{hiddenDiscover === 1 ? '' : 's'}
+              </Button>
+            </div>
+          )}
         </>
       )}
       {warn}
