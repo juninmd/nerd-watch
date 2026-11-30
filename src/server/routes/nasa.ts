@@ -1,0 +1,28 @@
+import { Hono } from 'hono';
+import { hasControlChar } from '../lib/text-guards.ts';
+import { ValidationError } from '../lib/validation-error.ts';
+import { nasaSearchVideos, nasaVideoDetails } from '../providers/nasa.ts';
+
+const MAX_QUERY_LEN = 200;
+
+export const nasaRoutes = new Hono();
+
+nasaRoutes.get('/search', async (c) => {
+  const query = c.req.query('q')?.trim() ?? '';
+  if (query.length > MAX_QUERY_LEN || hasControlChar(query)) return c.json({ error: 'consulta inválida' }, 400);
+  try {
+    return c.json({ results: await nasaSearchVideos(query, 24) });
+  } catch {
+    return c.json({ error: 'NASA indisponível no momento' }, 502);
+  }
+});
+
+nasaRoutes.get('/:nasaId', async (c) => {
+  try {
+    const video = await nasaVideoDetails(c.req.param('nasaId'));
+    return video ? c.json(video) : c.json({ error: 'vídeo não encontrado' }, 404);
+  } catch (err) {
+    if (err instanceof ValidationError) return c.json({ error: err.message }, 400);
+    return c.json({ error: 'NASA indisponível no momento' }, 502);
+  }
+});
