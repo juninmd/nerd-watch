@@ -1,5 +1,5 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
-import { Button, EmptyState, Select, Skeleton } from '@juninmd/sonido';
+import { Button, Select, Skeleton } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { isAbortError } from '../api/http.ts';
 import { openDialog } from '../app/open-dialog.ts';
@@ -7,6 +7,7 @@ import { navigate } from '../app/router.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { getStats } from '../api/index.ts';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { browserTimeZone } from '../ui/time-format.ts';
 import { yearOptions } from './model.ts';
 import { ShareDialog } from './share-dialog.tsx';
@@ -50,11 +51,12 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [latest, setLatest] = useState<StatsSummary | null>(null);
   const [busy, setBusy] = useState(true);
-  const { signal } = useAbortable();
+  const { signal, reload } = useAbortable();
 
   useEffect(() => {
     // Só a resposta mais recente aparece: trocar o ritmo depressa não mistura números.
     setBusy(true);
+    setLoad((prev) => (prev.kind === 'error' ? { kind: 'loading' } : prev));
     getStats({ year, tz: browserTimeZone(), hpd }, signal)
       .then((s) => {
         if (signal.aborted) return;
@@ -110,7 +112,7 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
       <div className="stats-root" aria-live="polite" aria-busy={busy}>
         {load.kind === 'loading' && <Skeleton label="Carregando estatísticas" rows={6} />}
         {load.kind === 'error' && (
-          <EmptyState icon={<Icon name="alert" />} title={`Não foi possível carregar as estatísticas (${load.message}).`} />
+          <RetryState title={`Não foi possível carregar as estatísticas (${load.message}).`} onRetry={reload} />
         )}
         {load.kind === 'ok' && <StatsBody s={load.s} isCurrentYear={year === currentYear} />}
       </div>

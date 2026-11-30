@@ -12,6 +12,7 @@ import { copyAppLink } from '../app/share-link.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { orderItems, pickNextChannel, toDockItem, watchPath } from '../channels/telegram-items.ts';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { resumePoint } from './playback-store.ts';
 import {
   getAutoplay,
@@ -240,7 +241,7 @@ export function WatchPage({
 }) {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const startAt = parseStartTime(query.get('t'));
-  const { signal } = useAbortable(channelId);
+  const { signal, reload } = useAbortable(channelId);
   useEffect(() => {
     Promise.all([
       getTelegramChannel(channelId, {}, signal),
@@ -255,6 +256,14 @@ export function WatchPage({
 
   if (load.kind === 'loading') return <Skeleton media label="Carregando o vídeo" />;
   if (load.kind === 'error')
-    return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar este vídeo" />;
+    return (
+      <RetryState
+        title="Não foi possível carregar este vídeo"
+        onRetry={() => {
+          setLoad({ kind: 'loading' });
+          reload();
+        }}
+      />
+    );
   return <WatchView d={load.d} channels={load.channels} messageId={messageId} startAt={startAt} />;
 }

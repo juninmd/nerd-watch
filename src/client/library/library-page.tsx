@@ -9,6 +9,7 @@ import { invalidatePaletteData } from '../app/command-palette.ts';
 import { showToast } from '../app/state.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { LibraryBulkBar } from './library-bulk-bar.tsx';
 import {
   applyLibraryQuery,
@@ -48,7 +49,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   const [views, setViews] = useState<SavedViewDto[]>([]);
   const [busy, setBusy] = useState(false);
   const alive = useAlive();
-  const { signal } = useAbortable();
+  const { signal, reload } = useAbortable();
   const loadSeq = useRef(0);
 
   const list = useMemo(() => (Array.isArray(items) ? items : []), [items]);
@@ -155,7 +156,15 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   const body = (() => {
     if (items === 'loading') return <Skeleton label="Carregando biblioteca…" rows={6} media />;
     if (items === 'error')
-      return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar sua biblioteca" />;
+      return (
+        <RetryState
+          title="Não foi possível carregar sua biblioteca"
+          onRetry={() => {
+            setItems('loading');
+            reload();
+          }}
+        />
+      );
     if (shown.length === 0) {
       return items.length === 0 ? (
         <EmptyState

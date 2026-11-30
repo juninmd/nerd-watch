@@ -8,6 +8,7 @@ import { dateLabel } from '../catalog/tvmaze-view.ts';
 import { isEpisodeWatched } from '../library/episode-progress.ts';
 import { markThrough } from '../library/mark-progress.ts';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import {
   hdStill,
   isPlayable,
@@ -239,6 +240,7 @@ export interface EpisodePlayPageProps {
 /** Player dedicado de um episódio: vídeo grande, fila da temporada e todas as fontes na lateral. */
 export function EpisodePlayPage({ source, id, season, episode, query }: EpisodePlayPageProps) {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
     loadPlayContext(source, id)
@@ -260,11 +262,19 @@ export function EpisodePlayPage({ source, id, season, episode, query }: EpisodeP
     return () => {
       alive = false;
     };
-  }, [source, id, season, episode]);
+  }, [source, id, season, episode, attempt]);
 
   if (load.kind === 'loading') return <Skeleton media label="Carregando o episódio" />;
   if (load.kind === 'error')
-    return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar este episódio" />;
+    return (
+      <RetryState
+        title="Não foi possível carregar este episódio"
+        onRetry={() => {
+          setLoad({ kind: 'loading' });
+          setAttempt((n) => n + 1);
+        }}
+      />
+    );
   if (load.kind === 'missing') {
     return (
       <EmptyState

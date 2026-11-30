@@ -12,6 +12,7 @@ import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { addDays, countByDay, localIsoDate } from '../ui/time-format.ts';
 import { titlePath } from '../ui/title-link.ts';
 import { CalendarCard, CalendarSpotlight } from './calendar-card.tsx';
@@ -58,7 +59,7 @@ export function CalendarPage() {
   const [origin, setOrigin] = useState<OriginFilter | null>(null);
   const [where, setWhere] = useState<WhereFilter | null>(null);
   const [infos, setInfos] = useState<ReadonlyMap<string, CalendarInfoDto>>(new Map());
-  const { signal } = useAbortable();
+  const { signal, reload } = useAbortable();
 
   useEffect(() => {
     setData('loading');
@@ -151,7 +152,7 @@ export function CalendarPage() {
     return (
       <>
         {head}
-        <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar a agenda" />
+        <RetryState title="Não foi possível carregar a agenda" onRetry={reload} />
       </>
     );
 

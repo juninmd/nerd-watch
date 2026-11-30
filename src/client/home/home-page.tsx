@@ -28,6 +28,7 @@ import { yearStrip } from '../stats/insights.ts';
 import { Icon } from '../ui/icon.tsx';
 import { posterFlag } from '../ui/poster-badges.ts';
 import { PosterCard } from '../ui/poster-card.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { addDays, browserTimeZone, localIsoDate } from '../ui/time-format.ts';
 import { libraryItemPath, titlePath } from '../ui/title-link.ts';
 import { heroSlides, progressLabel } from './home-hero.ts';
@@ -71,7 +72,7 @@ export function HomePage() {
   const [addons, setAddons] = useState<AddonDto[]>([]);
   const [resumeCount, setResumeCount] = useState(0);
   const [layout, setLayout] = useState(readHomeLayout);
-  const { signal } = useAbortable();
+  const { signal, reload } = useAbortable();
   const today = new Date();
   const todayIso = localIsoDate(today);
   const tomorrowIso = localIsoDate(addDays(today, 1));
@@ -112,7 +113,7 @@ export function HomePage() {
   const body = (() => {
     if (data === 'loading') return <Skeleton label="Carregando o início…" rows={6} media />;
     if (data === 'error')
-      return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar o início agora" />;
+      return <RetryState title="Não foi possível carregar o início agora" onRetry={reload} />;
     const newByTitle = new Map(data.upNext.map((u) => [u.titleId, u.newEpisodes]));
     const nextByTitle = new Map(data.upNext.map((u) => [u.titleId, { season: u.seasonNumber, episode: u.episodeNumber }]));
     const slides = heroSlides(data.watching, newByTitle, nextByTitle);

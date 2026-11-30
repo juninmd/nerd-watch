@@ -7,6 +7,7 @@ import { navigate } from '../app/router.ts';
 import { paletteKeyLabel } from '../app/shortcut-keys.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { countByKind, filterByKind, rankByMatch, SEARCH_KINDS, type SearchKind } from './search-filter.ts';
 import { readRecent, rememberSearch } from './search-history.ts';
 import { addPart, mergedResponse, SOURCE_LABEL, type SearchProgress, startProgress } from './search-progress.ts';
@@ -16,8 +17,8 @@ import { PersonCard } from './tvmaze-sections.tsx';
 const SUGGEST_DEBOUNCE_MS = 250;
 
 /** Cada fonte responde no seu tempo: a grade cresce conforme chegam, sem esperar a mais lenta. */
-function useProgressiveSearch(query: string): SearchProgress {
-  const { signal } = useAbortable(query);
+function useProgressiveSearch(query: string): { progress: SearchProgress; retry: () => void } {
+  const { signal, reload } = useAbortable(query);
   const [p, setP] = useState(startProgress);
   useEffect(() => {
     setP(startProgress());
@@ -29,7 +30,7 @@ function useProgressiveSearch(query: string): SearchProgress {
         });
     }
   }, [query, signal]);
-  return p;
+  return { progress: p, retry: reload };
 }
 
 /** Pessoas (elenco e equipe) da TVmaze: busca paralela e opcional, falha não atrapalha os títulos. */
@@ -57,14 +58,14 @@ function People({ query }: { query: string }) {
 }
 
 function Results({ query }: { query: string }) {
-  const progress = useProgressiveSearch(query);
+  const { progress, retry } = useProgressiveSearch(query);
   // Filtro por tipo no cliente (padrão de "Descobrir" de apps de streaming): sem nova chamada à API.
   const [kind, setKind] = useState<SearchKind>('all');
   const data = mergedResponse(progress);
   const waiting = progress.pending.length > 0;
   const empty = data.results.length === 0 && (data.addonResults ?? []).length === 0;
   if (!waiting && empty && progress.failed.length === SEARCH_SOURCES.length) {
-    return <EmptyState icon={<Icon name="alert" />} title="Falha na busca, tente de novo" />;
+    return <RetryState title="Falha na busca" description="Nenhuma das fontes respondeu." onRetry={retry} />;
   }
   if (waiting && empty) {
     return (

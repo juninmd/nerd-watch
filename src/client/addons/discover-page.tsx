@@ -5,6 +5,7 @@ import { navigate } from '../app/router.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
 import { PosterCard } from '../ui/poster-card.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { addonItemPath, addonPath } from './addon-links.ts';
 import { openCatalogManager } from './catalog-manager.tsx';
 import { type CatalogPrefs, mergeFeed, readCatalogPrefs, saveCatalogPrefs, visibleBoards } from './catalog-prefs.ts';
@@ -74,8 +75,10 @@ type RailState = AddonItemDto[] | 'loading' | { error: string };
 /** Um trilho por catálogo; cada um busca sozinho, então um addon lento ou fora do ar só afeta o próprio trilho. */
 function DiscoverRail({ board, load }: { board: AddonBoardDto; load: LoadBoard }) {
   const [state, setState] = useState<RailState>('loading');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
+    setState('loading');
     load(board)
       .then((items) => {
         if (alive) setState(items);
@@ -86,11 +89,11 @@ function DiscoverRail({ board, load }: { board: AddonBoardDto; load: LoadBoard }
     return () => {
       alive = false;
     };
-  }, [board.key]);
+  }, [board.key, attempt]);
 
   let body: ReactNode;
   if (state === 'loading') body = <Skeleton label={`Carregando ${board.name}…`} rows={2} media />;
-  else if ('error' in state) body = <EmptyState icon={<Icon name="alert" />} title={state.error} />;
+  else if ('error' in state) body = <RetryState title={state.error} onRetry={() => setAttempt((n) => n + 1)} />;
   else if (state.length === 0) body = <EmptyState title="Este catálogo está vazio agora" />;
   else body = state.slice(0, RAIL_ITEMS).map((item) => itemCard(board.addonId, item));
 
@@ -111,7 +114,7 @@ export function DiscoverPage() {
   const [boards, setBoards] = useState<PageState>('loading');
   const [prefs, setPrefs] = useState(readCatalogPrefs);
   const load = useMemo(boardLoader, []);
-  const { signal } = useAbortable();
+  const { signal, reload } = useAbortable();
   const changePrefs = (p: CatalogPrefs) => {
     setPrefs(p);
     saveCatalogPrefs(p);
@@ -130,7 +133,7 @@ export function DiscoverPage() {
   }
   if (boards === 'error') {
     return (
-      <EmptyState icon={<Icon name="alert" />} title="Não foi possível listar os catálogos dos addons" />
+      <RetryState title="Não foi possível listar os catálogos dos addons" onRetry={reload} />
     );
   }
   const groups = groupBoards(boards);
