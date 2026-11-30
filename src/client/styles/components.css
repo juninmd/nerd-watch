@@ -627,3 +627,23 @@
   color: var(--link);
   font-weight: 600;
 }
+
+/* Tema claro: a arte do destaque é a mesma, então o véu continua escuro e o texto vira branco.
+   Sem isso o degradê claro lava a imagem e o título escuro perde contraste. */
+:root[data-theme="light"] .home-hero .sn-hero__shade {
+  background:
+    linear-gradient(0deg, var(--bg) 1%, rgb(0 0 0 / 0.5) 30%, transparent 64%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.78) 0%, rgb(0 0 0 / 0.42) 42%, transparent 74%);
+}
+
+:root[data-theme="light"] .home-hero .sn-hero__title {
+  color: var(--sn-color-on-accent, #fff);
+}
+
+:root[data-theme="light"] .home-hero .sn-hero__meta {
+  color: rgb(255 255 255 / 0.86);
+}
+
+:root[data-theme="light"] .home-hero .sn-hero__new {
+  color: var(--sn-color-aqua, #3fe3d3);
+}
