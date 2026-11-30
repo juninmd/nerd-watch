@@ -454,6 +454,41 @@
   opacity: 0.8;
 }
 
+/* Sem arte nenhuma: o fundo nasce do nome do título (matiz estável) e ganha grão, em vez de repetir
+   o mesmo degradê escuro em todo destaque vazio. */
+.home-hero .is-fallback .sn-hero__ambient {
+  background:
+    radial-gradient(62% 82% at 80% 10%, hsl(var(--home-hero-hue, 330) 72% 52% / 0.82), transparent 66%),
+    radial-gradient(52% 68% at 12% 94%, hsl(calc(var(--home-hero-hue, 330) + 58) 62% 42% / 0.68), transparent 72%),
+    linear-gradient(115deg, transparent 40%, hsl(var(--home-hero-hue, 330) 80% 60% / 0.14) 50%, transparent 60%),
+    linear-gradient(152deg, hsl(var(--home-hero-hue, 330) 34% 19%), #07070d 82%);
+}
+
+.home-hero .is-fallback .sn-hero__ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.18) 0.6px, transparent 0.6px);
+  background-size: 3px 3px;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+}
+
+/* A coluna da direita fica livre quando não há arte: um brasão discreto do título a preenche. */
+.home-hero .is-fallback .sn-hero__aside {
+  position: absolute;
+  inset: 4% 4% auto auto;
+  pointer-events: none;
+}
+
+.home-hero__monogram {
+  font: 800 clamp(96px, 13vw, 200px) / 0.9 var(--font-display);
+  letter-spacing: -0.06em;
+  color: hsl(var(--home-hero-hue, 330) 85% 78% / 0.1);
+  text-shadow: 0 8px 40px hsl(var(--home-hero-hue, 330) 70% 40% / 0.32);
+  user-select: none;
+}
+
 .home-hero .sn-hero__actions {
   gap: var(--space-3);
   margin-top: var(--space-1);

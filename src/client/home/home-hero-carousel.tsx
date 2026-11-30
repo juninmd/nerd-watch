@@ -1,9 +1,10 @@
 import { Button, Hero, useReducedMotion } from '@juninmd/sonido';
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { navigate } from '../app/router.ts';
+import { playPath } from '../player/episode-play-model.ts';
 import { scoreLabel } from '../ui/poster-badges.ts';
 import { libraryItemPath } from '../ui/title-link.ts';
-import { HERO_INTERVAL_MS, type HeroSlide, nextSlide } from './home-hero.ts';
+import { HERO_INTERVAL_MS, type HeroSlide, heroHue, heroInitials, nextSlide } from './home-hero.ts';
 
 /**
  * Destaque do início que gira pelos títulos em andamento: a cada 9 s, com pontos para escolher. Para com o mouse
@@ -30,9 +31,22 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
   // `libraryItemPath` já manda título do Telegram para a página do canal.
   const openDetails = () => navigate(libraryItemPath(item));
   const isTelegram = item.title.source === 'telegram';
+  // Sem arte larga nem pôster, o destaque ganha um fundo próprio (matiz do título + grão) em vez de um bloco vazio.
+  const hasArt = Boolean(item.title.backdropUrl || item.title.posterUrl);
+  // Com o próximo episódio da fila, "Continuar" vai direto a ele; sem isso, abre a ficha.
+  const playableId = /^[1-9]\d{0,9}$/.test(item.title.sourceId);
+  const readyToPlay = slide.next !== undefined && playableId && (item.title.source === 'tmdb' || item.title.source === 'tvmaze');
+  const continueTo = () => {
+    if (readyToPlay && slide.next) {
+      navigate(playPath(item.title.source as 'tmdb' | 'tvmaze', item.title.sourceId, slide.next.season, slide.next.episode));
+      return;
+    }
+    navigate(libraryItemPath(item));
+  };
   return (
     <section
       className="home-hero"
+      style={{ '--home-hero-hue': heroHue(item.title.title) } as CSSProperties}
       aria-roledescription="carrossel"
       aria-label="Destaques em andamento"
       onMouseEnter={() => setPaused(true)}
@@ -47,9 +61,11 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
       <div aria-live={paused || calm ? 'polite' : 'off'} aria-atomic="true">
         <Hero
           key={item.titleId}
-          className={`home-hero__slide${item.title.backdropUrl ? '' : ' is-poster-bg'}`}
+          className={`home-hero__slide${item.title.backdropUrl ? '' : ' is-poster-bg'}${hasArt ? '' : ' is-fallback'}`}
           title={item.title.title}
           titleAs="h2"
+          // Sem arte nenhuma, o brasão das iniciais ocupa a direita em marca d'água; some no celular.
+          aside={!hasArt ? <span className="home-hero__monogram" aria-hidden>{heroInitials(item.title.title)}</span> : undefined}
           // Sem imagem larga, o pôster borrado dá a cor do título ao fundo (como na ficha) em vez de um card vazio.
           backdrop={item.title.backdropUrl ?? item.title.posterUrl ?? undefined}
           meta={
@@ -60,12 +76,12 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
           }
           actions={
             <>
-              <Button variant="primary" onClick={() => navigate(libraryItemPath(item))}>
-                Continuar
+              <Button variant="primary" onClick={continueTo}>
+                {readyToPlay || item.title.mediaType === 'tv' ? 'Continuar' : 'Ver ficha'}
               </Button>
-              {!isTelegram && (
+              {!isTelegram && readyToPlay && (
                 <Button variant="secondary" onClick={openDetails}>
-                  Ver ficha
+                  Ficha
                 </Button>
               )}
             </>

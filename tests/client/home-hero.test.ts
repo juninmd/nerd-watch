@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { LibraryItemDto } from '../../src/client/api/index.ts';
-import { HERO_MAX, heroMeta, heroSlides, nextSlide, progressLabel } from '../../src/client/home/home-hero.ts';
+import { HERO_MAX, heroHue, heroInitials, heroMeta, heroSlides, nextSlide, progressLabel } from '../../src/client/home/home-hero.ts';
 
 const item = (over: Partial<LibraryItemDto> = {}, title: Partial<LibraryItemDto['title']> = {}): LibraryItemDto => ({
   id: 'l1',
@@ -49,6 +49,24 @@ describe('destaque Continuar', () => {
   test('o slide usa o próximo episódio da fila quando existe', () => {
     const slides = heroSlides([item({ titleId: 'a' })], new Map(), new Map([['a', { season: 2, episode: 8 }]]));
     expect(slides[0]?.meta).toBe('Continuar · T2 · Ep 8');
+    // O botão "Continuar" usa esse episódio para ir direto ao player em vez de abrir a ficha.
+    expect(slides[0]?.next).toEqual({ season: 2, episode: 8 });
+  });
+
+  test('matiz do fundo sem arte é estável e sempre válida', () => {
+    expect(heroHue('Maré Alta')).toBe(heroHue('Maré Alta'));
+    expect(heroHue('Maré Alta')).not.toBe(heroHue('Horizonte Vermelho'));
+    for (const title of ['', 'A', 'Nome longuíssimo com acentuação e números 42']) {
+      const hue = heroHue(title);
+      expect(hue).toBeGreaterThanOrEqual(0);
+      expect(hue).toBeLessThan(360);
+    }
+  });
+
+  test('brasão do destaque usa as iniciais das duas primeiras palavras', () => {
+    expect(heroInitials('Maré Alta')).toBe('MA');
+    expect(heroInitials('  o último   farol ')).toBe('OÚ');
+    expect(heroInitials('')).toBe('');
   });
 
   test('gira no máximo HERO_MAX títulos e dá a volta', () => {
