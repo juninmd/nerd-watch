@@ -223,3 +223,19 @@
 @keyframes stat-fade {
   from { opacity: 0; }
 }
+
+/* KPIs na mesma linha de base: rótulo de uma ou duas linhas reserva o mesmo espaço e o valor nunca é cortado com reticências. */
+.stat-kpis .sn-stattile {
+  justify-content: flex-start;
+}
+
+.stat-kpis .sn-stattile__label {
+  align-items: flex-start;
+  min-height: 2.4em;
+}
+
+.stat-kpis .sn-stattile__value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 1.6vw, 20px);
+}
