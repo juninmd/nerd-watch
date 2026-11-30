@@ -3,26 +3,37 @@ import { useEffect, useState } from 'react';
 import {
   type ArchiveCollectionDto,
   type ArchiveMovieDto,
+  type CommonsPublicDomainScope,
   type CommonsVideoDto,
   getArchiveCollections,
+  type NasaVideoDto,
   searchArchive,
   searchCommons,
   searchCommonsPublicDomain,
+  searchNasa,
 } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
 import { Icon } from '../ui/icon.tsx';
 import { PosterCard, type PosterCardProps } from '../ui/poster-card.tsx';
 import { titlePath } from '../ui/title-link.ts';
-import { interleaveShelf } from './public-domain-model.ts';
+import { interleaveShelves } from './public-domain-model.ts';
 import { useLoad } from './use-load.ts';
 
-/** Fonte combinada: Archive (todas as coleções) + filmes em domínio público do Commons. */
+/** Fonte combinada: Archive (todas as coleções) + filmes em PD do Commons + NASA. */
 const ALL = 'all';
 /** Busca livre no Commons: qualquer vídeo de licença livre, não só a categoria de domínio público. */
 const COMMONS = 'commons';
-/** Categoria "Films in the public domain" do Commons, com as subcategorias. */
 const COMMONS_PD = 'commons-pd';
+const COMMONS_PD_ALL = 'commons-pd-all';
+const COMMONS_CC0 = 'commons-cc0';
+const NASA = 'nasa';
 const FALLBACK_COLLECTIONS: ArchiveCollectionDto[] = [{ id: ALL, label: 'Todo o acervo da Archive' }];
+
+const COMMONS_SCOPES: Record<string, CommonsPublicDomainScope> = {
+  [COMMONS_PD]: 'films',
+  [COMMONS_PD_ALL]: 'all',
+  [COMMONS_CC0]: 'cc0',
+};
 
 type Item = PosterCardProps & { key: string };
 
@@ -44,26 +55,45 @@ const commonsItems = (items: CommonsVideoDto[]): Item[] =>
     onClick: () => navigate(`/commons/${encodeURIComponent(v.title)}`),
   }));
 
+const nasaItems = (items: NasaVideoDto[]): Item[] =>
+  items.map((v) => ({
+    key: `nasa:${v.nasaId}`,
+    title: v.title,
+    posterUrl: v.thumbnailUrl,
+    meta: v.year ?? undefined,
+    onClick: () => navigate(`/nasa/${encodeURIComponent(v.nasaId)}`),
+  }));
+
 const loadItems = async (source: string, q: string): Promise<Item[]> => {
+  if (source === NASA) return nasaItems(await searchNasa(q));
   if (source === COMMONS) return commonsItems(await searchCommons(q));
-  if (source === COMMONS_PD) return commonsItems(await searchCommonsPublicDomain(q));
+  const scope = COMMONS_SCOPES[source];
+  if (scope) return commonsItems(await searchCommonsPublicDomain(q, scope));
   if (source !== ALL) return archiveItems((await searchArchive(q, source)).results);
 
-  const [archive, commons] = await Promise.allSettled([
+  const [archive, commons, nasa] = await Promise.allSettled([
     searchArchive(q, ALL).then((data) => archiveItems(data.results)),
-    searchCommonsPublicDomain(q).then(commonsItems),
+    searchCommonsPublicDomain(q, 'films').then(commonsItems),
+    searchNasa(q).then(nasaItems),
   ]);
-  // Uma fonte fora do ar ainda deixa a outra aparecer; só falha se as duas falharem.
-  if (archive.status === 'rejected' && commons.status === 'rejected') throw archive.reason;
-  return interleaveShelf(archive.status === 'fulfilled' ? archive.value : [], commons.status === 'fulfilled' ? commons.value : []);
+  // Uma fonte fora do ar ainda deixa as outras aparecerem; só falha se todas falharem.
+  if (archive.status === 'rejected' && commons.status === 'rejected' && nasa.status === 'rejected') throw archive.reason;
+  return interleaveShelves(
+    archive.status === 'fulfilled' ? archive.value : [],
+    commons.status === 'fulfilled' ? commons.value : [],
+    nasa.status === 'fulfilled' ? nasa.value : [],
+  );
+};
+
+const sourceName = (source: string): string => {
+  if (source === NASA) return 'NASA';
+  if (source === COMMONS || COMMONS_SCOPES[source]) return 'Wikimedia Commons';
+  return source === ALL ? 'Acervo' : 'Internet Archive';
 };
 
 function Shelf({ source, query }: { source: string; query: string }) {
   const { data, error } = useLoad(() => loadItems(source, query), `${source}\n${query}`);
-  if (error) {
-    const name = source === COMMONS || source === COMMONS_PD ? 'Wikimedia Commons' : source === ALL ? 'Acervo' : 'Internet Archive';
-    return <EmptyState icon={<Icon name="alert" />} title={`${name} indisponível agora`} />;
-  }
+  if (error) return <EmptyState icon={<Icon name="alert" />} title={`${sourceName(source)} indisponível agora`} />;
   if (!data) {
     return (
       <div className="grid">
@@ -83,7 +113,7 @@ function Shelf({ source, query }: { source: string; query: string }) {
   );
 }
 
-/** Acervo de domínio público e licença livre: coleções do Internet Archive e vídeos da Wikimedia Commons. */
+/** Acervo de domínio público e licença livre: Archive, Wikimedia Commons e NASA. */
 export function PublicDomainPage() {
   const [collections, setCollections] = useState(FALLBACK_COLLECTIONS);
   const [source, setSource] = useState(ALL);
@@ -100,17 +130,20 @@ export function PublicDomainPage() {
     return () => clearTimeout(t);
   }, [text]);
   const sources = [
-    { key: ALL, label: 'Tudo (Archive + Commons)' },
+    { key: ALL, label: 'Tudo (Archive + Commons + NASA)' },
     ...collections.filter((c) => c.id !== ALL).map((c) => ({ key: c.id, label: `Internet Archive · ${c.label}` })),
+    { key: NASA, label: 'NASA · vídeos oficiais' },
     { key: COMMONS_PD, label: 'Wikimedia Commons · filmes em domínio público' },
+    { key: COMMONS_PD_ALL, label: 'Wikimedia Commons · todo o domínio público' },
+    { key: COMMONS_CC0, label: 'Wikimedia Commons · CC0' },
     { key: COMMONS, label: 'Wikimedia Commons · busca livre' },
   ];
   return (
     <div>
       <h1 className="view-title">Domínio público</h1>
       <p className="view-subtitle">
-        Longas, cinema mudo, film noir, animação, TV clássica, cinejornais, filmes do governo dos EUA, Prelinger e NASA, mais os
-        filmes em domínio público da Wikimedia Commons. Sem chave de API; confira a licença mostrada em cada item.
+        Longas, cinema mudo, film noir, animação, TV clássica, cinejornais, filmes do governo dos EUA, Prelinger, NASA e o
+        domínio público da Wikimedia Commons. Sem chave de API; confira a licença mostrada em cada item.
       </p>
       {/* Muitas fontes numa fileira de chips viram parede de botões: uma lista de opções em toda largura de tela. */}
       <Select
@@ -126,7 +159,7 @@ export function PublicDomainPage() {
           value={text}
           onChange={setText}
           label="Buscar no acervo"
-          placeholder="Buscar no acervo (ex: Chaplin, terror, faroeste)..."
+          placeholder="Buscar no acervo (ex: Chaplin, terror, Lua)..."
           autoComplete="off"
         />
       </div>

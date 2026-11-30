@@ -38,6 +38,7 @@ const LICENSE_MARKED_COLLECTIONS = {
   animationandcartoons: 'Animação e desenhos (licença livre marcada)',
   classic_cartoons: 'Desenhos clássicos (licença livre marcada)',
   classic_tv: 'TV clássica (licença livre marcada)',
+  short_films: 'Curtas (licença livre marcada)',
   vintage_cartoons: 'Desenhos antigos (licença livre marcada)',
   more_animation: 'Curtas de animação (licença livre marcada)',
   Comedy_Films: 'Comédia (licença livre marcada)',

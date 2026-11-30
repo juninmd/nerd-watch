@@ -37,6 +37,7 @@ const PAGES = {
   addonItem: () => import('../addons/addon-item-page.tsx'),
   tvmazePerson: () => import('../catalog/person-page.tsx'),
   commons: () => import('../catalog/commons-page.tsx'),
+  nasa: () => import('../catalog/nasa-page.tsx'),
 } as const;
 
 export type RouteId = keyof typeof PAGES;
@@ -243,6 +244,14 @@ export const ROUTES: readonly RouteDef[] = [
     open: async (params) => {
       const { CommonsPage } = await PAGES.commons();
       return () => <CommonsPage title={param(params, 0)} />;
+    },
+  },
+  {
+    id: 'nasa',
+    pattern: /^\/nasa\/(.+)$/,
+    open: async (params) => {
+      const { NasaPage } = await PAGES.nasa();
+      return () => <NasaPage nasaId={param(params, 0)} />;
     },
   },
   {

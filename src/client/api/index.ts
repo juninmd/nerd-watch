@@ -11,6 +11,7 @@ export * from './commons.ts';
 export * from './health.ts';
 export * from './http.ts';
 export * from './library.ts';
+export * from './nasa.ts';
 export * from './stats.ts';
 export * from './subtitles.ts';
 export * from './telegram.ts';

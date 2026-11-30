@@ -35,6 +35,7 @@ import { traktRoutes } from './routes/trakt.ts';
 import { scrobbleRoutes } from './routes/scrobble.ts';
 import { recommendationRoutes } from './routes/recommendations.ts';
 import { commonsRoutes } from './routes/commons.ts';
+import { nasaRoutes } from './routes/nasa.ts';
 import { stremioRoutes } from './routes/stremio.ts';
 import { createMediaRoutes } from './routes/media.ts';
 import { createMediaService } from './media/service.ts';
@@ -138,6 +139,7 @@ app.route('/api/scrobble', scrobbleRoutes);
 app.route('/api/recommendations', recommendationRoutes);
 app.route('/api/stremio', stremioRoutes);
 app.route('/api/commons', commonsRoutes);
+app.route('/api/nasa', nasaRoutes);
 
 // Conversão de formatos (ffmpeg opcional): sem o binário, nada muda e a UI explica o motivo.
 const mediaCfg = mediaSettings();

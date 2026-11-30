@@ -66,6 +66,7 @@ describe('archiveSearchPublicDomain', () => {
       'animationandcartoons',
       'classic_cartoons',
       'classic_tv',
+      'short_films',
       'vintage_cartoons',
       'more_animation',
       'Comedy_Films',

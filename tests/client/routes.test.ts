@@ -39,6 +39,7 @@ describe('resolveRoute', () => {
     expect(resolveRoute('/person/tvmaze/14072')).toMatchObject({ def: { id: 'tvmazePerson' }, params: ['14072'] });
     expect(resolveRoute('/person/tvmaze/abc')).toBeNull();
     expect(resolveRoute('/commons/File%3AX.webm')).toMatchObject({ def: { id: 'commons' }, params: ['File%3AX.webm'] });
+    expect(resolveRoute('/nasa/Artemis%20Origins')).toMatchObject({ def: { id: 'nasa' }, params: ['Artemis%20Origins'] });
   });
 
   test('caminho desconhecido ou malformado não casa com nada', () => {

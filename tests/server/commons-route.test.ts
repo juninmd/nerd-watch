@@ -78,6 +78,17 @@ describe('GET /api/commons/public-domain', () => {
     expect(q).toBe('a incategory X filetype:video deepcat:"Films in the public domain"');
   });
 
+  test('escopos all e cc0 trocam a categoria; escopo desconhecido é 400 sem rede', async () => {
+    const calls: string[] = [];
+    mock([], calls);
+    await commonsRoutes.request('/public-domain?scope=all');
+    await commonsRoutes.request('/public-domain?scope=cc0');
+    expect(new URL(calls[0] as string).searchParams.get('gsrsearch')).toBe('filetype:video deepcat:"Public domain"');
+    expect(new URL(calls[1] as string).searchParams.get('gsrsearch')).toBe('filetype:video deepcat:"CC-Zero"');
+    expect((await commonsRoutes.request('/public-domain?scope=outro')).status).toBe(400);
+    expect(calls).toHaveLength(2);
+  });
+
   test('400 para consulta longa ou com controle e 502 quando a Wikimedia falha', async () => {
     const calls: string[] = [];
     mock([], calls);

@@ -117,15 +117,23 @@ export const commonsSearchVideos = withCache(15 * MINUTES, async (query: string,
 });
 
 /**
- * Filmes em domínio público no Commons, pela categoria e suas subcategorias (`deepcat`). A busca por texto
- * sozinha dependia de sorte; a categoria é curada pela comunidade e cobre ~2 mil vídeos.
+ * Categorias abertas do Commons (com as subcategorias, via `deepcat`). A busca por texto sozinha dependia de
+ * sorte; a categoria é curada pela comunidade. `all` é o domínio público em geral; `cc0` é a dedicação CC0.
  */
-export const COMMONS_PUBLIC_DOMAIN_CATEGORY = 'Films in the public domain';
+export const COMMONS_PUBLIC_DOMAIN_SCOPES = {
+  films: 'Films in the public domain',
+  all: 'Public domain',
+  cc0: 'CC-Zero',
+} as const;
+export type CommonsPublicDomainScope = keyof typeof COMMONS_PUBLIC_DOMAIN_SCOPES;
 
-export const commonsSearchPublicDomain = withCache(15 * MINUTES, async (query: string, limit = 24): Promise<CommonsVideo[]> => {
+export const isCommonsPublicDomainScope = (value: string): value is CommonsPublicDomainScope => Object.hasOwn(COMMONS_PUBLIC_DOMAIN_SCOPES, value);
+
+export const commonsSearchPublicDomain = withCache(15 * MINUTES, async (query: string, limit = 24, scope: CommonsPublicDomainScope = 'films'): Promise<CommonsVideo[]> => {
   const term = sanitize(query);
-  const scope = `filetype:video deepcat:"${COMMONS_PUBLIC_DOMAIN_CATEGORY}"`;
-  const pages = await callApi({ generator: 'search', gsrsearch: term ? `${term} ${scope}` : scope, gsrnamespace: '6', gsrlimit: String(limit) });
+  const category = COMMONS_PUBLIC_DOMAIN_SCOPES[scope];
+  const scoped = `filetype:video deepcat:"${category}"`;
+  const pages = await callApi({ generator: 'search', gsrsearch: term ? `${term} ${scoped}` : scoped, gsrnamespace: '6', gsrlimit: String(limit) });
   return pages.map(toVideo).filter((v): v is CommonsVideo => v !== null && !isAdultTitle(v.name));
 });
 
