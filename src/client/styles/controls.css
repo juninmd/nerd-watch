@@ -20,6 +20,7 @@
 }
 
 .textarea {
+  border-radius: var(--radius-sm);
   resize: vertical;
 }
 
@@ -55,11 +56,6 @@
 .select[aria-invalid="true"]:focus-visible,
 .textarea[aria-invalid="true"]:focus-visible {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 28%, transparent);
-}
-
-.textarea {
-  border-radius: var(--radius-sm);
-  resize: vertical;
 }
 
 .input.grow {

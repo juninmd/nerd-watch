@@ -381,6 +381,7 @@
   gap: 2px;
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: `.prem-cast-list button:hover` e `.prem-seasons button` têm pais diferentes; a regra não se aplica. */
 .prem-seasons button {
   display: grid;
   grid-template-columns: 30px 1fr auto;

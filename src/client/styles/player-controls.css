@@ -80,6 +80,10 @@
   cursor: pointer;
 }
 
+.pc-sourcewrap .sn-menu__trigger {
+  white-space: nowrap;
+}
+
 .pc-speedwrap .sn-menu__trigger:hover,
 .pc-sourcewrap .sn-menu__trigger:hover {
   background: rgba(255, 255, 255, 0.16);
@@ -219,10 +223,6 @@
   top: auto;
   bottom: calc(100% + 6px);
   transform-origin: 100% 100%;
-}
-
-.pc-sourcewrap .sn-menu__trigger {
-  white-space: nowrap;
 }
 
 /* Menu da barra aberto: o "Pular" sai da frente da lista. */
