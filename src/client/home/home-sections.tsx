@@ -71,7 +71,7 @@ export function HomeStatus({ kpis, rows }: { kpis: HomeKpi[]; rows: SourceRow[] 
 /** Faixa "Seu ano": três números e as conclusões por mês, levando às estatísticas. */
 export function HomeYearStrip({ strip }: { strip: YearStrip }) {
   return (
-    <a className="year-strip" href="#/stats" aria-label={strip.label}>
+    <a className="year-strip" href="#/stats">
       <span className="ys-title">
         <Icon name="chart" size="sm" /> Seu ano em {strip.year}
       </span>

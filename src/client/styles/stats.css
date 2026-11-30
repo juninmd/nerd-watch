@@ -239,3 +239,14 @@
   overflow-wrap: anywhere;
   font-size: clamp(16px, 1.6vw, 20px);
 }
+
+/* Em tela estreita 12 meses não cabem por extenso: fica só a inicial (a tabela abaixo traz o nome completo). */
+@media (max-width: 520px) {
+  .stat-main .sn-stacked__x span {
+    font-size: 0;
+  }
+
+  .stat-main .sn-stacked__x span::first-letter {
+    font-size: var(--text-sm);
+  }
+}
