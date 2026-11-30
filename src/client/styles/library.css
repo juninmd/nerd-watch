@@ -3,10 +3,6 @@
   flex: 1;
 }
 
-/* Sobre o gradiente do chip ativo {
-  opacity: 1;
-}
-
 .grid.as-list {
   grid-template-columns: 1fr;
   gap: 10px;
@@ -125,4 +121,32 @@
 .manual-form {
   display: grid;
   gap: 12px;
+}
+
+/* Modo lista: o cartão deixou de ter a superfície do Card, então a linha ganha a sua própria caixa. */
+#lib-list .grid.as-list > .poster-card {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+#lib-list .grid.as-list > .poster-card:hover {
+  border-color: var(--border);
+  background: var(--surface-hover);
+}
+
+/* Na lista o realce é da linha inteira; a miniatura não sobe sozinha. */
+#lib-list .grid.as-list > .poster-card:hover .poster-card__art,
+#lib-list .grid.as-list > .poster-card:focus-visible .poster-card__art,
+#lib-list .grid.as-list > .poster-card:active .poster-card__art {
+  transform: none;
+  box-shadow: none;
+}
+
+/* O tema de grade vem depois de library.css na cascata: o id garante a coluna única do modo lista. */
+#lib-list .grid.as-list {
+  grid-template-columns: 1fr;
 }

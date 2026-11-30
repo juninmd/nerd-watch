@@ -1,4 +1,4 @@
-import { Button, Select } from '@juninmd/sonido';
+import { Button, ConfirmButton, Select } from '@juninmd/sonido';
 import type { WatchStatus } from '../../server/types.ts';
 import { Icon } from '../ui/icon.tsx';
 import { BulkAddToList } from './library-bulk-lists.tsx';
@@ -39,9 +39,17 @@ export function LibraryBulkBar({ picked, shown, busy, onToggleAll, onStatus, onR
         onChange={(v) => v && onStatus(v as WatchStatus)}
       />
       <BulkAddToList ids={picked} disabled={none} />
-      <Button variant="danger" size="sm" iconStart={<Icon name="trash" size="sm" />} disabled={none} onClick={onRemove}>
+      <ConfirmButton
+        variant="danger"
+        size="sm"
+        iconStart={<Icon name="trash" size="sm" />}
+        disabled={none}
+        ask={`Remover ${picked.length} item(ns) da biblioteca? Notas e status somem; o título continua na busca.`}
+        confirmLabel="Remover"
+        onConfirm={onRemove}
+      >
         Remover da lista
-      </Button>
+      </ConfirmButton>
     </div>
   );
 }

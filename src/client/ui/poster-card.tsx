@@ -41,7 +41,7 @@ export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, sco
       </span>
     </>
   );
-  const className = `poster-card${selection?.selected ? ' is-selected' : ''}`;
+  const className = 'poster-card';
 
   // Em modo seleção o cartão é uma etiqueta de caixa de marcação; fora dele, um botão que abre o título.
   if (selection) {

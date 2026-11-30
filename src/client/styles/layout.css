@@ -309,3 +309,21 @@ kbd {
   }
 }
 
+/* O gatilho da busca corta o texto com reticências em vez de estourar a pílula (já sem "Link"/atalho
+   abaixo de 880 px). */
+.cmd .sn-button__label {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cmd-text {
+  display: block;
+  min-width: 0;
+}
+
+@media (max-width: 560px) {
+  /* Busca e "Link" dividem a linha sem que a pílula da busca empurre o botão para fora. */
+  .cmd {
+    flex: 1 1 0;
+  }
+}

@@ -108,3 +108,25 @@
 .cal-title .sn-button--link {
   color: var(--link);
 }
+
+/* Celular: título longo quebra em vez de esticar o cartão e criar rolagem lateral. */
+@media (max-width: 640px) {
+  .cal-title .sn-button {
+    white-space: normal;
+  }
+
+  .cal-title .sn-button__label {
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .cal-actions .sn-button {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .cal-body > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

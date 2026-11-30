@@ -339,7 +339,7 @@
   height: 24px;
   border-radius: 50%;
   border: 1px solid var(--border);
-  background: rgba(10, 11, 18, 0.72);
+  background: var(--scrim);
   color: white;
   font-size: 14px;
   font-weight: 800;
@@ -358,7 +358,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .poster-card:hover .poster-card__art,
-  .poster-card:focus-visible .poster-card__art {
+  .poster-card:focus-visible .poster-card__art,
+  .poster-card:active .poster-card__art {
     transform: none;
   }
 }
@@ -485,6 +486,22 @@
       color-mix(in srgb, var(--bg) 30%, transparent) 100%
     );
   }
+}
+
+/* Fichas (TMDB, TVmaze, AniList, Archive, manual): com imagem larga ela aparece nítida, como no
+   destaque do início. Sem ela (`is-poster-bg`), vale o desfoque padrão do Sonido sobre o pôster. */
+.title-hero:not(.is-poster-bg) .sn-hero__backdrop > * {
+  filter: saturate(115%);
+  opacity: 0.95;
+  transform: none;
+  object-position: center 25%;
+}
+
+/* Título e sinopse ficam à esquerda e embaixo: o degradê escurece essas duas bordas, não a imagem toda. */
+.title-hero:not(.is-poster-bg) .sn-hero__shade {
+  background:
+    linear-gradient(0deg, var(--surface) 3%, color-mix(in srgb, var(--surface) 78%, transparent) 34%, transparent 82%),
+    linear-gradient(90deg, color-mix(in srgb, var(--surface) 84%, transparent) 0%, color-mix(in srgb, var(--surface) 40%, transparent) 45%, transparent 75%);
 }
 
 .home-hero__new {
@@ -626,4 +643,24 @@
 .tg-link-text.is-linked {
   color: var(--link);
   font-weight: 600;
+}
+
+/* Tema claro: a arte do destaque é a mesma, então o véu continua escuro e o texto vira branco.
+   Sem isso o degradê claro lava a imagem e o título escuro perde contraste. */
+:root[data-theme="light"] .home-hero .sn-hero__shade {
+  background:
+    linear-gradient(0deg, var(--bg) 1%, rgb(0 0 0 / 0.5) 30%, transparent 64%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.78) 0%, rgb(0 0 0 / 0.42) 42%, transparent 74%);
+}
+
+:root[data-theme="light"] .home-hero .sn-hero__title {
+  color: var(--sn-color-on-accent, #fff);
+}
+
+:root[data-theme="light"] .home-hero .sn-hero__meta {
+  color: rgb(255 255 255 / 0.86);
+}
+
+:root[data-theme="light"] .home-hero .sn-hero__new {
+  color: var(--sn-color-aqua, #3fe3d3);
 }

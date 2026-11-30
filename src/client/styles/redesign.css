@@ -162,3 +162,10 @@ code {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+@media (max-width: 640px) {
+  /* A saúde das fontes ocupa a linha inteira quando os números ficam em duas colunas. */
+  .home-sources {
+    grid-column: 1 / -1;
+  }
+}
