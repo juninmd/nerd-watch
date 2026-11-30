@@ -38,6 +38,8 @@ function People({ query }: { query: string }) {
   const [people, setPeople] = useState<TvmazePerson[]>([]);
   const { signal } = useAbortable(query);
   useEffect(() => {
+    // A consulta mudou: o elenco anterior não pode continuar embaixo do termo novo enquanto a nova busca não chega.
+    setPeople([]);
     searchTvmazePeople(query, signal)
       .then(({ results }) => !signal.aborted && setPeople(results.slice(0, 12)))
       .catch(() => undefined);
