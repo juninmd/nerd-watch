@@ -78,6 +78,8 @@ export interface TmdbDetailDto {
     buy: Array<{ name: string; logoUrl: string | null }>;
   };
   library: LibraryEntryDto | null;
+  /** `true` quando a TMDB não respondeu e a ficha veio do banco local (sem trailer nem provedores). */
+  cached?: boolean;
 }
 
 export const getTmdbTitle = (mediaType: 'movie' | 'tv', id: string): Promise<TmdbDetailDto> =>

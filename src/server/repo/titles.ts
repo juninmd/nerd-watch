@@ -116,6 +116,10 @@ export const findTmdbTitles = (db: Database, tmdbIds: string[]): TitleRow[] => {
 export const getTitle = (db: Database, id: string): TitleRow | null =>
   db.query<TitleRow, [string]>('SELECT * FROM titles WHERE id = ?').get(id);
 
+/** Título de uma fonte externa pelo id dela (ex.: TMDB `tv` 1399), usado quando o provedor está fora. */
+export const findTitleBySource = (db: Database, source: TitleRow['source'], sourceId: string): TitleRow | null =>
+  db.query<TitleRow, [string, string]>('SELECT * FROM titles WHERE source = ? AND source_id = ?').get(source, sourceId);
+
 export const upsertSeason = (
   db: Database,
   titleId: string,
