@@ -19,6 +19,10 @@
   color: var(--text-faint);
 }
 
+.textarea {
+  resize: vertical;
+}
+
 .input:focus-visible,
 .select:focus-visible,
 .textarea:focus-visible {

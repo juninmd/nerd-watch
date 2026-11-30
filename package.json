@@ -24,21 +24,21 @@
   },
   "dependencies": {
     "@juninmd/sonido": "2.16.0",
-    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/api": "^2.12.5",
     "hono": "^4.13.23",
     "parse-torrent": "^11.0.24",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "teleproto": "^1.229.0",
+    "teleproto": "^1.234.0",
     "webtorrent": "^3.0.21"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.14",
-    "@tauri-apps/cli": "^2.12.4",
+    "@biomejs/biome": "2.6.9",
+    "@tauri-apps/cli": "^2.12.6",
     "@types/bun": "latest",
     "@types/qrcode": "^1.5.6",
-    "@types/react": "^19.3.1",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2"
   },
