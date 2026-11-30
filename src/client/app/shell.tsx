@@ -133,7 +133,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
               size="sm"
               iconStart={<Icon name={THEME_ICON[s.theme]} size="sm" />}
               iconEnd={<Kbd>v</Kbd>}
-              aria-label={`Tema: ${THEME_LABEL[s.theme]}. Alternar tema`}
+              title="Alternar tema"
               onClick={actions.toggleTheme}
             >
               <span className="side-label">Tema: {THEME_LABEL[s.theme]}</span>

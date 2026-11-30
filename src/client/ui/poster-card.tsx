@@ -23,7 +23,6 @@ export interface PosterCardProps {
 export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, score, flag, selection, onClick }: PosterCardProps) {
   const activate = onClick;
   const facts = posterFacts({ meta, status, isPublicDomain, score });
-  const label = [title, flag?.label, facts.replace('★', 'nota')].filter(Boolean).join(' · ');
   const content = (
     <>
       <span className={`poster-card__art${status === 'watched' && posterUrl ? ' is-watched' : ''}`}>
@@ -52,14 +51,13 @@ export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, sco
           className="poster-card__input"
           checked={selection.selected}
           onChange={selection.onToggle}
-          aria-label={label}
         />
         {content}
       </label>
     );
   }
   return (
-    <button type="button" className={className} aria-label={label} onClick={activate}>
+    <button type="button" className={className} onClick={activate}>
       {content}
     </button>
   );

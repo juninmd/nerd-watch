@@ -26,10 +26,13 @@ describe('pôster sem selos sobre a imagem', () => {
 });
 
 describe('semântica do cartão', () => {
-  test('fora do modo seleção é um botão com rótulo completo', () => {
+  test('fora do modo seleção é um botão nomeado pelo texto visível', () => {
     const html = card({ meta: '2011', score: 8.9 });
     expect(html).toContain('<button type="button"');
-    expect(html).toContain('aria-label="Duas Luas · 2011 · Assistido · nota\u00a08.9"');
+    // Sem aria-label: o nome vem do texto visível (WCAG 2.5.3, axe label-content-name-mismatch).
+    expect(html).not.toContain('aria-label');
+    expect(html).toContain('Duas Luas');
+    expect(html).toContain('2011 · Assistido');
     expect(html).not.toContain('role="checkbox"');
   });
 

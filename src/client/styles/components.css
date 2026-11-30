@@ -230,6 +230,8 @@
    prateleiras de streaming. */
 .poster-card {
   display: grid;
+  /* Botão centra o conteúdo na vertical: sem isso, títulos de linhas diferentes desalinham na grade. */
+  align-content: start;
   gap: 8px;
   min-width: 0;
   padding: 0;
