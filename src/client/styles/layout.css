@@ -212,9 +212,26 @@ kbd {
 
 /* Link de ação ao lado do título, igual nas seções e nos carrosséis ("ver agenda", "ver biblioteca"). */
 .sn-carousel__head > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--link);
+  color: var(--text);
+  transition:
+    color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.sn-carousel__head > a:hover {
+  border-color: var(--border);
+  background: var(--surface-hover);
+  color: var(--text);
 }
 
 .grid {
