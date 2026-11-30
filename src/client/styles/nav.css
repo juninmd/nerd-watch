@@ -7,6 +7,60 @@
   display: none;
 }
 
+/* Barra de abas do celular: fica no rodapé, acima da área segura do aparelho. */
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 880px) {
+  .tabbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--glass-strong);
+    border-top: 1px solid var(--border-soft);
+    backdrop-filter: blur(18px);
+  }
+
+  .tabbar :is(a, button) {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    min-height: 50px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--text-faint);
+    font: 700 10.5px/1.1 var(--font);
+    text-align: center;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+
+  .tabbar :is(a, button) .i {
+    width: 22px;
+    height: 22px;
+  }
+
+  .tabbar :is(a, button).is-on {
+    color: var(--text);
+    background: var(--gradient-soft);
+  }
+
+  .tabbar :is(a, button).is-on .i {
+    color: var(--accent);
+  }
+
+  .tabbar :is(a, button):active {
+    transform: scale(0.96);
+  }
+}
+
 @media (min-width: 881px) {
   .shell {
     grid-template-columns: var(--sidebar-w) 1fr;
