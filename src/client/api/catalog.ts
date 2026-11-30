@@ -1,5 +1,5 @@
 import type { LibraryEntryDto } from './library.ts';
-import { json } from './http.ts';
+import { getJson, json } from './http.ts';
 
 /** Fontes de catálogo com página de detalhe própria. Telegram tem outra rota (canais). */
 export type CatalogSource = 'tmdb' | 'archive' | 'tvmaze' | 'anilist' | 'manual';
@@ -32,16 +32,16 @@ export interface SearchResponse {
   tmdbEnabled: boolean;
 }
 
-export const search = (q: string): Promise<SearchResponse> =>
-  fetch(`/api/search?q=${encodeURIComponent(q)}`).then((r) => json<SearchResponse>(r));
+export const search = (q: string, signal?: AbortSignal): Promise<SearchResponse> =>
+  getJson<SearchResponse>(`/api/search?q=${encodeURIComponent(q)}`, signal);
 
 /** Fontes da busca, na ordem em que aparecem na tela. */
 export const SEARCH_SOURCES = ['tmdb', 'tvmaze', 'anilist', 'archive', 'addons'] as const;
 export type SearchSource = (typeof SEARCH_SOURCES)[number];
 
 /** Uma fonte só: a tela de busca pede todas em paralelo e mostra cada uma quando chega. */
-export const searchSource = (q: string, source: SearchSource): Promise<SearchResponse> =>
-  fetch(`/api/search?q=${encodeURIComponent(q)}&source=${source}`).then((r) => json<SearchResponse>(r));
+export const searchSource = (q: string, source: SearchSource, signal?: AbortSignal): Promise<SearchResponse> =>
+  getJson<SearchResponse>(`/api/search?q=${encodeURIComponent(q)}&source=${source}`, signal);
 
 export interface TitleSuggestionDto {
   title: string;
@@ -49,9 +49,8 @@ export interface TitleSuggestionDto {
   mediaType: 'movie' | 'tv';
 }
 
-export const suggestTitles = (q: string): Promise<TitleSuggestionDto[]> =>
-  fetch(`/api/search/suggest?q=${encodeURIComponent(q)}`)
-    .then((r) => json<{ suggestions: TitleSuggestionDto[] }>(r))
+export const suggestTitles = (q: string, signal?: AbortSignal): Promise<TitleSuggestionDto[]> =>
+  getJson<{ suggestions: TitleSuggestionDto[] }>(`/api/search/suggest?q=${encodeURIComponent(q)}`, signal)
     .then((d) => d.suggestions);
 
 export interface TmdbDetailDto {
@@ -197,8 +196,8 @@ export interface ArchiveSearchResponse {
   results: ArchiveMovieDto[];
 }
 
-export const searchArchive = (q = '', collection = 'feature_films'): Promise<ArchiveSearchResponse> =>
-  fetch(`/api/archive/search?q=${encodeURIComponent(q)}&collection=${encodeURIComponent(collection)}`).then((r) => json<ArchiveSearchResponse>(r));
+export const searchArchive = (q = '', collection = 'feature_films', signal?: AbortSignal): Promise<ArchiveSearchResponse> =>
+  getJson<ArchiveSearchResponse>(`/api/archive/search?q=${encodeURIComponent(q)}&collection=${encodeURIComponent(collection)}`, signal);
 
 
 export interface ArchiveCollectionDto {

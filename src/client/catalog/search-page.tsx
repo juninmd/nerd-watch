@@ -1,10 +1,13 @@
 import { EmptyState, Kbd, OmniSearch, Skeleton, SubTabs } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { SEARCH_SOURCES, searchSource, suggestTitles } from '../api/catalog.ts';
+import { isAbortError } from '../api/http.ts';
 import { searchTvmazePeople, type TvmazePerson } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
 import { paletteKeyLabel } from '../app/shortcut-keys.ts';
+import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { countByKind, filterByKind, rankByMatch, SEARCH_KINDS, type SearchKind } from './search-filter.ts';
 import { readRecent, rememberSearch } from './search-history.ts';
 import { addPart, mergedResponse, SOURCE_LABEL, type SearchProgress, startProgress } from './search-progress.ts';
@@ -14,35 +17,33 @@ import { PersonCard } from './tvmaze-sections.tsx';
 const SUGGEST_DEBOUNCE_MS = 250;
 
 /** Cada fonte responde no seu tempo: a grade cresce conforme chegam, sem esperar a mais lenta. */
-function useProgressiveSearch(query: string): SearchProgress {
+function useProgressiveSearch(query: string): { progress: SearchProgress; retry: () => void } {
+  const { signal, reload } = useAbortable(query);
   const [p, setP] = useState(startProgress);
   useEffect(() => {
-    let live = true;
     setP(startProgress());
     for (const source of SEARCH_SOURCES) {
-      searchSource(query, source)
-        .then((res) => live && setP((cur) => addPart(cur, source, res)))
-        .catch(() => live && setP((cur) => addPart(cur, source, null)));
+      searchSource(query, source, signal)
+        .then((res) => !signal.aborted && setP((cur) => addPart(cur, source, res)))
+        .catch((err: unknown) => {
+          if (!isAbortError(err)) setP((cur) => addPart(cur, source, null));
+        });
     }
-    return () => {
-      live = false;
-    };
-  }, [query]);
-  return p;
+  }, [query, signal]);
+  return { progress: p, retry: reload };
 }
 
 /** Pessoas (elenco e equipe) da TVmaze: busca paralela e opcional, falha não atrapalha os títulos. */
 function People({ query }: { query: string }) {
   const [people, setPeople] = useState<TvmazePerson[]>([]);
+  const { signal } = useAbortable(query);
   useEffect(() => {
-    let live = true;
-    searchTvmazePeople(query)
-      .then(({ results }) => live && setPeople(results.slice(0, 12)))
+    // A consulta mudou: o elenco anterior não pode continuar embaixo do termo novo enquanto a nova busca não chega.
+    setPeople([]);
+    searchTvmazePeople(query, signal)
+      .then(({ results }) => !signal.aborted && setPeople(results.slice(0, 12)))
       .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [query]);
+  }, [query, signal]);
   if (people.length === 0) return null;
   return (
     <section className="section search-people">
@@ -59,14 +60,14 @@ function People({ query }: { query: string }) {
 }
 
 function Results({ query }: { query: string }) {
-  const progress = useProgressiveSearch(query);
+  const { progress, retry } = useProgressiveSearch(query);
   // Filtro por tipo no cliente (padrão de "Descobrir" de apps de streaming): sem nova chamada à API.
   const [kind, setKind] = useState<SearchKind>('all');
   const data = mergedResponse(progress);
   const waiting = progress.pending.length > 0;
   const empty = data.results.length === 0 && (data.addonResults ?? []).length === 0;
   if (!waiting && empty && progress.failed.length === SEARCH_SOURCES.length) {
-    return <EmptyState icon={<Icon name="alert" />} title="Falha na busca, tente de novo" />;
+    return <RetryState title="Falha na busca" description="Nenhuma das fontes respondeu." onRetry={retry} />;
   }
   if (waiting && empty) {
     return (
@@ -140,23 +141,23 @@ export function SearchPage({ query }: { query: string }) {
   const [recent, setRecent] = useState(readRecent);
   const [titles, setTitles] = useState<string[]>([]);
   const typed = text.trim();
+  const { signal } = useAbortable(`${typed}\n${query}`);
   // Títulos sugeridos enquanto digita (debounce); campo vazio mostra as buscas recentes.
   useEffect(() => {
     if (typed.length < 2 || typed === query) {
       setTitles([]);
       return;
     }
-    let live = true;
     const t = setTimeout(() => {
-      suggestTitles(typed)
-        .then((list) => live && setTitles(list.map((x) => x.title)))
-        .catch(() => live && setTitles([]));
+      suggestTitles(typed, signal)
+        .then((list) => !signal.aborted && setTitles(list.map((x) => x.title)))
+        .catch(() => !signal.aborted && setTitles([]));
     }, SUGGEST_DEBOUNCE_MS);
+    // A consulta anterior já foi abortada pelo novo sinal; aqui basta derrubar o debounce pendente.
     return () => {
-      live = false;
       clearTimeout(t);
     };
-  }, [typed, query]);
+  }, [typed, query, signal]);
   // Toda busca aberta conta como recente, venha do campo, da paleta (Ctrl K) ou de um link.
   useEffect(() => {
     if (query.trim()) setRecent(rememberSearch(query));

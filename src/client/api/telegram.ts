@@ -1,4 +1,4 @@
-import { json } from './http.ts';
+import { getJson, json } from './http.ts';
 import type { LibraryEntryDto } from './library.ts';
 
 export type TelegramChannelMode = 'public' | 'personal' | 'bot' | 'drive' | 'local' | 'webdav' | 'dropbox' | 'onedrive' | 'jellyfin' | 'plex' | 'peertube' | 's3' | 'youtube' | 'torrent' | 'dailymotion' | 'archive';
@@ -21,8 +21,8 @@ export interface TelegramChannelListResponse {
   channels: TelegramChannelDto[];
 }
 
-export const listTelegramChannels = (): Promise<TelegramChannelListResponse> =>
-  fetch('/api/telegram/channels').then((r) => json<TelegramChannelListResponse>(r));
+export const listTelegramChannels = (signal?: AbortSignal): Promise<TelegramChannelListResponse> =>
+  getJson<TelegramChannelListResponse>('/api/telegram/channels', signal);
 
 export const addTelegramChannel = (handle: string, mode: TelegramChannelMode): Promise<TelegramChannelDto> =>
   fetch('/api/telegram/channels', {
@@ -73,8 +73,8 @@ export const syncTelegramChannelMeta = (titleId: string): Promise<{ syncedAt: st
   fetch(`/api/telegram/channels/${titleId}/sync-meta`, { method: 'POST' }).then((r) => json<{ syncedAt: string | null }>(r));
 
 /** `fillThumbs`: a página do canal espera as miniaturas que faltam; a tela de reprodução só quer a lista. */
-export const getTelegramChannel = (titleId: string, opts: { fillThumbs?: boolean } = {}): Promise<TelegramChannelDetailDto> =>
-  fetch(`/api/telegram/channels/${titleId}${opts.fillThumbs ? '?thumbs=fill' : ''}`).then((r) => json<TelegramChannelDetailDto>(r));
+export const getTelegramChannel = (titleId: string, opts: { fillThumbs?: boolean } = {}, signal?: AbortSignal): Promise<TelegramChannelDetailDto> =>
+  getJson<TelegramChannelDetailDto>(`/api/telegram/channels/${titleId}${opts.fillThumbs ? '?thumbs=fill' : ''}`, signal);
 
 export const refreshTelegramChannel = (titleId: string): Promise<{ itemCount: number }> =>
   fetch(`/api/telegram/channels/${titleId}/refresh`, { method: 'POST' }).then((r) => json<{ itemCount: number }>(r));

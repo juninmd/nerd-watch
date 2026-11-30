@@ -3,10 +3,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SavedViewSort } from '../../server/saved-views/schema.ts';
 import type { WatchStatus } from '../../server/types.ts';
 import { bulkLibrary, type LibraryItemDto, listLibrary } from '../api/index.ts';
+import { isAbortError } from '../api/http.ts';
 import { listSavedViews, type SavedViewDto } from '../api/saved-views.ts';
 import { invalidatePaletteData } from '../app/command-palette.ts';
 import { showToast } from '../app/state.ts';
+import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { LibraryBulkBar } from './library-bulk-bar.tsx';
 import {
   applyLibraryQuery,
@@ -46,6 +49,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   const [views, setViews] = useState<SavedViewDto[]>([]);
   const [busy, setBusy] = useState(false);
   const alive = useAlive();
+  const { signal, reload } = useAbortable();
   const loadSeq = useRef(0);
 
   const list = useMemo(() => (Array.isArray(items) ? items : []), [items]);
@@ -58,17 +62,17 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
 
   const load = useCallback(() => {
     const seq = ++loadSeq.current;
-    listLibrary()
+    listLibrary(undefined, signal)
       .then((data) => {
-        if (seq !== loadSeq.current || !alive.current) return;
+        if (seq !== loadSeq.current || signal.aborted) return;
         setItems(data.items);
         const present = new Set(data.items.map((i) => i.titleId));
         setPicked((prev) => new Set([...prev].filter((id) => present.has(id))));
       })
-      .catch(() => {
-        if (seq === loadSeq.current && alive.current) setItems('error');
+      .catch((err: unknown) => {
+        if (seq === loadSeq.current && !isAbortError(err)) setItems('error');
       });
-  }, [alive]);
+  }, [signal]);
 
   const refreshViews = useCallback(
     () =>
@@ -100,6 +104,9 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
 
   useEffect(() => {
     load();
+  }, [load]);
+
+  useEffect(() => {
     // Link "abrir visão" (paleta Ctrl K): aplica a visão assim que as visões carregarem.
     void refreshViews().then((loaded) => {
       const view = loaded.find((v) => v.id === query.get('view'));
@@ -149,7 +156,15 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   const body = (() => {
     if (items === 'loading') return <Skeleton label="Carregando biblioteca…" rows={6} media />;
     if (items === 'error')
-      return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar sua biblioteca" />;
+      return (
+        <RetryState
+          title="Não foi possível carregar sua biblioteca"
+          onRetry={() => {
+            setItems('loading');
+            reload();
+          }}
+        />
+      );
     if (shown.length === 0) {
       return items.length === 0 ? (
         <EmptyState
