@@ -1,13 +1,16 @@
-import { Artwork, Button, Hero, useReducedMotion } from '@juninmd/sonido';
+import { Button, Hero, useReducedMotion } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
+import type { CatalogSource } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
 import { scoreLabel } from '../ui/poster-badges.ts';
-import { libraryItemPath } from '../ui/title-link.ts';
+import { libraryItemPath, titlePath } from '../ui/title-link.ts';
 import { HERO_INTERVAL_MS, type HeroSlide, nextSlide } from './home-hero.ts';
 
 /**
- * Destaque do início que gira pelos títulos em andamento (o banner do stream-goat): a cada 9 s, com pontos para
- * escolher. Para com o mouse em cima, com foco dentro ou com "reduzir movimento"; o slide é anunciado quando parado ou trocado pela pessoa.
+ * Destaque do início que gira pelos títulos em andamento: a cada 9 s, com pontos para escolher. Para com o mouse
+ * em cima, com foco dentro ou com "reduzir movimento"; o slide é anunciado quando parado ou trocado pela pessoa.
+ *
+ * A arte larga é a protagonista: sem pôster duplicando o título, o degradê escurece só a coluna do texto.
  */
 export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const [index, setIndex] = useState(0);
@@ -25,6 +28,8 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
   if (!slide) return null;
   const { item } = slide;
   const score = scoreLabel(item.title.voteAverage);
+  const openTitle = () =>
+    navigate(titlePath(item.title.source as CatalogSource, item.title.mediaType, item.title.sourceId));
   return (
     <section
       className="home-hero"
@@ -47,7 +52,6 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
           titleAs="h2"
           // Sem imagem larga, o pôster borrado dá a cor do título ao fundo (como na ficha) em vez de um card vazio.
           backdrop={item.title.backdropUrl ?? item.title.posterUrl ?? undefined}
-          poster={item.title.posterUrl ? <Artwork title={item.title.title} src={item.title.posterUrl} ratio="poster" /> : undefined}
           meta={
             <>
               {slide.highlight && <span className="home-hero__new">{slide.highlight}</span>}
@@ -55,9 +59,14 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
             </>
           }
           actions={
-            <Button variant="primary" onClick={() => navigate(libraryItemPath(item))}>
-              Continuar
-            </Button>
+            <>
+              <Button variant="primary" onClick={() => navigate(libraryItemPath(item))}>
+                Continuar
+              </Button>
+              <Button variant="secondary" onClick={openTitle}>
+                Ver ficha
+              </Button>
+            </>
           }
         />
       </div>

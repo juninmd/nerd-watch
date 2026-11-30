@@ -1,6 +1,5 @@
 /** Cartão de título (pôster + nome + meta) com os componentes do Sonido. Substitui `renderCard`. */
-import { Artwork, Card } from '@juninmd/sonido';
-import type { KeyboardEvent } from 'react';
+import { Artwork } from '@juninmd/sonido';
 import type { WatchStatus } from '../../server/types.ts';
 import { type PosterFlag, posterFacts } from './poster-badges.ts';
 
@@ -22,35 +21,46 @@ export interface PosterCardProps {
 }
 
 export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, score, flag, selection, onClick }: PosterCardProps) {
-  const activate = selection ? selection.onToggle : onClick;
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' || (e.key === ' ' && selection)) {
-      e.preventDefault();
-      activate();
-    }
-  };
+  const activate = onClick;
   const facts = posterFacts({ meta, status, isPublicDomain, score });
+  const label = [title, flag?.label, facts.replace('★', 'nota')].filter(Boolean).join(' · ');
+  const content = (
+    <>
+      <span className={`poster-card__art${status === 'watched' && posterUrl ? ' is-watched' : ''}`}>
+        <Artwork title={title} src={posterUrl ?? undefined} ratio="poster" decorative />
+        {selection && (
+          <span className="poster-card__check" aria-hidden>
+            {selection.selected ? '✓' : ''}
+          </span>
+        )}
+      </span>
+      <span className="poster-card__meta">
+        <span className="poster-card__title">{title}</span>
+        {flag && <span className="poster-card__flag">{flag.label}</span>}
+        {facts && <span className="poster-card__sub">{facts}</span>}
+      </span>
+    </>
+  );
+  const className = `poster-card${selection?.selected ? ' is-selected' : ''}`;
+
+  // Em modo seleção o cartão é uma etiqueta de caixa de marcação; fora dele, um botão que abre o título.
+  if (selection) {
+    return (
+      <label className={className}>
+        <input
+          type="checkbox"
+          className="poster-card__input"
+          checked={selection.selected}
+          onChange={selection.onToggle}
+          aria-label={label}
+        />
+        {content}
+      </label>
+    );
+  }
   return (
-    <Card
-      className={`poster-card${selection?.selected ? ' is-selected' : ''}`}
-      interactive
-      tilt={!selection}
-      padding="none"
-      tabIndex={0}
-      role={selection ? 'checkbox' : 'link'}
-      aria-checked={selection ? selection.selected : undefined}
-      aria-label={[title, flag?.label, facts.replace('★', 'nota')].filter(Boolean).join(' · ')}
-      onClick={activate}
-      onKeyDown={onKeyDown}
-    >
-      <div className={`poster-card__art${status === 'watched' && posterUrl ? ' is-watched' : ''}`}>
-        <Artwork title={title} src={posterUrl ?? undefined} ratio="poster" />
-      </div>
-      <div className="poster-card__meta">
-        <div className="poster-card__title">{title}</div>
-        {flag && <div className="poster-card__flag">{flag.label}</div>}
-        {facts && <div className="poster-card__sub">{facts}</div>}
-      </div>
-    </Card>
+    <button type="button" className={className} aria-label={label} onClick={activate}>
+      {content}
+    </button>
   );
 }
