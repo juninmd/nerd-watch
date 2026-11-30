@@ -19,10 +19,10 @@ import {
 import { type AddonDto, listAddons } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
 import { paletteKeyLabel } from '../app/shortcut-keys.ts';
+import { useAbortable } from '../app/use-abortable.ts';
 import { TelegramFeed } from '../channels/telegram-feed.tsx';
 import { watchPath } from '../channels/telegram-items.ts';
 import { openPickDialog } from '../library/pick-dialog.tsx';
-import { useAlive } from '../library/use-alive.ts';
 import { ContinueWatchingCards, confirmClearContinueWatching } from '../player/continue-watching.tsx';
 import { yearStrip } from '../stats/insights.ts';
 import { Icon } from '../ui/icon.tsx';
@@ -71,7 +71,7 @@ export function HomePage() {
   const [addons, setAddons] = useState<AddonDto[]>([]);
   const [resumeCount, setResumeCount] = useState(0);
   const [layout, setLayout] = useState(readHomeLayout);
-  const alive = useAlive();
+  const { signal } = useAbortable();
   const today = new Date();
   const todayIso = localIsoDate(today);
   const tomorrowIso = localIsoDate(addDays(today, 1));
@@ -79,23 +79,24 @@ export function HomePage() {
   useEffect(() => {
     // O acervo do Internet Archive depende de rede externa: sai do caminho da primeira pintura. A tela aparece
     // assim que os dados locais chegam e o trilho de domínio público se preenche quando o Archive responder.
-    void searchArchive('')
+    void searchArchive('', 'feature_films', signal)
       .catch(() => ({ results: [] }))
-      .then((res) => alive.current && setArchive(res.results));
+      .then((res) => !signal.aborted && setArchive(res.results));
     // Addon é extra: sem resposta, o resto da tela continua.
-    void listAddons()
-      .then((list) => alive.current && setAddons(list))
+    void listAddons(signal)
+      .then((list) => !signal.aborted && setAddons(list))
       .catch(() => undefined);
+    setData('loading');
     Promise.all([
-      health().catch(() => OFFLINE_HEALTH),
-      listLibrary('watching').catch(() => ({ items: [] as LibraryItemDto[] })),
-      getCalendar(2).catch(() => ({ entries: [] as CalendarEntryDto[] })),
-      listUpNext().catch(() => ({ items: [] as UpNextItemDto[] })),
-      getStats({ year: today.getFullYear(), tz: browserTimeZone(), hpd: 1 }).catch(() => null),
-      healthSources().catch(() => ({ sources: [] as SourceProbeDto[] })),
+      health(signal).catch(() => OFFLINE_HEALTH),
+      listLibrary('watching', signal).catch(() => ({ items: [] as LibraryItemDto[] })),
+      getCalendar(2, signal).catch(() => ({ entries: [] as CalendarEntryDto[] })),
+      listUpNext(12, signal).catch(() => ({ items: [] as UpNextItemDto[] })),
+      getStats({ year: today.getFullYear(), tz: browserTimeZone(), hpd: 1 }, signal).catch(() => null),
+      healthSources(signal).catch(() => ({ sources: [] as SourceProbeDto[] })),
     ])
       .then(([h, watching, calendar, upNext, stats, probes]) => {
-        if (alive.current)
+        if (!signal.aborted)
           setData({
             h,
             watching: watching.items,
@@ -105,8 +106,8 @@ export function HomePage() {
             probes: probes.sources,
           });
       })
-      .catch(() => alive.current && setData('error'));
-  }, []);
+      .catch(() => !signal.aborted && setData('error'));
+  }, [signal]);
 
   const body = (() => {
     if (data === 'loading') return <Skeleton label="Carregando o início…" rows={6} media />;

@@ -2,6 +2,7 @@ import { Button, Carousel, EmptyState, PageHeader, Skeleton } from '@juninmd/son
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { type AddonBoardDto, type AddonItemDto, getAddonCatalog, listBoards } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
+import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
 import { PosterCard } from '../ui/poster-card.tsx';
 import { addonItemPath, addonPath } from './addon-links.ts';
@@ -110,23 +111,17 @@ export function DiscoverPage() {
   const [boards, setBoards] = useState<PageState>('loading');
   const [prefs, setPrefs] = useState(readCatalogPrefs);
   const load = useMemo(boardLoader, []);
+  const { signal } = useAbortable();
   const changePrefs = (p: CatalogPrefs) => {
     setPrefs(p);
     saveCatalogPrefs(p);
   };
   useEffect(() => {
-    let alive = true;
-    listBoards()
-      .then((b) => {
-        if (alive) setBoards(b);
-      })
-      .catch(() => {
-        if (alive) setBoards('error');
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
+    setBoards('loading');
+    listBoards(signal)
+      .then((b) => !signal.aborted && setBoards(b))
+      .catch(() => !signal.aborted && setBoards('error'));
+  }, [signal]);
 
   if (boards === 'loading') {
     return (

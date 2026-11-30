@@ -1,5 +1,5 @@
 import { Button, EmptyState, Skeleton, SubTabs, WeekStrip } from '@juninmd/sonido';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   type CalendarEntryDto,
   type CalendarInfoDto,
@@ -7,9 +7,10 @@ import {
   getCalendar,
   getCalendarDiscover,
 } from '../api/index.ts';
+import { isAbortError } from '../api/http.ts';
 import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
-import { useAlive } from '../library/use-alive.ts';
+import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
 import { addDays, countByDay, localIsoDate } from '../ui/time-format.ts';
 import { titlePath } from '../ui/title-link.ts';
@@ -57,31 +58,29 @@ export function CalendarPage() {
   const [origin, setOrigin] = useState<OriginFilter | null>(null);
   const [where, setWhere] = useState<WhereFilter | null>(null);
   const [infos, setInfos] = useState<ReadonlyMap<string, CalendarInfoDto>>(new Map());
-  const alive = useAlive();
-  const loadSeq = useRef(0);
+  const { signal } = useAbortable();
 
   useEffect(() => {
-    const seq = ++loadSeq.current;
     setData('loading');
     // A faixa da semana precisa de pelo menos 7 dias, mesmo que o intervalo escolhido seja menor.
     const span = Math.max(Number(days), 7);
-    const discoverP = getCalendarDiscover(span).catch(() => ({
+    const discoverP = getCalendarDiscover(span, signal).catch(() => ({
       entries: [] as AgendaEntry[],
       failed: ['serviço de lançamentos'],
     }));
-    getCalendar(span)
+    getCalendar(span, signal)
       .then(async (res) => {
         const d = await discoverP;
-        if (seq !== loadSeq.current || !alive.current) return;
+        if (signal.aborted) return;
         for (const e of d.entries) if (e.info) seedInfo(e, e.info);
         // Estreias para descobrir respeitam os gêneros escondidos em Ajustes; a sua lista nunca some.
         const rules = readHideRules();
         setData({ entries: res.entries, discover: d.entries.filter((e) => !hasHiddenGenre(e.info?.genres, rules)), failed: d.failed });
       })
-      .catch(() => {
-        if (seq === loadSeq.current && alive.current) setData('error');
+      .catch((err: unknown) => {
+        if (!isAbortError(err) && !signal.aborted) setData('error');
       });
-  }, [days, alive]);
+  }, [days, signal]);
 
   const infoOf = (e: AgendaEntry): CalendarInfoDto | null => e.info ?? infos.get(entryKey(e)) ?? null;
   const onInfo = useCallback(
@@ -91,7 +90,7 @@ export function CalendarPage() {
 
   const openDetail = async (e: AgendaEntry) => {
     const info = infoOf(e) ?? (await loadInfo(e));
-    if (!alive.current) return;
+    if (signal.aborted) return;
     if (info) onInfo(e, info);
     openCalendarDetail(e, info, () =>
       navigate(

@@ -1,5 +1,5 @@
 import type { TorrentOpenResponse } from './torrent.ts';
-import { json } from './http.ts';
+import { getJson, json } from './http.ts';
 
 export interface AddonCatalogDto {
   type: string;
@@ -90,7 +90,8 @@ export interface AddonStreamDto {
 
 const seg = encodeURIComponent;
 
-export const listAddons = (): Promise<AddonDto[]> => fetch('/api/stremio/addons').then((r) => json<{ addons: AddonDto[] }>(r)).then((d) => d.addons);
+export const listAddons = (signal?: AbortSignal): Promise<AddonDto[]> =>
+  getJson<{ addons: AddonDto[] }>('/api/stremio/addons', signal).then((d) => d.addons);
 
 export const installAddon = (url: string): Promise<AddonDto> =>
   fetch('/api/stremio/addons', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) }).then((r) => json<AddonDto>(r));
@@ -120,7 +121,8 @@ export const getAddonCatalog = (
 };
 
 /** Catálogos de todos os addons instalados (sem rede no servidor: sai do manifest guardado). */
-export const listBoards = (): Promise<AddonBoardDto[]> => fetch('/api/stremio/boards').then((r) => json<{ boards: AddonBoardDto[] }>(r)).then((d) => d.boards);
+export const listBoards = (signal?: AbortSignal): Promise<AddonBoardDto[]> =>
+  getJson<{ boards: AddonBoardDto[] }>('/api/stremio/boards', signal).then((d) => d.boards);
 
 export const getAddonMeta = (id: string, type: string, itemId: string): Promise<AddonMetaDto> =>
   fetch(`/api/stremio/addons/${seg(id)}/meta/${seg(type)}/${seg(itemId)}`).then((r) => json<AddonMetaDto>(r));

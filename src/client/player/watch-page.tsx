@@ -9,6 +9,7 @@ import {
 import { parseStartTime, startSecond } from '../app/deep-link.ts';
 import { navigate } from '../app/router.ts';
 import { copyAppLink } from '../app/share-link.ts';
+import { useAbortable } from '../app/use-abortable.ts';
 import { orderItems, pickNextChannel, toDockItem, watchPath } from '../channels/telegram-items.ts';
 import { Icon } from '../ui/icon.tsx';
 import { resumePoint } from './playback-store.ts';
@@ -239,21 +240,18 @@ export function WatchPage({
 }) {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const startAt = parseStartTime(query.get('t'));
+  const { signal } = useAbortable(channelId);
   useEffect(() => {
-    let alive = true;
     Promise.all([
-      getTelegramChannel(channelId),
-      listTelegramChannels().then(
+      getTelegramChannel(channelId, {}, signal),
+      listTelegramChannels(signal).then(
         (r) => r.channels,
         () => [] as TelegramChannelDto[],
       ),
     ])
-      .then(([d, channels]) => alive && setLoad({ kind: 'ready', d, channels }))
-      .catch(() => alive && setLoad({ kind: 'error' }));
-    return () => {
-      alive = false;
-    };
-  }, [channelId]);
+      .then(([d, channels]) => !signal.aborted && setLoad({ kind: 'ready', d, channels }))
+      .catch(() => !signal.aborted && setLoad({ kind: 'error' }));
+  }, [channelId, signal]);
 
   if (load.kind === 'loading') return <Skeleton media label="Carregando o vídeo" />;
   if (load.kind === 'error')

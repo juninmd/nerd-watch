@@ -1,5 +1,5 @@
 import type { CatalogSource } from './catalog.ts';
-import { json } from './http.ts';
+import { getJson, json } from './http.ts';
 
 export type CalendarOrigin = 'serie' | 'filme' | 'anime';
 export type CalendarWhere = 'stream' | 'cinema' | 'tv' | 'desconhecido';
@@ -38,8 +38,8 @@ export interface CalendarResponse {
   entries: CalendarEntryDto[];
 }
 
-export const getCalendar = (days = 60): Promise<CalendarResponse> =>
-  fetch(`/api/calendar?days=${days}`).then((r) => json<CalendarResponse>(r));
+export const getCalendar = (days = 60, signal?: AbortSignal): Promise<CalendarResponse> =>
+  getJson<CalendarResponse>(`/api/calendar?days=${days}`, signal);
 
 export interface DiscoverResponse {
   days: number;
@@ -47,8 +47,8 @@ export interface DiscoverResponse {
   failed: string[];
 }
 
-export const getCalendarDiscover = (days = 14): Promise<DiscoverResponse> =>
-  fetch(`/api/calendar/discover?days=${days}`).then((r) => json<DiscoverResponse>(r));
+export const getCalendarDiscover = (days = 14, signal?: AbortSignal): Promise<DiscoverResponse> =>
+  getJson<DiscoverResponse>(`/api/calendar/discover?days=${days}`, signal);
 
 export const getCalendarInfo = (source: CatalogSource, id: string, media: 'movie' | 'tv'): Promise<CalendarInfoDto> =>
   fetch(`/api/calendar/detail?source=${encodeURIComponent(source)}&id=${encodeURIComponent(id)}&media=${media}`)

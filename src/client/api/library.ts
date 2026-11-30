@@ -1,6 +1,6 @@
 import type { LibraryHistoryKind, WatchStatus } from '../../server/types.ts';
 import type { CatalogSource } from './catalog.ts';
-import { json } from './http.ts';
+import { getJson, json } from './http.ts';
 
 export interface LibraryEntryDto {
   id: string;
@@ -47,8 +47,8 @@ export interface LibraryListResponse {
   items: LibraryItemDto[];
 }
 
-export const listLibrary = (status?: WatchStatus): Promise<LibraryListResponse> =>
-  fetch(`/api/library${status ? `?status=${status}` : ''}`).then((r) => json<LibraryListResponse>(r));
+export const listLibrary = (status?: WatchStatus, signal?: AbortSignal): Promise<LibraryListResponse> =>
+  getJson<LibraryListResponse>(`/api/library${status ? `?status=${status}` : ''}`, signal);
 
 export interface AddToLibraryInput {
   source: CatalogSource;
@@ -82,8 +82,8 @@ export interface UpNextItemDto {
   newEpisodes: number;
 }
 
-export const listUpNext = (limit = 12): Promise<{ items: UpNextItemDto[] }> =>
-  fetch(`/api/library/up-next?limit=${limit}`).then((r) => json<{ items: UpNextItemDto[] }>(r));
+export const listUpNext = (limit = 12, signal?: AbortSignal): Promise<{ items: UpNextItemDto[] }> =>
+  getJson<{ items: UpNextItemDto[] }>(`/api/library/up-next?limit=${limit}`, signal);
 
 export interface PatchLibraryInput {
   watchStatus?: WatchStatus;
