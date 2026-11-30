@@ -274,12 +274,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
             apply({ titleIds: [...picked], action: 'status', watchStatus }, (n) => `${n} item(ns) atualizado(s)`)
           }
           onRemove={() => {
-            if (
-              !confirm(
-                `Remover ${picked.size} item(ns) da biblioteca? Notas e status somem; o título continua disponível na busca.`,
-              )
-            )
-              return;
+            // A confirmação em dois passos vive no próprio botão (`ConfirmButton`), não no `confirm()` nativo.
             apply({ titleIds: [...picked], action: 'remove' }, (n) => `${n} item(ns) removido(s)`);
           }}
         />
