@@ -37,7 +37,7 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 | ✔️ **Marcar até aqui** | em um episódio, marca ele como "onde parei" e os anteriores (de todas as temporadas) ficam vistos de uma vez, com "Desfazer". O progresso é um marcador por série, então não há visto episódio a episódio |
 | 🎬 **Sinopse, nota e trailer** | via TMDB (filme e série); nota do IMDb ao lado, pelo Cinemeta oficial do Stremio, sem chave (`GET /api/imdb-rating?imdbId=` ou `?tmdbId=&mediaType=`) |
 | 📡 **Onde assistir** | streamings disponíveis na sua região (TMDB watch/providers) |
-| 🎞️ **Domínio público** | Internet Archive (longas, cinema mudo, Prelinger, NASA) e Wikimedia Commons — **assiste dentro do app**, sem chave nenhuma ([fontes e licenças](docs/providers/public-domain.md)) |
+| 🎞️ **Domínio público** | Internet Archive (longas, cinema mudo, film noir, animação, TV clássica, cinejornais, filmes do governo dos EUA, Prelinger, NASA e mais) e Wikimedia Commons — **assiste dentro do app**, sem chave nenhuma ([fontes e licenças](docs/providers/public-domain.md)) |
 | 🧩 **Addons do Stremio** | cole o link do `manifest.json` para usar catálogo, streams (URL, embed ou **torrent P2P**) e legendas de um addon; instalação manual ou por `ADDON_MANIFEST_URLS` ([docs](docs/providers/stremio-addons.md)) |
 | 🧲 **Torrent legal** | o torrent oficial que a própria Archive.org gera para cada item de domínio público |
 | ⚡ **Streaming P2P** | toca o torrent do acervo livre dentro do app, com seek — engine em processo, sem depender da banda do archive.org |
@@ -453,8 +453,8 @@ taxa, ou uma tabela preenchida pelo usuário) para o importador de MAL passar a 
   (uma a cada 60 s por título, mesmo se a tentativa falhar). A atualização busca direto na TMDB, mas a lista de
   temporadas que a página mostra ainda vem do cache em memória (até 60 min); a Agenda já usa o dado novo.
   Status, nota, anotações e progresso nunca são alterados pelo refresh.
-- **Domínio público limitado a uma lista fechada de fontes** (coleções `feature_films`, `silent_films`, `prelinger` e
-  `nasa` da Internet Archive, mais a Wikimedia Commons) — cada uma publica a licença dos itens; ver
+- **Domínio público limitado a uma lista fechada de fontes** (coleções curadas e de licença marcada da Internet
+  Archive, mais a Wikimedia Commons) — cada uma publica a licença dos itens; ver
   [docs](docs/providers/public-domain.md).
 - **O torrent começa pelo derivado mais leve** (`_512kb`/`small`) para o vídeo abrir rápido, não pela
   melhor qualidade — o seletor na tela deixa você trocar para `large`/`1080p` a qualquer momento.

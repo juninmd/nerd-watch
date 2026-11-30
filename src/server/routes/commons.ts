@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { hasControlChar } from '../lib/text-guards.ts';
 import { ValidationError } from '../lib/validation-error.ts';
-import { commonsSearchVideos, commonsVideoDetails } from '../providers/commons.ts';
+import { commonsSearchPublicDomain, commonsSearchVideos, commonsVideoDetails } from '../providers/commons.ts';
 
 const MAX_QUERY_LEN = 200;
 
@@ -12,6 +12,16 @@ commonsRoutes.get('/search', async (c) => {
   if (query.length > MAX_QUERY_LEN || hasControlChar(query)) return c.json({ error: 'consulta inválida' }, 400);
   try {
     return c.json({ results: await commonsSearchVideos(query, 24) });
+  } catch {
+    return c.json({ error: 'Wikimedia Commons indisponível no momento' }, 502);
+  }
+});
+
+commonsRoutes.get('/public-domain', async (c) => {
+  const query = c.req.query('q')?.trim() ?? '';
+  if (query.length > MAX_QUERY_LEN || hasControlChar(query)) return c.json({ error: 'consulta inválida' }, 400);
+  try {
+    return c.json({ results: await commonsSearchPublicDomain(query, 24) });
   } catch {
     return c.json({ error: 'Wikimedia Commons indisponível no momento' }, 502);
   }

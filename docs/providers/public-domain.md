@@ -4,22 +4,34 @@ A tela **Domínio público** lista só fontes que publicam a licença de cada it
 
 | Fonte | O que traz | Licença | Como toca |
 |---|---|---|---|
-| Internet Archive `feature_films` | longas clássicos | curadoria da Archive como domínio público / licença livre | MP4/WebM direto, embed da Archive ou P2P |
+| Internet Archive `all` | união de todas as coleções abaixo (~86 mil itens em 2026-11-30) | a regra de cada coleção | MP4/WebM direto, embed da Archive ou P2P |
+| Internet Archive `feature_films` | longas clássicos | curadoria da Archive como domínio público / licença livre | idem |
 | Internet Archive `silent_films` | cinema mudo | idem (acervo de filmes mudos) | idem |
 | Internet Archive `prelinger` | filmes de arquivo (publicidade, educação, indústria) | Prelinger Archives, sem restrição conhecida | idem |
 | Internet Archive `nasa` | vídeos da NASA | mídia da NASA, em geral sem copyright (confira o item) | idem |
 | Internet Archive `Film_Noir` | film noir | curadoria da Archive (Moving Image Archive) | idem |
 | Internet Archive `SciFi_Horror` | ficção científica e terror clássicos | idem | idem |
+| Internet Archive `universal_newsreels` | cinejornais Universal (1929–1967) | cinejornais em domínio público nos EUA | idem |
+| Internet Archive `usgovfilms` | filmes do governo dos EUA (inclui o FedFlix, ~13,5 mil) | obra do governo federal, sem copyright (17 U.S.C. §105) | idem |
 | Internet Archive `moviesandfilms` | filmes em geral | **só itens com `licenseurl` de domínio público/CC0** (declaração de quem enviou) | idem |
 | Internet Archive `animationandcartoons` | animação, desenhos, brickfilms | idem (filtro de licença) | idem |
 | Internet Archive `classic_cartoons` | desenhos clássicos (Film Chest) | idem (filtro de licença) | idem |
 | Internet Archive `classic_tv` | séries e TV clássica | idem (filtro de licença) | idem |
-| Wikimedia Commons | vídeos livres, incluindo os filmes abertos da Blender Foundation | cada arquivo mostra a própria licença (PD, CC0, CC BY, CC BY-SA); a CC BY exige atribuição, por isso o autor aparece | `<video>` direto do `upload.wikimedia.org` |
+| Internet Archive `vintage_cartoons` | desenhos antigos enviados por usuários | idem (filtro de licença) | idem |
+| Internet Archive `more_animation` | curtas de animação | idem (filtro de licença) | idem |
+| Internet Archive `Comedy_Films` | comédia clássica | idem (filtro de licença) | idem |
+| Internet Archive `feature_films_picfixer` | longas da coleção Picfixer | idem (filtro de licença) | idem |
+| Internet Archive `TheVideoCellarCollection` | longas e curtas do Video Cellar | idem (filtro de licença) | idem |
+| Internet Archive `computersandtechvideos` | computadores e tecnologia | idem (filtro de licença) | idem |
+| Internet Archive `culturalandacademicfilms` | filmes acadêmicos e culturais | idem (filtro de licença) | idem |
+| Wikimedia Commons (categoria) | filmes em domínio público (`Films in the public domain` e subcategorias, ~2,1 mil) | categoria curada pela comunidade; a licença de cada arquivo é mostrada | `<video>` direto do `upload.wikimedia.org` |
+| Wikimedia Commons (busca livre) | qualquer vídeo de licença livre, incluindo os filmes abertos da Blender Foundation | cada arquivo mostra a própria licença (PD, CC0, CC BY, CC BY-SA); a CC BY exige atribuição, por isso o autor aparece | idem |
 
 - A lista de coleções da Archive é **fechada** (`PUBLIC_DOMAIN_COLLECTIONS` em `providers/archive.ts`); o `collection` da query é validado contra ela. Coleções abertas a upload (`opensource_movies`, `community`) ficam de fora de propósito.
-- Commons: a API exige `User-Agent` identificável. Só entram arquivos de vídeo servidos por `upload.wikimedia.org`. Itens `.ogv` podem não tocar em alguns navegadores (há botão para baixar).
-- Coleções de envio livre (`moviesandfilms`, `animationandcartoons`, `classic_cartoons`, `classic_tv`) recebem o filtro `PUBLIC_DOMAIN_LICENSE_CLAUSE`: `licenseurl` em `publicdomain/mark/1.0`, `licenses/publicdomain` ou `publicdomain/zero/1.0`. Medido na API real (2026-11-17): Film_Noir cai de 1660 para 188 itens com o filtro, `classic_tv` tem 2125, `animationandcartoons` 541, `moviesandfilms` 7723. A marcação é do uploader; a Archive não a audita, por isso o rótulo diz "licença livre marcada".
-- As coleções originais da Archive (feature_films, silent_films, prelinger, nasa) da Archive foram conferidas na API real (todas devolvem vídeos). **A API do Commons não foi exercitada ao vivo** (a rede da sessão levou rate limit): está coberta por testes com `fetch` falso.
+- `all` não é uma coleção da Archive: monta a união das curadas com as de licença marcada (cada grupo com sua regra). É o padrão da tela e da busca global.
+- Coleções de envio livre (`moviesandfilms` em diante na tabela) recebem o filtro `PUBLIC_DOMAIN_LICENSE_CLAUSE`: `licenseurl` em `publicdomain/mark/1.0`, `licenses/publicdomain` ou `publicdomain/zero/1.0`. A marcação é do uploader; a Archive não a audita, por isso o rótulo diz "licença livre marcada".
+- Medido na API real (2026-11-30), itens `mediatype:movies`: `all` ~86.075; `usgovfilms` 24.830 (11.882 com licença marcada); `universal_newsreels` 611 (595); `vintage_cartoons` 481 (153); `more_animation` 1.182 (289); `Comedy_Films` 1.584 (465); `feature_films_picfixer` 355 (307); `TheVideoCellarCollection` 230 (145); `computersandtechvideos` 139.019 no total, mas só 240 com licença marcada; `culturalandacademicfilms` 71.731 no total, 243 com licença marcada. As coleções curadas foram conferidas (todas devolvem vídeos).
+- Commons: a API exige `User-Agent` identificável. Só entram arquivos de vídeo servidos por `upload.wikimedia.org`. A categoria usa `deepcat:"Films in the public domain"` (2.113 vídeos medidos em 2026-11-30). Itens `.ogv` podem não tocar em alguns navegadores (há botão para baixar).
 
 ## Avaliadas e não incluídas
 
@@ -31,7 +43,9 @@ A tela **Domínio público** lista só fontes que publicam a licença de cada it
 
 - **Archive `educationalfilms`:** só 5 itens com licença livre marcada; não compensa uma aba.
 - **Archive `opensource_movies`, `artsandmusicvideos`, `vlogs`, `gamevideos`, `home_movies`, `newsandpublicaffairs`:** envio aberto, conteúdo de usuário; mesmo com o filtro de licença o volume é de material pessoal, não de acervo. Fora de propósito.
-- **Archive `ephemera`, `classic_tv_commercials`:** mistura de tipos / comerciais curtos; sem valor de catálogo.
+- **Archive `ephemera`, `classic_tv_commercials`, `stock_footage`:** mistura de tipos, comerciais ou clipes curtos; sem valor de catálogo.
+- **Archive `saturdaymorningcartoons`, `brick_films`:** 1.706 e 602 itens, mas só 64 e 16 com licença marcada; não compensam uma aba própria.
+- **Archive `PeriscopeFilm` (8.989) e `silenthalloffame` (441):** nenhum item com licença marcada/URL de licença; sem como provar o direito por item.
 - **Library of Congress (revisitada):** a API `loc.gov/film-and-videos/?fo=json` responde, mas os resultados de vídeo são em boa parte webcasts do próprio LoC e a listagem não traz direito por item de forma confiável. Segue fora.
 - **Vimeo CC0:** API exige token de acesso; sem chave no desenho do app.
 - **Europeana e DPLA:** exigem chave de API (DPLA devolveu 403 sem chave).

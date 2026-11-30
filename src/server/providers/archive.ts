@@ -14,30 +14,54 @@ const SEARCH_URL = 'https://archive.org/advancedsearch.php';
 const METADATA_URL = 'https://archive.org/metadata';
 
 /**
- * Coleções da Archive aceitas no catálogo de domínio público. Lista fechada: o `collection` entra na query do Solr,
- * e só entra o que a própria Archive/agência publica como domínio público (verificadas em 2026-11: todas devolvem
- * `mediatype:movies`). Coleções abertas a upload (ex.: `opensource_movies`, `community`) ficam de fora de propósito.
+ * Coleções curadas pela própria Archive/agência como domínio público / licença livre, sem filtro por item.
+ * Verificadas na API real (2026-11: todas devolvem `mediatype:movies`). Coleções abertas a upload
+ * (ex.: `opensource_movies`, `community`) ficam de fora de propósito.
  */
-export const PUBLIC_DOMAIN_COLLECTIONS = {
+const CURATED_COLLECTIONS = {
   feature_films: 'Longas clássicos',
   silent_films: 'Cinema mudo',
   prelinger: 'Prelinger (filmes de arquivo)',
   nasa: 'NASA',
   Film_Noir: 'Film noir',
   SciFi_Horror: 'Ficção científica e terror',
-  moviesandfilms: 'Filmes (licença livre marcada)',
-  animationandcartoons: 'Animação e desenhos (licença livre marcada)',
-  classic_cartoons: 'Desenhos clássicos (licença livre marcada)',
-  classic_tv: 'TV clássica (licença livre marcada)',
+  universal_newsreels: 'Cinejornais Universal',
+  usgovfilms: 'Filmes do governo dos EUA',
 } as const;
-export type PublicDomainCollection = keyof typeof PUBLIC_DOMAIN_COLLECTIONS;
-const DEFAULT_COLLECTION: PublicDomainCollection = 'feature_films';
 
 /**
  * Coleções com envios de usuários ou fontes mistas: só entram itens cujo `licenseurl` declara domínio público/CC0.
  * É declaração de quem enviou (a Archive não audita), por isso o rótulo diz "marcada" e a tela mostra a fonte.
  */
-const LICENSE_FILTERED = new Set<PublicDomainCollection>(['moviesandfilms', 'animationandcartoons', 'classic_cartoons', 'classic_tv']);
+const LICENSE_MARKED_COLLECTIONS = {
+  moviesandfilms: 'Filmes (licença livre marcada)',
+  animationandcartoons: 'Animação e desenhos (licença livre marcada)',
+  classic_cartoons: 'Desenhos clássicos (licença livre marcada)',
+  classic_tv: 'TV clássica (licença livre marcada)',
+  vintage_cartoons: 'Desenhos antigos (licença livre marcada)',
+  more_animation: 'Curtas de animação (licença livre marcada)',
+  Comedy_Films: 'Comédia (licença livre marcada)',
+  feature_films_picfixer: 'Picfixer: longas (licença livre marcada)',
+  TheVideoCellarCollection: 'The Video Cellar (licença livre marcada)',
+  computersandtechvideos: 'Computadores e tecnologia (licença livre marcada)',
+  culturalandacademicfilms: 'Acadêmico e cultural (licença livre marcada)',
+} as const;
+
+export const ALL_PUBLIC_DOMAIN = 'all';
+
+/**
+ * Lista fechada exibida na tela. `all` busca a união de todas as coleções abaixo — é o acervo máximo sem
+ * aumentar o risco: continua restrito ao que a Archive/agência publica ou ao que declara licença PD/CC0.
+ */
+export const PUBLIC_DOMAIN_COLLECTIONS = {
+  [ALL_PUBLIC_DOMAIN]: 'Todo o acervo da Archive',
+  ...CURATED_COLLECTIONS,
+  ...LICENSE_MARKED_COLLECTIONS,
+} as const;
+export type PublicDomainCollection = keyof typeof PUBLIC_DOMAIN_COLLECTIONS;
+const DEFAULT_COLLECTION: PublicDomainCollection = ALL_PUBLIC_DOMAIN;
+
+const LICENSE_FILTERED = new Set<PublicDomainCollection>(Object.keys(LICENSE_MARKED_COLLECTIONS) as PublicDomainCollection[]);
 export const PUBLIC_DOMAIN_LICENSE_CLAUSE =
   'licenseurl:("http://creativecommons.org/publicdomain/mark/1.0/" OR "http://creativecommons.org/licenses/publicdomain/" OR "http://creativecommons.org/publicdomain/zero/1.0/")';
 
@@ -133,10 +157,20 @@ const sanitizeSearchTerm = (raw: string): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** Escopo Solr de uma coleção. `all` une as curadas com as de licença marcada, cada grupo com sua regra. */
+const collectionScope = (collection: PublicDomainCollection): string => {
+  if (collection === ALL_PUBLIC_DOMAIN) {
+    const curated = Object.keys(CURATED_COLLECTIONS).join(' OR ');
+    const marked = Object.keys(LICENSE_MARKED_COLLECTIONS).join(' OR ');
+    return `(collection:(${curated}) OR (collection:(${marked}) AND ${PUBLIC_DOMAIN_LICENSE_CLAUSE}))`;
+  }
+  const base = `collection:(${collection})`;
+  return LICENSE_FILTERED.has(collection) ? `${base} AND ${PUBLIC_DOMAIN_LICENSE_CLAUSE}` : base;
+};
+
 export const archiveSearchPublicDomain = withCache(15 * MINUTES, async (query: string, limit = 24, collection: PublicDomainCollection = DEFAULT_COLLECTION): Promise<ArchiveMovie[]> => {
   const trimmed = sanitizeSearchTerm(query);
-  const base = `collection:(${collection}) AND mediatype:(movies)`;
-  const scoped = LICENSE_FILTERED.has(collection) ? `${base} AND ${PUBLIC_DOMAIN_LICENSE_CLAUSE}` : base;
+  const scoped = `${collectionScope(collection)} AND mediatype:(movies)`;
   const q = trimmed ? `${scoped} AND (${trimmed})` : scoped;
   const url = new URL(SEARCH_URL);
   url.searchParams.set('q', q);

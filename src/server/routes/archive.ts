@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { getDb } from '../db/database.ts';
 import { hasControlChar } from '../lib/text-guards.ts';
-import { archiveMovieDetails, archiveSearchPublicDomain, isPublicDomainCollection, PUBLIC_DOMAIN_COLLECTIONS } from '../providers/archive.ts';
+import { ALL_PUBLIC_DOMAIN, archiveMovieDetails, archiveSearchPublicDomain, isPublicDomainCollection, PUBLIC_DOMAIN_COLLECTIONS } from '../providers/archive.ts';
 import { getLibraryEntryByTitle } from '../repo/library.ts';
 import { upsertTitle } from '../repo/titles.ts';
 import { archiveTorrentUrl } from '../torrent/engine.ts';
@@ -15,7 +15,7 @@ archiveRoutes.get('/collections', (c) => c.json({ collections: Object.entries(PU
 archiveRoutes.get('/search', async (c) => {
   const query = c.req.query('q')?.trim() ?? '';
   if (query.length > MAX_QUERY_LEN || hasControlChar(query)) return c.json({ error: 'consulta inválida' }, 400);
-  const collection = c.req.query('collection') ?? 'feature_films';
+  const collection = c.req.query('collection') ?? ALL_PUBLIC_DOMAIN;
   if (!isPublicDomainCollection(collection)) return c.json({ error: 'coleção não suportada' }, 400);
   try {
     const results = await archiveSearchPublicDomain(query, 24, collection);

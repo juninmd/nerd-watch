@@ -67,6 +67,29 @@ describe('GET /api/commons/search', () => {
   });
 });
 
+describe('GET /api/commons/public-domain', () => {
+  test('restringe à categoria de filmes em domínio público e sanitiza o termo', async () => {
+    const calls: string[] = [];
+    mock([page('File:Metropolis.webm', 'video/webm')], calls);
+    const res = await commonsRoutes.request(`/public-domain?q=${encodeURIComponent('a" incategory:X')}`);
+    expect(res.status).toBe(200);
+    expect((await res.json()).results).toHaveLength(1);
+    const q = new URL(calls[0] as string).searchParams.get('gsrsearch');
+    expect(q).toBe('a incategory X filetype:video deepcat:"Films in the public domain"');
+  });
+
+  test('400 para consulta longa ou com controle e 502 quando a Wikimedia falha', async () => {
+    const calls: string[] = [];
+    mock([], calls);
+    expect((await commonsRoutes.request(`/public-domain?q=${'a'.repeat(201)}`)).status).toBe(400);
+    expect((await commonsRoutes.request('/public-domain?q=x%00y')).status).toBe(400);
+    expect(calls).toHaveLength(0);
+
+    globalThis.fetch = (async () => new Response('x', { status: 429 })) as unknown as typeof fetch;
+    expect((await commonsRoutes.request('/public-domain?q=metropolis')).status).toBe(502);
+  });
+});
+
 describe('GET /api/commons/file', () => {
   test('exige título File: válido', async () => {
     for (const t of ['', 'Foto.jpg', 'File:a|b']) expect((await commonsRoutes.request(`/file?title=${encodeURIComponent(t)}`)).status).toBe(400);

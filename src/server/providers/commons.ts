@@ -116,6 +116,19 @@ export const commonsSearchVideos = withCache(15 * MINUTES, async (query: string,
   return pages.map(toVideo).filter((v): v is CommonsVideo => v !== null && !isAdultTitle(v.name));
 });
 
+/**
+ * Filmes em domínio público no Commons, pela categoria e suas subcategorias (`deepcat`). A busca por texto
+ * sozinha dependia de sorte; a categoria é curada pela comunidade e cobre ~2 mil vídeos.
+ */
+export const COMMONS_PUBLIC_DOMAIN_CATEGORY = 'Films in the public domain';
+
+export const commonsSearchPublicDomain = withCache(15 * MINUTES, async (query: string, limit = 24): Promise<CommonsVideo[]> => {
+  const term = sanitize(query);
+  const scope = `filetype:video deepcat:"${COMMONS_PUBLIC_DOMAIN_CATEGORY}"`;
+  const pages = await callApi({ generator: 'search', gsrsearch: term ? `${term} ${scope}` : scope, gsrnamespace: '6', gsrlimit: String(limit) });
+  return pages.map(toVideo).filter((v): v is CommonsVideo => v !== null && !isAdultTitle(v.name));
+});
+
 const FILE_TITLE = /^File:[^|]{1,200}$/;
 
 export const commonsVideoDetails = withCache(60 * MINUTES, async (title: string): Promise<CommonsVideo | null> => {

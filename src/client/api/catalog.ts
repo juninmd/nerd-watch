@@ -198,7 +198,7 @@ export interface ArchiveSearchResponse {
   results: ArchiveMovieDto[];
 }
 
-export const searchArchive = (q = '', collection = 'feature_films', signal?: AbortSignal): Promise<ArchiveSearchResponse> =>
+export const searchArchive = (q = '', collection = 'all', signal?: AbortSignal): Promise<ArchiveSearchResponse> =>
   getJson<ArchiveSearchResponse>(`/api/archive/search?q=${encodeURIComponent(q)}&collection=${encodeURIComponent(collection)}`, signal);
 
 
