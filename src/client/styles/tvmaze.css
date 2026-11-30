@@ -52,6 +52,13 @@
   text-decoration: none;
 }
 
+.tvm-shot {
+  display: block;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
 .tvm-person:focus-visible,
 .tvm-credit:focus-visible,
 .tvm-shot:focus-visible {
@@ -112,13 +119,6 @@ a.tvm-chip:focus-visible {
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 10px;
   margin-bottom: 24px;
-}
-
-.tvm-shot {
-  display: block;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--surface-2);
 }
 
 .tvm-shot img {

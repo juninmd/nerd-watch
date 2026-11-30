@@ -116,6 +116,7 @@
   font-size: var(--text-xl);
   line-height: 1.1;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: `.heat-months span:first-child` e `.ring-center span` têm pais diferentes; a regra não se aplica. */
 .ring-center span {
   font-size: var(--text-sm);
   color: var(--text-dim);
