@@ -309,8 +309,8 @@ kbd {
   }
 }
 
-
-/* Celular: o gatilho da busca corta o texto com reticências em vez de estourar a pílula. */
+/* O gatilho da busca corta o texto com reticências em vez de estourar a pílula (já sem "Link"/atalho
+   abaixo de 880 px). */
 .cmd .sn-button__label {
   min-width: 0;
   overflow: hidden;
@@ -322,23 +322,8 @@ kbd {
 }
 
 @media (max-width: 560px) {
-  /* Sem espaço para três rótulos: "Link" vira ícone e o atalho de teclado some (não há teclado). */
-  .topbar .pill-label,
-  .topbar kbd {
-    display: none;
-  }
-
-  .topbar {
-    gap: 8px;
-  }
-
+  /* Busca e "Link" dividem a linha sem que a pílula da busca empurre o botão para fora. */
   .cmd {
     flex: 1 1 0;
-    min-width: 0;
-  }
-
-  /* Trilhos de abas cortados ganham uma borda esmaecida que denuncia o scroll horizontal. */
-  .sn-subtabs {
-    mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
   }
 }
