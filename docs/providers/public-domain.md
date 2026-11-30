@@ -17,6 +17,7 @@ A tela **Domínio público** lista só fontes que publicam a licença de cada it
 | Internet Archive `animationandcartoons` | animação, desenhos, brickfilms | idem (filtro de licença) | idem |
 | Internet Archive `classic_cartoons` | desenhos clássicos (Film Chest) | idem (filtro de licença) | idem |
 | Internet Archive `classic_tv` | séries e TV clássica | idem (filtro de licença) | idem |
+| Internet Archive `short_films` | curtas enviados por usuários | idem (filtro de licença) | idem |
 | Internet Archive `vintage_cartoons` | desenhos antigos enviados por usuários | idem (filtro de licença) | idem |
 | Internet Archive `more_animation` | curtas de animação | idem (filtro de licença) | idem |
 | Internet Archive `Comedy_Films` | comédia clássica | idem (filtro de licença) | idem |
@@ -24,14 +25,18 @@ A tela **Domínio público** lista só fontes que publicam a licença de cada it
 | Internet Archive `TheVideoCellarCollection` | longas e curtas do Video Cellar | idem (filtro de licença) | idem |
 | Internet Archive `computersandtechvideos` | computadores e tecnologia | idem (filtro de licença) | idem |
 | Internet Archive `culturalandacademicfilms` | filmes acadêmicos e culturais | idem (filtro de licença) | idem |
-| Wikimedia Commons (categoria) | filmes em domínio público (`Films in the public domain` e subcategorias, ~2,1 mil) | categoria curada pela comunidade; a licença de cada arquivo é mostrada | `<video>` direto do `upload.wikimedia.org` |
+| Wikimedia Commons `Films in the public domain` | filmes em domínio público, com subcategorias (~2,1 mil) | categoria curada pela comunidade; a licença de cada arquivo é mostrada | `<video>` direto do `upload.wikimedia.org` |
+| Wikimedia Commons `Public domain` | todo o domínio público do Commons, com subcategorias (~135,8 mil vídeos) | idem (inclui clipes curtos, NASA, governo e cinema antigo) | idem |
+| Wikimedia Commons `CC-Zero` | vídeos com dedicação CC0 (~12 mil) | CC0 (domínio público) | idem |
 | Wikimedia Commons (busca livre) | qualquer vídeo de licença livre, incluindo os filmes abertos da Blender Foundation | cada arquivo mostra a própria licença (PD, CC0, CC BY, CC BY-SA); a CC BY exige atribuição, por isso o autor aparece | idem |
+| NASA Images API | vídeos oficiais da NASA, sem chave (~8,9 mil) | mídia da NASA de uso livre, sem endosso; a página mostra o aviso | MP4 direto de `images-assets.nasa.gov`; legenda `.srt` quando existe |
 
 - A lista de coleções da Archive é **fechada** (`PUBLIC_DOMAIN_COLLECTIONS` em `providers/archive.ts`); o `collection` da query é validado contra ela. Coleções abertas a upload (`opensource_movies`, `community`) ficam de fora de propósito.
 - `all` não é uma coleção da Archive: monta a união das curadas com as de licença marcada (cada grupo com sua regra). É o padrão da tela e da busca global.
 - Coleções de envio livre (`moviesandfilms` em diante na tabela) recebem o filtro `PUBLIC_DOMAIN_LICENSE_CLAUSE`: `licenseurl` em `publicdomain/mark/1.0`, `licenses/publicdomain` ou `publicdomain/zero/1.0`. A marcação é do uploader; a Archive não a audita, por isso o rótulo diz "licença livre marcada".
-- Medido na API real (2026-11-30), itens `mediatype:movies`: `all` ~86.075; `usgovfilms` 24.830 (11.882 com licença marcada); `universal_newsreels` 611 (595); `vintage_cartoons` 481 (153); `more_animation` 1.182 (289); `Comedy_Films` 1.584 (465); `feature_films_picfixer` 355 (307); `TheVideoCellarCollection` 230 (145); `computersandtechvideos` 139.019 no total, mas só 240 com licença marcada; `culturalandacademicfilms` 71.731 no total, 243 com licença marcada. As coleções curadas foram conferidas (todas devolvem vídeos).
-- Commons: a API exige `User-Agent` identificável. Só entram arquivos de vídeo servidos por `upload.wikimedia.org`. A categoria usa `deepcat:"Films in the public domain"` (2.113 vídeos medidos em 2026-11-30). Itens `.ogv` podem não tocar em alguns navegadores (há botão para baixar).
+- Medido na API real (2026-11-30), itens `mediatype:movies`: `all` ~86 mil; `usgovfilms` 24.830 (11.882 com licença marcada); `universal_newsreels` 611 (595); `short_films` 4.747 (1.326); `vintage_cartoons` 481 (153); `more_animation` 1.182 (289); `Comedy_Films` 1.584 (465); `feature_films_picfixer` 355 (307); `TheVideoCellarCollection` 230 (145); `computersandtechvideos` 139.019 no total, mas só 240 com licença marcada; `culturalandacademicfilms` 71.731 no total, 243 com licença marcada. As coleções curadas foram conferidas (todas devolvem vídeos).
+- Commons: a API exige `User-Agent` identificável. Só entram arquivos de vídeo servidos por `upload.wikimedia.org`. Os escopos usam `deepcat:` em `Films in the public domain` (2.113 vídeos), `Public domain` (135.836) e `CC-Zero` (12.035), medidos em 2026-11-30. Itens `.ogv` podem não tocar em alguns navegadores (há botão para baixar).
+- NASA: a API `images-api.nasa.gov` não pede chave. A busca filtra `media_type=video`; o detalhe lê `/asset/<id>` e prefere o derivado `~mobile.mp4` (o `~orig.mp4` é o último recurso), com `.srt` quando o item tem. Total de 8.870 vídeos em 2026-11-30. O uso não implica endosso da NASA.
 
 ## Avaliadas e não incluídas
 
@@ -49,6 +54,7 @@ A tela **Domínio público** lista só fontes que publicam a licença de cada it
 - **Library of Congress (revisitada):** a API `loc.gov/film-and-videos/?fo=json` responde, mas os resultados de vídeo são em boa parte webcasts do próprio LoC e a listagem não traz direito por item de forma confiável. Segue fora.
 - **Vimeo CC0:** API exige token de acesso; sem chave no desenho do app.
 - **Europeana e DPLA:** exigem chave de API (DPLA devolveu 403 sem chave).
-- **Openverse:** só imagem e áudio (sem vídeo); anônimo levou 403 da rede da sessão e o app não tem player de áudio.
+- **Openverse:** só imagem e áudio; `/v1/videos/` responde 404 (conferido em 2026-11-30) e o app não tem player de áudio.
+- **Pexels, Pixabay, Smithsonian Open Access:** têm vídeo de licença aberta, mas a API exige chave; ficam para quando houver uma chave opcional no desenho do app.
 - **LibriVox (audiolivros) e podcasts:** a API responde (200) e o acervo é domínio público, mas o app não tem player/catálogo de áudio; fora do escopo até existir.
 - **Blender open movies:** já cobertos pelo Commons e pelo canal PeerTube `blender_open_movies@video.blender.org` (ver `peertube.md`).

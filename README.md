@@ -387,7 +387,7 @@ Cada fonte é configurada em **Conexões** (ou no `.env`) e adicionada em **Cana
 | YouTube (só embed) | nada | [docs](docs/providers/youtube.md) |
 | Dailymotion (só embed) | nada | [docs](docs/providers/dailymotion.md) |
 | Internet Archive (coleção) | nada | [docs](docs/providers/archive-collection.md) |
-| Domínio público (Archive + Wikimedia Commons) | nada | [docs](docs/providers/public-domain.md) |
+| Domínio público (Archive + Wikimedia Commons + NASA) | nada | [docs](docs/providers/public-domain.md) |
 | Addons do Stremio | link do manifest (colado por você, ou `ADDON_MANIFEST_URLS`) | [docs](docs/providers/stremio-addons.md) |
 | Torrent (magnet / `.torrent` colado) | nada | [docs](docs/providers/torrent.md) |
 
@@ -442,7 +442,7 @@ taxa, ou uma tabela preenchida pelo usuário) para o importador de MAL passar a 
   temporadas que a página mostra ainda vem do cache em memória (até 60 min); a Agenda já usa o dado novo.
   Status, nota, anotações e progresso nunca são alterados pelo refresh.
 - **Domínio público limitado a uma lista fechada de fontes** (coleções curadas e de licença marcada da Internet
-  Archive, mais a Wikimedia Commons) — cada uma publica a licença dos itens; ver
+  Archive, mais a Wikimedia Commons e a API da NASA) — cada uma publica a licença dos itens; ver
   [docs](docs/providers/public-domain.md).
 - **O torrent começa pelo derivado mais leve** (`_512kb`/`small`) para o vídeo abrir rápido, não pela
   melhor qualidade — o seletor na tela deixa você trocar para `large`/`1080p` a qualquer momento.
