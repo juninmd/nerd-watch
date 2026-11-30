@@ -96,12 +96,21 @@ const refreshWithCandidates = (
   messageIds?: string[],
 ): { linked: number; suggested: number; unlinked: number } => {
   const only = messageIds ? new Set(messageIds) : null;
-  const items = db
-    .query<TelegramItemRow, [string]>(
-      "SELECT * FROM telegram_items WHERE channel_id = ? AND (link_source IS NULL OR link_source = 'auto')",
-    )
-    .all(channelId)
-    .filter((i) => !only || only.has(i.message_id));
+  if (only && only.size === 0) return { linked: 0, suggested: 0, unlinked: 0 };
+  // O bot poller passa os ids do post novo. Filtrar no SQL evita ler o canal inteiro a cada post
+  // (O(N²) em canal grande); sem ids, o refreshAll continua lendo todos para casar com a biblioteca.
+  const items = only
+    ? db
+        .query<TelegramItemRow, [string, ...string[]]>(
+          `SELECT * FROM telegram_items WHERE channel_id = ? AND (link_source IS NULL OR link_source = 'auto')
+           AND message_id IN (${[...only].map(() => '?').join(', ')})`,
+        )
+        .all(channelId, ...only)
+    : db
+        .query<TelegramItemRow, [string]>(
+          "SELECT * FROM telegram_items WHERE channel_id = ? AND (link_source IS NULL OR link_source = 'auto')",
+        )
+        .all(channelId);
   const write = db.query(AUTO_WRITE);
   const clear = db.query(
     `UPDATE telegram_items SET title_id = NULL, season_number = NULL, episode_number = NULL, episode_end = NULL,

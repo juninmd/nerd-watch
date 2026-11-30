@@ -40,7 +40,7 @@ export const uniqueMessageIds = <T extends { messageId: string; fileRef?: string
 
 export const syncSourceChannel = async (db: Database, channel: TelegramChannel): Promise<number> => {
   const items = uniqueMessageIds(await sourceOf(channel).list(channel.handle));
-  upsertTelegramItems(db, channel.id, items);
+  upsertTelegramItems(db, channel.id, items, false);
   pruneTelegramItems(
     db,
     channel.id,

@@ -1,5 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { EventEmitter } from 'node:events';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { removeTempDir } from '../helpers/temp-db.ts';
 import { config } from '../../src/server/config/config.ts';
 import { openDb, resetDbForTests } from '../../src/server/db/database.ts';
 import { setAddonFetch } from '../../src/server/providers/stremio/client.ts';
@@ -339,7 +343,7 @@ describe.skipIf(!Bun.which('ffmpeg'))('mkv de addon (conversão ao vivo)', () =>
   });
 
   test('a rota live devolve MP4 H.264 convertido do mkv que o torrent entrega', async () => {
-    const dir = (await Bun.$`mktemp -d`.text()).trim();
+    const dir = mkdtempSync(join(tmpdir(), 'nw-live-'));
     const src = `${dir}/in.mkv`;
     await Bun.$`ffmpeg -v error -f lavfi -i testsrc=duration=1:size=160x120:rate=10 -c:v libx265 ${src}`.quiet();
     const bytes = new Uint8Array(await Bun.file(src).arrayBuffer());
@@ -355,7 +359,7 @@ describe.skipIf(!Bun.which('ffmpeg'))('mkv de addon (conversão ao vivo)', () =>
     await Bun.write(`${dir}/out.mp4`, out);
     const codec = (await Bun.$`ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 ${dir}/out.mp4`.text()).trim();
     expect(codec).toBe('h264');
-    await Bun.$`rm -rf ${dir}`.quiet();
+    removeTempDir(dir);
   });
 
   test('live de arquivo que não está aberto é 404', async () => {

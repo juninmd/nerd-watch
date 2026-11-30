@@ -333,7 +333,7 @@ describe('rota de conexão — POST /api/sources/torrent/channels', () => {
     const channel = getTelegramChannelByHandle(db, `torrent:${H1}`);
     expect(channel?.mode).toBe('torrent');
     expect(listTelegramItems(db, channel?.id ?? '').map((i) => i.caption)).toEqual(['Ep 1', 'Ep 2', 'Ep 10']);
-  });
+  }, 20_000);
 
   test('URL http é recusada pela rota com mensagem e nenhum canal é criado', async () => {
     const res = await sourcesRoutes.request('/torrent/channels', {

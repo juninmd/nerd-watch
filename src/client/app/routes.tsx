@@ -278,6 +278,12 @@ export const resolveRoute = (path: string): RouteMatch | null => {
  * Baixa em segundo plano os chunks das outras telas, um por vez, para a navegação seguinte não esperar a rede.
  * Falha de rede aqui é silenciosa: a tela tenta de novo quando for aberta de verdade.
  */
+const PRELOAD_LIMIT = 3;
+
 export const preloadPages = async (): Promise<void> => {
-  for (const load of Object.values(PAGES)) await load().catch(() => undefined);
+  // Baixar as 24 telas em 3G/4G gasta banda sem o usuário pedir. O navegador sinaliza economia de
+  // dados; fora isso, aquecemos só as telas mais prováveis (a ordem de PAGES começa pelo Início).
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (connection?.saveData) return;
+  for (const load of Object.values(PAGES).slice(0, PRELOAD_LIMIT)) await load().catch(() => undefined);
 };

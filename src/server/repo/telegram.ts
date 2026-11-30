@@ -148,7 +148,7 @@ export interface NewTelegramItem {
   topicId?: string | null;
 }
 
-export const upsertTelegramItems = (db: Database, channelId: string, items: NewTelegramItem[]): TelegramItemRow[] => {
+export const upsertTelegramItems = (db: Database, channelId: string, items: NewTelegramItem[], returnAll = true): TelegramItemRow[] => {
   const insert = db.query(
     `INSERT INTO telegram_items (id, channel_id, message_id, caption, duration_seconds, thumbnail_url, posted_at, file_ref, width, height, supports_streaming, file_name, topic_id)
      VALUES ($id, $channelId, $messageId, $caption, $durationSeconds, $thumbnailUrl, $postedAt, $fileRef, $width, $height, $supportsStreaming, $fileName, $topicId)
@@ -179,7 +179,8 @@ export const upsertTelegramItems = (db: Database, channelId: string, items: NewT
   tx(items);
   // Só os recém-gravados: a importação de páginas antigas não reprocessa o canal inteiro.
   refreshChannelLinks(db, channelId, items.map((i) => i.messageId));
-  return listTelegramItems(db, channelId);
+  // O bot poller não usa a lista de volta; devolver o canal inteiro a cada post é O(N) por mensagem.
+  return returnAll ? listTelegramItems(db, channelId) : [];
 };
 
 /** Remove os itens que não estão mais na origem (ex.: vídeo apagado da pasta do Drive). Devolve quantos saíram. */

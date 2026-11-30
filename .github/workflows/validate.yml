@@ -15,3 +15,26 @@ permissions:
 jobs:
   check:
     uses: juninmd/base-actions/.github/workflows/reusable-validate.yml@main
+    with:
+      # `check` inclui lint + `tsc --noEmit` + testes; o default (`test`) pularia o typecheck.
+      test-script: check
+      lint-blocking: true
+      strict-install: true
+      # O `ip@2.0.1` (transitivo do webtorrent) não tem versão corrigida; o audit continua
+      # informativo até existir um caminho de upgrade ou mitigação verificável.
+      audit-blocking: false
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - name: dependências
+        run: bun install --frozen-lockfile
+      - name: cliente
+        run: bun run build:client
+      - name: sidecar do servidor
+        run: bun run build:server
+      - name: smoke (banco temporário)
+        run: bun run smoke

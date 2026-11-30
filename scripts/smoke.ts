@@ -1,7 +1,17 @@
-import serverDef from '../src/server/index.ts';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const PORT = 7898;
 const BASE = `http://127.0.0.1:${PORT}`;
+// O smoke cria e apaga dados: precisa de um banco descartável. Sem isto ele usa
+// `data/nerd-watch.db` e deixa "Smoke Test Movie" na biblioteca real.
+const dir = mkdtempSync(join(tmpdir(), 'nerd-watch-smoke-'));
+process.env.DB_PATH = join(dir, 'smoke.db');
+process.env.PORT = String(PORT);
+process.env.TMDB_API_KEY = '';
+process.env.TORRENT_ENABLED = 'false';
+const serverDef = (await import('../src/server/index.ts')).default;
 
 const server = Bun.serve({
   port: PORT,
@@ -134,6 +144,21 @@ try {
   fail(err instanceof Error ? err.message : String(err));
 } finally {
   server.stop(true);
+  // Fecha o singleton antes de apagar o diretório: no Windows o SQLite em WAL ainda segura o
+  // handle por alguns ms e o `rmSync` falha com EBUSY. O diretório é descartável; se o SO ainda
+  // estiver com o handle, o cleanup do temp resolve depois.
+  const { closeDb } = await import('../src/server/db/database.ts');
+  closeDb();
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
+  } catch {
+    Bun.gc(true);
+    try {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
+    } catch {
+      /* temp dir do SO; o importante é não ter tocado o banco real */
+    }
+  }
 }
 
 if (!ok) {

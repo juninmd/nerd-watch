@@ -113,6 +113,7 @@ describe('cast relay: sessões, proxy interno, cabeçalhos DLNA e encerramento',
     const seen: Array<{ url: string; range: string | null }> = [];
     const relay = createCastRelay({
       internalFetch: () => new Response('ok'),
+      resolveHost: async () => ['93.184.216.34'],
       externalFetch: (async (input: string | URL | Request, init?: RequestInit) => {
         const url = String(input);
         const h = new Headers(init?.headers);
@@ -130,5 +131,21 @@ describe('cast relay: sessões, proxy interno, cabeçalhos DLNA e encerramento',
     expect(blocked.status).toBe(502);
     expect(seen).toHaveLength(1);
     expect(seen[0]?.range).toBeNull();
+  });
+
+  test('bloqueia nome público que resolve para loopback (SSRF por DNS) sem chamar o upstream', async () => {
+    let called = 0;
+    const relay = createCastRelay({
+      internalFetch: () => new Response('ok'),
+      resolveHost: async () => ['127.0.0.1'],
+      externalFetch: (async () => {
+        called++;
+        return new Response('não deveria buscar');
+      }) as unknown as typeof fetch,
+    });
+    const session = relay.createSession({ mediaSrc: 'https://localtest.me/video.mp4', title: 'DNS rebinding' });
+    const res = await relay.handleRequest(new Request(`http://192.168.1.10:9999/s/${session.token}/media`));
+    expect(res.status).toBe(502);
+    expect(called).toBe(0);
   });
 });

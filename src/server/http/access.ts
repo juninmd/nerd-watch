@@ -52,9 +52,14 @@ export const isApiPath = (p: string): boolean => p === '/api' || p.toLowerCase()
  * `GET /api/health` exato, que só devolve flags booleanas. `rawPath` e `routedPath` são checados os dois:
  * o Hono decodifica `%61pi` antes de rotear, então qualquer um dos dois apontando para `/api` já protege.
  */
+/** Callbacks OAuth chegam por navegação cross-site (accounts.google.com, Dropbox...), sem o cookie SameSite=Strict. */
+const OAUTH_CALLBACK = /^\/api\/(?:drive|sources\/[a-z0-9_-]+)\/oauth\/callback$/;
+
 export const isPublicPath = (method: string, rawPath: string, routedPath: string): boolean => {
   if (!isApiPath(rawPath) && !isApiPath(routedPath)) return true;
-  return (method === 'GET' || method === 'HEAD') && rawPath === '/api/health' && routedPath === '/api/health';
+  if (method !== 'GET' && method !== 'HEAD') return false;
+  if (rawPath !== routedPath) return false;
+  return rawPath === '/api/health' || OAUTH_CALLBACK.test(rawPath);
 };
 
 /** `Secure` quando a requisição veio por https, ou quando o proxy é confiável e disse que veio por https. */

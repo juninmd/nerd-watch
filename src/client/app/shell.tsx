@@ -49,7 +49,16 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
   return (
     <ToastProvider>
       <ToastBridge />
-      <a className="skip" href="#view">
+      {/* biome-ignore lint/a11y/useValidAnchor: skip link aponta para a região `#view` e move o foco; o onClick impede o roteador de tratar o hash como rota */}
+      <a
+        className="skip"
+        href="#view"
+        onClick={(event) => {
+          // O hash é a rota do app: sem preventDefault, `#view` cai na tela de 404.
+          event.preventDefault();
+          document.getElementById('view')?.focus();
+        }}
+      >
         pular para o conteúdo
       </a>
       <div className={`shell${s.compact ? ' nav-compact' : ''}`}>

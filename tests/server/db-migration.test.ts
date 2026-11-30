@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { Database } from 'bun:sqlite';
-import { unlinkSync } from 'node:fs';
+import { withTempDb } from '../helpers/temp-db.ts';
 import { migrateAddTelegramSource, migrateChannelModes, openDb } from '../../src/server/db/database.ts';
 
 const OLD_SCHEMA = `
@@ -137,11 +137,8 @@ describe('migrateChannelModes', () => {
 });
 
 describe('openDb', () => {
-  // Timeout maior: I/O em arquivo real (vs. :memory:) mede vários segundos nesta máquina (antivírus
-  // escaneando o arquivo novo), sem relação com a lógica testada — já coberta rápido pelos testes acima.
   test('aplica a migração de ponta a ponta ao abrir um arquivo com schema antigo', () => {
-    const path = `${import.meta.dir}/../../.tmp-migration-test.db`;
-    try {
+    withTempDb('nw-migration-', (path) => {
       const legacy = new Database(path, { create: true });
       legacy.exec(OLD_SCHEMA);
       legacy
@@ -158,12 +155,6 @@ describe('openDb', () => {
           .run(),
       ).not.toThrow();
       db.close();
-    } finally {
-      for (const suffix of ['', '-wal', '-shm']) {
-        try {
-          unlinkSync(`${path}${suffix}`);
-        } catch {}
-      }
-    }
-  }, 60_000);
+    });
+  }, 20_000);
 });

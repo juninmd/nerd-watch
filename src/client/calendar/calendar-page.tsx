@@ -11,7 +11,7 @@ import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { useAlive } from '../library/use-alive.ts';
 import { Icon } from '../ui/icon.tsx';
-import { countByDay, localIsoDate } from '../ui/time-format.ts';
+import { addDays, countByDay, localIsoDate } from '../ui/time-format.ts';
 import { titlePath } from '../ui/title-link.ts';
 import { CalendarCard, CalendarSpotlight } from './calendar-card.tsx';
 import { openCalendarDetail } from './calendar-detail.tsx';
@@ -156,7 +156,7 @@ export function CalendarPage() {
       </>
     );
 
-  const horizon = localIsoDate(new Date(Date.now() + Number(days) * 86_400_000));
+  const horizon = localIsoDate(addDays(new Date(), Number(days)));
   const passes = (e: AgendaEntry): boolean => {
     const info = infoOf(e);
     if (origin && originOf(e, info) !== origin) return false;

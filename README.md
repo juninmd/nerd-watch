@@ -332,7 +332,7 @@ Limites conhecidos:
 
 ```bash
 bun run check   # lint (biome) + typecheck (tsc) + testes (bun test)
-bun run smoke   # sobe o server numa porta separada e confere as rotas principais
+bun run smoke   # sobe o server numa porta e num banco temporários e confere as rotas principais
 bun run bench   # latência das rotas e peso da casca num banco temporário (ver "Desempenho")
 ```
 

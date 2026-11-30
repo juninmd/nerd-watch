@@ -6,7 +6,7 @@ import { startMetadataRefreshJob } from './metadata/refresh-service.ts';
 import { installShutdownHandlers } from './media/process.ts';
 import { cleanupMediaCache } from './media/service.ts';
 import { mediaSettings } from './media/settings.ts';
-import { startTorrentSweeper } from './torrent/engine.ts';
+import { startTorrentSweeper, stopTorrents } from './torrent/engine.ts';
 import { getDb } from './db/database.ts';
 import { buildSinks } from './notify/sinks.ts';
 import { startNotifyScheduler } from './notify/scheduler.ts';
@@ -23,6 +23,11 @@ export const startBackgroundJobs = (): void => {
   startTelegramBotPoller();
   startTorrentSweeper();
   startMetadataRefreshJob();
+  // Fecha os torrents antes do handler de mídia chamar `process.exit`: sem isto os diretórios
+  // com `addUID` ficam no disco e os sockets continuam abertos até o processo morrer.
+  process.once('SIGINT', stopTorrents);
+  process.once('SIGTERM', stopTorrents);
+  process.once('exit', stopTorrents);
   installShutdownHandlers();
   void cleanupMediaCache(mediaSettings()).catch((err: unknown) =>
     console.warn('[media] limpeza de cache falhou:', err instanceof Error ? err.name : 'erro'),

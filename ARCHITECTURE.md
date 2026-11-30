@@ -27,7 +27,7 @@ O cliente só fala com o servidor por `/api/*`. O servidor é o único que fala 
 | Pasta | O que tem |
 |---|---|
 | `main.ts` | Monta a casca (`app/shell.tsx`, React + Sonido: menu, barra superior) e o player fixo, e despacha a rota. Não conhece nenhuma tela. |
-| `app/` | Roteador de hash, **tabela de rotas** (`routes.ts`), títulos de rota, memória de rolagem, atalhos, paleta `Ctrl K`, estado global pequeno (toast). |
+| `app/` | Roteador de hash, **tabela de rotas** (`routes.tsx`), títulos de rota, memória de rolagem, atalhos, paleta `Ctrl K`, estado global pequeno (toast). |
 | `api/` | Cliente HTTP, um arquivo por domínio (`library.ts`, `telegram.ts`, `stats.ts`, ...). `index.ts` só reexporta. Os tipos `...Dto` espelham as respostas das rotas. |
 | `ui/` | Peças sem regra de negócio: card, carrossel, ícones, efeitos (confete, tilt, transição de tela), formatação de data. |
 | `home/`, `library/`, `lists/`, `catalog/`, `calendar/`, `stats/`, `channels/`, `connections/`, `player/` | A feature inteira: a tela (`*-page.tsx`), suas peças e a lógica pura dela. |
@@ -55,7 +55,7 @@ Convenções do cliente:
 | `routes/` | Uma rota Hono por recurso. Valida a entrada, chama repo/domínio, monta o DTO. Sem SQL. |
 | `repo/` | Todo o SQL. Funções recebem `db` e devolvem linhas ou objetos de domínio. |
 | `db/` | Conexão, schema, migrações idempotentes e o `seed` de demonstração. |
-| `stats/`, `calendar/`, `lists/`, `saved-views/`, `media-name/`, `metadata/`, `notify/`, `subtitles/` | Regra pura do domínio, sem I/O: recebe dados, devolve resultado. |
+| `stats/`, `calendar/`, `lists/`, `saved-views/`, `media-name/`, `metadata/`, `notify/` | Regra pura do domínio, sem I/O: recebe dados, devolve resultado. |
 | `providers/` | Um diretório por serviço externo (TMDB, Archive, Telegram, Drive, S3, ...). `providers/sources/` é o contrato comum das fontes de vídeo. |
 | `media/`, `torrent/`, `telegram/` | Subsistemas com processo ou estado próprio (ffmpeg, WebTorrent, canais). |
 | `lib/` | Utilitários sem dono: cache TTL, limite de taxa, datas, guardas de texto. |
@@ -72,7 +72,7 @@ Não há DOM nos testes: por isso a lógica fica em módulos puros.
 
 ### `scripts`
 
-`build-client.ts` (build), `smoke.ts` (servidor de pé + rotas principais), `bench.ts` (benchmark), `poc-*.ts`.
+`build-client.ts` (build), `build-server.ts` (sidecar), `smoke.ts` (servidor de pé + rotas principais), `bench.ts` (benchmark), `next-version.ts` (release), `addon-probe.ts`, `telegram-login.ts` e `poc-*.ts`.
 
 ## Receitas
 
@@ -91,14 +91,14 @@ registre em `src/server/app.ts` → função tipada em `src/client/api/<domínio
 a partir do descritor; não precisa de código de cliente.
 
 **Novo gráfico.** Função pura em `src/client/stats/charts.ts` (dados → markup), dados preparados em
-`stats/model.ts` ou `stats/insights.ts`, montagem em `stats/render.ts`. Toda marca tem `data-tip` + `aria-label`
+`stats/model.ts` ou `stats/insights.ts`, montagem em `stats/stats-body.tsx`/`stats/stats-figures.tsx`. Toda marca tem `data-tip` + `aria-label`
 e o gráfico tem `dataTable` equivalente. Cores novas passam pelo validador de paleta antes de entrar.
 
 ## Desempenho: o que sustenta os números
 
 - **Casca.** `scripts/build-client.ts` gera um chunk por tela, um CSS, nomes com hash e `.br`/`.gz`.
   `http/static.ts` entrega `/assets/*` com `immutable` e o resto com `ETag`. Revisita = uma requisição 304.
-- **Telas.** `app/routes.ts` baixa a tela pedida e, no tempo ocioso, as outras.
+- **Telas.** `app/routes.tsx` baixa a tela pedida e, no tempo ocioso, só as 3 mais prováveis (respeita `saveData`).
 - **Imagens.** Pôster é `<img loading="lazy">` com `srcset` (TMDB): só baixa perto da área visível e na resolução da tela.
 - **SQL.** Consultas com teto no próprio SQL (agenda), uma consulta por agregação (estatísticas) e índices que
   cobrem o que é lido. Um `EXPLAIN QUERY PLAN` testado protege o plano de "próximos episódios".

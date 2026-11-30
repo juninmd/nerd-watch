@@ -177,8 +177,16 @@ export const importBackup = (db: Database, backup: BackupData): ImportCounts => 
        link_source = excluded.link_source, link_confidence = excluded.link_confidence`,
   );
 
+  // O restore preserva os IDs do backup, mas o banco atual pode ter o mesmo título
+  // (`source` + `source_id`) com outro UUID — típico depois de reinstalar e abrir o título
+  // antes de importar. Sem remover a linha conflitante, o INSERT bate no UNIQUE(source, source_id)
+  // e o backup inteiro é revertido. O backup é a fonte da verdade: a versão atual (e o que
+  // cascadeia dela) dá lugar à versão restaurada.
+  const deleteConflictingTitle = db.query('DELETE FROM titles WHERE source = $source AND source_id = $source_id AND id <> $id');
+
   const tx = db.transaction((data: BackupData) => {
     for (const t of data.titles) {
+      deleteConflictingTitle.run({ $id: t.id, $source: t.source, $source_id: t.source_id });
       insertTitle.run({
         $id: t.id,
         $source: t.source,
