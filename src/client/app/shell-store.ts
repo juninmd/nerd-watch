@@ -47,10 +47,3 @@ export const createShellStore = (initial: ShellState): ShellStore => {
     },
   };
 };
-
-/** Rótulo do status do Telegram na barra superior (ex.: "Telegram · Ana"). */
-export const connectionLabel = (connected: boolean | null, account: ShellAccount | null): string => {
-  if (connected === null) return 'Telegram';
-  if (!connected) return 'Telegram desconectado';
-  return account ? `Telegram · ${account.name}` : 'Telegram conectado';
-};

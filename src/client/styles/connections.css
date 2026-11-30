@@ -15,7 +15,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .conn-version {
@@ -32,7 +32,10 @@
   grid-column: 1 / -1;
 }
 
-.conn-card {
+.conn-card,
+.conn-grid > .sn-card {
+  display: flex;
+  flex-direction: column;
   padding: 22px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
@@ -273,4 +276,28 @@
 
 .cred-msg:empty {
   display: none;
+}
+
+/* Todos os cartões da grade (Conexões, Credenciais, Ajustes) partilham altura por linha, respiro e rodapé. */
+.conn-grid > .sn-card > .hint {
+  margin: 14px 0 0;
+}
+
+.conn-grid .sn-card__footer {
+  justify-content: flex-start;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+/* O primeiro campo de Credenciais já está colado ao cabeçalho: sem divisor nem respiro dobrado. */
+.conn-body > .cred-field:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Ações indisponíveis perdem a cor de ação (a vermelha de Remover inclusive) e ficam todas com o mesmo apagado. */
+.cred-field .conn-actions :is(button, a):disabled {
+  opacity: 0.45;
+  filter: grayscale(1);
 }

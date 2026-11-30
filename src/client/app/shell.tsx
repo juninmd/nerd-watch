@@ -2,7 +2,7 @@
  * Casca do app em React com os componentes do Sonido: menu lateral (NavRail), barra superior e rodapé do menu.
  * A tela atual vem do store (`page`); `main.ts` resolve a rota e faz a troca dentro da transição de tela.
  */
-import { Avatar, Badge, Button, Kbd, NavRail, ToastProvider } from '@juninmd/sonido';
+import { Button, Kbd, NavRail, ToastProvider } from '@juninmd/sonido';
 import { Fragment, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -12,7 +12,7 @@ import { OverlayHost } from '../ui/overlay.tsx';
 import { ToastBridge } from '../ui/toast-bridge.tsx';
 import { isNavActive, NAV_GROUPS } from './nav-model.ts';
 import { OfflineBanner } from './route-fallback.tsx';
-import { connectionLabel, type ShellStore } from './shell-store.ts';
+import type { ShellStore } from './shell-store.ts';
 import { THEME_LABEL } from './theme.ts';
 
 const THEME_ICON = { dark: 'moon', light: 'sun', system: 'monitor' } as const;
@@ -44,7 +44,6 @@ const activeKey = (path: string): string =>
 
 function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
   const s = useSyncExternalStore(store.subscribe, store.get);
-  const label = connectionLabel(s.connected, s.account);
   const compactLabel = s.compact ? 'Expandir menu' : 'Recolher menu';
   return (
     <ToastProvider>
@@ -142,12 +141,6 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
                 <span className="pill-label">Link</span>
               </Button>
             )}
-            <a className="conn-link" href="#/connections" aria-label={label}>
-              {s.connected && s.account?.avatarUrl && <Avatar name={s.account.name} src={s.account.avatarUrl} size={20} />}
-              <Badge className="badge-text" dot tone={s.connected ? 'success' : 'neutral'}>
-                <span className="pill-label">{label}</span>
-              </Badge>
-            </a>
           </header>
           <OfflineBanner />
           <main id="view" tabIndex={-1}>
