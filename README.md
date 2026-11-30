@@ -465,3 +465,7 @@ taxa, ou uma tabela preenchida pelo usuário) para o importador de MAL passar a 
   20s mesmo sem nenhuma leitura), e é o mesmo de qualquer cliente P2P com buffer. O consumo é
   limitado por três coisas: fechar o painel, sair da tela, e o sweeper que derruba o torrent sem
   leitura por `TORRENT_IDLE_MINUTES` (padrão 10) — aí o disco é liberado.
+
+## Licença
+
+Apache License 2.0. Veja [LICENSE](LICENSE) e [NOTICE](NOTICE).
