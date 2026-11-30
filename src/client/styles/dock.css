@@ -191,7 +191,7 @@ body.has-dock .main {
 @media (max-width: 880px) {
   .dock {
     left: 0;
-    bottom: 62px;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     gap: 6px 8px;
   }
@@ -203,7 +203,7 @@ body.has-dock .main {
     width: 64px;
   }
   body.has-dock .main {
-    padding-bottom: 180px;
+    padding-bottom: calc(240px + env(safe-area-inset-bottom, 0px));
   }
 }
 

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   goKeys,
   isNavActive,
+  MOBILE_TABS,
   NAV_GROUPS,
   NAV_ITEMS,
   readNavCompact,
@@ -53,10 +54,9 @@ describe('menu lateral', () => {
     expect(isNavActive(item('/lists'), '/library')).toBe(false);
   });
 
-  test('a barra do celular tem 4 ou 5 atalhos', () => {
-    const n = NAV_ITEMS.filter((i) => i.primary).length;
-    expect(n).toBeGreaterThanOrEqual(4);
-    expect(n).toBeLessThanOrEqual(5);
+  test('a barra do celular tem 4 atalhos e todos existem no menu', () => {
+    expect(MOBILE_TABS.map((i) => i.path)).toEqual(['/', '/search', '/library', '/agenda']);
+    for (const tab of MOBILE_TABS) expect(NAV_ITEMS).toContain(tab);
   });
 
   test('atalhos g + letra: os do menu e os apelidos antigos continuam valendo', () => {

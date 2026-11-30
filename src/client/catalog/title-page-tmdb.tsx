@@ -71,6 +71,8 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
   const body = error ? <TitleError onRetry={retry} /> : !d ? <TitleSkeleton /> : null;
   if (body || !d) return <div ref={root}>{body}</div>;
   const tv = mediaType === 'tv';
+  // Título de demonstração/salvo sem id numérico não tem rota de reprodução nem comparação na TMDB.
+  const playableTmdbId = /^[1-9]\d{0,9}$/.test(id);
   const year = d.releaseDate?.slice(0, 4) ?? null;
   // Para série, os addons exigem `tt…:temporada:episódio`; usamos onde você parou.
   const season = tv ? (d.library?.current_season ?? null) : null;
@@ -82,11 +84,19 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
         title={d.title}
         posterUrl={d.posterUrl}
         backdropUrl={d.backdropUrl}
-        meta={[tv ? 'Série' : 'Filme', year ?? '–', d.voteAverage ? `⭐ ${d.voteAverage.toFixed(1)}` : null, imdb, d.status]}
+        meta={[tv ? 'Série' : 'Filme', year ?? '–', d.voteAverage ? `⭐ ${d.voteAverage.toFixed(1)}` : null, imdb, d.cached ? 'dados salvos' : d.status]}
         overview={d.overview}
+        note={
+          d.cached ? (
+            <p className="hint">
+              A TMDB não respondeu; esta ficha veio do que já está salvo neste computador. Configure a{' '}
+              <a href="#/credentials">TMDB_API_KEY</a> para atualizar capa, trailer e onde assistir.
+            </p>
+          ) : null
+        }
         actions={
           <>
-            {tv && (
+            {tv && playableTmdbId && (
               <PlayTargetButton
                 source="tmdb"
                 id={id}
@@ -160,7 +170,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
               <RefreshMetadata titleId={d.titleId} onDone={reload} />
             </div>
           </SideCard>
-          {tv && (
+          {tv && playableTmdbId && (
             <SideCard title="Fontes">
               <SourceCompare tmdbId={id} />
             </SideCard>

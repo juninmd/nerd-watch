@@ -10,7 +10,7 @@ import { PlayerDock } from '../player/player-dock-bar.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { OverlayHost } from '../ui/overlay.tsx';
 import { ToastBridge } from '../ui/toast-bridge.tsx';
-import { isNavActive, NAV_GROUPS } from './nav-model.ts';
+import { isNavActive, MOBILE_TABS, NAV_GROUPS } from './nav-model.ts';
 import { OfflineBanner } from './route-fallback.tsx';
 import type { ShellStore } from './shell-store.ts';
 import { THEME_LABEL } from './theme.ts';
@@ -41,6 +41,46 @@ const GROUPS = NAV_GROUPS.map((g) => ({
 
 const activeKey = (path: string): string =>
   NAV_GROUPS.flatMap((g) => g.items).find((it) => isNavActive(it, path))?.path ?? '';
+
+/** Player e reprodução ocupam a tela inteira: a barra inferior sairia por cima dos controles. */
+const isImmersive = (path: string): boolean => path.startsWith('/watch/') || path.startsWith('/play/');
+
+/**
+ * Barra de abas do celular. Quatro destinos frequentes e "Mais" abre a gaveta; a aba fica marcada
+ * também nas telas filhas (ficha de título conta como Biblioteca, por exemplo).
+ */
+function MobileTabs({ activePath, drawerOpen, onMore }: { activePath: string; drawerOpen: boolean; onMore: () => void }) {
+  const hasActiveTab = MOBILE_TABS.some((tab) => isNavActive(tab, activePath));
+  return (
+    <nav className="tabbar" aria-label="Navegação rápida">
+      {MOBILE_TABS.map((tab) => {
+        const active = isNavActive(tab, activePath);
+        return (
+          <a
+            key={tab.path}
+            href={`#${tab.path}`}
+            className={active ? 'is-on' : undefined}
+            aria-current={active ? 'page' : undefined}
+          >
+            <Icon name={tab.icon} />
+            <span>{tab.shortLabel ?? tab.label}</span>
+          </a>
+        );
+      })}
+      <button
+        type="button"
+        className={!hasActiveTab ? 'is-on' : undefined}
+        aria-controls="sidebar"
+        aria-expanded={drawerOpen}
+        aria-label="Mais telas"
+        onClick={onMore}
+      >
+        <Icon name="menu" />
+        <span>Mais</span>
+      </button>
+    </nav>
+  );
+}
 
 function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
   const s = useSyncExternalStore(store.subscribe, store.get);
@@ -149,6 +189,9 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
           <div id="route-announcer" className="sr-only" aria-live="polite" />
         </div>
       </div>
+      {!isImmersive(s.activePath) && (
+        <MobileTabs activePath={s.activePath} drawerOpen={s.drawerOpen} onMore={() => actions.setDrawer(!s.drawerOpen)} />
+      )}
       <PlayerDock />
       <OverlayHost />
     </ToastProvider>

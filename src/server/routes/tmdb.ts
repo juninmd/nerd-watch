@@ -1,7 +1,8 @@
 import { Hono, type Context } from 'hono';
+import type { Database } from 'bun:sqlite';
 import { getDb } from '../db/database.ts';
 import { getLibraryEntryByTitle } from '../repo/library.ts';
-import { replaceEpisodes, setCatalogStats, upsertSeason, upsertTitle } from '../repo/titles.ts';
+import { findTitleBySource, getSeasonsWithEpisodes, replaceEpisodes, setCatalogStats, upsertSeason, upsertTitle } from '../repo/titles.ts';
 import {
   TmdbNotConfiguredError,
   TmdbRequestError,
@@ -28,6 +29,63 @@ const handleProviderError = (c: Context, err: unknown) => {
   throw err;
 };
 
+/**
+ * Provedor fora do ar (sem chave, 5xx ou limite): os dados que já vieram da TMDB em outra sessão ainda
+ * servem. 404 não entra — o título pode ter sido removido, e repetir dado velho seria mentir.
+ */
+const canUseCache = (err: unknown): boolean =>
+  err instanceof TmdbNotConfiguredError || (err instanceof TmdbRequestError && err.status !== 404);
+
+/** Ficha salva no banco, no mesmo formato da resposta da TMDB (trailer e provedores ficam vazios). */
+const cachedDetail = (db: Database, mediaType: MediaType, sourceId: string) => {
+  const row = findTitleBySource(db, 'tmdb', sourceId);
+  if (!row || row.media_type !== mediaType) return null;
+  const seasons = mediaType === 'tv' ? getSeasonsWithEpisodes(db, row.id) : [];
+  return {
+    titleId: row.id,
+    title: row.title,
+    overview: row.overview ?? '',
+    posterUrl: tmdbImageUrl(row.poster_path, 'w500'),
+    backdropUrl: tmdbImageUrl(row.backdrop_path, 'w780'),
+    releaseDate: row.release_date,
+    voteAverage: row.vote_average ?? 0,
+    status: row.metadata_status ?? 'Dados salvos',
+    trailerKey: null,
+    seasons: seasons.map((s) => ({
+      seasonNumber: s.season_number,
+      name: s.name,
+      overview: s.overview ?? '',
+      airDate: s.air_date,
+      posterUrl: tmdbImageUrl(s.poster_path, 'w342'),
+      episodeCount: s.episodes.length,
+    })),
+    watchProviders: { link: null, flatrate: [], rent: [], buy: [] },
+    library: getLibraryEntryByTitle(db, row.id),
+    cached: true,
+  };
+};
+
+/** Episódios de uma temporada já baixados, no formato da TMDB. */
+const cachedSeason = (db: Database, sourceId: string, seasonNumber: number) => {
+  const row = findTitleBySource(db, 'tmdb', sourceId);
+  if (row?.media_type !== 'tv') return null;
+  const season = getSeasonsWithEpisodes(db, row.id).find((s) => s.season_number === seasonNumber);
+  if (!season) return null;
+  return {
+    titleId: row.id,
+    seasonNumber,
+    episodes: season.episodes.map((e) => ({
+      episodeNumber: e.episode_number,
+      name: e.name,
+      overview: e.overview ?? '',
+      airDate: e.air_date,
+      runtime: e.runtime,
+      stillUrl: tmdbImageUrl(e.still_path, 'w342'),
+    })),
+    cached: true,
+  };
+};
+
 /** Compara a série com a TVmaze (status, estreia, nota). Sem correspondência segura, devolve `match: null` em vez de chutar. */
 tmdbRoutes.get('/tv/:id/compare', async (c) => {
   const rawId = c.req.param('id');
@@ -52,7 +110,14 @@ tmdbRoutes.get('/tv/:id/compare', async (c) => {
 tmdbRoutes.get('/:mediaType/:id', async (c) => {
   const mediaType = c.req.param('mediaType');
   const rawId = c.req.param('id');
-  if (!isMediaType(mediaType) || !POSITIVE_ID_RE.test(rawId)) return c.json({ error: 'parâmetros inválidos' }, 400);
+  if (!isMediaType(mediaType)) return c.json({ error: 'parâmetros inválidos' }, 400);
+  const db = await getDb();
+  // Ids de demonstração/manuais não são numéricos: se a ficha já está salva, ela abre mesmo assim.
+  if (!POSITIVE_ID_RE.test(rawId)) {
+    const cached = cachedDetail(db, mediaType, rawId);
+    if (cached) return c.json(cached);
+    return c.json({ error: 'parâmetros inválidos' }, 400);
+  }
   const id = Number(rawId);
 
   try {
@@ -61,7 +126,6 @@ tmdbRoutes.get('/:mediaType/:id', async (c) => {
       tmdbWatchProviders(mediaType, id),
       tmdbTrailerKey(mediaType, id).catch(() => null),
     ]);
-    const db = await getDb();
     const titleRow = db.transaction(() => {
       const row = upsertTitle(db, {
         source: 'tmdb',
@@ -107,6 +171,10 @@ tmdbRoutes.get('/:mediaType/:id', async (c) => {
       library: libraryEntry,
     });
   } catch (err) {
+    if (canUseCache(err)) {
+      const cached = cachedDetail(db, mediaType, rawId);
+      if (cached) return c.json(cached);
+    }
     return handleProviderError(c, err);
   }
 });
@@ -115,16 +183,22 @@ tmdbRoutes.get('/:mediaType/:id/season/:num', async (c) => {
   const mediaType = c.req.param('mediaType');
   const rawId = c.req.param('id');
   const rawSeason = c.req.param('num');
-  if (mediaType !== 'tv' || !POSITIVE_ID_RE.test(rawId) || !SEASON_NUM_RE.test(rawSeason)) {
+  if (mediaType !== 'tv' || !SEASON_NUM_RE.test(rawSeason)) {
+    return c.json({ error: 'parâmetros inválidos' }, 400);
+  }
+  const seasonNumber = Number(rawSeason);
+  const db = await getDb();
+  // Mesmo caso da ficha: id salvo que não é numérico continua abrindo offline.
+  if (!POSITIVE_ID_RE.test(rawId)) {
+    const cached = cachedSeason(db, rawId, seasonNumber);
+    if (cached) return c.json(cached);
     return c.json({ error: 'parâmetros inválidos' }, 400);
   }
   const id = Number(rawId);
-  const seasonNumber = Number(rawSeason);
 
   try {
     const [details, episodes] = await Promise.all([tmdbTitleDetails('tv', id), tmdbSeasonEpisodes(id, seasonNumber)]);
     const seasonMeta = details.seasons?.find((s) => s.season_number === seasonNumber);
-    const db = await getDb();
     const { titleRow, cached } = db.transaction(() => {
       const row = upsertTitle(db, {
         source: 'tmdb',
@@ -172,6 +246,10 @@ tmdbRoutes.get('/:mediaType/:id/season/:num', async (c) => {
       })),
     });
   } catch (err) {
+    if (canUseCache(err)) {
+      const cached = cachedSeason(db, rawId, seasonNumber);
+      if (cached) return c.json(cached);
+    }
     return handleProviderError(c, err);
   }
 });

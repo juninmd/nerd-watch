@@ -293,7 +293,8 @@ kbd {
     display: none;
   }
   .main {
-    padding-bottom: 48px;
+    /* 48px de respiro + a barra de abas de 62px, sem cobrir o fim da tela. */
+    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
   }
 }
 

@@ -10,8 +10,8 @@ export interface NavItem {
   icon: IconName;
   /** Letra do atalho "g + letra" (o mesmo mapa vive em shortcut-keys.ts). */
   key: string;
-  /** Aparece na barra inferior do celular; os demais ficam atrás de "Menu". */
-  primary?: boolean;
+  /** Rótulo curto para a barra de abas quando o nome completo não cabe. */
+  shortLabel?: string;
 }
 
 export interface NavGroup {
@@ -23,10 +23,10 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: 'Assistir',
     items: [
-      { path: '/', label: 'Início', icon: 'home', key: 'h', primary: true },
-      { path: '/library', label: 'Biblioteca', icon: 'library', key: 'b', primary: true },
+      { path: '/', label: 'Início', icon: 'home', key: 'h' },
+      { path: '/library', label: 'Biblioteca', icon: 'library', key: 'b' },
       { path: '/lists', label: 'Listas', icon: 'bookmark', key: 'l' },
-      { path: '/agenda', label: 'Agenda', icon: 'calendar', key: 'a', primary: true },
+      { path: '/agenda', label: 'Agenda', icon: 'calendar', key: 'a' },
       { path: '/stats', label: 'Estatísticas', icon: 'chart', key: 'e' },
       { path: '/diary', label: 'Diário', icon: 'clock', key: 'r' },
     ],
@@ -34,7 +34,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: 'Descobrir',
     items: [
-      { path: '/search', label: 'Buscar títulos', icon: 'search', key: 's', primary: true },
+      { path: '/search', label: 'Buscar títulos', shortLabel: 'Buscar', icon: 'search', key: 's' },
       { path: '/descobrir', label: 'Catálogos dos addons', icon: 'grid', key: 'u' },
       { path: '/public-domain', label: 'Domínio público', icon: 'film', key: 'p' },
     ],
@@ -42,7 +42,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: 'Fontes de vídeo',
     items: [
-      { path: '/telegram', label: 'Canais e player', icon: 'send', key: 't', primary: true },
+      { path: '/telegram', label: 'Canais e player', icon: 'send', key: 't' },
       { path: '/connections', label: 'Conexões', icon: 'plug', key: 'c' },
       { path: '/addons', label: 'Addons Stremio', icon: 'puzzle', key: 'o' },
     ],
@@ -58,6 +58,16 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 ];
 
 export const NAV_ITEMS: readonly NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+
+/**
+ * Abas da barra inferior no celular. Quatro destinos cabem com alvo de toque confortável; o resto
+ * (Listas, Estatísticas, Conexões…) fica em "Mais", que abre a gaveta completa. A ordem é a de uso.
+ */
+const MOBILE_TAB_PATHS = ['/', '/search', '/library', '/agenda'] as const;
+
+export const MOBILE_TABS: readonly NavItem[] = MOBILE_TAB_PATHS.map(
+  (path) => NAV_ITEMS.find((item) => item.path === path) as NavItem,
+);
 
 /** Telas filhas contam como o item da família: título abre a partir da Biblioteca, player a partir de Canais. */
 export const isNavActive = (item: Pick<NavItem, 'path'>, activePath: string): boolean => {
