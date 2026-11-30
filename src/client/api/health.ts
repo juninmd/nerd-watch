@@ -1,4 +1,4 @@
-import { json } from './http.ts';
+import { getJson } from './http.ts';
 
 export interface HealthResponse {
   ok: boolean;
@@ -15,7 +15,7 @@ export interface HealthResponse {
   accessEnabled: boolean;
 }
 
-export const health = (): Promise<HealthResponse> => fetch('/api/health').then((r) => json<HealthResponse>(r));
+export const health = (signal?: AbortSignal): Promise<HealthResponse> => getJson<HealthResponse>('/api/health', signal);
 
 export interface SourceProbeDto {
   id: string;
@@ -24,4 +24,5 @@ export interface SourceProbeDto {
   ms: number | null;
 }
 
-export const healthSources = (): Promise<{ sources: SourceProbeDto[] }> => fetch('/api/health/sources').then((r) => json<{ sources: SourceProbeDto[] }>(r));
+export const healthSources = (signal?: AbortSignal): Promise<{ sources: SourceProbeDto[] }> =>
+  getJson<{ sources: SourceProbeDto[] }>('/api/health/sources', signal);

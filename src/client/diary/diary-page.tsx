@@ -6,6 +6,7 @@ import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { useAlive } from '../library/use-alive.ts';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { titlePath } from '../ui/title-link.ts';
 import { dayLabel, groupByMonth, ratingLabel } from './diary-model.ts';
 
@@ -35,9 +36,14 @@ export function DiaryPage() {
   };
   useEffect(() => load(0), []);
 
+  const retry = () => {
+    setState('loading');
+    load(0);
+  };
+
   const body = (() => {
     if (state === 'loading') return <Skeleton label="Carregando o diário…" rows={6} />;
-    if (state === 'error') return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar o diário agora" />;
+    if (state === 'error') return <RetryState title="Não foi possível carregar o diário agora" onRetry={retry} />;
     if (state.items.length === 0)
       return <EmptyState icon={<Icon name="clock" />} title="Nada no diário ainda" description="Ele se preenche sozinho quando você marca um título como assistido" />;
     return (
