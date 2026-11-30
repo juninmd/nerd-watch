@@ -40,6 +40,18 @@
   color: var(--text-dim);
 }
 
+.tvm-credit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
 .tvm-person:focus-visible,
 .tvm-credit:focus-visible,
 .tvm-shot:focus-visible {
@@ -176,18 +188,6 @@ a.tvm-chip:focus-visible {
   display: grid;
   gap: 8px;
   margin-bottom: 24px;
-}
-
-.tvm-credit {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-soft);
-  background: var(--surface);
-  color: var(--text);
-  text-decoration: none;
 }
 
 @media (max-width: 600px) {
