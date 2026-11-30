@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { connectionLabel, createShellStore, type ShellState } from '../../src/client/app/shell-store.ts';
+import { createShellStore, type ShellState } from '../../src/client/app/shell-store.ts';
 
 const initial: ShellState = {
   activePath: '/',
@@ -41,14 +41,5 @@ describe('createShellStore', () => {
     off();
     store.set({ compact: true });
     expect(calls).toBe(0);
-  });
-});
-
-describe('connectionLabel', () => {
-  test('cobre desconhecido, desconectado e conectado com e sem conta', () => {
-    expect(connectionLabel(null, null)).toBe('Telegram');
-    expect(connectionLabel(false, { name: 'Ana', avatarUrl: null })).toBe('Telegram desconectado');
-    expect(connectionLabel(true, null)).toBe('Telegram conectado');
-    expect(connectionLabel(true, { name: 'Ana', avatarUrl: null })).toBe('Telegram · Ana');
   });
 });

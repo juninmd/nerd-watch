@@ -145,12 +145,6 @@ kbd {
   text-overflow: ellipsis;
 }
 
-.conn-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .view-head {
   margin-bottom: 22px;
 }

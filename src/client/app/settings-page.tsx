@@ -57,10 +57,8 @@ function NotifyCard({ status }: { status: HealthResponse | null | 'error' }) {
     <Card padding="md">
       <SectionHead icon="bell" title="Avisos de lançamento" text={text} badge={badge} />
       <p className="hint">
-        Os destinos ficam no <code>.env</code>, nunca no navegador: edite em <a href="#/credentials">Credenciais</a> ou direto no arquivo. A
-        antecedência (0 a 7 dias) só pelo <code>.env</code>: <code>NOTIFY_WEBHOOK_URL</code>, <code>NOTIFY_NTFY_URL</code>,{' '}
-        <code>NOTIFY_DISCORD_WEBHOOK_URL</code>, <code>NOTIFY_TELEGRAM_*</code> e <code>NOTIFY_LEAD_DAYS</code>. Detalhes em
-        docs/providers/notifications.md.
+        Os destinos ficam no <code>.env</code>, nunca no navegador: configure em <a href="#/credentials">Credenciais</a>. A antecedência (0 a 7
+        dias) vai em <code>NOTIFY_LEAD_DAYS</code>. Detalhes em docs/providers/notifications.md.
       </p>
     </Card>
   );

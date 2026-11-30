@@ -3,8 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { listCredentials } from '../api/credentials.ts';
 import { ConnCard } from '../connections/conn-card.tsx';
 import { Icon } from '../ui/icon.tsx';
+import type { IconName } from '../ui/icons.ts';
 import { CredentialField } from './credential-field.tsx';
 import { type CredentialSection, groupCredentials } from './credentials-model.ts';
+
+const SECTION_ICON: Record<CredentialSection['id'], IconName> = { catalog: 'film', telegram: 'send', drive: 'database', notify: 'bell' };
 
 /** Tela dedicada às chaves e tokens. Segredos nunca voltam do servidor: aparecem só como "configurada ••••1234". */
 export function CredentialsPage() {
@@ -48,7 +51,7 @@ export function CredentialsPage() {
       ) : (
         <div className="conn-grid">
           {sections.map((s) => (
-            <ConnCard key={s.id} icon="key" title={s.label} description={null}>
+            <ConnCard key={s.id} icon={SECTION_ICON[s.id]} title={s.label} description={null}>
               {s.fields.map((f) => (
                 // Muda o estado salvo = campo novo: o valor exibido e os botões voltam ao que o servidor diz.
                 <CredentialField key={`${f.key}:${f.configured}:${f.value ?? ''}:${f.hint ?? ''}`} field={f} onChanged={load} />
