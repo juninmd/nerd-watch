@@ -38,3 +38,34 @@ jobs:
         run: bun run build:server
       - name: smoke (banco temporário)
         run: bun run smoke
+
+  windows:
+    # O release é Windows/NSIS; rodar o check só no Ubuntu deixa passar mktemp/CRLF/paths.
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - name: dependências
+        run: bun install --frozen-lockfile
+      - name: check
+        run: bun run check
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: build da imagem
+        run: docker build -t nerd-watch:ci .
+      - name: sobe e confere /api/health
+        run: |
+          docker run -d --rm --name nerd-watch-ci -p 7799:7799 nerd-watch:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:7799/api/health; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: logs em caso de falha
+        if: failure()
+        run: docker logs nerd-watch-ci || true
