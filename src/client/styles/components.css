@@ -491,6 +491,11 @@
   user-select: none;
 }
 
+/* Iniciais no pseudo-elemento: marca d'água decorativa, fora da checagem de contraste e do texto lido. */
+.home-hero__monogram::after {
+  content: attr(data-initials);
+}
+
 .home-hero .sn-hero__actions {
   gap: var(--space-3);
   margin-top: var(--space-1);

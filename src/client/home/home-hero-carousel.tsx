@@ -65,7 +65,7 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
           title={item.title.title}
           titleAs="h2"
           // Sem arte nenhuma, o brasão das iniciais ocupa a direita em marca d'água; some no celular.
-          aside={!hasArt ? <span className="home-hero__monogram" aria-hidden>{heroInitials(item.title.title)}</span> : undefined}
+          aside={!hasArt ? <span className="home-hero__monogram" aria-hidden data-initials={heroInitials(item.title.title)} /> : undefined}
           // Sem imagem larga, o pôster borrado dá a cor do título ao fundo (como na ficha) em vez de um card vazio.
           backdrop={item.title.backdropUrl ?? item.title.posterUrl ?? undefined}
           meta={

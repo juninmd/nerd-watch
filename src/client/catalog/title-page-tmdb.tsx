@@ -175,13 +175,16 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
               <SourceCompare tmdbId={id} />
             </SideCard>
           )}
-          <TitleStreams
-            // Nome/ano permitem achar o item em addons que só entendem id próprio (`afhd:…`).
-            query={{ tmdbId: Number(id), mediaType, season, episode, title: d.title, year }}
-            title={d.title}
-            posterUrl={d.posterUrl}
-            playerHost={playerHost}
-          />
+          {/* Id não numérico (título manual/demo) não tem como consultar addons: o servidor responde 400. */}
+          {playableTmdbId && (
+            <TitleStreams
+              // Nome/ano permitem achar o item em addons que só entendem id próprio (`afhd:…`).
+              query={{ tmdbId: Number(id), mediaType, season, episode, title: d.title, year }}
+              title={d.title}
+              posterUrl={d.posterUrl}
+              playerHost={playerHost}
+            />
+          )}
           <SideCard title="Legendas">
             <SubtitlesPanel tmdbId={Number(id)} mediaType={mediaType} season={season} episode={episode} />
           </SideCard>
