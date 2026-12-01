@@ -1,4 +1,4 @@
-import { ConfirmButton, EmptyState } from '@juninmd/sonido';
+import { Badge, ConfirmButton, EmptyState, Tabs } from '@juninmd/sonido';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { deleteTelegramChannel, getTelegramChannel, refreshTelegramLinks, syncTelegramChannelMeta, type TelegramChannelDetailDto } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
@@ -11,18 +11,22 @@ import { Icon } from '../ui/icon.tsx';
 import { ChannelSkeleton } from './channel-card.tsx';
 import { ChannelHero } from './channel-hero.tsx';
 import { buildChannelList } from './channel-list.ts';
-import { PinsCard } from './channel-side.tsx';
+import { PinnedSection, TopicsSection } from './channel-sections.tsx';
+import { pinnedVideos, topicPlaylists } from './channel-sections.ts';
 import { ALL, buildTopicTabs } from './channel-topics.ts';
 import { ChannelVideos, PAGE_SIZE, type ViewState } from './channel-videos.tsx';
 import { getListMode } from './list-mode.ts';
 import { watchPath } from './telegram-items.ts';
 import { parseStoredTags } from '../../shared/tags.ts';
 
+type Section = 'videos' | 'topics' | 'pins';
+
 /** Tela de um canal (Telegram ou outra fonte de vídeo): cabeçalho, vídeos com busca/abas e barra lateral. */
 export function ChannelPage({ titleId }: { titleId: string }) {
   const [d, setD] = useState<TelegramChannelDetailDto | null>(null);
   const [failed, setFailed] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [section, setSection] = useState<Section>('videos');
   const [view, setView] = useState<ViewState>(() => ({
     q: '',
     list: getListMode(),
@@ -73,6 +77,10 @@ export function ChannelPage({ titleId }: { titleId: string }) {
   const topic = view.topic !== ALL && !tabs.some((t) => t.id === view.topic) ? ALL : view.topic;
   const list = useMemo(() => buildChannelList(d?.items ?? [], view.order, topic, tabs, view.q), [d, view.order, topic, tabs, view.q]);
 
+  const pins = useMemo(() => d?.pins ?? [], [d]);
+  const pinned = useMemo(() => pinnedVideos(d?.items ?? [], pins), [d, pins]);
+  const playlists = useMemo(() => topicPlaylists(d?.items ?? [], tabs), [d, tabs]);
+
   if (failed && !d) return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar esse canal" />;
   if (!d) return <ChannelSkeleton />;
 
@@ -81,6 +89,24 @@ export function ChannelPage({ titleId }: { titleId: string }) {
     const item = list.matches[from];
     if (item) navigate(watchPath(d.titleId, item.messageId));
   };
+
+  const playItem = (item: { messageId: string }) => {
+    const at = list.matches.findIndex((m) => m.messageId === item.messageId);
+    if (at >= 0) play(at);
+    else navigate(watchPath(d.titleId, item.messageId));
+  };
+
+  const openTopic = (id: string) => {
+    patch({ topic: id, shown: PAGE_SIZE });
+    setSection('videos');
+  };
+
+  const sections = [
+    { key: 'videos' as const, label: 'Vídeos', badge: <Badge>{d.items.length}</Badge> },
+    ...(tabs.length > 0 ? [{ key: 'topics' as const, label: 'Tópicos', badge: <Badge>{tabs.length}</Badge> }] : []),
+    ...(pins.length > 0 ? [{ key: 'pins' as const, label: 'Fixados', badge: <Badge>{pins.length}</Badge> }] : []),
+  ];
+  const current = sections.some((s) => s.key === section) ? section : 'videos';
 
   const remove = () => {
     setDeleting(true);
@@ -100,9 +126,15 @@ export function ChannelPage({ titleId }: { titleId: string }) {
       <BackLink href="#/telegram" label="Canais" />
       <ChannelHero d={d} topicCount={tabs.length} onPlayAll={() => play(0)} />
       <div className="detail-grid">
-        <ChannelVideos d={d} tabs={tabs} view={{ ...view, topic }} patch={patch} list={list} onPlay={play} reload={load} />
+        <div>
+          {sections.length > 1 && <Tabs className="tg-sections" items={sections} value={current} onChange={setSection} label="Seções do canal" />}
+          {current === 'videos' && (
+            <ChannelVideos d={d} tabs={tabs} view={{ ...view, topic }} patch={patch} list={list} onPlay={play} pinned={pinned} onPlayItem={playItem} onShowPins={() => setSection('pins')} reload={load} />
+          )}
+          {current === 'topics' && <TopicsSection lists={playlists} onOpen={openTopic} />}
+          {current === 'pins' && <PinnedSection channelId={d.titleId} handle={d.handle} items={d.items} pins={pins} onPlay={playItem} />}
+        </div>
         <aside className="tg-side">
-          <PinsCard handle={d.handle} pins={d.pins ?? []} tabs={tabs} onTopic={(id) => patch({ topic: id, shown: PAGE_SIZE })} />
           <div className="side-card">
             <h3>Sua lista</h3>
             <StatusActions
