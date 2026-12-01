@@ -193,19 +193,15 @@ kbd {
   letter-spacing: -0.01em;
 }
 
-.section-head .hint,
-.section-head a {
+.section-head .hint {
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-faint);
 }
 
-.section-head a {
-  color: var(--link);
-}
-
 /* Link de ação ao lado do título, igual nas seções e nos carrosséis ("ver agenda", "ver biblioteca"). */
-.sn-carousel__head > a {
+.sn-carousel__head > a,
+.section-head .section-action {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -222,10 +218,25 @@ kbd {
     border-color var(--dur-fast) var(--ease);
 }
 
-.sn-carousel__head > a:hover {
+.sn-carousel__head > a:hover,
+.section-head .section-action:hover {
   border-color: var(--border);
   background: var(--surface-hover);
   color: var(--text);
+}
+
+.section-head .section-action:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+/* Em tela estreita com toque a pílula quebra o título da faixa em duas linhas; as abas principais levam ao mesmo
+   destino, então a ação some e o cabeçalho fica legível numa linha só. Teclado (hover: hover) mantém a pílula. */
+@media (max-width: 560px) and (hover: none) {
+  .sn-carousel__head > a,
+  .section-head .section-action {
+    display: none;
+  }
 }
 
 .grid {

@@ -1,16 +1,18 @@
 import { type OrderPrefs, strings, visibleBoards } from '../addons/catalog-prefs.ts';
 
 /** Seções do Início que a pessoa pode reordenar ou esconder; o destaque fica sempre no topo. */
+// Conteúdo primeiro: abrir o app e cair num painel de números esconde o que a pessoa quer ver (o próximo
+// episódio). O resumo e a saúde das fontes continuam disponíveis, no fim da página, e a ordem é editável.
 export const HOME_SECTIONS = [
-  { key: 'status', label: 'Resumo e fontes' },
-  { key: 'year', label: 'Seu ano' },
   { key: 'watching', label: 'Continuar assistindo' },
   { key: 'upnext', label: 'Próximos episódios' },
   { key: 'soon', label: 'Hoje e amanhã' },
   { key: 'foryou', label: 'Para você' },
+  { key: 'year', label: 'Seu ano' },
   { key: 'channels', label: 'Novo nos canais' },
   { key: 'addons', label: 'Dos seus addons' },
   { key: 'public', label: 'Domínio público' },
+  { key: 'status', label: 'Resumo e fontes' },
 ] as const;
 
 export type HomeSection = (typeof HOME_SECTIONS)[number];
