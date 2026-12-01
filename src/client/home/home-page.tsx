@@ -1,6 +1,5 @@
 import { Button, Carousel, EmptyState, Kbd, Skeleton } from '@juninmd/sonido';
 import { Fragment, type ReactNode, useEffect, useState } from 'react';
-import type { StatsSummary } from '../../server/stats/summary.ts';
 import { healthSources, type SourceProbeDto } from '../api/health.ts';
 import {
   type ArchiveSearchResponse,
@@ -20,6 +19,7 @@ import { type AddonDto, listAddons } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
 import { paletteKeyLabel } from '../app/shortcut-keys.ts';
 import { useAbortable } from '../app/use-abortable.ts';
+import type { StatsResponse } from '../api/stats.ts';
 import { TelegramFeed } from '../channels/telegram-feed.tsx';
 import { watchPath } from '../channels/telegram-items.ts';
 import { openPickDialog } from '../library/pick-dialog.tsx';
@@ -35,6 +35,7 @@ import { heroSlides, progressLabel } from './home-hero.ts';
 import { greetingFor, homeDigest, todayLabel } from './home-greeting.ts';
 import { ForYouRail } from './for-you-rail.tsx';
 import { HomeHeroCarousel } from './home-hero-carousel.tsx';
+import { TopTitlesRail } from './top-titles-rail.tsx';
 import { type HomeSectionKey, homeSectionOrder, readHomeLayout, saveHomeLayout } from './home-layout.ts';
 import { openHomeLayoutManager } from './home-layout-manager.tsx';
 import { AddonTile, HomeStatus, HomeUpcoming, HomeYearStrip, SectionHead } from './home-sections.tsx';
@@ -57,7 +58,7 @@ interface HomeData {
   watching: LibraryItemDto[];
   entries: CalendarEntryDto[];
   upNext: UpNextItemDto[];
-  stats: StatsSummary | null;
+  stats: StatsResponse | null;
   probes: SourceProbeDto[];
 }
 
@@ -195,6 +196,10 @@ export function HomePage() {
               />
             ))}
           </Carousel>
+      ),
+      // Ranking do ano por atividade: o mesmo dado das estatísticas, em cartões grandes com a posição.
+      top: data.stats !== null && data.stats.topTitles.length > 0 && (
+        <TopTitlesRail titles={data.stats.topTitles} year={data.stats.year} />
       ),
       // Seção vazia só ocupa espaço: some quando não há lançamento nos dois dias.
       soon: soon.length > 0 && (

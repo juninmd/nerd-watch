@@ -4,7 +4,7 @@ import { type Duration, UNKNOWN_DURATION } from '../stats/measures.ts';
 import type { HistoryEvent, ScopeTitle } from '../stats/period.ts';
 import type { SummaryInput } from '../stats/summary.ts';
 import { yearWindowUtc } from '../stats/time.ts';
-import type { LibraryHistoryKind, MediaType, WatchStatus } from '../types.ts';
+import type { LibraryHistoryKind, MediaType, TitleSource, WatchStatus } from '../types.ts';
 
 /** O que `buildSummary` precisa do banco; ano, fuso, hoje e ritmo vêm da rota. */
 export type StatsInputs = Pick<
@@ -91,4 +91,33 @@ export const loadStatsInputs = (db: Database, year: number): StatsInputs => {
   }
 
   return { firstEventAt, statusCounts, watched, wanted, periodEvents, periodTitles };
+};
+
+export interface TopTitleRow {
+  title_id: string;
+  hits: number;
+  title: string;
+  source: TitleSource;
+  source_id: string;
+  media_type: MediaType;
+  poster_path: string | null;
+}
+
+/**
+ * Top 10 do ano por atividade no histórico (episódios marcados, conclusões e revisões), com desempate pelo
+ * evento mais recente. Títulos do Telegram ficam de fora: a ficha deles é o canal, não o título.
+ */
+export const loadTopTitles = (db: Database, year: number, limit = 10): TopTitleRow[] => {
+  const window = yearWindowUtc(year);
+  return db
+    .query<TopTitleRow, { $from: string; $to: string; $limit: number }>(
+      `SELECT lh.title_id, COUNT(*) AS hits, t.title, t.source, t.source_id, t.media_type, t.poster_path
+       FROM library_history lh
+       JOIN titles t ON t.id = lh.title_id
+       WHERE lh.at >= $from AND lh.at < $to AND t.source != 'telegram'
+       GROUP BY lh.title_id
+       ORDER BY hits DESC, MAX(lh.at) DESC
+       LIMIT $limit`,
+    )
+    .all({ $from: window.from, $to: window.to, $limit: limit });
 };

@@ -6,6 +6,7 @@ import { type OrderPrefs, strings, visibleBoards } from '../addons/catalog-prefs
 export const HOME_SECTIONS = [
   { key: 'watching', label: 'Continuar assistindo' },
   { key: 'upnext', label: 'Próximos episódios' },
+  { key: 'top', label: 'Top 10 do ano' },
   { key: 'soon', label: 'Hoje e amanhã' },
   { key: 'foryou', label: 'Para você' },
   { key: 'year', label: 'Seu ano' },
