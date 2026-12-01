@@ -78,7 +78,6 @@
 
   .nav-collapse {
     display: inline-flex;
-    margin-left: auto;
   }
 
   /* Compacto: volta ao trilho de ícones, com um fio separando os grupos. */
@@ -92,10 +91,6 @@
   .shell.nav-compact .side-label,
   .shell.nav-compact .side-foot .sn-kbd {
     display: none;
-  }
-
-  .shell.nav-compact .nav-collapse {
-    margin-left: 0;
   }
 
   .shell.nav-compact .side-foot .sn-button {

@@ -1,5 +1,6 @@
 import { Button, Hero, useReducedMotion } from '@juninmd/sonido';
 import { type CSSProperties, useEffect, useState } from 'react';
+import { setAmbient } from '../app/ambient.ts';
 import { navigate } from '../app/router.ts';
 import { playPath } from '../player/episode-play-model.ts';
 import { Icon } from '../ui/icon.tsx';
@@ -27,6 +28,11 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
   }, [index, paused, calm, count]);
 
   const slide = slides[Math.min(index, count - 1)];
+  const ambientArt = slide?.item.title.backdropUrl ?? slide?.item.title.posterUrl ?? null;
+  useEffect(() => {
+    setAmbient(ambientArt);
+    return () => setAmbient(null);
+  }, [ambientArt]);
   if (!slide) return null;
   const { item } = slide;
   const score = scoreLabel(item.title.voteAverage);

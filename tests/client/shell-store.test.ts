@@ -5,6 +5,7 @@ const initial: ShellState = {
   activePath: '/',
   drawerOpen: false,
   compact: false,
+  navTop: true,
   theme: 'dark',
   showLogout: false,
   connected: null,

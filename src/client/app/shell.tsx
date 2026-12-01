@@ -10,7 +10,7 @@ import { PlayerDock } from '../player/player-dock-bar.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { OverlayHost } from '../ui/overlay.tsx';
 import { ToastBridge } from '../ui/toast-bridge.tsx';
-import { isNavActive, MOBILE_TABS, NAV_GROUPS } from './nav-model.ts';
+import { isNavActive, MOBILE_TABS, NAV_GROUPS, NAV_ITEMS } from './nav-model.ts';
 import { OfflineBanner } from './route-fallback.tsx';
 import { SectionTabs } from './section-tabs.tsx';
 import type { ShellStore } from './shell-store.ts';
@@ -21,6 +21,7 @@ const THEME_ICON = { dark: 'moon', light: 'sun', system: 'monitor' } as const;
 export interface ShellActions {
   navigate: (path: string) => void;
   toggleCompact: () => void;
+  toggleNavTop: () => void;
   setDrawer: (open: boolean) => void;
   toggleTheme: () => void;
   logout: () => void;
@@ -101,7 +102,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
       >
         pular para o conteúdo
       </a>
-      <div className={`shell${s.compact ? ' nav-compact' : ''}`}>
+      <div className={`shell${s.compact ? ' nav-compact' : ''}${s.navTop ? ' nav-top' : ''}`}>
         <aside className={`navrail${s.drawerOpen ? ' is-open' : ''}`} id="sidebar" aria-label="Menu lateral">
           <NavRail
             label="Principal"
@@ -115,20 +116,34 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
                   <Icon name="film" />
                 </span>
                 <span className="brand-name">nerd-watch</span>
-                <Button
-                  className="nav-collapse"
-                  variant="ghost"
-                  size="icon"
-                  aria-pressed={s.compact}
-                  aria-label={compactLabel}
-                  onClick={actions.toggleCompact}
-                >
-                  <Icon name="panel" size="sm" />
-                </Button>
               </span>
             }
           />
           <div className="side-foot">
+            <div className="side-foot__tools">
+              <Button
+                className="nav-collapse"
+                variant="ghost"
+                size="icon"
+                aria-pressed={s.compact}
+                aria-label={compactLabel}
+                title={compactLabel}
+                onClick={actions.toggleCompact}
+              >
+                <Icon name="panel" size="sm" />
+              </Button>
+              <Button
+                className="nav-mode"
+                variant="ghost"
+                size="icon"
+                aria-pressed={s.navTop}
+                aria-label={s.navTop ? 'Usar menu lateral' : 'Usar menu no topo'}
+                title={s.navTop ? 'Usar menu lateral' : 'Usar menu no topo'}
+                onClick={actions.toggleNavTop}
+              >
+                <Icon name="menu" size="sm" />
+              </Button>
+            </div>
             <Button
               variant="secondary"
               size="sm"
@@ -149,6 +164,22 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
         {s.drawerOpen && <div className="drawer-scrim" onClick={() => actions.setDrawer(false)} aria-hidden="true" />}
         <div className="main">
           <header className="topbar">
+            <a className="topbrand" href="#/" aria-label="nerd-watch, início">
+              <span className="brand" aria-hidden="true">
+                <Icon name="film" />
+              </span>
+              <span className="brand-name">nerd-watch</span>
+            </a>
+            <nav className="topnav" aria-label="Principal">
+              {NAV_ITEMS.map((it) => {
+                const on = isNavActive(it, s.activePath);
+                return (
+                  <a key={it.path} href={`#${it.path}`} className={on ? 'is-on' : undefined} aria-current={on ? 'page' : undefined}>
+                    {it.label}
+                  </a>
+                );
+              })}
+            </nav>
             <Button
               className="menu-btn"
               variant="secondary"
@@ -169,6 +200,16 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
               onClick={actions.openPalette}
             >
               <span className="cmd-text">Buscar títulos, canais e ações…</span>
+            </Button>
+            <Button
+              className="nav-mode nav-mode--top"
+              variant="ghost"
+              size="icon"
+              aria-label="Usar menu lateral"
+              title="Usar menu lateral"
+              onClick={actions.toggleNavTop}
+            >
+              <Icon name="panel" size="sm" />
             </Button>
             {canShare && (
               <Button
