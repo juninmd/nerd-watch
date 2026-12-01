@@ -23,4 +23,3 @@ jobs:
     with:
       # Relatorio no primeiro ciclo; aperte para true depois do triage.
       fail-semgrep: false
-      fail-trivy: false
