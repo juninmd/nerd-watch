@@ -43,6 +43,12 @@
   color: inherit;
 }
 
+/* Grupos que só existem para a barra quebrar em duas linhas em tela estreita; no desktop `contents` mantém a fileira única. */
+.pc-main,
+.pc-extra {
+  display: contents;
+}
+
 .pc-row .sn-button:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.16);
 }
@@ -148,11 +154,44 @@
   aspect-ratio: auto;
 }
 
+/* Janela média: a barra quebra em duas linhas (transporte à esquerda, fonte/velocidade/TV/tela cheia à direita)
+   quando o palco encolhe por causa da coluna de próximos vídeos. Em telas largas continua uma fileira só. */
+@media (max-width: 1500px) {
+  .pc-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .pc-spacer {
+    display: none;
+  }
+
+  .pc-main,
+  .pc-extra {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .pc-main {
+    min-width: 0;
+  }
+
+  .pc-extra {
+    margin-left: auto;
+  }
+}
+
 /* Celular: o volume é do aparelho e os saltos de 10 s são o duplo toque. */
 @media (pointer: coarse), (max-width: 640px) {
   .pc-volume,
-  .pc-seekbtn {
+  .pc-seekbtn,
+  .pc-pip {
     display: none;
+  }
+
+  .pc-bar {
+    padding: 20px 10px 8px;
   }
 
   .pc-time {

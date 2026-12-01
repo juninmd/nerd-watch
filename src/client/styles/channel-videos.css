@@ -56,7 +56,7 @@
 @media (max-width: 560px) {
   .tg-card--row .sn-artwork { width: 128px; }
   .tg-card--row .tg-card-desc { display: none; }
-  .tg-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-4) var(--space-3); }
+  .tg-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: var(--space-4) var(--space-3); }
   .tg-card-meta { padding: 10px 10px 12px; }
 }
 
@@ -67,7 +67,7 @@
 
 /* Cabeçalho do canal (Hero do Sonido): meta em chips legíveis sobre o fundo. */
 .tg-hero .hero-meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
-.tg-hero .tg-description { display: block; margin-top: var(--space-2); white-space: pre-line; }
+.tg-hero .tg-description { display: block; margin-top: var(--space-2); white-space: pre-line; overflow-wrap: anywhere; }
 
 /* Rodapé da lista e botão de remover canal. */
 .tg-more .sn-button { min-width: 220px; justify-content: center; }

@@ -22,9 +22,21 @@
   outline-offset: 2px;
 }
 
-/* Faixa de 7 dias da Agenda. */
+/* Faixa de 7 dias da Agenda. O Sonido dá 44 px de mínimo a cada dia; abaixo de 420 px o mínimo cede para a
+   semana inteira caber, em vez de empurrar a página para a direita. */
 .week-strip {
   margin: 0 0 18px;
+}
+
+@media (max-width: 420px) {
+  .week-strip .sn-week {
+    gap: 4px;
+  }
+
+  .week-strip .sn-week__day {
+    min-width: 0;
+    padding-inline: 0;
+  }
 }
 
 /* Detalhe do título: painel "Onde assistir". */

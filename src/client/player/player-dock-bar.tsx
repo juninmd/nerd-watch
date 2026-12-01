@@ -55,6 +55,7 @@ export function PlayerDock() {
         </div>
         <div className="dock-controls">
           <Button
+            className="dock-prev"
             variant="ghost"
             size="icon"
             aria-label="Vídeo anterior"
@@ -89,6 +90,7 @@ export function PlayerDock() {
             <Icon name="forward10" />
           </Button>
           <Button
+            className="dock-next"
             variant="ghost"
             size="icon"
             aria-label="Próximo vídeo"
