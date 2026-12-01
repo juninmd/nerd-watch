@@ -28,6 +28,12 @@ describe('pôster sem selos sobre a imagem', () => {
     const html = card({ meta: '2011' });
     expect(html).toMatch(/class="poster-card__hover" aria-hidden="true"/);
   });
+
+  test('posição no Top 10 é um numeral decorativo sobre a arte', () => {
+    const html = card({ rank: 3 });
+    expect(html).toContain('poster-card__rank');
+    expect(html).toContain('>3</span>');
+  });
 });
 
 describe('semântica do cartão', () => {

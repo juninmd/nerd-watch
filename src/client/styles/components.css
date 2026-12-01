@@ -305,6 +305,22 @@
   pointer-events: none;
 }
 
+/* Posição no Top 10: numeral vazado grande sobre a arte, como nos rankings dos streamings. */
+.poster-card__rank {
+  position: absolute;
+  top: -10px;
+  left: 2px;
+  z-index: 1;
+  font: 900 clamp(56px, 5vw, 84px) / 0.9 var(--font-display);
+  letter-spacing: -0.08em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.88);
+  paint-order: stroke fill;
+  text-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  user-select: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .poster-card:hover .poster-card__hover,
   .poster-card:focus-visible .poster-card__hover,

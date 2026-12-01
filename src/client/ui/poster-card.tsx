@@ -16,12 +16,25 @@ export interface PosterCardProps {
   score?: number | null;
   /** Episódios novos: destacados antes dos fatos. */
   flag?: PosterFlag | null;
+  /** Posição no Top 10: numeral grande sobre a arte (decorativo, o rank já vem no título da faixa). */
+  rank?: number;
   /** Modo seleção: o clique alterna a marca em vez de abrir o item. */
   selection?: { selected: boolean; onToggle: () => void };
   onClick: () => void;
 }
 
-export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, score, flag, selection, onClick }: PosterCardProps) {
+export function PosterCard({
+  title,
+  posterUrl,
+  meta,
+  status,
+  isPublicDomain,
+  score,
+  flag,
+  rank,
+  selection,
+  onClick,
+}: PosterCardProps) {
   const activate = onClick;
   const facts = posterFacts({ meta, status, isPublicDomain, score });
   const content = (
@@ -36,6 +49,11 @@ export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, sco
         {!selection && (
           <span className="poster-card__cue" aria-hidden>
             <Icon name="forward" size="sm" />
+          </span>
+        )}
+        {rank !== undefined && (
+          <span className="poster-card__rank" aria-hidden>
+            {rank}
           </span>
         )}
         {selection && (

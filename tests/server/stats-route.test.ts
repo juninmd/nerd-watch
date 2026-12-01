@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { openDb, resetDbForTests } from '../../src/server/db/database.ts';
+import { getDb, openDb, resetDbForTests } from '../../src/server/db/database.ts';
 import { upsertLibraryEntry } from '../../src/server/repo/library.ts';
 import { setCatalogStats, upsertTitle } from '../../src/server/repo/titles.ts';
 import { statsRoutes } from '../../src/server/routes/stats.ts';
@@ -35,8 +35,33 @@ describe('GET /api/stats', () => {
     expect(body.period.months).toHaveLength(12);
   });
 
-  test('tz inválido ou ano fora da faixa: 400 com mensagem, sem consultar nada', async () => {
-    const badTz = await statsRoutes.request('/?tz=Mars/Olympus');
+  test('topTitles ranqueia por eventos do ano e traz a URL do pôster', async () => {
+    const db = await getDb();
+    const extra = upsertTitle(db, {
+      source: 'archive',
+      sourceId: 'top-2',
+      mediaType: 'movie',
+      title: 'Mais Visto',
+      posterPath: 'https://arquivo.test/p.jpg',
+    });
+    const insert = db.query('INSERT INTO library_history (id, title_id, kind, at, detail) VALUES (?, ?, ?, ?, NULL)');
+    insert.run(crypto.randomUUID(), extra.id, 'finished', '2026-08-01T12:00:00Z');
+    insert.run(crypto.randomUUID(), extra.id, 'rewatch_started', '2026-08-02T12:00:00Z');
+
+    const res = await statsRoutes.request('/?year=2026&tz=UTC&hpd=2');
+    const body = await res.json();
+    expect(body.topTitles.map((t: { title: string }) => t.title)).toEqual(['Mais Visto', 'Filme']);
+    expect(body.topTitles[0]).toMatchObject({
+      titleId: extra.id,
+      source: 'archive',
+      mediaType: 'movie',
+      count: 2,
+      posterUrl: 'https://arquivo.test/p.jpg',
+    });
+    expect(body.topTitles).toHaveLength(2);
+  });
+
+  test('tz inválido ou ano fora da faixa: 400 com mensagem, sem consultar nada', async () => {    const badTz = await statsRoutes.request('/?tz=Mars/Olympus');
     expect(badTz.status).toBe(400);
     expect((await badTz.json()).error).toContain('fuso');
     const badYear = await statsRoutes.request('/?year=1200');
