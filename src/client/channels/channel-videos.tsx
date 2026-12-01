@@ -7,8 +7,9 @@ import { type QueueOrder, setQueueOrder } from '../player/player-dock.ts';
 import { Icon } from '../ui/icon.tsx';
 import { VideosFooter } from './channel-footer.tsx';
 import type { ChannelList } from './channel-list.ts';
+import { PinnedShelf } from './channel-sections.tsx';
 import { TopicTabs } from './channel-side.tsx';
-import type { TopicTab } from './channel-topics.ts';
+import { ALL, type TopicTab } from './channel-topics.ts';
 import { VideoItem } from './channel-video-item.tsx';
 import { setListMode } from './list-mode.ts';
 
@@ -39,10 +40,14 @@ interface ChannelVideosProps {
   patch: (next: Partial<ViewState>) => void;
   list: ChannelList<TelegramItemDto>;
   onPlay: (index: number) => void;
+  /** Vídeos de posts fixados: prateleira no topo de "Todos". */
+  pinned: readonly TelegramItemDto[];
+  onPlayItem: (item: TelegramItemDto) => void;
+  onShowPins: () => void;
   reload: () => void;
 }
 
-export function ChannelVideos({ d, tabs, view, patch, list, onPlay, reload }: ChannelVideosProps) {
+export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPlayItem, onShowPins, reload }: ChannelVideosProps) {
   const [text, setText] = useState(view.q);
   const [refreshing, setRefreshing] = useState(false);
   const [accepting, setAccepting] = useState(false);
@@ -138,6 +143,7 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, reload }: Ch
         </span>
       </div>
       <TopicTabs tabs={tabs} active={view.topic} total={total} onChange={(topic) => patch({ topic, shown: PAGE_SIZE })} />
+      {view.topic === ALL && !view.q.trim() && <PinnedShelf channelId={d.titleId} videos={pinned} onPlay={onPlayItem} onAll={onShowPins} />}
       <div className={view.list ? 'tg-list' : 'tg-grid'}>
         {visible.map((item, i) => {
           const heading = list.headings.get(item.messageId);
@@ -148,6 +154,11 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, reload }: Ch
               {showHeading && (
                 <h3 className="tg-topic-head">
                   {d.title} › {heading}
+                  {item.topicId && (
+                    <Button variant="ghost" size="sm" onClick={() => patch({ topic: item.topicId ?? ALL, shown: PAGE_SIZE })}>
+                      Ver tudo
+                    </Button>
+                  )}
                 </h3>
               )}
               <VideoItem channelId={d.titleId} item={item} row={view.list} onPlay={() => onPlay(i)} onLinked={reload} />
