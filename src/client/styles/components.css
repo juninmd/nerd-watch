@@ -110,52 +110,6 @@
   flex-wrap: wrap;
 }
 
-/* O aviso é o h1 da tela (leitor de tela e foco de rota) {
-  margin: 0;
-  font: inherit;
-  color: inherit;
-}
-
-/* Ações de um estado de erro (voltar, tentar de novo) ficam centralizadas {
-  justify-content: center;
-  margin-top: 16px;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: 100% 0;
-  }
-  100% {
-    background-position: -100% 0;
-  }
-}
-
-.toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  padding: 12px 18px;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-pop);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  z-index: 50;
-  animation: toast-in 0.25s var(--ease);
-}
-
-@keyframes toast-in {
-  from {
-    transform: translateY(12px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
 /* Player P2P (torrent) do acervo de domínio público — estado de conexão e escolha do derivado. */
 .torrent-stats {
   display: flex;
