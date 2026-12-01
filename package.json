@@ -47,6 +47,7 @@
     "node-datachannel"
   ],
   "overrides": {
-    "ip-address": "^10.7.7"
+    "ip-address": "^10.7.7",
+    "cross-spawn": "^7.1.0"
   }
 }
