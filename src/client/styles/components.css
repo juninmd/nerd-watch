@@ -257,6 +257,9 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  /* Duas linhas reservadas: o fato embaixo (ano, nota, episódio) fica na mesma altura em toda a fileira, e não
+     desce quando o título ocupa duas linhas. */
+  min-height: 2.5em;
   font-weight: 650;
   font-size: var(--text-md);
   line-height: 1.25;

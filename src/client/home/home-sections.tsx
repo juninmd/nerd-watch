@@ -32,7 +32,12 @@ export function SectionHead({
         <Icon name={icon} size="sm" /> {title}
       </h2>
       {children}
-      {link && <a href={link.href}>{link.label}</a>}
+      {link && (
+        <a className="section-action" href={link.href}>
+          {link.label}
+          <Icon name="forward" size="sm" />
+        </a>
+      )}
     </div>
   );
 }

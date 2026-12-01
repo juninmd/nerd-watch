@@ -7,6 +7,7 @@ import { showToast } from '../app/state.ts';
 import { Icon } from '../ui/icon.tsx';
 import { PosterCard } from '../ui/poster-card.tsx';
 import { titlePath } from '../ui/title-link.ts';
+import { type AddActionState, addAction } from './search-add-action.ts';
 
 /** Selo da fonte: tmdb usa o tipo (filme/série); as demais fontes dizem de onde vem. */
 const SOURCE_LABEL: Partial<Record<CatalogSource, string>> = {
@@ -25,11 +26,12 @@ export const resultMeta = (r: Pick<SearchResultDto, 'source' | 'mediaType' | 're
 export const posterPathOf = (r: SearchResultDto): string | null | undefined =>
   r.source === 'archive' ? r.posterUrl : r.posterUrl?.replace(/^https:\/\/image\.tmdb\.org\/t\/p\/w\d+/, '');
 
-/** Cartão de resultado do catálogo, com "+ biblioteca" sem sair da busca. */
+/** Cartão de resultado do catálogo, com "adicionar" sem sair da busca. */
 export function ResultCard({ r }: { r: SearchResultDto }) {
-  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<AddActionState>('idle');
+  const action = addAction(r.title, state);
   const add = () => {
-    setBusy(true);
+    setState('busy');
     addToLibrary({
       source: r.source,
       sourceId: r.sourceId,
@@ -40,9 +42,14 @@ export function ResultCard({ r }: { r: SearchResultDto }) {
       releaseDate: r.releaseDate,
       voteAverage: r.voteAverage,
     })
-      .then(() => showToast(`"${r.title}" adicionado à sua lista`))
-      .catch(() => showToast('Não foi possível adicionar'))
-      .finally(() => setBusy(false));
+      .then(() => {
+        setState('added');
+        showToast(`"${r.title}" adicionado à sua lista`);
+      })
+      .catch(() => {
+        setState('idle');
+        showToast('Não foi possível adicionar');
+      });
   };
   return (
     <div className="search-hit">
@@ -55,14 +62,15 @@ export function ResultCard({ r }: { r: SearchResultDto }) {
         onClick={() => navigate(titlePath(r.source, r.source === 'archive' ? '_' : r.mediaType, r.sourceId))}
       />
       <Button
-        className="search-hit__add"
+        className={`search-hit__add${state === 'added' ? ' is-added' : ''}`}
         size="icon"
-        loading={busy}
-        aria-label={`Adicionar ${r.title} à biblioteca`}
-        title="Adicionar à biblioteca"
+        loading={state === 'busy'}
+        disabled={action.disabled}
+        aria-label={action.label}
+        title={state === 'added' ? 'Na sua biblioteca' : 'Adicionar à biblioteca'}
         onClick={add}
       >
-        <Icon name="plus" size="sm" />
+        <Icon name={action.icon} size="sm" />
       </Button>
     </div>
   );

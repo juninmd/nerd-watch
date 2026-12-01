@@ -505,14 +505,68 @@
 
 .search-hit {
   position: relative;
+  /* O cartão é um <button> (inline-block por padrão): sem isto a coluna encolhe até o texto mais longo e a
+     fileira fica com pôsteres de larguras diferentes. Como item de grade, ele passa a ocupar a coluna inteira. */
+  display: grid;
+  align-content: start;
 }
 
-/* Canto de cima à esquerda do pôster: embaixo o texto do cartão muda de altura e o botão cobria o título. */
-.search-hit__add {
+/* Ação "adicionar" discreta sobre a arte: vidro no canto, aparece no hover/foco do cartão e fica sempre visível
+   em toque, onde não existe hover. O selo roxo fixo cobria a capa e competia com o conteúdo. */
+.search-hit .search-hit__add {
   position: absolute;
   top: 8px;
-  left: 8px;
+  right: 8px;
   z-index: 2;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(12, 13, 20, 0.66);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(-2px);
+  backdrop-filter: blur(10px);
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.search-hit:hover .search-hit__add,
+.search-hit:focus-within .search-hit__add,
+.search-hit .search-hit__add:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.search-hit .search-hit__add:hover {
+  background: rgba(30, 32, 46, 0.9);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.search-hit .search-hit__add.is-added,
+.search-hit:hover .search-hit__add.is-added {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--success) 55%, transparent);
+  background: color-mix(in srgb, var(--success) 18%, rgba(12, 13, 20, 0.8));
+  color: var(--success);
+}
+
+@media (hover: none) {
+  .search-hit .search-hit__add {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-hit .search-hit__add {
+    transform: none;
+    transition: opacity var(--dur-fast) var(--ease);
+  }
 }
 
 .pd-search {

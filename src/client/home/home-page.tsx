@@ -32,6 +32,7 @@ import { RetryState } from '../ui/retry-state.tsx';
 import { addDays, browserTimeZone, localIsoDate } from '../ui/time-format.ts';
 import { libraryItemPath, titlePath } from '../ui/title-link.ts';
 import { heroSlides, progressLabel } from './home-hero.ts';
+import { greetingFor, homeDigest, todayLabel } from './home-greeting.ts';
 import { ForYouRail } from './for-you-rail.tsx';
 import { HomeHeroCarousel } from './home-hero-carousel.tsx';
 import { type HomeSectionKey, homeSectionOrder, readHomeLayout, saveHomeLayout } from './home-layout.ts';
@@ -72,10 +73,13 @@ export function HomePage() {
   const [addons, setAddons] = useState<AddonDto[]>([]);
   const [resumeCount, setResumeCount] = useState(0);
   const [layout, setLayout] = useState(readHomeLayout);
+  // Saudação e data ficam fixas na montagem: o h1 não pode mudar quando os dados chegam (o foco está nele).
+  const [greeting] = useState(() => greetingFor(new Date().getHours()));
+  const now = new Date();
+  const todayText = todayLabel(now);
   const { signal, reload } = useAbortable();
-  const today = new Date();
-  const todayIso = localIsoDate(today);
-  const tomorrowIso = localIsoDate(addDays(today, 1));
+  const todayIso = localIsoDate(now);
+  const tomorrowIso = localIsoDate(addDays(now, 1));
 
   useEffect(() => {
     // O acervo do Internet Archive depende de rede externa: sai do caminho da primeira pintura. A tela aparece
@@ -93,7 +97,7 @@ export function HomePage() {
       listLibrary('watching', signal).catch(() => ({ items: [] as LibraryItemDto[] })),
       getCalendar(2, signal).catch(() => ({ entries: [] as CalendarEntryDto[] })),
       listUpNext(12, signal).catch(() => ({ items: [] as UpNextItemDto[] })),
-      getStats({ year: today.getFullYear(), tz: browserTimeZone(), hpd: 1 }, signal).catch(() => null),
+      getStats({ year: now.getFullYear(), tz: browserTimeZone(), hpd: 1 }, signal).catch(() => null),
       healthSources(signal).catch(() => ({ sources: [] as SourceProbeDto[] })),
     ])
       .then(([h, watching, calendar, upNext, stats, probes]) => {
@@ -121,7 +125,7 @@ export function HomePage() {
     const watchingIds = new Set(data.watching.map((w) => w.titleId));
     const upNextOnly = data.upNext.filter((u) => !watchingIds.has(u.titleId));
     const soon = data.entries.filter((e) => e.date === todayIso || e.date === tomorrowIso);
-    const strip = data.stats ? yearStrip(data.stats, today.getMonth()) : null;
+    const strip = data.stats ? yearStrip(data.stats, now.getMonth()) : null;
     const sections: Record<HomeSectionKey, ReactNode> = {
       status: (
         <HomeStatus
@@ -147,7 +151,7 @@ export function HomePage() {
                   Limpar tudo
                 </Button>
               )}
-              <a href="#/library">ver biblioteca</a>
+              <a href="#/library">Ver biblioteca</a>
             </>
           }
         >
@@ -206,7 +210,7 @@ export function HomePage() {
             className="section"
             title="Dos seus addons"
             icon={<Icon name="puzzle" size="sm" />}
-            action={<a href="#/addons">gerenciar</a>}>
+            action={<a href="#/addons">Gerenciar</a>}>
             {addons.map((addon) => (
               <AddonTile key={addon.id} addon={addon} />
             ))}
@@ -217,7 +221,7 @@ export function HomePage() {
           className="section"
           title="Domínio público"
           icon={<Icon name="film" size="sm" />}
-          action={<a href="#/public-domain">ver tudo</a>}>
+          action={<a href="#/public-domain">Ver tudo</a>}>
           {archive === null ? (
             <Skeleton label="Carregando o acervo…" media />
           ) : archive.length === 0 ? (
@@ -257,14 +261,15 @@ export function HomePage() {
   };
 
   // O cabeçalho fica fora do corpo: o foco de teclado vai para o h1 ao abrir a tela, e trocar o h1 quando os
-  // dados chegassem jogaria esse foco fora.
+  // dados chegassem jogaria esse foco fora. Por isso a saudação é fixada na montagem; o resumo abaixo muda à vontade.
   return (
     <>
       <header className="view-head">
-        <h1 className="view-title">Bem-vindo de volta</h1>
+        <h1 className="view-title">{greeting}</h1>
         <p className="view-subtitle">
-          O que você está assistindo, o que sai hoje e amanhã, o que chegou nos seus canais e clássicos de domínio
-          público.
+          {data !== 'loading' && data !== 'error'
+            ? `${todayText} · ${homeDigest(data.watching.length, data.upNext.length)}`
+            : 'O que você está assistindo, o que sai hoje e amanhã, o que chegou nos seus canais e clássicos de domínio público.'}
         </p>
         <div className="view-head-action home-head-actions">
         <Button
