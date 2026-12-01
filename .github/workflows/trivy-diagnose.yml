@@ -3,6 +3,7 @@ name: Trivy diagnose
 # Temporário: imprime a tabela do Trivy no log (o SAST só grava no job summary).
 on:
   workflow_dispatch:
+  push:
 
 permissions:
   contents: read
