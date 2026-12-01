@@ -35,6 +35,13 @@
   gap: 16px;
 }
 
+@media (max-width: 480px) {
+  .list-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+    gap: 12px;
+  }
+}
+
 .list-card {
   display: block;
   color: inherit;
@@ -119,6 +126,41 @@
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
+}
+
+/* Celular: posição, capa e título na primeira linha e as ações embaixo, em vez de espremer o título em ~90 px. */
+@media (max-width: 480px) {
+  .list-item {
+    grid-template-columns: 2.2em 44px minmax(0, 1fr);
+    grid-template-areas:
+      "pos thumb title"
+      ". . actions";
+    row-gap: 6px;
+  }
+
+  .list-pos {
+    grid-area: pos;
+  }
+
+  .list-thumb {
+    grid-area: thumb;
+  }
+
+  .list-item-title {
+    grid-area: title;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .list-item-actions {
+    grid-area: actions;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
 }
 
 .list-item:focus {

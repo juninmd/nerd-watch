@@ -4,6 +4,8 @@
   color: var(--text-dim);
   font-size: var(--text-md);
   line-height: 1.55;
+  /* Nomes de variável e URLs longas quebram dentro do cartão em vez de criar rolagem lateral. */
+  overflow-wrap: anywhere;
 }
 
 .hint a {
@@ -11,9 +13,10 @@
   text-decoration: underline;
 }
 
+/* `min(100%, 340px)` impede que o trilho mínimo (340 px) estoure a tela de 320–360 px. */
 .conn-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 18px;
   align-items: stretch;
 }

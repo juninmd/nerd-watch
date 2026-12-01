@@ -143,123 +143,133 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
             />
           </div>
           <div className="pc-row">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Vídeo anterior"
-              disabled={!canStep(-1)}
-              onClick={() => stepPlayer(-1)}
-            >
-              <Icon name="skipPrev" />
-            </Button>
-            <Button variant="ghost" size="icon" aria-label={playing ? 'Pausar' : 'Reproduzir'} onClick={togglePlay}>
-              <Icon name={playing ? 'pause' : 'play'} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Próximo vídeo"
-              disabled={!canStep(1)}
-              onClick={() => stepPlayer(1)}
-            >
-              <Icon name="skipNext" />
-            </Button>
-            <Button
-              className="pc-seekbtn"
-              variant="ghost"
-              size="icon"
-              aria-label={`Voltar ${SEEK_SECONDS} segundos`}
-              onClick={() => seekVideo(video, -SEEK_SECONDS)}
-            >
-              <Icon name="replay10" />
-            </Button>
-            <Button
-              className="pc-seekbtn"
-              variant="ghost"
-              size="icon"
-              aria-label={`Avançar ${SEEK_SECONDS} segundos`}
-              onClick={() => seekVideo(video, SEEK_SECONDS)}
-            >
-              <Icon name="forward10" />
-            </Button>
-            <span className="pc-volume">
+            <div className="pc-main">
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={silent ? 'Ativar som' : 'Silenciar'}
-                onClick={() => (video.muted = !video.muted)}
+                aria-label="Vídeo anterior"
+                disabled={!canStep(-1)}
+                onClick={() => stepPlayer(-1)}
               >
-                <Icon name={silent ? 'volumeMute' : 'volume'} />
+                <Icon name="skipPrev" />
               </Button>
-              <Slider
-                className="pc-vol"
-                label="Volume"
-                value={Math.round((silent ? 0 : video.volume) * 100)}
-                format={(n) => `${n}%`}
-                onChange={(v) => {
-                  video.volume = v / 100;
-                  video.muted = video.volume === 0;
-                }}
-              />
-            </span>
-            <span className="pc-time" aria-hidden="true">
-              {timeText}
-            </span>
-            <span className="pc-clock" aria-hidden="true">
-              {clockLabel(new Date(), video.currentTime, d, rate)}
-            </span>
+              <Button variant="ghost" size="icon" aria-label={playing ? 'Pausar' : 'Reproduzir'} onClick={togglePlay}>
+                <Icon name={playing ? 'pause' : 'play'} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Próximo vídeo"
+                disabled={!canStep(1)}
+                onClick={() => stepPlayer(1)}
+              >
+                <Icon name="skipNext" />
+              </Button>
+              <Button
+                className="pc-seekbtn"
+                variant="ghost"
+                size="icon"
+                aria-label={`Voltar ${SEEK_SECONDS} segundos`}
+                onClick={() => seekVideo(video, -SEEK_SECONDS)}
+              >
+                <Icon name="replay10" />
+              </Button>
+              <Button
+                className="pc-seekbtn"
+                variant="ghost"
+                size="icon"
+                aria-label={`Avançar ${SEEK_SECONDS} segundos`}
+                onClick={() => seekVideo(video, SEEK_SECONDS)}
+              >
+                <Icon name="forward10" />
+              </Button>
+              <span className="pc-volume">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={silent ? 'Ativar som' : 'Silenciar'}
+                  onClick={() => (video.muted = !video.muted)}
+                >
+                  <Icon name={silent ? 'volumeMute' : 'volume'} />
+                </Button>
+                <Slider
+                  className="pc-vol"
+                  label="Volume"
+                  value={Math.round((silent ? 0 : video.volume) * 100)}
+                  format={(n) => `${n}%`}
+                  onChange={(v) => {
+                    video.volume = v / 100;
+                    video.muted = video.volume === 0;
+                  }}
+                />
+              </span>
+              <span className="pc-time" aria-hidden="true">
+                {timeText}
+              </span>
+              <span className="pc-clock" aria-hidden="true">
+                {clockLabel(new Date(), video.currentTime, d, rate)}
+              </span>
+            </div>
             <span className="pc-spacer" />
-            {sources && (
+            <div className="pc-extra">
+              {sources && (
+                <Menu
+                  className="pc-sourcewrap"
+                  align="end"
+                  trigger={<span className="pc-speed">{sourceTriggerLabel(sources.options)}</span>}
+                  triggerLabel="Fonte e qualidade"
+                  items={sources.options.map((o) => ({
+                    key: `${o.addonId}:${o.index}`,
+                    label: o.label,
+                    icon: o.active ? <Icon name="check" size="sm" /> : undefined,
+                    onSelect: () => sources.select(o),
+                  }))}
+                />
+              )}
               <Menu
-                className="pc-sourcewrap"
+                className="pc-speedwrap"
                 align="end"
-                trigger={<span className="pc-speed">{sourceTriggerLabel(sources.options)}</span>}
-                triggerLabel="Fonte e qualidade"
-                items={sources.options.map((o) => ({
-                  key: `${o.addonId}:${o.index}`,
-                  label: o.label,
-                  icon: o.active ? <Icon name="check" size="sm" /> : undefined,
-                  onSelect: () => sources.select(o),
+                trigger={<span className="pc-speed">{rate}x</span>}
+                triggerLabel={`Velocidade de reprodução: ${rate}x`}
+                items={SPEED_STEPS.map((s) => ({
+                  key: String(s),
+                  label: s === 1 ? 'Normal' : `${s}x`,
+                  icon: s === rate ? <Icon name="check" size="sm" /> : undefined,
+                  onSelect: () => {
+                    video.playbackRate = s;
+                  },
                 }))}
               />
-            )}
-            <Menu
-              className="pc-speedwrap"
-              align="end"
-              trigger={<span className="pc-speed">{rate}x</span>}
-              triggerLabel={`Velocidade de reprodução: ${rate}x`}
-              items={SPEED_STEPS.map((s) => ({
-                key: String(s),
-                label: s === 1 ? 'Normal' : `${s}x`,
-                icon: s === rate ? <Icon name="check" size="sm" /> : undefined,
-                onSelect: () => {
-                  video.playbackRate = s;
-                },
-              }))}
-            />
-            <Button
-              className={casting ? 'cast-active' : undefined}
-              variant="ghost"
-              size="icon"
-              aria-label="Enviar para a TV"
-              aria-pressed={casting}
-              onClick={() => getCast()?.open()}
-            >
-              <Icon name="cast" />
-            </Button>
-            {document.pictureInPictureEnabled && (
-              <Button variant="ghost" size="icon" aria-label="Picture-in-picture" onClick={() => togglePip(video)}>
-                <Icon name="pip" />
+              <Button
+                className={casting ? 'cast-active' : undefined}
+                variant="ghost"
+                size="icon"
+                aria-label="Enviar para a TV"
+                aria-pressed={casting}
+                onClick={() => getCast()?.open()}
+              >
+                <Icon name="cast" />
               </Button>
-            )}
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={full ? 'Sair da tela cheia' : 'Tela cheia'}
-              onClick={() => toggleStageFullscreen(stage)}
-            >
-              <Icon name={full ? 'minimize' : 'expand'} />
-            </Button>
+              {document.pictureInPictureEnabled && (
+                <Button
+                  className="pc-pip"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Picture-in-picture"
+                  onClick={() => togglePip(video)}
+                >
+                  <Icon name="pip" />
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={full ? 'Sair da tela cheia' : 'Tela cheia'}
+                onClick={() => toggleStageFullscreen(stage)}
+              >
+                <Icon name={full ? 'minimize' : 'expand'} />
+              </Button>
+            </div>
           </div>
         </div>
       </div>

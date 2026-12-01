@@ -2,7 +2,8 @@
 .dock {
   position: fixed;
   z-index: 30;
-  left: 88px;
+  /* Alinhado à coluna de conteúdo: com o menu expandido, o player não cobre o rodapé do menu. */
+  left: var(--sidebar-w);
   right: 0;
   bottom: 0;
   display: grid;
@@ -13,6 +14,13 @@
   background: var(--glass-strong);
   backdrop-filter: blur(16px);
   border-top: 1px solid var(--border);
+}
+
+/* Menu compacto (preferência do desktop): o trilho de ícones tem 88 px. */
+@media (min-width: 881px) {
+  body:has(.shell.nav-compact) .dock {
+    left: 88px;
+  }
 }
 
 .dock[hidden] {
@@ -188,13 +196,54 @@ body.has-dock .main {
   border: 0;
 }
 
+/* Janela média (até 1120 px): a barra vira três linhas — vídeo, título e ações; a barra de posição; e os
+   controles. Com o menu expandido a coluna de conteúdo não comporta as dez ações na mesma fileira. */
+@media (max-width: 1120px) {
+  .dock {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "video info end"
+      "seek seek seek"
+      "controls controls controls";
+    gap: 6px 10px;
+  }
+  .dock-video {
+    grid-area: video;
+  }
+  .dock-info {
+    grid-area: info;
+  }
+  .dock-end {
+    grid-area: end;
+  }
+  .dock-seek {
+    grid-area: seek;
+  }
+  .dock-controls {
+    grid-area: controls;
+    justify-content: center;
+  }
+  .dock-time {
+    display: none;
+  }
+  body.has-dock .main {
+    padding-bottom: 190px;
+  }
+}
+
 @media (max-width: 880px) {
   .dock {
     left: 0;
     bottom: calc(62px + env(safe-area-inset-bottom, 0px));
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "video info end"
+      "controls controls controls";
     gap: 6px 8px;
   }
+  /* Passo entre vídeos e barra de posição ficam na tela cheia de reprodução; aqui sobra espaço para os controles. */
+  .dock-controls .dock-prev,
+  .dock-controls .dock-next,
   .dock-seek,
   .dock-time {
     display: none;

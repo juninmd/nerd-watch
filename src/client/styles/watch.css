@@ -113,6 +113,8 @@
   font-size: var(--text-md);
   line-height: 1.6;
   white-space: pre-line;
+  /* Descrição de canal vem do Telegram: URL ou hashtag sem espaço não pode esticar o cartão. */
+  overflow-wrap: anywhere;
 }
 
 .watch-next-head {
@@ -209,7 +211,7 @@
   color: var(--text-faint);
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1260px) {
   .watch {
     grid-template-columns: 1fr;
   }
@@ -218,6 +220,15 @@
 @media (max-width: 520px) {
   .next-item {
     grid-template-columns: 128px 1fr;
+  }
+
+  .next-channel {
+    grid-template-columns: 128px 1fr;
+  }
+
+  .watch-end-actions {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }
 
@@ -316,6 +327,14 @@
   background: rgba(0, 0, 0, 0.65);
   color: #fff;
   cursor: pointer;
+}
+
+/* No toque não há hover: as ações ficam sempre visíveis, então precisam do alvo de 44 px (WCAG 2.5.5). */
+@media (pointer: coarse) {
+  .resume-action {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .resume-card:hover .resume-actions,
