@@ -23,6 +23,11 @@ describe('pôster sem selos sobre a imagem', () => {
     expect(html).toContain('poster-card__flag');
     expect(html.indexOf('2 ep. novos')).toBeLessThan(html.indexOf('Assistindo'));
   });
+
+  test('a prévia do hover é decorativa: o leitor de tela já lê nome e fatos embaixo', () => {
+    const html = card({ meta: '2011' });
+    expect(html).toMatch(/class="poster-card__hover" aria-hidden="true"/);
+  });
 });
 
 describe('semântica do cartão', () => {

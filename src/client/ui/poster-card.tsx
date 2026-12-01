@@ -1,6 +1,7 @@
 /** Cartão de título (pôster + nome + meta) com os componentes do Sonido. Substitui `renderCard`. */
 import { Artwork } from '@juninmd/sonido';
 import type { WatchStatus } from '../../server/types.ts';
+import { Icon } from './icon.tsx';
 import { type PosterFlag, posterFacts } from './poster-badges.ts';
 
 export { STATUS_LABEL } from './poster-badges.ts';
@@ -27,6 +28,16 @@ export function PosterCard({ title, posterUrl, meta, status, isPublicDomain, sco
     <>
       <span className={`poster-card__art${status === 'watched' && posterUrl ? ' is-watched' : ''}`}>
         <Artwork title={title} src={posterUrl ?? undefined} ratio="poster" decorative />
+        {/* Prévia no hover (desktop): a arte continua sendo o palco, o texto sobe do rodapé como numa capa. */}
+        <span className="poster-card__hover" aria-hidden>
+          <span className="poster-card__hover-title">{title}</span>
+          {meta && <span className="poster-card__hover-facts">{meta}</span>}
+        </span>
+        {!selection && (
+          <span className="poster-card__cue" aria-hidden>
+            <Icon name="forward" size="sm" />
+          </span>
+        )}
         {selection && (
           <span className="poster-card__check" aria-hidden>
             {selection.selected ? '✓' : ''}

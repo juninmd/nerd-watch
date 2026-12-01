@@ -2,6 +2,8 @@ import { Button, Hero, useReducedMotion } from '@juninmd/sonido';
 import { type CSSProperties, useEffect, useState } from 'react';
 import { navigate } from '../app/router.ts';
 import { playPath } from '../player/episode-play-model.ts';
+import { Icon } from '../ui/icon.tsx';
+import { posterCssUrl } from '../ui/poster-css.ts';
 import { scoreLabel } from '../ui/poster-badges.ts';
 import { libraryItemPath } from '../ui/title-link.ts';
 import { HERO_INTERVAL_MS, type HeroSlide, heroHue, heroInitials, nextSlide } from './home-hero.ts';
@@ -33,6 +35,7 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const isTelegram = item.title.source === 'telegram';
   // Sem arte larga nem pôster, o destaque ganha um fundo próprio (matiz do título + grão) em vez de um bloco vazio.
   const hasArt = Boolean(item.title.backdropUrl || item.title.posterUrl);
+  const art = item.title.backdropUrl ?? item.title.posterUrl ?? undefined;
   // Com o próximo episódio da fila, "Continuar" vai direto a ele; sem isso, abre a ficha.
   const playableId = /^[1-9]\d{0,9}$/.test(item.title.sourceId);
   const readyToPlay = slide.next !== undefined && playableId && (item.title.source === 'tmdb' || item.title.source === 'tvmaze');
@@ -56,8 +59,21 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
         // Foco indo de um botão para outro dentro do carrossel não retoma a rotação.
         if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false);
       }}
+      onKeyDown={(event) => {
+        if (count < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+        event.preventDefault();
+        setIndex((i) => nextSlide(i, count, event.key === 'ArrowLeft' ? -1 : 1));
+      }}
     >
       {/* Girando sozinho, não anuncia (padrão WAI de carrossel); parado ou trocado pela pessoa, o leitor lê o novo slide. */}
+      {art && (
+        <span
+          className="home-hero__glow"
+          key={item.titleId}
+          style={{ backgroundImage: posterCssUrl(art) }}
+          aria-hidden="true"
+        />
+      )}
       <div aria-live={paused || calm ? 'polite' : 'off'} aria-atomic="true">
         <Hero
           key={item.titleId}
@@ -101,6 +117,34 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
             />
           ))}
         </nav>
+      )}
+      {count > 1 && (
+        <>
+          <button
+            type="button"
+            className="home-hero__arrow is-prev"
+            aria-label="Destaque anterior"
+            onClick={() => setIndex((i) => nextSlide(i, count, -1))}
+          >
+            <Icon name="back" />
+          </button>
+          <button
+            type="button"
+            className="home-hero__arrow is-next"
+            aria-label="Próximo destaque"
+            onClick={() => setIndex((i) => nextSlide(i, count, 1))}
+          >
+            <Icon name="forward" />
+          </button>
+        </>
+      )}
+      {count > 1 && !paused && !calm && (
+        <span
+          className="home-hero__timer"
+          key={index}
+          style={{ animationDuration: `${HERO_INTERVAL_MS}ms` }}
+          aria-hidden="true"
+        />
       )}
     </section>
   );

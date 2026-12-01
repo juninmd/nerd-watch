@@ -21,6 +21,26 @@ describe('normalize / scoreText', () => {
   });
 });
 
+describe('tolerância a erro de digitação', () => {
+  test('acha com letra faltando, sobrando ou trocada de lugar', () => {
+    expect(scoreText('Horizonte Vermelho', 'horiznte')).toBe(1);
+    expect(scoreText('Maré Alta', 'maree')).toBe(1);
+    expect(scoreText('Metropolis', 'metropols')).toBe(1);
+    // Transposição: "alta" vira "alat" com uma edição.
+    expect(scoreText('Maré Alta', 'alat')).toBe(1);
+  });
+
+  test('não inventa resultado para termo distante nem para consulta curta', () => {
+    expect(scoreText('Metropolis', 'zzzz')).toBe(0);
+    expect(scoreText('Maré Alta', 'mar')).toBe(3);
+  });
+
+  test('a paleta encontra o título digitado errado', () => {
+    const list = [entry('Títulos', 'Horizonte Vermelho'), entry('Títulos', 'Cidade das Marés')];
+    expect(filterEntries(list, 'horiznt').map((e) => e.title)).toContain('Horizonte Vermelho');
+  });
+});
+
 describe('filterEntries', () => {
   const all = [
     entry('Títulos', 'Cidade das Marés'),

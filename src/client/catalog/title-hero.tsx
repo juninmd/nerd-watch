@@ -1,5 +1,6 @@
 import { Artwork, Button, Hero } from '@juninmd/sonido';
-import { type ReactNode, useState } from 'react';
+import { type CSSProperties, type ReactNode, useState } from 'react';
+import { posterCssUrl } from '../ui/poster-css.ts';
 
 export interface TitleHeroProps {
   title: string;
@@ -44,28 +45,31 @@ export function TitleHero({
   const [open, setOpen] = useState(false);
   const text = overview || 'Sem sinopse disponível.';
   const long = text.length > LONG_OVERVIEW;
+  const art = backdropUrl ?? posterUrl;
   return (
-    <Hero
-      className={`title-hero${backdropUrl ? '' : ' is-poster-bg'}`}
-      collapsible
-      stickyOffset={topbarHeight}
-      title={title}
-      backdrop={backdropUrl ?? posterUrl ?? undefined}
-      poster={<Artwork title={title} src={posterUrl ?? undefined} ratio="poster" />}
-      meta={meta.filter(Boolean).map((m, i) => (
-        <span key={i}>{m}</span>
-      ))}
-      actions={actions}
-    >
-      {subtitle && <p className="view-subtitle hero-subtitle">{subtitle}</p>}
-      {genres && genres.length > 0 && <p className="title-genres">{genres.join(' · ')}</p>}
-      <p className={`hero-overview${long && !open ? ' is-clamped' : ''}`}>{text}</p>
-      {long && (
-        <Button variant="link" size="sm" className="hero-overview-more" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'Ler menos' : 'Ler mais'}
-        </Button>
-      )}
-      {note}
-    </Hero>
+    <div className="title-hero-shell" style={art ? ({ '--title-hero-art': posterCssUrl(art) } as CSSProperties) : undefined}>
+      <Hero
+        className={`title-hero${backdropUrl ? '' : ' is-poster-bg'}`}
+        collapsible
+        stickyOffset={topbarHeight}
+        title={title}
+        backdrop={art ?? undefined}
+        poster={<Artwork title={title} src={posterUrl ?? undefined} ratio="poster" />}
+        meta={meta.filter(Boolean).map((m, i) => (
+          <span key={i}>{m}</span>
+        ))}
+        actions={actions}
+      >
+        {subtitle && <p className="view-subtitle hero-subtitle">{subtitle}</p>}
+        {genres && genres.length > 0 && <p className="title-genres">{genres.join(' · ')}</p>}
+        <p className={`hero-overview${long && !open ? ' is-clamped' : ''}`}>{text}</p>
+        {long && (
+          <Button variant="link" size="sm" className="hero-overview-more" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? 'Ler menos' : 'Ler mais'}
+          </Button>
+        )}
+        {note}
+      </Hero>
+    </div>
   );
 }

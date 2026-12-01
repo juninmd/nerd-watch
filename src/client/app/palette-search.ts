@@ -17,12 +17,45 @@ export const normalize = (s: string): string =>
     .replace(/\p{M}/gu, '')
     .toLowerCase();
 
-/** 3 = começa com o termo, 2 = uma palavra começa com ele, 1 = contém; 0 = não bate. */
+/** Damerau-Levenshtein com transposição: "alat" e "alta" ficam a uma edição, não a duas. */
+const withinDistance = (a: string, b: string, max: number): boolean => {
+  if (Math.abs(a.length - b.length) > max) return false;
+  let prevPrev: number[] = [];
+  let prev: number[] = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const row: number[] = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let best = Math.min((prev[j] ?? 0) + 1, (row[j - 1] ?? 0) + 1, (prev[j - 1] ?? 0) + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        best = Math.min(best, (prevPrev[j - 2] ?? 0) + 1);
+      }
+      row[j] = best;
+    }
+    prevPrev = prev;
+    prev = row;
+  }
+  return (prev[b.length] ?? Number.POSITIVE_INFINITY) <= max;
+};
+
+/**
+ * Tolerância a erro de digitação: uma edição em termos de 4–6 letras, duas em termos maiores. Só vale para
+ * consulta de uma palavra ("horiznte" acha "Horizonte Vermelho"); frases continuam casando por trecho exato.
+ */
+export const fuzzyScore = (text: string, query: string): number => {
+  if (query.length < 4 || query.includes(' ')) return 0;
+  const words = normalize(text).split(/[\s@_\-.:/]+/).filter(Boolean);
+  const max = query.length <= 6 ? 1 : 2;
+  return words.some((word) => withinDistance(word, query, max)) ? 1 : 0;
+};
+
+/** 3 = começa com o termo, 2 = uma palavra começa com ele, 1 = contém ou quase (erro de digitação); 0 = não bate. */
 export const scoreText = (text: string, query: string): number => {
   const t = normalize(text);
   if (t.startsWith(query)) return 3;
   if (t.split(/[\s@_\-.:/]+/).some((w) => w.startsWith(query))) return 2;
-  return t.includes(query) ? 1 : 0;
+  if (t.includes(query)) return 1;
+  return fuzzyScore(text, query);
 };
 
 const GROUP_ORDER: PaletteGroup[] = ['Títulos', 'Canais', 'Ações', 'Catálogo'];
