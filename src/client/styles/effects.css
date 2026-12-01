@@ -35,11 +35,23 @@
     transform: perspective(700px) translateY(-4px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   }
 
+  /* Cartão de pôster inclina de leve sob o ponteiro, como uma capa física. */
+  .poster-card {
+    transition: transform 0.35s var(--ease);
+  }
+
+  .poster-card:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+
   /* Brilho que segue o ponteiro sobre o pôster. */
-  .card:not(.is-selected):hover .poster::after {
+  .card:not(.is-selected):hover .poster::after,
+  .poster-card:hover .poster-card__art::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 1;
+    border-radius: inherit;
     pointer-events: none;
     background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.22), transparent 55%);
   }

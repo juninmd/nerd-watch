@@ -9,6 +9,7 @@ import { routeLabel, routeTitle } from './app/route-meta.ts';
 import { isRevisit, readScroll, restoreWhenRendered, stampRoute, writeScroll } from './app/scroll-memory.ts';
 import { parkPlayer, stopIfOnPage } from './player/player-dock.ts';
 import { installShortcuts } from './app/shortcuts.ts';
+import { installScrollChrome } from './app/scroll-chrome.ts';
 import { readNavCompact, writeNavCompact } from './app/nav-model.ts';
 import { createShellStore } from './app/shell-store.ts';
 import { commitShell, mountShell } from './app/shell.tsx';
@@ -21,6 +22,7 @@ import { registerShellWorker } from './pwa/register.ts';
 import { installDesktopBridge } from './platform/tauri.ts';
 import { canShareAppLink, copyCurrentScreenLink } from './app/share-link.ts';
 import { installWakeLock } from './player/wake-lock.ts';
+import { installCardPointer } from './ui/card-pointer.ts';
 
 // Tema antes de tudo: sem clarão do tema errado na primeira pintura.
 installTheme();
@@ -120,6 +122,8 @@ refreshConnectionPill();
 
 installShortcuts();
 installWakeLock();
+installScrollChrome();
+installCardPointer();
 
 const announcerEl = document.getElementById("route-announcer") as HTMLElement;
 let currentKey: string | null = null;

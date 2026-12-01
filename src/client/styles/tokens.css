@@ -41,6 +41,7 @@
   --glass: rgba(18, 20, 31, 0.55);
   --glass-strong: rgba(18, 20, 31, 0.92);
   --topbar-bg: rgba(10, 11, 18, 0.72);
+  --topbar-solid: rgba(10, 11, 18, 0.92);
   --scrim: rgba(5, 4, 15, 0.55);
   --hero-fade: 10, 11, 18;
 
@@ -114,6 +115,7 @@
   --glass: rgba(255, 255, 255, 0.7);
   --glass-strong: rgba(255, 255, 255, 0.94);
   --topbar-bg: rgba(238, 237, 246, 0.78);
+  --topbar-solid: rgba(238, 237, 246, 0.94);
   --scrim: rgba(20, 18, 43, 0.35);
   --hero-fade: 238, 237, 246;
 }

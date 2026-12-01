@@ -235,6 +235,7 @@
 .poster-card__art {
   position: relative;
   border-radius: var(--radius);
+  overflow: hidden;
   isolation: isolate;
   transition:
     transform var(--dur, 0.3s) var(--ease),
@@ -243,6 +244,89 @@
 
 .poster-card__art .sn-artwork {
   border-radius: inherit;
+  transition: transform 0.5s var(--ease);
+}
+
+/* Prévia de capa no hover/foco: título e fatos sobem sobre a arte, que dá um zoom curto. */
+.poster-card__hover {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  padding: 38px 10px 10px;
+  background: linear-gradient(0deg, rgba(6, 7, 12, 0.94) 12%, rgba(6, 7, 12, 0.62) 62%, transparent);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+  pointer-events: none;
+}
+
+.poster-card__hover-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.poster-card__hover-facts {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.poster-card__cue {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: rgba(6, 7, 12, 0.6);
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.85);
+  backdrop-filter: blur(6px);
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .poster-card:hover .poster-card__hover,
+  .poster-card:focus-visible .poster-card__hover,
+  .poster-card:hover .poster-card__cue,
+  .poster-card:focus-visible .poster-card__cue {
+    opacity: 1;
+    transform: none;
+  }
+
+  .poster-card:hover .poster-card__art .sn-artwork,
+  .poster-card:focus-visible .poster-card__art .sn-artwork {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-card__hover,
+  .poster-card__cue,
+  .poster-card__art .sn-artwork {
+    transform: none;
+    transition: none;
+  }
 }
 
 .poster-card:hover .poster-card__art,
@@ -292,6 +376,7 @@
 .poster-card__check {
   position: absolute;
   inset: 8px 8px auto auto;
+  z-index: 4;
   display: grid;
   place-items: center;
   width: 24px;
@@ -361,6 +446,116 @@
 .home-hero {
   position: relative;
   margin-bottom: var(--space-4);
+  /* O brilho ambiente fica atrás do cartão, mas acima do fundo da página. */
+  isolation: isolate;
+}
+
+/* Luz da própria arte: um halo desfocado que vaza pelas bordas, como a luz que a TV joga na parede. */
+.home-hero__glow {
+  position: absolute;
+  inset: -18px -10px -34px;
+  z-index: -1;
+  border-radius: var(--radius-xl);
+  background-position: center 30%;
+  background-size: cover;
+  filter: blur(56px) saturate(170%);
+  opacity: 0.42;
+  transform: scale(1.02);
+  pointer-events: none;
+  animation: ambient-in 0.8s var(--ease) both;
+}
+
+:root[data-theme="light"] .home-hero__glow {
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__glow {
+    animation: none;
+  }
+}
+
+@keyframes ambient-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Setas do destaque: sempre alcançáveis por teclado no desktop; no toque os pontos bastam. */
+.home-hero__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: rgba(6, 7, 12, 0.55);
+  color: #fff;
+  opacity: 0.55;
+  transform: translateY(-50%);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.home-hero__arrow.is-prev {
+  left: 12px;
+}
+
+.home-hero__arrow.is-next {
+  right: 12px;
+}
+
+.home-hero__arrow:focus-visible,
+.home-hero__arrow:active {
+  opacity: 1;
+  background: rgba(6, 7, 12, 0.78);
+}
+
+.home-hero__arrow:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.home-hero:hover .home-hero__arrow {
+  opacity: 1;
+  background: rgba(6, 7, 12, 0.78);
+}
+
+@media (pointer: coarse) {
+  .home-hero__arrow {
+    display: none;
+  }
+}
+
+/* Linha de tempo do slide: o mesmo relógio da troca automática, para ela não surpreender. */
+.home-hero__timer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  height: 3px;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: var(--signal);
+  transform-origin: 0 50%;
+  animation: hero-timer linear forwards;
+  pointer-events: none;
+}
+
+@keyframes hero-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* Destaque cinematográfico: arte larga nítida, coluna de texto escurecida à esquerda e base que
@@ -485,6 +680,30 @@
       color-mix(in srgb, var(--bg) 30%, transparent) 100%
     );
   }
+}
+
+/* Ficha de título: o mesmo halo da arte do destaque, agora atrás do Hero da ficha. */
+.title-hero-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.title-hero-shell::before {
+  content: "";
+  position: absolute;
+  inset: 22px -16px -30px;
+  z-index: -1;
+  border-radius: var(--radius-xl);
+  background-image: var(--title-hero-art, none);
+  background-position: center 25%;
+  background-size: cover;
+  filter: blur(64px) saturate(160%);
+  opacity: 0.36;
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .title-hero-shell::before {
+  opacity: 0.18;
 }
 
 /* Fichas (TMDB, TVmaze, AniList, Archive, manual): com imagem larga ela aparece nítida, como no

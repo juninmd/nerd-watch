@@ -127,6 +127,15 @@ kbd {
   background: var(--topbar-bg);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-soft);
+  transition:
+    background var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+/* Rolou a tela: a barra ganha corpo para o conteúdo passar por baixo sem competir com ela. */
+body.is-scrolled .topbar {
+  background: var(--topbar-solid);
+  box-shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.9);
 }
 
 /* Gatilho da paleta (Button do Sonido): ocupa a largura livre da barra, texto alinhado à esquerda. */
