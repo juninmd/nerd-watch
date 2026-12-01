@@ -1,5 +1,6 @@
 import { Artwork, Button, Hero } from '@juninmd/sonido';
-import { type CSSProperties, type ReactNode, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
+import { setAmbient } from '../app/ambient.ts';
 import { posterCssUrl } from '../ui/poster-css.ts';
 
 export interface TitleHeroProps {
@@ -46,6 +47,10 @@ export function TitleHero({
   const text = overview || 'Sem sinopse disponível.';
   const long = text.length > LONG_OVERVIEW;
   const art = backdropUrl ?? posterUrl;
+  useEffect(() => {
+    setAmbient(art);
+    return () => setAmbient(null);
+  }, [art]);
   return (
     <div className="title-hero-shell" style={art ? ({ '--title-hero-art': posterCssUrl(art) } as CSSProperties) : undefined}>
       <Hero

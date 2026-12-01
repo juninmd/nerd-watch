@@ -161,3 +161,25 @@ export const writeNavCompact = (
     /* preferência dura só a sessão */
   }
 };
+
+const TOP_KEY = 'nw:nav-top';
+
+/** Navegação no topo (padrão) ou menu lateral. Sem localStorage (modo privado), vale só a sessão. */
+export const readNavTop = (storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): boolean => {
+  try {
+    return storage?.getItem(TOP_KEY) !== '0';
+  } catch {
+    return true;
+  }
+};
+
+export const writeNavTop = (
+  value: boolean,
+  storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage,
+): void => {
+  try {
+    storage?.setItem(TOP_KEY, value ? '1' : '0');
+  } catch {
+    /* preferência dura só a sessão */
+  }
+};

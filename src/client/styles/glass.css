@@ -1,0 +1,143 @@
+/*
+ * Escuro com vidro: fundo quase preto, a arte do título em foco desfocada atrás de tudo (`--ambient-img`, ver
+ * app/ambient.ts) e superfícies translúcidas que deixam essa luz passar. Vem por último para ganhar de components.css.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -60px;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 30%, transparent), var(--bg) 88%),
+    var(--ambient-img, none) center / cover no-repeat;
+  filter: blur(48px) saturate(140%) brightness(0.62);
+  opacity: 0.75;
+  pointer-events: none;
+  transition: opacity var(--dur-slow) var(--ease);
+}
+
+:root[data-theme="light"] body::before {
+  opacity: 0.18;
+  filter: blur(60px) saturate(120%) brightness(1.1);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body::before {
+    display: none;
+  }
+}
+
+/* Cartões e barras de ferramentas: vidro sobre o fundo com arte. */
+:root:not([data-theme="light"]) :is(.sn-card, .conn-card) {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border-color: color-mix(in srgb, var(--text) 10%, transparent);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+
+.topbar {
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-theme="light"]) :is(.sn-card, .conn-card),
+  .topbar {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+}
+
+/* Navegação no topo (pílulas): só no desktop; no celular segue a barra de abas e a gaveta. */
+.topbrand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.topnav {
+  display: none;
+  gap: 4px;
+}
+
+.nav-mode--top {
+  display: none;
+}
+
+@media (min-width: 881px) {
+  .shell.nav-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell.nav-top .navrail {
+    display: none;
+  }
+
+  .nav-top .topbrand,
+  .nav-top .topnav {
+    display: flex;
+  }
+
+  .nav-top .nav-mode--top {
+    display: inline-flex;
+  }
+
+  .topbrand .brand {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+
+  .topnav a {
+    padding: 8px 16px;
+    border-radius: 999px;
+    color: var(--text-dim);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+
+  .topnav a:hover {
+    color: var(--text);
+  }
+
+  .topnav a.is-on {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+    backdrop-filter: blur(14px);
+  }
+
+  /* Com o menu no topo, a busca vai para a direita. */
+  .nav-top .cmd {
+    flex: 0 1 300px;
+    margin-left: auto;
+  }
+}
+
+/* Ferramentas do menu (recolher e trocar de modo): ícones pequenos no rodapé, fora do caminho. */
+.side-foot__tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.side-foot__tools .nav-collapse,
+.side-foot__tools .nav-mode {
+  display: inline-flex;
+  color: var(--text-faint);
+}
+
+.side-foot__tools .nav-mode {
+  display: none;
+}
+
+@media (min-width: 881px) {
+  .side-foot__tools .nav-mode {
+    display: inline-flex;
+  }
+}
+
+.shell.nav-compact .side-foot__tools {
+  flex-direction: column;
+  align-items: center;
+}

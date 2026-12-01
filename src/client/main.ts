@@ -10,7 +10,7 @@ import { isRevisit, readScroll, restoreWhenRendered, stampRoute, writeScroll } f
 import { parkPlayer, stopIfOnPage } from './player/player-dock.ts';
 import { installShortcuts } from './app/shortcuts.ts';
 import { installScrollChrome } from './app/scroll-chrome.ts';
-import { readNavCompact, writeNavCompact } from './app/nav-model.ts';
+import { readNavCompact, readNavTop, writeNavCompact, writeNavTop } from './app/nav-model.ts';
 import { createShellStore } from './app/shell-store.ts';
 import { commitShell, mountShell } from './app/shell.tsx';
 import { loadErrorPage, notFoundPage } from './app/route-fallback.tsx';
@@ -56,6 +56,7 @@ const store = createShellStore({
   activePath: canonicalPath(location.hash.replace(/^#/, '').split('?')[0] || '/'),
   drawerOpen: false,
   compact: readNavCompact(),
+  navTop: readNavTop(),
   theme: getThemePref(),
   showLogout: false,
   connected: null,
@@ -87,6 +88,11 @@ mountShell(app, {
       const compact = !store.get().compact;
       writeNavCompact(compact);
       store.set({ compact });
+    },
+    toggleNavTop: () => {
+      const navTop = !store.get().navTop;
+      writeNavTop(navTop);
+      store.set({ navTop });
     },
     setDrawer,
     toggleTheme: () => setThemePref(nextThemePref(getThemePref())),
