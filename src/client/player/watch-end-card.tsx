@@ -49,9 +49,12 @@ export function WatchEndCard({ caption, title, countText, onGo, onStay }: WatchE
   useEffect(() => go.current?.focus(), []);
   return (
     <div className="watch-end">
-      <div className="watch-end-card" role="alert">
-        <small>{caption}</small>
-        <b>{title}</b>
+      <div className="watch-end-card">
+        {/* O alerta anuncia só o título, uma vez; a contagem muda a cada segundo e não pode falar a cada tique. */}
+        <div className="watch-end-head" role="alert">
+          <small>{caption}</small>
+          <b>{title}</b>
+        </div>
         <span>{countText}</span>
         <div className="watch-end-actions">
           <Button ref={go} variant="primary" size="sm" onClick={onGo}>

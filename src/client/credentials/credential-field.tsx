@@ -19,6 +19,8 @@ export function CredentialField({ field: f, onChanged }: { field: CredentialDto;
     try {
       await saveCredentialValue(f.key, v);
       setValue('');
+      // Um erro anterior não pode sobrar na tela depois de um salvar bem-sucedido.
+      setMsg(null);
       showToast(`${f.label} salva`);
       onChanged();
     } catch (err) {
@@ -45,6 +47,7 @@ export function CredentialField({ field: f, onChanged }: { field: CredentialDto;
     setBusy(true);
     try {
       await removeCredential(f.key);
+      setMsg(null);
       showToast(`${f.label} removida`);
       onChanged();
     } catch (err) {

@@ -70,12 +70,18 @@ function Results({ query }: { query: string }) {
     return <RetryState title="Falha na busca" description="Nenhuma das fontes respondeu." onRetry={retry} />;
   }
   if (waiting && empty) {
+    // Cada Skeleton do Sonido anuncia "status": um anúncio só, e os esqueletos ficam fora da árvore de acessibilidade.
     return (
-      <div className="grid">
-        {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} media rows={2} label="Buscando…" />
-        ))}
-      </div>
+      <>
+        <p role="status" className="sn-visually-hidden">
+          Buscando…
+        </p>
+        <div className="grid" aria-hidden="true">
+          {Array.from({ length: 8 }, (_, i) => (
+            <Skeleton key={i} media rows={2} label="Buscando…" />
+          ))}
+        </div>
+      </>
     );
   }
   const addonHits = data.addonResults ?? [];

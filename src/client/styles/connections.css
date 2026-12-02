@@ -163,13 +163,20 @@
   color: var(--text-dim);
 }
 
+/* Botão ao lado do campo fica no topo da caixa do input: o centro da linha caía sob o campo (rótulo + dica entram na conta). */
 .pw-row {
   display: flex;
+  align-items: flex-start;
   gap: 8px;
 }
 
+/* Altura do rótulo do Sonido (line-height 1.2) + o gap de 6px do campo. */
+.pw-row > .sn-button {
+  margin-top: calc(var(--sn-text-sm) * 1.2 + var(--sn-space-1-5));
+}
+
 /* min-width: 0 deixa o campo encolher em 320 px em vez de empurrar o botão para fora do cartão. */
-.pw-row .input {
+.pw-row > .sn-field {
   flex: 1;
   min-width: 0;
 }
@@ -179,7 +186,6 @@
   flex: none;
   width: 32px;
   min-width: 32px;
-  align-self: center;
 }
 
 @media (max-width: 520px) {

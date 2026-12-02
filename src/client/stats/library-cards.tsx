@@ -1,8 +1,8 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
 import { Card, SegmentedBar } from '@juninmd/sonido';
-import { Icon } from '../ui/icon.tsx';
 import { libraryParts } from './insights.ts';
 import { backlogView, formatCount, formatHours, plural } from './model.ts';
+import { StatLabel } from './stat-label.tsx';
 import { NumbersTable } from './stats-figures.tsx';
 
 /** Biblioteca (composição por status e tempo estimado) e a fila "quero ver" com a data prevista de término. */
@@ -18,12 +18,7 @@ export function LibraryCards({ s }: { s: StatsSummary }) {
   return (
     <>
       <Card padding="md" className="stat-card stat-library">
-        <h2 className="stat-label">
-          <span className="stat-ico" aria-hidden="true">
-            <Icon name="library" size="sm" />
-          </span>
-          Biblioteca
-        </h2>
+        <StatLabel icon="library">Biblioteca</StatLabel>
         <p className="stat-value">
           {formatCount(lib.total)} <span className="stat-unit">{plural(lib.total, 'título', 'títulos')}</span>
         </p>
@@ -38,12 +33,7 @@ export function LibraryCards({ s }: { s: StatsSummary }) {
         <NumbersTable caption="Biblioteca por status" headers={['Status', 'Títulos']} rows={parts.map((p) => [p.label, String(p.value)])} />
       </Card>
       <Card padding="md" className="stat-card">
-        <h2 className="stat-label">
-          <span className="stat-ico" aria-hidden="true">
-            <Icon name="bookmark" size="sm" />
-          </span>
-          Fila (quero ver)
-        </h2>
+        <StatLabel icon="bookmark">Fila (quero ver)</StatLabel>
         <p className="stat-value stat-value-sm">{b.headline}</p>
         <p className="stat-hint">{b.detail}</p>
       </Card>

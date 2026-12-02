@@ -142,36 +142,36 @@ export function HomePage() {
       year: strip && <HomeYearStrip strip={strip} />,
       watching: (
         <>
-        <Carousel
-          className="section"
-          title="Continuar assistindo"
-          icon={<Icon name="play" size="sm" />}
-          action={
-            <>
-              {resumeCount > 0 && (
-                <Button variant="ghost" size="sm" className="resume-clear" onClick={confirmClearContinueWatching}>
-                  Limpar tudo
-                </Button>
-              )}
-              <a href="#/library">Ver biblioteca</a>
-            </>
-          }
-        >
-          {/* Vídeos de canais começados vêm primeiro: é o que a pessoa largou por último. */}
-          <ContinueWatchingCards onCountChange={setResumeCount} />
-          {data.watching.map((item) => (
-            <PosterCard
-              key={item.titleId}
-              title={item.title.title}
-              posterUrl={item.title.posterUrl}
-              meta={progressLabel(item, nextByTitle.get(item.titleId))}
-              status={item.watchStatus}
-              score={item.title.voteAverage}
-              flag={posterFlag(item.watchStatus, newByTitle.get(item.titleId))}
-              onClick={() => navigate(libraryItemPath(item))}
-            />
-          ))}
-        </Carousel>
+          <Carousel
+            className="section"
+            title="Continuar assistindo"
+            icon={<Icon name="play" size="sm" />}
+            action={
+              <>
+                {resumeCount > 0 && (
+                  <Button variant="ghost" size="sm" className="resume-clear" onClick={confirmClearContinueWatching}>
+                    Limpar tudo
+                  </Button>
+                )}
+                <a href="#/library">Ver biblioteca</a>
+              </>
+            }
+          >
+            {/* Vídeos de canais começados vêm primeiro: é o que a pessoa largou por último. */}
+            <ContinueWatchingCards onCountChange={setResumeCount} />
+            {data.watching.map((item) => (
+              <PosterCard
+                key={item.titleId}
+                title={item.title.title}
+                posterUrl={item.title.posterUrl}
+                meta={progressLabel(item, nextByTitle.get(item.titleId))}
+                status={item.watchStatus}
+                score={item.title.voteAverage}
+                flag={posterFlag(item.watchStatus, newByTitle.get(item.titleId))}
+                onClick={() => navigate(libraryItemPath(item))}
+              />
+            ))}
+          </Carousel>
           {/* Fora do trilho: dentro dele o card herda a largura de um pôster (160 px) e o texto quebra em 4 linhas. */}
           {data.watching.length === 0 && resumeCount === 0 && (
             <EmptyState
@@ -188,18 +188,18 @@ export function HomePage() {
       ),
       // Sem série em andamento com episódio seguinte, a seção some em vez de mostrar um trilho vazio.
       upnext: upNextOnly.length > 0 && (
-          <Carousel className="section" title="Próximos episódios" icon={<Icon name="play" size="sm" />}>
-            {upNextOnly.map((item) => (
-              <PosterCard
-                key={`${item.titleId}:${item.seasonNumber}:${item.episodeNumber}`}
-                title={item.title.title}
-                posterUrl={item.title.posterUrl}
-                meta={`T${item.seasonNumber} · Ep ${item.episodeNumber}${item.episodeName ? `: ${item.episodeName}` : ''}`}
-                flag={item.newEpisodes > 0 ? posterFlag('watching', item.newEpisodes) : null}
-                onClick={() => navigate(upNextPath(item))}
-              />
-            ))}
-          </Carousel>
+        <Carousel className="section" title="Próximos episódios" icon={<Icon name="play" size="sm" />}>
+          {upNextOnly.map((item) => (
+            <PosterCard
+              key={`${item.titleId}:${item.seasonNumber}:${item.episodeNumber}`}
+              title={item.title.title}
+              posterUrl={item.title.posterUrl}
+              meta={`T${item.seasonNumber} · Ep ${item.episodeNumber}${item.episodeName ? `: ${item.episodeName}` : ''}`}
+              flag={item.newEpisodes > 0 ? posterFlag('watching', item.newEpisodes) : null}
+              onClick={() => navigate(upNextPath(item))}
+            />
+          ))}
+        </Carousel>
       ),
       // Ranking do ano por atividade: o mesmo dado das estatísticas, em cartões grandes com a posição.
       top: data.stats !== null && data.stats.topTitles.length > 0 && (
@@ -207,23 +207,24 @@ export function HomePage() {
       ),
       // Seção vazia só ocupa espaço: some quando não há lançamento nos dois dias.
       soon: soon.length > 0 && (
-          <section className="section">
-            <SectionHead icon="calendar" title="Hoje e amanhã" link={{ href: '#/agenda', label: 'Ver agenda' }} />
-            <HomeUpcoming entries={soon} todayIso={todayIso} />
-          </section>
+        <section className="section">
+          <SectionHead icon="calendar" title="Hoje e amanhã" link={{ href: '#/agenda', label: 'Ver agenda' }} />
+          <HomeUpcoming entries={soon} todayIso={todayIso} />
+        </section>
       ),
       foryou: <ForYouRail />,
       channels: <TelegramFeed hideWhenEmpty />,
       addons: addons.length > 0 && (
-          <Carousel
-            className="section"
-            title="Dos seus addons"
-            icon={<Icon name="puzzle" size="sm" />}
-            action={<a href="#/addons">Gerenciar</a>}>
-            {addons.map((addon) => (
-              <AddonTile key={addon.id} addon={addon} />
-            ))}
-          </Carousel>
+        <Carousel
+          className="section"
+          title="Dos seus addons"
+          icon={<Icon name="puzzle" size="sm" />}
+          action={<a href="#/addons">Gerenciar</a>}
+        >
+          {addons.map((addon) => (
+            <AddonTile key={addon.id} addon={addon} />
+          ))}
+        </Carousel>
       ),
       public: (
         <>
@@ -231,22 +232,21 @@ export function HomePage() {
             className="section"
             title="Domínio público"
             icon={<Icon name="film" size="sm" />}
-            action={<a href="#/public-domain">Ver tudo</a>}>
+            action={<a href="#/public-domain">Ver tudo</a>}
+          >
             {archive === null ? (
               <Skeleton label="Carregando o acervo…" media />
             ) : (
-              archive
-                .slice(0, 10)
-                .map((m) => (
-                  <PosterCard
-                    key={m.identifier}
-                    title={m.title}
-                    posterUrl={m.thumbnailUrl}
-                    meta={m.year ?? undefined}
-                    isPublicDomain
-                    onClick={() => navigate(titlePath('archive', '_', m.identifier))}
-                  />
-                ))
+              archive.slice(0, 10).map((m) => (
+                <PosterCard
+                  key={m.identifier}
+                  title={m.title}
+                  posterUrl={m.thumbnailUrl}
+                  meta={m.year ?? undefined}
+                  isPublicDomain
+                  onClick={() => navigate(titlePath('archive', '_', m.identifier))}
+                />
+              ))
             )}
           </Carousel>
           {/* Fora do trilho, pelo mesmo motivo do "Continuar assistindo": o texto precisa de largura de bloco. */}
@@ -286,20 +286,16 @@ export function HomePage() {
             : 'O que você está assistindo, o que sai hoje e amanhã, o que chegou nos seus canais e clássicos de domínio público.'}
         </p>
         <div className="view-head-action home-head-actions">
-        <Button
-          variant="ghost"
-          iconStart={<Icon name="dice" size="sm" />}
-          onClick={openPickDialog}
-        >
-          O que assistir hoje
-        </Button>
-        <Button
-          variant="ghost"
-          iconStart={<Icon name="sliders" size="sm" />}
-          onClick={() => openHomeLayoutManager({ prefs: layout, onChange: changeLayout })}
-        >
-          Organizar início
-        </Button>
+          <Button variant="ghost" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
+            O que assistir hoje
+          </Button>
+          <Button
+            variant="ghost"
+            iconStart={<Icon name="sliders" size="sm" />}
+            onClick={() => openHomeLayoutManager({ prefs: layout, onChange: changeLayout })}
+          >
+            Organizar início
+          </Button>
         </div>
       </header>
       {body}

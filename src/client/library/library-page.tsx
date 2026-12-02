@@ -1,4 +1,4 @@
-import { Button, EmptyState, SearchField, Select, Skeleton, SubTabs } from '@juninmd/sonido';
+import { Button, SearchField, Select, SubTabs } from '@juninmd/sonido';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SavedViewSort } from '../../server/saved-views/schema.ts';
 import type { WatchStatus } from '../../server/types.ts';
@@ -9,7 +9,7 @@ import { invalidatePaletteData } from '../app/command-palette.ts';
 import { showToast } from '../app/state.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
-import { RetryState } from '../ui/retry-state.tsx';
+import { LibraryBody } from './library-body.tsx';
 import { LibraryBulkBar } from './library-bulk-bar.tsx';
 import {
   applyLibraryQuery,
@@ -21,7 +21,7 @@ import {
   type StatusFilter,
   tagCounts,
 } from './library-filter.ts';
-import { type Layout, LibraryGrid, loadLayout, saveLayout } from './library-grid.tsx';
+import { type Layout, loadLayout, saveLayout } from './library-grid.tsx';
 import { LIBRARY_SORTS as SORTS, LIBRARY_SOURCES as SOURCES } from './library-options.ts';
 import { openManualTitleDialog } from './manual-title-dialog.tsx';
 import { openPickDialog } from './pick-dialog.tsx';
@@ -153,44 +153,6 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
     resetSelection();
   };
 
-  const body = (() => {
-    if (items === 'loading') return <Skeleton label="Carregando biblioteca…" rows={6} media />;
-    if (items === 'error')
-      return (
-        <RetryState
-          title="Não foi possível carregar sua biblioteca"
-          onRetry={() => {
-            setItems('loading');
-            reload();
-          }}
-        />
-      );
-    if (shown.length === 0) {
-      return items.length === 0 ? (
-        <EmptyState
-          icon={<Icon name="inbox" />}
-          title="Sua biblioteca está vazia"
-          description={
-            <>
-              <a href="#/search">busque algo</a> para adicionar
-            </>
-          }
-        />
-      ) : (
-        <EmptyState
-          icon={<Icon name="inbox" />}
-          title="Nada neste filtro"
-          action={
-            <Button variant="ghost" size="sm" onClick={clearFilters}>
-              Limpar filtros
-            </Button>
-          }
-        />
-      );
-    }
-    return <LibraryGrid items={shown} layout={layout} selecting={selecting} picked={picked} onToggle={toggle} />;
-  })();
-
   return (
     <>
       <header className="view-head">
@@ -294,7 +256,21 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
           }}
         />
       )}
-      <div id="lib-list">{body}</div>
+      <div id="lib-list">
+        <LibraryBody
+          items={items}
+          shown={shown}
+          layout={layout}
+          selecting={selecting}
+          picked={picked}
+          onToggle={toggle}
+          onRetry={() => {
+            setItems('loading');
+            reload();
+          }}
+          onClearFilters={clearFilters}
+        />
+      </div>
     </>
   );
 }

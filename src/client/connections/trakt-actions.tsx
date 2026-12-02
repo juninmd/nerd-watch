@@ -45,7 +45,6 @@ export function TraktActions({ version }: { version: number }) {
 
   useEffect(() => {
     let alive = true;
-    void version;
     listSources()
       .catch(() => [])
       .then((sources) => {

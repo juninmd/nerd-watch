@@ -19,6 +19,13 @@
   text-align: center;
 }
 
+.watch-end-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
 .watch-end-card small {
   color: var(--text-faint);
   font-size: var(--text-sm);

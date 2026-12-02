@@ -51,7 +51,8 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [latest, setLatest] = useState<StatsSummary | null>(null);
   const [busy, setBusy] = useState(true);
-  const { signal, reload } = useAbortable();
+  // A chave muda com a consulta: a resposta do ano/ritmo anterior é abortada, não aparece atrasada.
+  const { signal, reload } = useAbortable(`${year}:${hpd}`);
 
   useEffect(() => {
     // Só a resposta mais recente aparece: trocar o ritmo depressa não mistura números.
