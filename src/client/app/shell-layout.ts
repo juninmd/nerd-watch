@@ -59,8 +59,11 @@ export const TABBAR: CSSProperties = {
   zIndex: 20,
   display: 'flex',
   justifyContent: 'space-around',
-  background: 'var(--sn-color-surface)',
-  borderTop: '1px solid var(--sn-color-border-soft)',
+  // Vidro: o conteúdo rola por baixo, desfocado.
+  background: 'var(--sn-glass-fill), color-mix(in srgb, var(--sn-color-bg) 60%, transparent)',
+  backdropFilter: 'blur(var(--sn-blur)) saturate(160%)',
+  WebkitBackdropFilter: 'blur(var(--sn-blur)) saturate(160%)',
+  borderTop: '1px solid var(--sn-glass-edge)',
   paddingBlockEnd: 'env(safe-area-inset-bottom)',
 };
 export const TAB_ITEM: CSSProperties = {

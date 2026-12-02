@@ -1,0 +1,84 @@
+/* Vidro e movimento do app: superfícies translúcidas sobre o AmbientBackdrop, entrada em cascata por tela. */
+/* O fundo fica no <html>: assim o AmbientBackdrop (z-index negativo) aparece por cima dele. */
+html {
+  background: var(--sn-color-bg);
+}
+
+body {
+  background: transparent;
+}
+
+/* Barra do topo fixa e de vidro: o conteúdo passa por baixo, desfocado. */
+.sn-appheader {
+  position: sticky;
+  top: 0;
+  z-index: var(--sn-z-sticky, 20);
+  background: var(--sn-glass-fill), color-mix(in srgb, var(--sn-color-bg) 55%, transparent);
+  backdrop-filter: blur(var(--sn-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--sn-blur)) saturate(160%);
+}
+
+.sn-appheader__bar {
+  border-bottom-color: var(--sn-glass-edge);
+}
+
+/* Cards, abas e trilhos viram vidro: fundo do tema deixa passar a luz do ambiente. */
+#view :is(.sn-card, .sn-surface, .sn-subtabs, .sn-stat, .sn-accordion, .sn-empty, .sn-alert, .sn-hero),
+.sn-navrail,
+.sn-tabbar {
+  background: var(--sn-glass-fill), color-mix(in srgb, var(--sn-color-surface) 62%, transparent);
+  border-color: var(--sn-glass-edge);
+  backdrop-filter: blur(var(--sn-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--sn-blur)) saturate(140%);
+  box-shadow: inset 0 1px 0 var(--sn-glass-edge), var(--sn-shadow-card, 0 10px 30px rgb(0 0 0 / 0.35));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Cada tela entra subindo, em cascata pelos blocos de topo. */
+  #view > :not(nav) {
+    animation: nw-rise 0.5s var(--sn-ease) both;
+  }
+  #view > :nth-child(2) { animation-delay: 40ms; }
+  #view > :nth-child(3) { animation-delay: 90ms; }
+  #view > :nth-child(4) { animation-delay: 140ms; }
+  #view > :nth-child(5) { animation-delay: 190ms; }
+  #view > :nth-child(n + 6) { animation-delay: 240ms; }
+
+  /* Pôsteres e cards de grade aparecem em onda. */
+  #view .sn-grid > * {
+    animation: nw-rise 0.45s var(--sn-ease) both;
+    animation-delay: calc(min(var(--nw-i, 0), 12) * 35ms + 120ms);
+  }
+
+  /* Hover: o card sobe e ganha brilho da cor de destaque. */
+  @media (hover: hover) {
+    #view :is(.sn-poster-card, .sn-card--interactive) {
+      transition: transform var(--sn-dur) var(--sn-ease), box-shadow var(--sn-dur) var(--sn-ease);
+    }
+    #view :is(.sn-poster-card, .sn-card--interactive):hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 18px 40px -12px color-mix(in srgb, var(--sn-color-accent) 45%, transparent);
+    }
+  }
+}
+
+@keyframes nw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    filter: blur(4px);
+  }
+}
+#view .sn-grid > :nth-child(1) { --nw-i: 1; }
+#view .sn-grid > :nth-child(2) { --nw-i: 2; }
+#view .sn-grid > :nth-child(3) { --nw-i: 3; }
+#view .sn-grid > :nth-child(4) { --nw-i: 4; }
+#view .sn-grid > :nth-child(5) { --nw-i: 5; }
+#view .sn-grid > :nth-child(6) { --nw-i: 6; }
+#view .sn-grid > :nth-child(7) { --nw-i: 7; }
+#view .sn-grid > :nth-child(8) { --nw-i: 8; }
+#view .sn-grid > :nth-child(9) { --nw-i: 9; }
+#view .sn-grid > :nth-child(10) { --nw-i: 10; }
+#view .sn-grid > :nth-child(11) { --nw-i: 11; }
+#view .sn-grid > :nth-child(12) { --nw-i: 12; }
+#view .sn-grid > :nth-child(n + 13) { --nw-i: 12; }

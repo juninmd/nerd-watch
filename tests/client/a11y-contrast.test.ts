@@ -19,18 +19,16 @@ const contrastRatio = (a: string, b: string): number => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-// Tokens vêm do Sonido (padrão) e do mapeamento do app (sonido-theme.css), que vence o padrão.
+// Tokens vêm só do Sonido: o escuro é o Hueco Mundo (padrão do app), com o :root como base.
 const read = (path: string): string => readFileSync(join(import.meta.dir, '../../', path), 'utf8');
 const sonido = read('node_modules/@juninmd/sonido/dist/tokens.css');
-const appTheme = read('src/client/styles/sonido-theme.css');
 const block = (css: string, selector: RegExp): string => css.match(selector)?.[1] ?? '';
 
 const DARK = [
-  block(appTheme, /:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/),
+  block(sonido, /:root\[data-theme="hueco-mundo"\][^{]*\{([^}]*)\}/),
   block(sonido, /:root\s*\{([^}]*)\}/),
 ];
 const LIGHT = [
-  block(appTheme, /:root\[data-theme="light"\]\s*\{([^}]*)\}/),
   block(sonido, /:root\[data-theme="light"\][^{]*\{([^}]*)\}/),
 ];
 

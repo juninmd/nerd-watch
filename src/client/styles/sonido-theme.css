@@ -1,4 +1,0 @@
-/* Cores e tokens vêm dos temas do Sonido (data-theme em <html>); o app só garante o fundo. */
-body {
-  background: var(--sn-color-bg);
-}

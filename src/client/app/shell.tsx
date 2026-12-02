@@ -3,7 +3,7 @@
  * A tela atual vem do store (`page`); `main.ts` resolve a rota e faz a troca dentro da transição de tela.
  * Sem CSS da casca: o que some em cada largura vem de `shellLayout` (app/shell-layout.ts).
  */
-import { Button, NavRail, Stack, Text, ToastProvider } from '@juninmd/sonido';
+import { AmbientBackdrop, Button, NavRail, Stack, Text, ToastProvider } from '@juninmd/sonido';
 import { Fragment, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -150,6 +150,8 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
       </Stack>
       {layout.tabs && <MobileTabs activePath={s.activePath} drawerOpen={s.drawerOpen} onMore={() => actions.setDrawer(!s.drawerOpen)} />}
       <PlayerDock />
+      {/* Luz do tema atrás de tudo: dá o que o vidro dos cards e da barra desfocar. */}
+      <AmbientBackdrop position="fixed" animated className="-z-1" />
       <OverlayHost />
     </ToastProvider>
   );

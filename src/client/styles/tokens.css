@@ -1,4 +1,4 @@
-/* Cores, tipo, espaço e movimento vêm do Sonido (tokens --sn-*); sonido-theme.css mapeia o tema preto e o claro. */
+/* Cores, tipo, espaço e movimento vêm do Sonido (tokens --sn-*); o tema vem do data-theme (padrão Hueco Mundo). */
 :root {
   /* Largura do menu lateral: dock.css e o palco do player dependem dela. */
   --sidebar-w: 248px;
