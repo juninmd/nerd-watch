@@ -1,10 +1,7 @@
 import { Artwork, Button, Card, EmptyState, Skeleton } from '@juninmd/sonido';
-import { useEffect, useState } from 'react';
-import { type DiaryEntryDto, getDiary } from '../api/library.ts';
+import { getDiary } from '../api/library.ts';
 import type { CatalogSource } from '../api/index.ts';
-import { navigate } from '../app/router.ts';
-import { showToast } from '../app/state.ts';
-import { useAlive } from '../library/use-alive.ts';
+import { hasMore, usePagedList } from '../library/use-paged-list.ts';
 import { Icon } from '../ui/icon.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { titlePath } from '../ui/title-link.ts';
@@ -12,34 +9,12 @@ import { dayLabel, groupByMonth, ratingLabel } from './diary-model.ts';
 
 const PAGE = 50;
 
-type State = { items: DiaryEntryDto[]; total: number } | 'loading' | 'error';
-
 /** Diário: cada vez que você terminou algo (revisões contam de novo), por mês, com a nota da hora. */
 export function DiaryPage() {
-  const [state, setState] = useState<State>('loading');
-  const [more, setMore] = useState(false);
-  const alive = useAlive();
-
-  const load = (offset: number) => {
-    if (offset > 0) setMore(true);
-    getDiary(PAGE, offset)
-      .then((page) => {
-        if (!alive.current) return;
-        setState((prev) => ({ items: offset === 0 || typeof prev === 'string' ? page.items : [...prev.items, ...page.items], total: page.total }));
-      })
-      .catch(() => {
-        if (!alive.current) return;
-        if (offset === 0) setState('error');
-        else showToast('Não foi possível carregar mais');
-      })
-      .finally(() => alive.current && setMore(false));
-  };
-  useEffect(() => load(0), []);
-
-  const retry = () => {
-    setState('loading');
-    load(0);
-  };
+  const { state, more, loadMore, retry } = usePagedList(
+    (offset) => getDiary(PAGE, offset),
+    'Não foi possível carregar mais',
+  );
 
   const body = (() => {
     if (state === 'loading') return <Skeleton label="Carregando o diário…" rows={6} />;
@@ -53,32 +28,26 @@ export function DiaryPage() {
             <h2 className="diary-month">{m.label}</h2>
             <div className="calendar-list">
               {m.entries.map((e) => {
-                const go = () => navigate(titlePath(e.title.source as CatalogSource, e.title.source === 'archive' ? '_' : e.title.mediaType, e.title.sourceId));
+                const path = titlePath(e.title.source as CatalogSource, e.title.source === 'archive' ? '_' : e.title.mediaType, e.title.sourceId);
+                // Link de verdade (teclado, Enter, menu de contexto); o cartão só enfeita. Mesmo padrão do ListCard.
                 return (
-                  <Card
-                    key={e.id}
-                    className="calendar-item diary-item"
-                    interactive
-                    padding="sm"
-                    role="link"
-                    tabIndex={0}
-                    onClick={go}
-                    onKeyDown={(ev) => ev.key === 'Enter' && go()}
-                  >
-                    <Artwork className="thumb" title={e.title.title} src={e.title.posterUrl ?? undefined} ratio="poster" />
-                    <div className="info">
-                      <div className="t">{e.title.title}</div>
-                      <div className="s">{ratingLabel(e.rating)}</div>
-                    </div>
-                    <div className="s">{dayLabel(e.at)}</div>
-                  </Card>
+                  <a key={e.id} className="list-card" href={`#${path}`}>
+                    <Card className="calendar-item diary-item" interactive padding="sm">
+                      <Artwork className="thumb" title={e.title.title} src={e.title.posterUrl ?? undefined} ratio="poster" decorative />
+                      <div className="info">
+                        <div className="t">{e.title.title}</div>
+                        <div className="s">{ratingLabel(e.rating)}</div>
+                      </div>
+                      <div className="s">{dayLabel(e.at)}</div>
+                    </Card>
+                  </a>
                 );
               })}
             </div>
           </section>
         ))}
-        {state.items.length < state.total && (
-          <Button variant="ghost" size="sm" loading={more} onClick={() => load(state.items.length)}>
+        {hasMore(state) && (
+          <Button variant="ghost" size="sm" loading={more} onClick={loadMore}>
             Carregar mais ({state.total - state.items.length})
           </Button>
         )}

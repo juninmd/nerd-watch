@@ -150,10 +150,17 @@ code {
   font-size: var(--text-xs);
 }
 
+/* Ghost buttons têm 16px de padding: a margem negativa alinha o texto ao título, não a caixa do botão. */
 .home-head-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-inline-start: calc(var(--space-4) * -1);
+}
+
+/* Mesmo ajuste do início: o ghost de lista tem 12px de padding e o rótulo deve alinhar ao título. */
+.list-head-actions .sn-button--ghost {
+  margin-inline-start: calc(var(--space-3) * -1);
 }
 
 @media (max-width: 640px) {
@@ -161,4 +168,15 @@ code {
   .home-sources {
     grid-column: 1 / -1;
   }
+}
+
+/* Ajuda de atalhos: tecla numa coluna de largura fixa e descrição logo ao lado; antes a descrição ia parar na borda direita. */
+.help-list div {
+  justify-content: flex-start;
+}
+.help-list dt {
+  flex: 0 0 8rem;
+}
+.help-list dd {
+  flex: 1;
 }

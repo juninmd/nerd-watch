@@ -23,7 +23,7 @@ import type { StatsResponse } from '../api/stats.ts';
 import { TelegramFeed } from '../channels/telegram-feed.tsx';
 import { watchPath } from '../channels/telegram-items.ts';
 import { openPickDialog } from '../library/pick-dialog.tsx';
-import { ContinueWatchingCards, confirmClearContinueWatching } from '../player/continue-watching.tsx';
+import { ClearContinueWatchingButton, ContinueWatchingCards } from '../player/continue-watching.tsx';
 import { yearStrip } from '../stats/insights.ts';
 import { Icon } from '../ui/icon.tsx';
 import { posterFlag } from '../ui/poster-badges.ts';
@@ -149,9 +149,7 @@ export function HomePage() {
             action={
               <>
                 {resumeCount > 0 && (
-                  <Button variant="ghost" size="sm" className="resume-clear" onClick={confirmClearContinueWatching}>
-                    Limpar tudo
-                  </Button>
+                  <ClearContinueWatchingButton />
                 )}
                 <a href="#/library">Ver biblioteca</a>
               </>

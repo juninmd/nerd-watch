@@ -1,4 +1,4 @@
-import { Button, ProgressBar } from '@juninmd/sonido';
+import { Button, ConfirmButton, ProgressBar } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { navigate } from '../app/router.ts';
 import { canShareAppLink, copyAppLink } from '../app/share-link.ts';
@@ -121,13 +121,18 @@ export function ContinueWatchingCards({ onCountChange }: { onCountChange?: (n: n
   ));
 }
 
-/** Confirma e apaga todas as posições em andamento; devolve quantas saíram (0 se cancelou). Os cards se redesenham. */
-export const confirmClearContinueWatching = (): number => {
-  if (
-    !confirm(
-      'Limpar tudo de "Continuar assistindo"? Só o progresso some; os vídeos continuam nos canais e na biblioteca.',
-    )
-  )
-    return 0;
-  return clearContinueWatching();
-};
+/** Botão "Limpar tudo": confirma em dois passos e apaga todas as posições em andamento (os cards se redesenham). */
+export function ClearContinueWatchingButton() {
+  return (
+    <ConfirmButton
+      variant="ghost"
+      size="sm"
+      className="resume-clear"
+      ask='Limpar tudo de "Continuar assistindo"? Só o progresso some; os vídeos continuam nos canais e na biblioteca.'
+      confirmLabel="Limpar"
+      onConfirm={clearContinueWatching}
+    >
+      Limpar tudo
+    </ConfirmButton>
+  );
+}

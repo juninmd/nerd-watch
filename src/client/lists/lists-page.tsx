@@ -1,11 +1,12 @@
 import { Button, EmptyState, Skeleton, TextField } from '@juninmd/sonido';
 import { type FormEvent, useEffect, useState } from 'react';
 import { listLibrary } from '../api/library.ts';
-import { createList, type ListSummaryDto, listLists } from '../api/lists.ts';
+import { createList, listLists } from '../api/lists.ts';
 import { listSavedViews } from '../api/saved-views.ts';
 import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { useAlive } from '../library/use-alive.ts';
+import { hasMore, usePagedList } from '../library/use-paged-list.ts';
 import { Icon } from '../ui/icon.tsx';
 import { ListCard } from './list-card.tsx';
 import { type SmartList, smartLists } from './smart-lists.ts';
@@ -14,37 +15,18 @@ const PAGE = 48;
 
 const plural = (n: number): string => `${n} título${n === 1 ? '' : 's'}`;
 
-type Page = { shown: ListSummaryDto[]; total: number } | 'loading' | 'error';
-
 /** Listas próprias: grade de cartões com capas, criação rápida e "carregar mais" (sem lista de tamanho ilimitado na tela). */
 export function ListsPage() {
-  const [page, setPage] = useState<Page>('loading');
-  const [loadingMore, setLoadingMore] = useState(false);
+  const { state: page, more: loadingMore, loadMore } = usePagedList(
+    (offset) => listLists({ limit: PAGE, offset }),
+    'Não foi possível carregar mais listas',
+  );
   const [smart, setSmart] = useState<SmartList[] | 'error'>([]);
   const [name, setName] = useState('');
   const [creating, setCreating] = useState(false);
   const alive = useAlive();
 
-  const load = (offset: number) => {
-    if (offset > 0) setLoadingMore(true);
-    listLists({ limit: PAGE, offset })
-      .then((res) => {
-        if (!alive.current) return;
-        setPage((prev) => ({
-          shown: offset === 0 || typeof prev === 'string' ? res.items : [...prev.shown, ...res.items],
-          total: res.total,
-        }));
-      })
-      .catch(() => {
-        if (!alive.current) return;
-        if (offset === 0) setPage('error');
-        else showToast('Não foi possível carregar mais listas');
-      })
-      .finally(() => alive.current && setLoadingMore(false));
-  };
-
   useEffect(() => {
-    load(0);
     // Falha aqui não derruba as listas comuns, mas a seção avisa em vez de sumir sem explicação.
     void Promise.all([listSavedViews(), listLibrary()])
       .then(([views, lib]) => alive.current && setSmart(smartLists(views.items, lib.items)))
@@ -71,7 +53,7 @@ export function ListsPage() {
     if (page === 'loading') return <Skeleton label="Carregando listas…" />;
     if (page === 'error')
       return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar as listas" />;
-    if (page.shown.length === 0) {
+    if (page.items.length === 0) {
       return (
         <EmptyState
           icon={<Icon name="folder" />}
@@ -82,7 +64,7 @@ export function ListsPage() {
     }
     return (
       <div className="list-grid">
-        {page.shown.map((l) => (
+        {page.items.map((l) => (
           <ListCard
             key={l.id}
             href={`#/lists/${encodeURIComponent(l.id)}`}
@@ -117,9 +99,9 @@ export function ListsPage() {
         </Button>
       </form>
       {grid}
-      {typeof page === 'object' && page.shown.length < page.total && (
-        <Button variant="ghost" size="sm" loading={loadingMore} onClick={() => load(page.shown.length)}>
-          Carregar mais ({page.total - page.shown.length})
+      {hasMore(page) && typeof page === 'object' && (
+        <Button variant="ghost" size="sm" loading={loadingMore} onClick={loadMore}>
+          Carregar mais ({page.total - page.items.length})
         </Button>
       )}
       {(smart === 'error' || smart.length > 0) && (

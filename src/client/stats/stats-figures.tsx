@@ -104,7 +104,8 @@ export function StatsCharts({ s, isCurrentYear }: { s: StatsSummary; isCurrentYe
   const genres = genreRows(s);
   return (
     <div className="stat-charts">
-      <ActivityFigure s={s} isCurrentYear={isCurrentYear} />
+      {/* key por ano: trocar de ano remonta o mapa e a posição de rolagem volta ao começo do novo ano. */}
+      <ActivityFigure key={s.year} s={s} isCurrentYear={isCurrentYear} />
       <Figure title="Por mês" className="stat-main">
         <StackedColumns
           label="Conclusões e revisões por mês"

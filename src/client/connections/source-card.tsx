@@ -5,6 +5,7 @@ import { showToast } from '../app/state.ts';
 import { Icon } from '../ui/icon.tsx';
 import { isIconName } from '../ui/icons.ts';
 import { ConnCard, type ConnStatus } from './conn-card.tsx';
+import { renderGuideStep } from './guide-render.tsx';
 import { useOAuthFlow } from './use-oauth-flow.ts';
 
 const statusOf = (s: SourceDto): ConnStatus => {
@@ -18,8 +19,7 @@ export function SourceGuide({ guide }: { guide: NonNullable<SourceDto['guide']> 
   const steps = (
     <ol className="diag">
       {guide.steps.map((step) => (
-        // Seguro: HTML constante do código (descritor da fonte no servidor, com links e <code>), nunca dado de usuário ou de terceiros.
-        <li key={step} dangerouslySetInnerHTML={{ __html: step }} />
+        <li key={step}>{renderGuideStep(step)}</li>
       ))}
     </ol>
   );

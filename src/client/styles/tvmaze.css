@@ -53,8 +53,12 @@
 }
 
 /* Sem overflow hidden: ele cortava o anel de foco do link. O raio vai para a imagem. */
+/* Todas as miniaturas têm a mesma proporção: pôster e fundo misturados davam alturas diferentes na mesma fileira. */
 .tvm-shot {
   display: block;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
@@ -127,16 +131,13 @@ a.tvm-chip:focus-visible {
 }
 
 .tvm-shot img {
+  position: absolute;
+  inset: 0;
   display: block;
   border-radius: inherit;
   width: 100%;
   height: 100%;
-  aspect-ratio: 16 / 10;
   object-fit: cover;
-}
-
-.tvm-shot.poster img {
-  aspect-ratio: 2 / 3;
 }
 
 .tvm-facts {

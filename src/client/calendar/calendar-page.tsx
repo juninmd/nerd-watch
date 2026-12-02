@@ -112,16 +112,17 @@ export function CalendarPage() {
           descobrir.
         </p>
       </header>
-      {typeof data === 'object' && (
+      {/* Sempre montada: durante o carregamento fica sem contagem e inerte, mas com a mesma altura, sem pulo. */}
+      <div className="week-strip" inert={data === 'loading'}>
         <WeekStrip
-          className="week-strip"
           label="Próximos 7 dias"
-          counts={countByDay([...data.entries, ...data.discover])}
+          counts={typeof data === 'object' ? countByDay([...data.entries, ...data.discover]) : {}}
           value={dayFilter}
           onChange={setDayFilter}
           dayLabel={(d) => `${d.isToday ? 'hoje, ' : ''}${dayLabel(d.iso)}: ${d.count} lançamento(s)`}
         />
-      )}
+      </div>
+
       <div className="cal-filters">
         {/* Escolha única entre poucas opções: controle segmentado, não uma fileira de botões soltos. */}
         <SubTabs label="Janela de dias" items={RANGES} value={days} onChange={setDays} />

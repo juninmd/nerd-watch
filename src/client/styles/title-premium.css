@@ -417,6 +417,13 @@
   background: var(--surface-hover);
 }
 
+/* Linhas de elenco e temporadas são botões crus: o anel de foco precisa aparecer no teclado. */
+.prem-cast-list button:focus-visible,
+.prem-seasons button:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: -2px;
+}
+
 /* Modal da pessoa */
 .person-modal {
   width: min(760px, calc(100vw - 24px));
@@ -513,7 +520,7 @@
   justify-content: center;
 }
 
-.side-card--stack > * + *,
+/* O .side-card já é flex em coluna com gap 12px: margem extra aqui somava 24px entre os botões. */
 .side-card__row {
   margin-top: 12px;
 }

@@ -1,4 +1,4 @@
-import { Artwork, Button, EmptyState, Skeleton, TextField } from '@juninmd/sonido';
+import { Artwork, Button, ConfirmButton, EmptyState, Skeleton, TextField } from '@juninmd/sonido';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { moveItem } from '../../server/lists/rules.ts';
 import {
@@ -159,7 +159,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
   };
 
   const destroy = () => {
-    if (busy || !confirm(`Excluir a lista "${list.name}"? Os títulos continuam na biblioteca.`)) return;
+    if (busy) return;
     run(
       deleteList(listId),
       () => {
@@ -184,16 +184,18 @@ export function ListDetailPage({ listId }: { listId: string }) {
             Editar nome e descrição
           </Button>
           {/* Contorno em vez de vermelho cheio: a ação destrutiva não deve ser o que mais chama atenção na tela. */}
-          <Button
+          <ConfirmButton
             variant="danger"
-            appearance="outline"
+            appearance="inline"
             size="sm"
             iconStart={<Icon name="trash" size="sm" />}
             disabled={busy}
-            onClick={destroy}
+            ask={`Excluir a lista "${list.name}"? Os títulos continuam na biblioteca.`}
+            confirmLabel="Excluir"
+            onConfirm={destroy}
           >
             Excluir lista
-          </Button>
+          </ConfirmButton>
         </div>
       </header>
       {editing && (

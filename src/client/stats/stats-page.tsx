@@ -9,6 +9,7 @@ import { getStats } from '../api/index.ts';
 import { Icon } from '../ui/icon.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { browserTimeZone } from '../ui/time-format.ts';
+import { createLatestGate } from './latest-request.ts';
 import { yearOptions } from './model.ts';
 import { ShareDialog } from './share-dialog.tsx';
 import { StatsBody } from './stats-body.tsx';
@@ -53,20 +54,22 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
   const [busy, setBusy] = useState(true);
   // A chave muda com a consulta: a resposta do ano/ritmo anterior é abortada, não aparece atrasada.
   const { signal, reload } = useAbortable(`${year}:${hpd}`);
+  const [gate] = useState(createLatestGate);
 
   useEffect(() => {
     // Só a resposta mais recente aparece: trocar o ritmo depressa não mistura números.
+    const isLatest = gate.begin();
     setBusy(true);
     setLoad((prev) => (prev.kind === 'error' ? { kind: 'loading' } : prev));
     getStats({ year, tz: browserTimeZone(), hpd }, signal)
       .then((s) => {
-        if (signal.aborted) return;
+        if (signal.aborted || !isLatest()) return;
         setBusy(false);
         setLoad({ kind: 'ok', s });
         setLatest(s);
       })
       .catch((err: unknown) => {
-        if (isAbortError(err) || signal.aborted) return;
+        if (isAbortError(err) || signal.aborted || !isLatest()) return;
         setBusy(false);
         setLoad({ kind: 'error', message: err instanceof Error ? err.message : 'Erro desconhecido' });
       });
