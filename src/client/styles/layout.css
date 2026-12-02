@@ -125,7 +125,6 @@ kbd {
   margin: 0 calc(-1 * clamp(16px, 2.6vw, 36px)) 28px;
   padding: 14px clamp(16px, 2.6vw, 36px);
   background: var(--topbar-bg);
-  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-soft);
   transition:
     background var(--dur) var(--ease),
@@ -148,6 +147,8 @@ body.is-scrolled .topbar {
 
 .cmd-text {
   flex: 1;
+  display: block;
+  min-width: 0;
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
@@ -155,7 +156,7 @@ body.is-scrolled .topbar {
 }
 
 .view-head {
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 
 .view-title {
@@ -192,7 +193,7 @@ body.is-scrolled .topbar {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .section-head h2 {
@@ -251,14 +252,14 @@ body.is-scrolled .topbar {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
 
 @media (max-width: 480px) {
   .grid {
     /* Em 320 px duas colunas de 140 px não cabem: o mínimo cede ao espaço disponível. */
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
-    gap: 14px;
+    gap: 16px;
   }
 }
 
@@ -330,11 +331,6 @@ body.is-scrolled .topbar {
 .cmd .sn-button__label {
   min-width: 0;
   overflow: hidden;
-}
-
-.cmd-text {
-  display: block;
-  min-width: 0;
 }
 
 @media (max-width: 560px) {

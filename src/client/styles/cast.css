@@ -1,4 +1,3 @@
-/* Diálogo e controle remoto para enviar vídeo à TV via Wi-Fi / rede local. */
 /* Diálogo (Sonido) para enviar vídeo à TV via Wi-Fi / rede local. */
 .cast-body {
   display: flex;
@@ -41,7 +40,7 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .cast-device {
@@ -50,7 +49,7 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 12px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -79,7 +78,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px;
+  padding: 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -119,7 +118,7 @@
 .cast-qr-box {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
   padding: 12px;
   border: 1px solid var(--border);
@@ -154,7 +153,7 @@
 .cast-url-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .sn-button.cast-active {

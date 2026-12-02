@@ -3,13 +3,12 @@
 .views-bar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
 .views-actions,
 .views-form,
-.lists-new,
 .list-edit,
 .atl-new {
   display: flex;
@@ -21,12 +20,16 @@
 .list-edit {
   flex-direction: column;
   align-items: stretch;
-  margin: 14px 0;
+  margin: 16px 0;
   max-width: 520px;
 }
 
 .lists-new {
-  margin: 4px 0 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  margin: 4px 0 16px;
 }
 
 .list-grid {
@@ -60,7 +63,7 @@
   grid-template-rows: 1fr 1fr;
   gap: 3px;
   aspect-ratio: 2 / 3;
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow: hidden;
   background: var(--gradient-soft);
 }
@@ -101,7 +104,7 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .lists-smart-title {
@@ -119,12 +122,12 @@
 
 .list-item {
   display: grid;
-  grid-template-columns: 2.2em 44px 1fr auto;
+  grid-template-columns: 2.2em 44px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 12px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -163,7 +166,7 @@
   }
 }
 
-.list-item:focus {
+.list-item:focus-visible {
   outline: 2px solid var(--accent, currentColor);
   outline-offset: 2px;
 }
@@ -176,7 +179,7 @@
 
 .list-thumb {
   width: 44px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
@@ -202,7 +205,7 @@
   min-height: 1.4em;
   color: var(--text-dim);
   font-size: var(--text-sm);
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .add-to-list {
@@ -219,7 +222,7 @@
   gap: 10px;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius);
 }
 
 .atl-panel[hidden] {
@@ -268,10 +271,6 @@
   grid-row: 1 / -1;
 }
 
-.lists-new {
-  align-items: flex-end;
-}
-
 .diary-month {
   margin: 1rem 0 0.5rem;
   font-size: var(--text-lg);
@@ -287,6 +286,6 @@
 
 .diary-item > .s {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-faint);
 }

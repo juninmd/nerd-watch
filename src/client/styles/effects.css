@@ -61,10 +61,6 @@
   filter: drop-shadow(0 0 6px rgba(255, 61, 110, 0.7));
 }
 
-@keyframes chip-pop {
-  50% { transform: scale(1.08); }
-}
-
 .burst {
   position: fixed;
   z-index: 100;
@@ -142,19 +138,7 @@
   from { opacity: 0; transform: translateY(18px); }
 }
 
-/* ---- Visual v2: aurora, vidro, realces e microinterações (tudo opt-out em reduced-motion, ver tokens.css) ---- */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -20%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(40% 35% at 20% 25%, rgba(124, 92, 255, 0.16), transparent 70%),
-    radial-gradient(35% 30% at 80% 15%, rgba(255, 61, 110, 0.13), transparent 70%),
-    radial-gradient(40% 35% at 60% 90%, rgba(52, 211, 153, 0.07), transparent 70%);
-}
-
+/* ---- Visual v2: realces e microinterações (tudo opt-out em reduced-motion, ver tokens.css) ---- */
 /* Menu: o ícone do item dá um pulinho no hover (a barra do ativo já vem do NavRail do Sonido). */
 @media (hover: hover) {
   .sn-navrail__link:hover svg {
@@ -216,6 +200,4 @@ body::before {
   to { transform: scaleX(1); }
 }
 
-@keyframes shimmer {
-  to { background-position: -200% 0; }
-}
+

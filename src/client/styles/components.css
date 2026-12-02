@@ -398,7 +398,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 1px solid var(--border);
+  /* Caixa desmarcada: a borda é o único sinal de estado, então precisa de 3:1 sobre o pôster escuro. */
+  border: 1px solid rgba(255, 255, 255, 0.72);
   background: var(--scrim);
   color: white;
   font-size: 14px;

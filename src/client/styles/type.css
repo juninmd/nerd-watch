@@ -54,7 +54,7 @@ kbd {
   background: none;
   box-shadow: none;
   overflow: visible;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 .sn-pagehead__title {
   font: 800 var(--text-xl) / 1.12 var(--font-display);

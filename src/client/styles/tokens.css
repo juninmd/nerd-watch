@@ -1,10 +1,10 @@
 :root {
   color-scheme: dark;
 
-  --bg: #030305;
-  --bg-soft: radial-gradient(1200px 600px at 15% -10%, rgba(124, 92, 255, 0.07), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgba(255, 61, 110, 0.04), transparent 55%), #030305;
-  --surface: #0b0b11;
+  --bg: #000000;
+  --bg-soft: radial-gradient(1200px 600px at 15% -10%, rgba(124, 92, 255, 0.04), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(255, 61, 110, 0.025), transparent 55%), #000000;
+  --surface: #07070b;
   --surface-2: #11121a;
   --surface-hover: #181a26;
   --border: #272a3a;

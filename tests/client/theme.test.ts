@@ -23,7 +23,7 @@ describe('tema', () => {
   });
 
   test('theme-color de cada tema é o fundo do tokens.css', () => {
-    expect(THEME_COLOR.dark).toBe('#0a0b12');
+    expect(THEME_COLOR.dark).toBe('#000000');
     expect(THEME_COLOR.light).toBe('#eeedf6');
   });
 });

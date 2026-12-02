@@ -45,8 +45,8 @@
   background: var(--surface);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
-  padding: 18px;
-  margin-bottom: 18px;
+  padding: 16px;
+  margin-bottom: 16px;
 }
 
 .side-card h3 {
@@ -71,8 +71,8 @@
 
 .episode-row {
   display: flex;
-  gap: 14px;
-  padding: 14px;
+  gap: 16px;
+  padding: 16px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-soft);
   margin-bottom: 10px;

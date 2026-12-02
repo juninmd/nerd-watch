@@ -11,7 +11,7 @@
 }
 
 .view-head-action {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .section-head h2 {
@@ -70,10 +70,17 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 16px;
   font-size: var(--text-md);
   font-weight: 600;
   cursor: pointer;
+}
+
+/* O input nativo fica invisível: o anel de foco vai para o rótulo inteiro, senão o teclado não mostra onde está. */
+.switch:has(input:focus-visible) {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 .switch input {
@@ -91,10 +98,6 @@ code {
 /* Tema claro: ajustes pontuais onde o escuro tinha cor fixa. */
 :root[data-theme="light"] .calendar-day-label {
   color: #5b3fd9;
-}
-
-:root[data-theme="light"] body::before {
-  opacity: 0.55;
 }
 
 :root[data-theme="light"] .brand {
