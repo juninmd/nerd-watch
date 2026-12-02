@@ -52,17 +52,17 @@
 .watch-embed-bar {
   display: flex;
   justify-content: flex-end;
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 
 .watch-title {
   font-size: clamp(18px, 2.2vw, 22px);
   line-height: 1.35;
-  margin: 16px 0 12px;
+  margin: var(--space-4) 0 var(--space-3);
 }
 
 .watch-back {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .watch-file {
@@ -93,8 +93,8 @@
 }
 
 .watch-desc {
-  margin: 16px 0 0;
-  padding: 16px;
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text-dim);
@@ -115,17 +115,13 @@
 /* Cartão de posição salva: position relative ancora as ações e o título sobre a cena. */
 .resume-card {
   position: relative;
-  flex: 0 0 260px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   cursor: pointer;
   scroll-snap-align: start;
-}
-
-/* No trilho de pôsteres (grade do Carousel), o cartão 16:9 ocupa duas colunas para a cena e o título caberem. */
-.sn-carousel__rail > .resume-card {
-  grid-column: span 2;
+  /* Trilho: o cartão não estica até a altura de um item vizinho (o pôster 2:3 nunca deixa área em branco). */
+  align-self: start;
 }
 
 /* Ações redondas no canto, à vista no hover/foco (no toque, sempre). */
@@ -134,7 +130,7 @@
   top: 6px;
   right: 6px;
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
   opacity: 0;
   transition: opacity 0.15s;
 }
@@ -184,12 +180,13 @@
   white-space: nowrap;
 }
 
-.resume-thumb {
+.resume-thumb,
+.next-thumb {
   position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 9;
-  border-radius: 12px;
+  border-radius: var(--sn-radius-control);
   overflow: hidden;
   background: var(--surface-2) center / cover;
   color: var(--text-faint);
@@ -208,7 +205,7 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding: 28px 10px 12px;
+  padding: 28px 10px var(--space-3);
   background: linear-gradient(to top, rgba(5, 4, 15, 0.9), transparent);
   color: #fff;
   text-align: left;

@@ -5,32 +5,27 @@
 
 .grid.as-list {
   grid-template-columns: 1fr;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .grid.as-list > .poster-card {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
-  padding: 8px;
+  gap: var(--space-4);
+  padding: var(--space-2);
   min-height: 72px;
-}
-
-.calendar-item:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 2px;
 }
 
 /* Faixa de 7 dias da Agenda. O Sonido dá 44 px de mínimo a cada dia; abaixo de 420 px o mínimo cede para a
    semana inteira caber, em vez de empurrar a página para a direita. */
 .week-strip {
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-4);
 }
 
 @media (max-width: 420px) {
   .week-strip .sn-week {
-    gap: 4px;
+    gap: var(--space-1);
   }
 
   .week-strip .sn-week__day {
@@ -41,15 +36,15 @@
 
 /* Detalhe do título: painel "Onde assistir". */
 .provider-group {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .provider-group .hint {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .provider-name {
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   border-radius: 999px;
   background: var(--surface-2);
   font-size: var(--text-sm);
@@ -64,7 +59,7 @@
 /* Sorteio "o que assistir hoje": filtros, resultado (aria-live) dentro do Dialog do Sonido. */
 .pick-result {
   min-height: 120px;
-  margin: 16px 0 0;
+  margin: var(--space-4) 0 0;
 }
 
 .pick-card {
@@ -91,7 +86,7 @@
 
 .pick-card .pick-meta {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-1);
   color: var(--text-dim);
 }
 
@@ -125,14 +120,14 @@
 
 .tag-field {
   display: grid;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .tag-field__list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 /* Celular: as ações ficam numa linha só, do início à esquerda, e a barra de visões ocupa a linha inteira

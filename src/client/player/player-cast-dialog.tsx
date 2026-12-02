@@ -29,7 +29,7 @@ function RemoteControl({ cast, s, active }: { cast: CastController; s: CastState
     }, SEEK_SETTLE_MS);
   };
   return (
-    <div className="cast-remote">
+    <Stack direction="column" gap="md" className="cast-remote">
       <Stack direction="row" justify="between" gap="sm" wrap={false} className="cast-remote-head">
         <div>
           <b>{active.device?.name ?? 'TV na rede local'}</b>
@@ -89,7 +89,7 @@ function RemoteControl({ cast, s, active }: { cast: CastController; s: CastState
           +10s
         </Button>
       </Stack>
-    </div>
+    </Stack>
   );
 }
 

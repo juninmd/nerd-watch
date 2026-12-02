@@ -12,6 +12,8 @@
 @import "./styles/controls.css";
 @import "./styles/palette.css";
 @import "./styles/connections.css";
+@import "./styles/connections-form.css";
+@import "./styles/telegram-login.css";
 @import "./styles/library.css";
 @import "./styles/lists.css";
 @import "./styles/addons.css";

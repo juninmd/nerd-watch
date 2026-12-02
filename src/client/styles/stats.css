@@ -5,7 +5,7 @@
   border: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 16px;
+  gap: var(--space-3) var(--space-4);
   align-items: end;
   margin: 0 0 20px;
 }
@@ -15,13 +15,13 @@
 .stat-kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 .stat-card {
   min-width: 0;
 }
 .stat-label {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   font-weight: 500;
   font-size: var(--text-sm);
   color: var(--text-dim);
@@ -43,20 +43,23 @@
   color: var(--text-dim);
 }
 .stat-hint {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-sm);
   color: var(--text-faint);
 }
+/* Cartões de alturas diferentes (meta, biblioteca, fila): cada um tem a altura do próprio conteúdo;
+   o esticamento deixava a área em branco dentro do cartão menor. */
 .stats-wide {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
-  margin: 12px 0 20px;
+  align-items: start;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 20px;
 }
 .stat-charts {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .stat-figure {
   min-width: 0;
@@ -66,14 +69,14 @@
 }
 .stat-figure figcaption {
   font-weight: 600;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 /* Colunas em HTML: a altura do plot é fixa e a largura acompanha o cartão, então o texto nunca estica. */
 .heat-scroll {
   max-width: 100%;
   overflow-x: auto;
-  padding: 2px 2px 8px;
+  padding: 2px 2px var(--space-2);
   scrollbar-width: thin;
 }
 .stat-heat {
@@ -84,7 +87,7 @@
   display: grid;
   grid-template-columns: auto repeat(var(--cols), minmax(0, 1fr));
   gap: 3px;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   font-size: var(--text-sm);
   color: var(--text-faint);
   white-space: nowrap;
@@ -116,7 +119,7 @@
   color: var(--text-dim);
 }
 .goal-field {
-  margin-top: 12px;
+  margin-top: var(--space-3);
   max-width: 160px;
 }
 .stat-ico {
@@ -124,36 +127,36 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  margin-right: 8px;
+  margin-right: var(--space-2);
   border-radius: 8px;
   background: var(--gradient-soft);
   color: var(--text);
   vertical-align: -7px;
 }
 .stat-data {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 .stat-notes {
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }
 .stat-notes ul {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   padding-left: 20px;
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .stat-empty {
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-4);
 }
 .stat-empty-all {
-  margin-top: 24px;
+  margin-top: var(--space-5);
 }
 .stats-share-img {
   display: block;
   width: 100%;
   max-width: 420px;
   height: auto;
-  margin: 12px auto;
+  margin: var(--space-3) auto;
   border-radius: var(--radius-sm);
 }
 @media (min-width: 640px) {

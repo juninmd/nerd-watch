@@ -1,4 +1,4 @@
-import { Button, Dialog, RadioGroup, Select } from '@juninmd/sonido';
+import { Button, Dialog, RadioGroup, Select, Stack } from '@juninmd/sonido';
 import { type CSSProperties, type DragEvent, useEffect, useRef } from 'react';
 import { getCaptions } from './player-dock.ts';
 import { OFF } from './player-captions-model.ts';
@@ -85,7 +85,7 @@ export function CaptionsControl() {
             ...vm.options.map((o) => ({ value: o.id, label: o.label, description: o.detail || undefined })),
           ]}
         />
-        <div className="captions-actions">
+        <Stack gap="sm" wrap className="captions-actions">
           {vm.canSearch && (
             <Button
               variant="secondary"
@@ -100,7 +100,7 @@ export function CaptionsControl() {
           <Button variant="secondary" size="sm" onClick={() => fileRef.current?.click()}>
             Arquivo .srt ou .vtt…
           </Button>
-        </div>
+        </Stack>
         {vm.message && (
           <p className="captions-hint" role="status">
             {vm.message}

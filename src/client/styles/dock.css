@@ -74,12 +74,14 @@
   border-radius: 50%;
 }
 
-/* O tempo já aparece ao lado (`.dock-time`): o rótulo do Slider fica só para leitor de tela. */
+/* Barras de posição e volume (dock e player) são Sliders do Sonido: o rótulo fica só para leitor de tela; o tempo já aparece ao lado. */
 .dock-seek {
   width: 100%;
 }
 
-.dock-seek .sn-slider__meta {
+.dock-seek .sn-slider__meta,
+.pc-seek .sn-slider__meta,
+.pc-vol .sn-slider__meta {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -121,8 +123,8 @@ body.has-dock .main {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: var(--space-3);
+  padding: 12px var(--space-4);
   background: rgba(6, 7, 12, 0.86);
   color: var(--text);
   text-align: center;
@@ -132,7 +134,7 @@ body.has-dock .main {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 22px;
+  padding: var(--space-3) 22px;
   border-radius: 999px;
   background: var(--gradient);
   color: #fff;
@@ -169,13 +171,13 @@ body.has-dock .main {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .dock .player-upnext {
   flex-direction: row;
-  gap: 12px;
-  padding: 8px 16px;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
 }
 
 .sr-only {
@@ -233,7 +235,7 @@ body.has-dock .main {
     grid-template-areas:
       "video info end"
       "controls controls controls";
-    gap: 6px 8px;
+    gap: 6px var(--space-2);
   }
   /* Passo entre vídeos e barra de posição ficam na tela cheia de reprodução; aqui sobra espaço para os controles. */
   .dock-controls .dock-prev,

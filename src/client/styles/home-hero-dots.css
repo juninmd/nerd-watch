@@ -6,7 +6,7 @@
 .home-hero__dots {
   position: absolute;
   right: 14px;
-  bottom: 8px;
+  bottom: var(--space-2);
   display: flex;
   gap: 0;
 }

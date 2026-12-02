@@ -146,7 +146,7 @@ export function SettingsPage() {
       </header>
       <SearchField className="settings-search" value={query} onChange={setQuery} label="Buscar nos ajustes" placeholder="tema, avisos, versão…" autoComplete="off" />
       {!anyShown && <EmptyState icon={<Icon name="search" />} title={`Nenhum ajuste para "${query}"`} />}
-      <div className="conn-grid">
+      <div className="conn-grid settings-grid">
         {shown.has('theme') && <ThemeCard />}
         {shown.has('shortcuts') && (
           <Card padding="md">

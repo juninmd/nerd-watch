@@ -18,7 +18,7 @@
 /* Centro, acima da barra: no centro não colide com o CC (canto superior direito) nem com o selo (esquerdo). */
 .pc-skip {
   align-self: center;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   pointer-events: auto;
   backdrop-filter: blur(6px);
 }

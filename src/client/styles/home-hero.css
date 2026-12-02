@@ -62,11 +62,11 @@
 }
 
 .home-hero__arrow.is-prev {
-  left: 12px;
+  left: var(--space-3);
 }
 
 .home-hero__arrow.is-next {
-  right: 12px;
+  right: var(--space-3);
 }
 
 .home-hero__arrow:focus-visible,

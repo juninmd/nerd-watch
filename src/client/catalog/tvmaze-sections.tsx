@@ -1,4 +1,4 @@
-import { Artwork, Button, Grid, Stack } from '@juninmd/sonido';
+import { Artwork, Button, Grid, KeyValueList, Stack } from '@juninmd/sonido';
 import { useState } from 'react';
 import type { TvmazeCrewMember, TvmazeEpisodeMeta, TvmazeImage, TvmazeMoreDto, TvmazePerson } from '../api/index.ts';
 import { SideCard } from './side-card.tsx';
@@ -173,14 +173,7 @@ export function Facts({ more }: { more: TvmazeMoreDto }) {
   if (rows.length === 0) return null;
   return (
     <SideCard title="Ficha técnica">
-      <Stack as="dl" className="tvm-facts" gap="sm">
-        {rows.map(([k, v]) => (
-          <Stack className="tvm-fact" direction="row" justify="between" align="stretch" gap="md" wrap={false} key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </Stack>
-        ))}
-      </Stack>
+      <KeyValueList items={rows.map(([label, value]) => ({ label, value }))} />
     </SideCard>
   );
 }

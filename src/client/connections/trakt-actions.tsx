@@ -1,4 +1,4 @@
-import { Button, Card, ConfirmButton } from '@juninmd/sonido';
+import { Button, ConfirmButton } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { json } from '../api/index.ts';
 import { listSources } from '../api/sources.ts';
@@ -69,8 +69,9 @@ export function TraktActions({ version }: { version: number }) {
   };
 
   if (!connected) return null;
+  // Sem cartão próprio: o SourceCard do Trakt recebe estas ações no corpo, sem esticar uma linha vazia na grade.
   return (
-    <Card className="conn-card" padding="lg">
+    <>
       <div className="conn-actions">
         <Button variant="primary" iconStart={<Icon name="download" size="sm" />} disabled={busy} onClick={() => void run<ImportSummary>('/import', undefined, importSummary)}>
           Importar do Trakt
@@ -89,6 +90,6 @@ export function TraktActions({ version }: { version: number }) {
       <p className="hint" role="status" aria-live="polite">
         {status}
       </p>
-    </Card>
+    </>
   );
 }

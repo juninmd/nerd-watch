@@ -29,7 +29,7 @@
   position: absolute;
   inset: auto 0 0;
   margin: 0;
-  padding: 16px;
+  padding: var(--space-4);
   text-align: center;
   color: var(--text);
   text-shadow: 0 1px 6px #000;

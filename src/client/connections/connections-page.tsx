@@ -1,6 +1,6 @@
 import { PageHeader } from '@juninmd/sonido';
 
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type HealthResponse, health } from '../api/index.ts';
 import { listSources, type SourceDto } from '../api/sources.ts';
 import { navigate } from '../app/router.ts';
@@ -117,11 +117,8 @@ export function ConnectionsPage({ query }: { query: URLSearchParams }) {
         {/* Uma fonte de vídeo = um cartão desenhado a partir do descritor do servidor (campos, passo a passo, OAuth). */}
         {sources?.map((s) =>
           s.id === 'trakt' ? (
-            // Trakt tem ações além da conexão (importar/exportar): ficam num bloco abaixo do cartão genérico.
-            <Fragment key={s.id}>
-              <SourceCard initial={s} onChange={() => setTraktVersion((v) => v + 1)} />
-              <TraktActions version={traktVersion} />
-            </Fragment>
+            // Trakt tem ações além da conexão (importar/exportar): entram no próprio cartão, abaixo da conexão.
+            <SourceCard key={s.id} initial={s} onChange={() => setTraktVersion((v) => v + 1)} extra={<TraktActions version={traktVersion} />} />
           ) : (
             <SourceCard key={s.id} initial={s} />
           ),

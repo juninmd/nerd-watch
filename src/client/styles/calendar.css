@@ -1,6 +1,7 @@
 /* Agenda: destaque, cartões ricos e detalhe. Pílulas e diálogo vêm do Sonido (Badge, Dialog, Hero). */
+
 .cal-spot {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 /* Os três controles da agenda são pílulas curtas: ficam na mesma linha no desktop e quebram no celular,
@@ -10,7 +11,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 /* Empurra "Assinar" para a direita da linha de filtros; no celular ele quebra e continua alinhado à direita. */
@@ -19,20 +20,22 @@
 }
 
 .cal-discover-title {
-  margin: 16px 0 8px;
+  margin: var(--space-4) 0 var(--space-2);
 }
 
 /* Depois do recorte de estreias, o botão fecha a lista em vez de deixá-la solta no fim da página. */
 .cal-discover-more {
   display: flex;
   justify-content: center;
-  margin: 16px 0 8px;
+  margin: var(--space-4) 0 var(--space-2);
 }
 
+/* Cartões com e sem sinopse dividem a linha: cada um tem a altura do próprio conteúdo, sem área em branco. */
 .calendar-list:has(.cal-card) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  gap: 16px;
+  align-items: start;
+  gap: var(--space-4);
 }
 
 /* Dia com um cartão só: ele não estica para a metade vazia da linha; mantém a largura de uma coluna. */
@@ -43,8 +46,8 @@
 .cal-card {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px;
+  gap: var(--space-3);
+  padding: var(--space-3);
   border-radius: var(--radius);
   border: 1px solid var(--border-soft);
   background: var(--surface);
@@ -97,8 +100,6 @@
 
 .cal-syn.full { -webkit-line-clamp: unset; display: block; font-size: var(--text-md); }
 
-.cal-spot .cal-syn { -webkit-line-clamp: 2; }
-
 .cal-actions, .cal-dlg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 
 .cal-link {
@@ -106,7 +107,7 @@
   align-items: center;
   gap: 5px;
   min-height: 24px;
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   border-radius: 999px;
   border: 1px solid var(--border);
   background: transparent;

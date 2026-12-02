@@ -5,11 +5,7 @@
 }
 
 .view-head-action {
-  margin-top: 16px;
-}
-
-.section-head h2 {
-  font-family: var(--font-display);
+  margin-top: var(--space-4);
 }
 
 /* Entrada em cascata: cartões e linhas aparecem com 40 ms de intervalo (só os 12 primeiros, o resto entra junto). */
@@ -63,8 +59,8 @@
 .switch {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 16px;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
   font-size: var(--text-md);
   font-weight: 600;
   cursor: pointer;
@@ -108,7 +104,7 @@ code {
 .home-kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
   margin: 0 0 28px;
 }
 .home-sources {
@@ -124,7 +120,7 @@ code {
 .home-sources li {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .home-sources li::before {
   content: '';
@@ -154,7 +150,7 @@ code {
 .home-head-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   margin-inline-start: calc(var(--space-4) * -1);
 }
 
@@ -168,15 +164,4 @@ code {
   .home-sources {
     grid-column: 1 / -1;
   }
-}
-
-/* Ajuda de atalhos: tecla numa coluna de largura fixa e descrição logo ao lado; antes a descrição ia parar na borda direita. */
-.help-list div {
-  justify-content: flex-start;
-}
-.help-list dt {
-  flex: 0 0 8rem;
-}
-.help-list dd {
-  flex: 1;
 }

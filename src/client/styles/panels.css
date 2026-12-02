@@ -1,13 +1,13 @@
 .search-omni {
-  margin-block: var(--space-3, 12px) var(--space-4, 16px);
+  margin-block: var(--space-3) var(--space-4);
 }
 
 .catalog-manager {
   list-style: none;
-  margin: var(--space-3, 12px) 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   display: grid;
-  gap: var(--space-2, 8px);
+  gap: var(--space-2);
   max-height: 55vh;
   overflow-y: auto;
 }
@@ -15,7 +15,7 @@
 .catalog-manager__row {
   display: flex;
   align-items: center;
-  gap: var(--space-2, 8px);
+  gap: var(--space-2);
 }
 
 .catalog-manager__name {
@@ -28,14 +28,20 @@
 
 .settings-search {
   max-width: 420px;
-  margin-bottom: var(--space-4, 16px);
+  margin-bottom: var(--space-4);
+}
+
+/* Cada cartão de ajuste tem a altura do próprio conteúdo: o `stretch` do grade deixava áreas vazias
+   (tema e atalhos) ao lado de cartões mais altos. Mais específico que `.conn-grid`, que carrega depois. */
+.conn-grid.settings-grid {
+  align-items: start;
 }
 
 .offline-banner {
   display: flex;
   align-items: center;
-  gap: var(--space-2, 8px);
-  padding: var(--space-2, 8px) var(--space-4, 16px);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
   background: var(--sn-color-surface-2);
   border-bottom: 1px solid var(--sn-color-warning);
   color: var(--sn-color-text);
