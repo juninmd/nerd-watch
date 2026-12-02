@@ -21,7 +21,7 @@ const countable = (n: number | undefined): n is number => n !== undefined && Num
 
 function Kpis({ s }: { s: StatsSummary }) {
   return (
-    <Grid min="8rem" gap="md">
+    <Grid min="8rem" gap="md" className="[grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--sn-grid-min)),1fr))]">
       {kpiCards(s).map((k) => (
         <StatTile
           key={k.id}
@@ -85,7 +85,7 @@ export function StatsBody({ s, isCurrentYear }: { s: StatsSummary; isCurrentYear
         </Alert>
       )}
       <Kpis s={s} />
-      <Grid as="section" min="16rem" gap="md" align="start" aria-label="Meta, biblioteca e fila">
+      <Grid as="section" min="16rem" gap="md" align="start" className="[grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--sn-grid-min)),1fr))]" aria-label="Meta, biblioteca e fila">
         <GoalCard s={s} />
         <LibraryCards s={s} />
       </Grid>

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import type { DockItem } from './dock-item.ts';
 import { getNowPlaying, getVideo, minimizePlayer, showInPage } from './player-dock.ts';
+import { OVERLAY_CLASS } from './player-overlays.tsx';
 import { PlayerStage } from './player-stage.tsx';
 import { usePlayerUi } from './player-ui-store.ts';
 
@@ -53,10 +54,10 @@ export function InlinePlayer({ item, minimizable, onUnsupported, startAt }: Inli
   const mine = now?.item.key === item.key;
   const onStage = mine && now?.mode === 'page';
   return (
-    <div className="inline-player">
+    <div className="[&_.watch-stage]:max-h-[70vh]">
       <PlayerStage onStage={setStage}>
         {!onStage && (
-          <div className="player-overlay">
+          <div className={OVERLAY_CLASS}>
             <Stack direction="column" align="center" gap="sm">
               <Text as="small" size="sm" tone="faint">
                 {mine ? 'Minimizado na barra do player.' : 'Outro vídeo está tocando.'}

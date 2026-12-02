@@ -7,8 +7,6 @@ import { join } from 'node:path';
  * grades que cedem em tela estreita, barra do player que quebra e viewport com área segura. As medidas reais
  * (320–2560 px) são conferidas no navegador antes do PR.
  */
-const stylesDir = join(import.meta.dir, '../../src/client/styles');
-const read = (file: string): string => readFileSync(join(stylesDir, file), 'utf8');
 const source = (file: string): string => readFileSync(join(import.meta.dir, '../../src/client', file), 'utf8');
 
 describe('viewport', () => {
@@ -51,25 +49,27 @@ describe('grades que cedem em tela estreita', () => {
 
 describe('casca e player em tela estreita', () => {
   test('dock do player vira duas linhas no celular (fechar e expandir ficam alcançáveis)', () => {
-    const css = read('dock.css');
-    expect(css).toMatch(/@media \(max-width: 880px\)[\s\S]*?\.dock-controls\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
-    expect(css).toMatch(/@media \(max-width: 1120px\)[\s\S]*?\.dock-seek\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
+    const dock = source('player/player-dock-bar.tsx');
+    expect(dock).toMatch(/max-\[880px\]:col-span-full max-\[880px\]:order-1/);
+    expect(dock).toMatch(/max-\[1120px\]:col-span-full/);
+    expect(dock).toMatch(/max-\[1120px\]:order-1/);
   });
 
   test('dock acompanha a largura do menu em vez de cobrir o rodapé dele', () => {
-    const css = read('dock.css');
-    expect(css).toMatch(/\.dock\s*\{[^}]*left:\s*var\(--sidebar-w\)/);
+    expect(source('player/player-dock-bar.tsx')).toMatch(/\bleft-\[var\(--sidebar-w\)\]/);
   });
 
   test('controles do player quebram em vez de sair do palco (a fileira da barra não é nowrap)', () => {
-    expect(source('player/player-page-controls.tsx')).not.toMatch(/wrap=\{false\}[^>]*className="pc-row"/);
+    expect(source('player/player-page-controls.tsx')).not.toMatch(/wrap=\{false\}/);
   });
 
   test('o player e os próximos vídeos empilham antes de espremer o palco', () => {
-    expect(read('watch.css')).toMatch(/@media \(max-width: 1260px\)[\s\S]*?\.watch\s*\{[^}]*grid-template-columns:\s*1fr/);
+    expect(source('player/watch-page.tsx')).toMatch(/max-\[1260px\]:grid-cols-\[1fr\]/);
+    expect(source('player/episode-play-page.tsx')).toMatch(/max-\[1260px\]:grid-cols-\[1fr\]/);
   });
 
   test('ações do cartão "continuar assistindo" têm 44 px no toque', () => {
-    expect(read('watch.css')).toMatch(/@media \(pointer: coarse\)[\s\S]*?\.resume-actions \.sn-button\s*\{[^}]*min-width:\s*var\(--sn-hit\)/);
+    expect(source('player/continue-watching.tsx')).toMatch(/pointer-coarse:\[&_\.sn-button\]:min-h-\[var\(--sn-hit\)\]/);
+    expect(source('player/continue-watching.tsx')).toMatch(/pointer-coarse:\[&_\.sn-button\]:min-w-\[var\(--sn-hit\)\]/);
   });
 });

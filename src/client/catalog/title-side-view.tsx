@@ -1,6 +1,9 @@
 import { Avatar, Button, ProgressBar, ProgressRing, Stack, Text } from '@juninmd/sonido';
 import { useState } from 'react';
 import type { TvmazeCastMember, TvmazeMoreDto } from '../api/index.ts';
+
+/** Botão de pessoa ou temporada: linha inteira, conteúdo alinhado à esquerda. */
+const SIDE_PERSON = 'w-full justify-start';
 import { pluralize } from '../ui/pluralize.ts';
 import { SideCard } from './side-card.tsx';
 
@@ -60,7 +63,7 @@ export function CastCard({ cast, onPerson }: { cast: TvmazeCastMember[]; onPerso
               <Button
                 variant="ghost"
                 size="sm"
-                className="side-person"
+                className={SIDE_PERSON}
                 aria-label={`${c.person.name}${role ? `, ${role}` : ''}: biografia e outros trabalhos`}
                 onClick={() => onPerson(c)}
                 iconStart={<Avatar name={c.person.name} src={c.person.imageUrl ?? undefined} size={32} />}
@@ -129,14 +132,14 @@ export function SeasonsCard({ rows, onJump }: { rows: SeasonRow[]; onJump: (seas
             <Button
               variant="ghost"
               size="sm"
-              className="side-person"
+              className={SIDE_PERSON}
               aria-label={`Ir para a temporada ${s.number}`}
               onClick={() => onJump(s.number)}
             >
               <Text numeric weight="strong">
                 T{s.number}
               </Text>
-              <ProgressBar className="side-season-bar" value={s.share} label={`${s.count} episódios`} size="sm" />
+              <ProgressBar className="min-w-0 flex-auto" value={s.share} label={`${s.count} episódios`} size="sm" />
               <Text tone="dim" size="sm" numeric>
                 {s.count} ep{s.years ? ` · ${s.years}` : ''}
               </Text>

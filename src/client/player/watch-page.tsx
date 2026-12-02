@@ -150,15 +150,15 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
   const shape = stageShape(embed);
   const left = end.end?.left ?? null;
   return (
-    <div className="watch">
+    <div className="grid grid-cols-[minmax(0,1fr)_24rem] gap-[var(--sn-space-6)] max-[1260px]:grid-cols-[1fr]">
       <div className="watch-main">
         <PlayerStage
           onStage={setStage}
-          className={shape.portrait ? 'portrait' : undefined}
+          className={shape.portrait ? 'h-[min(66vh,44rem)]' : undefined}
           style={shape.ratio ? { aspectRatio: shape.ratio } : undefined}
         >
           {embed && now?.item.embedUrl && (
-            <div className="watch-embed">
+            <div className="absolute inset-0 [&_iframe]:block [&_iframe]:size-full [&_iframe]:border-0 [&_iframe]:object-contain [&_iframe]:touch-manipulation">
               <EmbedFrame key={now.item.embedUrl} url={now.item.embedUrl} title={now.item.title} />
             </div>
           )}

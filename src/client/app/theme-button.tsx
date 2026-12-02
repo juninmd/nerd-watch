@@ -1,18 +1,18 @@
-import { Button } from '@juninmd/sonido';
+import { ThemeSwitcher } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
-import { Icon } from '../ui/icon.tsx';
-import { getThemePref, nextThemePref, onThemeChange, setThemePref, THEME_LABEL, type ThemePref } from './theme.ts';
+import { getThemePref, onThemeChange, setThemePref, THEME_OPTIONS } from './theme.ts';
 
-const ICON: Record<ThemePref, 'moon' | 'sun' | 'monitor'> = { dark: 'moon', light: 'sun', system: 'monitor' };
-
-/** Troca o tema da barra: escuro → claro → sistema. O ícone mostra a preferência atual. */
+/** Troca de tema da barra: menu com todos os temas do Sonido e "Sistema". */
 export function ThemeButton() {
-  const [pref, setPref] = useState<ThemePref>(getThemePref);
+  const [pref, setPref] = useState(getThemePref);
   useEffect(() => onThemeChange(setPref), []);
-  const label = `Tema: ${THEME_LABEL[pref]}. Trocar para ${THEME_LABEL[nextThemePref(pref)]}`;
+  // No celular só a amostra de cor: o nome do tema fica no aria-label do botão.
   return (
-    <Button variant="ghost" size="icon" aria-label={label} title={label} onClick={() => setThemePref(nextThemePref(pref))}>
-      <Icon name={ICON[pref]} size="sm" />
-    </Button>
+    <ThemeSwitcher
+      className="max-[560px]:[&_[class*=trigger]>span:not(.sn-swatch)]:hidden max-[560px]:[&_[class*=trigger]]:px-2"
+      value={pref}
+      onChange={setThemePref}
+      themes={THEME_OPTIONS}
+    />
   );
 }

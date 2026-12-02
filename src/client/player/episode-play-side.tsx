@@ -32,7 +32,10 @@ export function EpisodePlaySide({ ctx, list, ep, marker, streams, hd, host, onPi
   const query = ctx.query(ep);
   const pick = streams.kind === 'ready' ? streams.pick : null;
   return (
-    <aside className="watch-next play-side" aria-label="Episódios e fontes">
+    <aside
+      className="watch-next sticky top-[var(--sn-space-4)] max-h-[calc(100vh_-_2rem)] max-[1260px]:static max-[1260px]:max-h-none"
+      aria-label="Episódios e fontes"
+    >
       <Tabs
         label="Painel lateral"
         variant="pill"
@@ -50,7 +53,7 @@ export function EpisodePlaySide({ ctx, list, ep, marker, streams, hd, host, onPi
         id="play-tabs-panel-s"
         role="tabpanel"
         aria-labelledby="play-tabs-s"
-        className="play-panel"
+        className="min-h-0 overflow-auto max-[1260px]:max-h-[35rem]"
         hidden={tab !== 's'}
       >
         {streams.kind === 'loading' && <Text as="p" tone="dim">Procurando fontes…</Text>}

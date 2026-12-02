@@ -3,7 +3,7 @@
  * A tela atual vem do store (`page`); `main.ts` resolve a rota e faz a troca dentro da transição de tela.
  * Sem CSS da casca: o que some em cada largura vem de `shellLayout` (app/shell-layout.ts).
  */
-import { Button, Kbd, NavRail, Stack, Text, ToastProvider } from '@juninmd/sonido';
+import { Button, NavRail, Stack, Text, ToastProvider } from '@juninmd/sonido';
 import { Fragment, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -18,17 +18,14 @@ import { SectionTabs } from './section-tabs.tsx';
 import { shellLayout, NARROW_QUERY, ASIDE_DESKTOP, ASIDE_DRAWER, MAIN_COLUMN, SCRIM, SR_ONLY } from './shell-layout.ts';
 import { TopHeader } from './shell-header.tsx';
 import type { ShellStore } from './shell-store.ts';
-import { THEME_LABEL } from './theme.ts';
 import { useMediaQuery } from './use-media-query.ts';
 
-const THEME_ICON = { dark: 'moon', light: 'sun', system: 'monitor' } as const;
 
 export interface ShellActions {
   navigate: (path: string) => void;
   toggleCompact: () => void;
   toggleNavTop: () => void;
   setDrawer: (open: boolean) => void;
-  toggleTheme: () => void;
   logout: () => void;
   openPalette: () => void;
   copyLink: () => void;
@@ -122,17 +119,6 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
                   </Button>
                 </Stack>
               )}
-              <Button
-                variant="secondary"
-                size="sm"
-                iconStart={<Icon name={THEME_ICON[s.theme]} size="sm" />}
-                iconEnd={s.compact ? undefined : <Kbd>v</Kbd>}
-                title="Alternar tema"
-                aria-label={`Tema: ${THEME_LABEL[s.theme]}`}
-                onClick={actions.toggleTheme}
-              >
-                {s.compact ? null : `Tema: ${THEME_LABEL[s.theme]}`}
-              </Button>
               {s.showLogout && (
                 <Button variant="secondary" size="sm" iconStart={<Icon name="logout" size="sm" />} onClick={actions.logout}>
                   {s.compact ? null : 'Sair'}

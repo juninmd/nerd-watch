@@ -42,7 +42,7 @@ export function LinkButton({
     <Button
       variant={variant}
       size="sm"
-      className={block ? 'link-button--block' : undefined}
+      className={block ? 'w-full justify-center' : undefined}
       href={href}
       target="_blank"
       rel="noopener noreferrer"

@@ -1,7 +1,7 @@
 import { Artwork, Button, Card, EmptyState, PageHeader, Section, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { getDiary } from '../api/library.ts';
 import type { CatalogSource } from '../api/index.ts';
-import { CARD_LINK_STYLE } from '../lists/list-card.tsx';
+import { CARD_LINK_CLASS, CARD_LINK_STYLE } from '../lists/list-card.tsx';
 import { hasMore, usePagedList } from '../library/use-paged-list.ts';
 import { Icon } from '../ui/icon.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
@@ -31,7 +31,7 @@ export function DiaryPage() {
                 const path = titlePath(e.title.source as CatalogSource, e.title.source === 'archive' ? '_' : e.title.mediaType, e.title.sourceId);
                 // Link de verdade (teclado, Enter, menu de contexto); o cartão só enfeita. Mesmo padrão do ListCard.
                 return (
-                  <a key={e.id} href={`#${path}`} className="card-link" style={CARD_LINK_STYLE}>
+                  <a key={e.id} href={`#${path}`} className={CARD_LINK_CLASS} style={CARD_LINK_STYLE}>
                     <Card interactive padding="sm">
                       <Stack direction="row" gap="md" align="center">
                         <Artwork title={e.title.title} src={e.title.posterUrl ?? undefined} ratio="poster" decorative />

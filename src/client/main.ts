@@ -14,7 +14,7 @@ import { readNavCompact, readNavTop, writeNavCompact, writeNavTop } from './app/
 import { createShellStore } from './app/shell-store.ts';
 import { commitShell, mountShell } from './app/shell.tsx';
 import { loadErrorPage, notFoundPage } from './app/route-fallback.tsx';
-import { getThemePref, installTheme, nextThemePref, onThemeChange, setThemePref } from './app/theme.ts';
+import { getThemePref, installTheme, onThemeChange } from './app/theme.ts';
 import { logout } from './app/logout.ts';
 import { health } from './api/index.ts';
 import { rememberLoginHash, takeLoginHash, withLoginRedirect } from './app/auth-redirect.ts';
@@ -96,7 +96,6 @@ mountShell(app, {
       store.set({ navTop });
     },
     setDrawer,
-    toggleTheme: () => setThemePref(nextThemePref(getThemePref())),
     logout: () => void logout(),
     openPalette: openCommandPalette,
     copyLink: copyCurrentScreenLink,

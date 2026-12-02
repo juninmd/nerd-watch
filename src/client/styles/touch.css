@@ -1,9 +1,0 @@
-/* Alvos de toque de 44 px (WCAG 2.5.5) só em tela de toque; o desktop mantém o tamanho compacto. */
-@media (pointer: coarse) {:is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea, summary) {
-    min-height: var(--sn-hit);
-  }
-
-
-}
-
-

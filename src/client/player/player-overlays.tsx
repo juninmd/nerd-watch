@@ -4,6 +4,10 @@ import { Icon } from '../ui/icon.tsx';
 import { getOverlays } from './player-dock.ts';
 import { usePlayerUi } from './player-ui-store.ts';
 
+/** Caixa sobre o palco ou a barra: cobre o vídeo e centraliza o conteúdo (usada também por inline-player e cartões de fim). */
+export const OVERLAY_CLASS =
+  'absolute inset-0 z-[3] grid place-content-center gap-[var(--sn-space-3)] bg-[color:color-mix(in_srgb,var(--sn-color-bg)_86%,transparent)] px-[var(--sn-space-4)] py-[var(--sn-space-3)] text-[color:var(--sn-color-text)]';
+
 /** Autoplay bloqueado: o botão recebe o foco (leitor de tela anuncia) e o toque dele é o gesto que o navegador exige. */
 function TapToPlay({ onPlay }: { onPlay(): void }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -11,7 +15,7 @@ function TapToPlay({ onPlay }: { onPlay(): void }) {
   return (
     <Button
       ref={ref}
-      className="player-tap"
+      className="absolute top-1/2 left-1/2 z-[3] -translate-x-1/2 -translate-y-1/2"
       variant="primary"
       aria-label="Toque para reproduzir"
       iconStart={<Icon name="play" />}
@@ -40,7 +44,7 @@ function UpNext({
   // O anúncio usa o número do começo da contagem: mudar o texto da região a cada segundo faria o leitor repetir.
   const announced = useRef(remaining);
   return (
-    <div className="player-overlay" role="status" aria-live="polite">
+    <div className={OVERLAY_CLASS} role="status" aria-live="polite">
       <span className="sn-visually-hidden">
         Próximo vídeo: {title}. Começa em {announced.current} segundos. Cancelar disponível.
       </span>

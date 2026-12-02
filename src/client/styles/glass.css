@@ -1,9 +1,0 @@
-/* Menu no topo (pílulas, desktop): a grade do shell vira uma coluna só. */
-@media (min-width: 881px) {.shell.nav-top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-
-}
-
-

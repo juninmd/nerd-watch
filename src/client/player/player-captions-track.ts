@@ -102,7 +102,7 @@ export const createTrackSlot = (): TrackSlot => {
   return { attach, drop, dropIf, shift };
 };
 
-/** Variáveis que o `::cue` lê (ver captions.css). Sem vídeo, não faz nada. */
+/** Variáveis que o `::cue` lê (ver player.css). Sem vídeo, não faz nada. */
 export const applyCaptionStyle = (el: HTMLVideoElement | null, style: CaptionStyle): void => {
   if (!el) return;
   for (const [name, value] of Object.entries(captionStyleVars(style))) el.style.setProperty(name, value);

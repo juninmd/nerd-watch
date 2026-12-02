@@ -38,7 +38,7 @@ export function WatchInfo({ channel: d, detail, title, embed, onCopyLink, onMini
         {title}
       </Text>
       {fileName && (
-        <Text as="p" size="sm" tone="faint" className="watch-file">
+        <Text as="p" size="sm" tone="faint" className="wrap-anywhere">
           arquivo: {fileName}
         </Text>
       )}
@@ -80,7 +80,7 @@ export function WatchInfo({ channel: d, detail, title, embed, onCopyLink, onMini
         </Stack>
       </Stack>
       {description && (
-        <Surface padding="md" className="watch-desc">
+        <Surface padding="md" className="wrap-anywhere whitespace-pre-line">
           <Text as="p" tone="dim">
             {description}
           </Text>

@@ -3,6 +3,9 @@ import { Artwork, Card, Text } from '@juninmd/sonido';
 /** Link que envolve um Card: sem isto o `a` sai sublinhado e na cor do link. */
 export const CARD_LINK_STYLE = { display: 'block', color: 'inherit', textDecoration: 'none' } as const;
 
+/** Foco visível no link: o Sonido só marca elementos com classe sn-, e este `a` não é um deles. */
+export const CARD_LINK_CLASS = 'focus-visible:[outline:2px_solid_var(--sn-color-accent-2)] focus-visible:[outline-offset:2px]';
+
 export interface ListCardProps {
   href: string;
   name: string;
@@ -15,7 +18,7 @@ export interface ListCardProps {
 export function ListCard({ href, name, sub, label, covers }: ListCardProps) {
   return (
     // Link envolve o cartão: o Card do Sonido não aceita `a` como elemento.
-    <a href={href} aria-label={label} className="card-link" style={CARD_LINK_STYLE}>
+    <a href={href} aria-label={label} className={CARD_LINK_CLASS} style={CARD_LINK_STYLE}>
       <Card interactive padding="sm">
         <div aria-hidden="true">
           <Artwork title={name} src={covers[0] ?? undefined} ratio="poster" />

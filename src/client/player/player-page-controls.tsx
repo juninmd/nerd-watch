@@ -14,6 +14,17 @@ import { activeSegment, getSkipSegments, SKIP_LABEL, subscribeSkipSegments } fro
 const IDLE_MS = 2800;
 const SEEK_STEPS = 1000;
 
+/* Toque ou tela estreita (até 640 px): o volume é do aparelho e o salto de 10 s é o duplo toque. */
+const HIDE_TOUCH = 'pointer-coarse:hidden max-[640px]:hidden';
+/* Alvo de 44 px nos toques e em tela estreita. */
+const hitTargets = (sel: string): string =>
+  ['pointer-coarse', 'max-[640px]']
+    .flatMap((v) => [`${v}:[&_${sel}]:min-h-[var(--sn-hit)]`, `${v}:[&_${sel}]:min-w-[var(--sn-hit)]`])
+    .join(' ');
+/* Menus da barra: gatilho sem moldura e a lista abre para cima, porque a barra fica no rodapé do palco. */
+const MENU_BAR =
+  '[&_.sn-menu__trigger]:border-0 [&_.sn-menu__trigger]:bg-transparent [&_.sn-menu__trigger]:text-[color:inherit] [&_.sn-menu__list]:top-auto [&_.sn-menu__list]:bottom-[calc(100%_+_6px)]';
+
 const bufferedEnd = (v: HTMLVideoElement): number => {
   for (let i = 0; i < v.buffered.length; i += 1) {
     if (v.buffered.start(i) <= v.currentTime && v.currentTime <= v.buffered.end(i)) return v.buffered.end(i);
@@ -104,11 +115,14 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
   const skip = activeSegment(segments, video.currentTime);
 
   return (
-    <div ref={root} className={`pc${idle ? ' pc-idle' : ''}`}>
+    <div
+      ref={root}
+      className={`group/pc absolute inset-0 z-[2] flex flex-col justify-end pointer-events-none [.watch-stage_video[hidden]~&]:hidden${idle ? ' pc-idle' : ''}`}
+    >
       {/* Dentro do `.pc` e antes da barra: continua à vista com os controles escondidos, como nos apps de streaming. */}
       {skip && (
         <Button
-          className="pc-skip"
+          className="mb-[var(--sn-space-2)] self-center pointer-events-auto group-has-[.sn-menu__list]/pc:invisible"
           variant="secondary"
           iconEnd={<Icon name="skipNext" size="sm" />}
           onClick={() => {
@@ -118,19 +132,19 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
           {SKIP_LABEL[skip.kind]}
         </Button>
       )}
-      <div className="pc-bar">
-        <div className="pc-seekwrap" style={seekStyle}>
+      <div className="pt-[2.25rem] px-[var(--sn-space-4)] pb-[var(--sn-space-2)] bg-[linear-gradient(to_top,rgb(6_7_12/0.88),rgb(6_7_12/0))] pointer-events-auto max-[640px]:px-[var(--sn-space-3)] max-[640px]:pt-5 pointer-coarse:px-[var(--sn-space-3)] pointer-coarse:pt-5 [.pc-idle_&]:opacity-0 [.pc-idle:focus-within_&]:opacity-100">
+        <div className="pc-seekwrap relative" style={seekStyle}>
           {d > 0 &&
             segments.map((seg) => (
               <span
                 key={`${seg.kind}:${seg.start}`}
-                className={`pc-seg is-${seg.kind}`}
+                className={`is-${seg.kind} pointer-events-none absolute top-1/2 h-[4px] -translate-y-1/2 bg-[var(--sn-color-gold)]`}
                 aria-hidden="true"
                 style={{ left: `${(seg.start / d) * 100}%`, width: `${((seg.end - seg.start) / d) * 100}%` }}
               />
             ))}
           <Slider
-            className="pc-seek"
+            className="[&_.sn-slider__meta]:absolute [&_.sn-slider__meta]:overflow-hidden [&_.sn-slider__meta]:[clip-path:inset(50%)]"
             label="Posição do vídeo"
             min={0}
             max={SEEK_STEPS}
@@ -141,8 +155,13 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
             }}
           />
         </div>
-        <Stack direction="row" gap="xs" align="stretch" className="pc-row">
-          <div className="pc-main">
+        <Stack
+          direction="row"
+          gap="xs"
+          align="stretch"
+          className={`text-white [&_.sn-button]:text-white [&_.sn-text]:text-white ${hitTargets('.sn-button')} ${hitTargets('.sn-menu__trigger')}`}
+        >
+          <div className="contents">
             <Button
               variant="ghost"
               size="icon"
@@ -165,7 +184,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
               <Icon name="skipNext" />
             </Button>
             <Button
-              className="pc-seekbtn"
+              className={HIDE_TOUCH}
               variant="ghost"
               size="icon"
               aria-label={`Voltar ${SEEK_SECONDS} segundos`}
@@ -174,7 +193,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
               <Icon name="replay10" />
             </Button>
             <Button
-              className="pc-seekbtn"
+              className={HIDE_TOUCH}
               variant="ghost"
               size="icon"
               aria-label={`Avançar ${SEEK_SECONDS} segundos`}
@@ -182,7 +201,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
             >
               <Icon name="forward10" />
             </Button>
-            <span className="pc-volume">
+            <span className={`flex items-center ${HIDE_TOUCH}`}>
               <Button
                 variant="ghost"
                 size="icon"
@@ -192,7 +211,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
                 <Icon name={silent ? 'volumeMute' : 'volume'} />
               </Button>
               <Slider
-                className="pc-vol"
+                className="w-20 [&_.sn-slider__meta]:absolute [&_.sn-slider__meta]:overflow-hidden [&_.sn-slider__meta]:[clip-path:inset(50%)]"
                 label="Volume"
                 value={Math.round((silent ? 0 : video.volume) * 100)}
                 format={(n) => `${n}%`}
@@ -202,20 +221,20 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
                 }}
               />
             </span>
-            <Text as="span" numeric truncate className="pc-time" aria-hidden="true">
+            <Text as="span" numeric truncate aria-hidden="true">
               {timeText}
             </Text>
-            <span className="pc-clock" aria-hidden="true">
+            <span className={HIDE_TOUCH} aria-hidden="true">
               {clockLabel(new Date(), video.currentTime, d, rate)}
             </span>
           </div>
-          <span className="pc-spacer" />
-          <div className="pc-extra">
+          <span className="flex-1" />
+          <div className="contents">
             {sources && (
               <Menu
-                className="pc-sourcewrap"
+                className={MENU_BAR}
                 align="end"
-                trigger={<span className="pc-speed">{sourceTriggerLabel(sources.options)}</span>}
+                trigger={<span>{sourceTriggerLabel(sources.options)}</span>}
                 triggerLabel="Fonte e qualidade"
                 items={sources.options.map((o) => ({
                   key: `${o.addonId}:${o.index}`,
@@ -226,9 +245,9 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
               />
             )}
             <Menu
-              className="pc-speedwrap"
+              className={MENU_BAR}
               align="end"
-              trigger={<span className="pc-speed">{rate}x</span>}
+              trigger={<span>{rate}x</span>}
               triggerLabel={`Velocidade de reprodução: ${rate}x`}
               items={SPEED_STEPS.map((s) => ({
                 key: String(s),
@@ -251,7 +270,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
             </Button>
             {document.pictureInPictureEnabled && (
               <Button
-                className="pc-pip"
+                className={HIDE_TOUCH}
                 variant="ghost"
                 size="icon"
                 aria-label="Picture-in-picture"

@@ -40,7 +40,7 @@ describe('comentários CSS', () => {
   }
 
   test('regras vizinhas continuam vivas depois do bloco removido', () => {
-    // `.tg-link` era a regra apagada; `controls.css` segue logo depois do bloco e serve de canário.
-    expect(stripComments(read('controls.css'))).toContain('accent-color');
+    // `.tg-link` era a regra apagada; a caixa de marcação em `screens.css` segue logo depois do bloco e serve de canário.
+    expect(stripComments(read('screens.css'))).toContain('accent-color');
   });
 });

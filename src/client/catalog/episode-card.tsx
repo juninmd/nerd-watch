@@ -36,11 +36,11 @@ export function EpisodeCard({ ep, state, onOpen, onMark, spoiler = false }: Epis
     onMark().catch(() => setBusy(false));
   };
   return (
-    <Card className={`ep-card is-${state}${hidden ? ' is-spoiler' : ''}`} padding="none">
-      <div className="ep-still" aria-hidden="true">
+    <Card className={state === 'current' ? '[border-color:var(--sn-color-accent-2)]' : undefined} padding="none">
+      <div className={hidden ? '[filter:blur(10px)_brightness(0.6)]' : undefined} aria-hidden="true">
         <Artwork title={ep.name} src={ep.stillUrl ?? undefined} ratio="wide" />
       </div>
-      <Stack className="ep-info" gap="xs" align="start">
+      <Stack className="px-[var(--sn-space-4)] py-[var(--sn-space-3)]" gap="xs" align="start">
         <Text tone="accent" numeric weight="medium" size="sm">
           {code}
           {state === 'current' ? ' · onde parou' : ''}
@@ -70,10 +70,16 @@ export function EpisodeCard({ ep, state, onOpen, onMark, spoiler = false }: Epis
           </Button>
         )}
       </Stack>
-      <button type="button" className="ep-open" aria-label={`${label}: detalhes e onde assistir`} onClick={onOpen} />
+      {/* Alvo único para teclado e leitor: cobre o cartão inteiro. */}
+      <button
+        type="button"
+        className="absolute inset-0 z-1 cursor-pointer border-0 bg-transparent focus-visible:[outline:2px_solid_var(--sn-color-accent-2)] focus-visible:[outline-offset:-2px]"
+        aria-label={`${label}: detalhes e onde assistir`}
+        onClick={onOpen}
+      />
       {onMark && state !== 'current' && (
         <Button
-          className="ep-seen"
+          className="absolute top-[var(--sn-space-2)] right-[var(--sn-space-2)] z-2"
           variant={state === 'watched' ? 'primary' : 'secondary'}
           size="icon"
           disabled={busy}

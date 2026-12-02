@@ -27,7 +27,7 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
   const go = () => navigate(route);
   return (
     <Card
-      className="resume-card"
+      className="cursor-pointer self-start"
       interactive
       padding="sm"
       role="link"
@@ -48,7 +48,13 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
         </Text>
       </Stack>
       <ProgressBar size="sm" value={percent} label={`${percent}% assistido`} />
-      <Stack direction="row" gap="xs" justify="end" wrap className="resume-actions">
+      <Stack
+        direction="row"
+        gap="xs"
+        justify="end"
+        wrap
+        className="pointer-coarse:[&_.sn-button]:min-h-[var(--sn-hit)] pointer-coarse:[&_.sn-button]:min-w-[var(--sn-hit)]"
+      >
         <Button
           variant="ghost"
           size="icon"

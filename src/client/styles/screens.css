@@ -1,0 +1,86 @@
+/* Regras que utilities não expressam: seletores de elemento, descendentes, pseudo-elementos e markup das telas do player. */
+
+/* Cards fora da tela pulam layout na biblioteca grande. */
+#lib-list .sn-grid > .poster-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 10.5rem auto 20rem;
+}
+
+/* Selo do caminho de reprodução (direto, remux, transcodificado) sobre o palco do vídeo. */
+.media-host {
+  position: relative;
+}
+
+.media-badge {
+  position: absolute;
+  top: var(--sn-space-2);
+  left: var(--sn-space-2);
+  z-index: 2;
+  max-width: calc(100% - 2 * var(--sn-space-2));
+  padding: 0 var(--sn-space-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: var(--sn-radius-pill);
+  background: color-mix(in srgb, var(--sn-color-bg) 70%, transparent);
+  color: var(--sn-color-text);
+  font-size: var(--sn-text-sm);
+  line-height: 1.6;
+  pointer-events: none;
+}
+
+/* Diálogo para enviar o vídeo à TV: uma coluna, e rótulos longos quebram linha em vez de estourar. */
+.cast-dialog .sn-dialog__panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cast-dialog .sn-button {
+  white-space: normal;
+}
+
+.sn-button.cast-active {
+  color: var(--sn-color-accent-2);
+}
+
+/* QR Code sempre sobre fundo branco: o contraste é o que deixa a câmera do celular ler. */
+.cast-qr-img {
+  width: 8rem;
+  height: 8rem;
+  background: rgb(255 255 255);
+}
+
+.cast-url {
+  overflow-wrap: anywhere;
+}
+
+/* Troca de tela sem piscar o player: o #dock fica fora da transição (ver ui/effects.ts). */
+#dock {
+  view-transition-name: player-dock;
+}
+
+::view-transition-old(player-dock) {
+  display: none;
+}
+
+::view-transition-new(player-dock) {
+  animation: none;
+}
+
+/* Alvos de toque de 44 px (WCAG 2.5.5) só em tela de toque; o desktop mantém o tamanho compacto. */
+@media (pointer: coarse) {
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea, summary) {
+    min-height: var(--sn-hit);
+  }
+}
+
+/* Só o que o Sonido não cobre: `code` em texto corrido e a caixa nativa da seleção em massa. */
+code {
+  font: var(--sn-text-sm) var(--sn-font-mono);
+  padding: 0 var(--sn-space-1);
+  border-radius: var(--sn-radius-sm);
+  background: var(--sn-color-surface-2);
+}
+
+input[type="checkbox"] {
+  accent-color: var(--sn-color-accent);
+}
