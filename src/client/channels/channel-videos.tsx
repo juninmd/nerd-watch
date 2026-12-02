@@ -137,7 +137,7 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPl
         </section>
       )}
       <div className="tg-search">
-        <SearchField label="Buscar nos vídeos deste canal" placeholder="buscar no título e na descrição dos vídeos" autoComplete="off" value={text} onChange={setText} />
+        <SearchField label="Buscar nos vídeos deste canal" placeholder="buscar nos vídeos" autoComplete="off" value={text} onChange={setText} />
         <span className="hint" role="status" aria-live="polite">
           {count}
         </span>
