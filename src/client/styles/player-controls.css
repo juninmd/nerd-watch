@@ -15,8 +15,13 @@
   display: none;
 }
 
+/* Ocioso some por opacidade, mas o foco de teclado ainda cai nos botões: a barra volta a aparecer. */
 .pc.pc-idle {
   opacity: 0;
+}
+
+.pc.pc-idle:focus-within {
+  opacity: 1;
 }
 
 .watch-stage.pc-hide-cursor {
@@ -25,7 +30,7 @@
 
 .pc-bar {
   width: 100%;
-  padding: 36px 14px 10px;
+  padding: 36px 16px 8px;
   background: linear-gradient(to top, rgba(6, 7, 12, 0.88), rgba(6, 7, 12, 0));
   pointer-events: auto;
 }
@@ -191,7 +196,7 @@
   }
 
   .pc-bar {
-    padding: 20px 10px 8px;
+    padding: 20px 12px 8px;
   }
 
   .pc-time {

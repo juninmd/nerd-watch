@@ -1,12 +1,12 @@
 /* Alvos de toque de 44px (WCAG 2.5.5) só em telas de toque: o desktop (ponteiro fino) mantém o tamanho atual. */
 @media (pointer: coarse) {
-  .btn,
-.input,
-.select,
-.textarea,
-input[type="search"],
-select,
-summary {
+    .btn,
+  .input,
+  .select,
+  .textarea,
+  input[type="search"],
+  select,
+  summary {
     min-height: 44px;
   }
 

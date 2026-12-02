@@ -1,6 +1,6 @@
 /* Agenda: destaque, cartões ricos e detalhe. Pílulas e diálogo vêm do Sonido (Badge, Dialog, Hero). */
 .cal-spot {
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 
 /* Os três controles da agenda são pílulas curtas: ficam na mesma linha no desktop e quebram no celular,
@@ -10,31 +10,31 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 
 .cal-discover-title {
-  margin: 18px 0 10px;
+  margin: 16px 0 8px;
 }
 
 /* Depois do recorte de estreias, o botão fecha a lista em vez de deixá-la solta no fim da página. */
 .cal-discover-more {
   display: flex;
   justify-content: center;
-  margin: 14px 0 4px;
+  margin: 16px 0 8px;
 }
 
 .calendar-list:has(.cal-card) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .cal-card {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
   gap: 12px;
-  padding: 10px;
+  padding: 12px;
   border-radius: var(--radius);
   border: 1px solid var(--border-soft);
   background: var(--surface);
@@ -42,10 +42,13 @@
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.cal-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-2);
-  box-shadow: var(--shadow-pop);
+/* Elevação só com ponteiro fino: no toque o hover fica preso depois do toque. */
+@media (hover: hover) and (pointer: fine) {
+  .cal-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-2);
+    box-shadow: var(--shadow-pop);
+  }
 }
 
 .cal-card:has(:focus-visible) { outline: 2px solid var(--accent-2); outline-offset: 2px; }
@@ -59,9 +62,9 @@
   place-items: center;
 }
 
-.cal-body { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.cal-body { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .cal-badges { display: flex; flex-wrap: wrap; gap: 6px; }
-.cal-title { margin: 2px 0 0; font-size: var(--text-md); line-height: 1.25; }
+.cal-title { margin: 0; font-size: var(--text-md); line-height: 1.25; }
 .cal-ep { font-size: var(--text-sm); color: var(--text-dim); }
 .cal-genres { font-size: var(--text-sm); color: var(--text-faint); }
 
@@ -87,7 +90,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
+  min-height: 24px;
+  padding: 4px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: transparent;
@@ -101,14 +105,10 @@
 
 .cal-link:hover { border-color: var(--accent-2); }
 
-.cal-dlg-body { display: grid; gap: 14px; }
+.cal-dlg-body { display: grid; gap: 16px; }
 .cal-prov h3 { margin: 0 0 8px; font-size: var(--text-sm); color: var(--text-dim); }
 .cal-prov-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .cal-dim { margin: 0; font-size: var(--text-sm); color: var(--text-faint); }
-
-@media (max-width: 520px) {
-  .cal-card { grid-template-columns: 78px minmax(0, 1fr); gap: 10px; }
-}
 
 /* O título é o botão de teclado do cartão: área de toque de pelo menos 24 px. */
 .cal-title .sn-button {

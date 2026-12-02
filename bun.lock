@@ -5,7 +5,7 @@
     "": {
       "name": "nerd-watch",
       "dependencies": {
-        "@juninmd/sonido": "2.28.0",
+        "@juninmd/sonido": "2.30.0",
         "@tauri-apps/api": "2.12.5",
         "hono": "^4.13.23",
         "parse-torrent": "^11.0.24",
@@ -72,7 +72,7 @@
 
     "@cifrante/win32-x64": ["@cifrante/win32-x64@0.8.1", "", { "os": "win32", "cpu": "x64" }, "sha512-GGxGANoFAfe1VCkFcsAaHyFNCnP6DKFcKG6RJRabGDQRuoDT55Uy/bqn72r9azchcDCkcckz385+M9WTmBb72g=="],
 
-    "@juninmd/sonido": ["@juninmd/sonido@2.28.0", "", { "peerDependencies": { "react": ">=18", "react-dom": ">=18" }, "bin": { "sonido": "cli/sonido.mjs", "sonido-mcp": "mcp/server.mjs" } }, "sha512-HtPHuvcBfZQHC7wGFvDj/WqbEc7DDa0SPT6WUUo1P7yKazVVO5WL6T5YrewxS6dDTRwN/CsAFrmjnSY4W11XyA=="],
+    "@juninmd/sonido": ["@juninmd/sonido@2.30.0", "", { "peerDependencies": { "react": ">=18", "react-dom": ">=18" }, "bin": { "sonido": "cli/sonido.mjs", "sonido-mcp": "mcp/server.mjs" } }, "sha512-5h1/ScB+2q4OEvLNSmxClYOCzfKzaYUhkaNxH9DH5NPRJH/kLNFWn0l7v1anYzePORkSgEy9ptQFihT8WdLEvQ=="],
 
     "@silentbot1/nat-api": ["@silentbot1/nat-api@0.4.9", "", { "dependencies": { "chrome-dgram": "^3.0.6", "cross-fetch-ponyfill": "^1.0.3", "debug": "^4.4.0", "default-gateway": "^7.2.2", "unordered-array-remove": "^1.0.2", "xml2js": "^0.6.2" } }, "sha512-Bm2Fr0sJyGr4B/XgKjQxjGe7Rzs/OlK91OIHsghObxhP3Y4j2y8o7Xjlledu/pxzFEIWaTbZIBSl8ABqoP/WhQ=="],
 

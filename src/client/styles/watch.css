@@ -7,6 +7,7 @@
 }
 
 .watch-stage {
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   max-height: 78vh;
@@ -51,7 +52,7 @@
 .watch-embed-bar {
   display: flex;
   justify-content: flex-end;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .watch-title {
@@ -106,7 +107,7 @@
 
 .watch-desc {
   margin: 16px 0 0;
-  padding: 14px 16px;
+  padding: 16px;
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text-dim);
@@ -232,10 +233,6 @@
   }
 }
 
-.watch-stage {
-  position: relative;
-}
-
 .watch-order {
   margin-bottom: 10px;
 }
@@ -288,17 +285,15 @@
 }
 
 /* "Continuar assistindo" no Início: vídeos de canais com a posição salva. */
+/* Cartão de posição salva: position relative ancora as ações e o título sobre a cena. */
 .resume-card {
+  position: relative;
   flex: 0 0 260px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   cursor: pointer;
   scroll-snap-align: start;
-}
-
-.resume-card {
-  position: relative;
 }
 
 /* No trilho de pôsteres (grade do Carousel), o cartão 16:9 ocupa duas colunas para a cena e o título caberem. */
@@ -405,7 +400,7 @@
 .inline-actions {
   display: flex;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .inline-overlay {

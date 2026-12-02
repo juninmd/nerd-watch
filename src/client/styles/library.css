@@ -5,7 +5,7 @@
 
 .grid.as-list {
   grid-template-columns: 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 
 .grid.as-list > .poster-card {
@@ -25,7 +25,7 @@
 /* Faixa de 7 dias da Agenda. O Sonido dá 44 px de mínimo a cada dia; abaixo de 420 px o mínimo cede para a
    semana inteira caber, em vez de empurrar a página para a direita. */
 .week-strip {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
 }
 
 @media (max-width: 420px) {
@@ -45,11 +45,11 @@
 }
 
 .provider-group .hint {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .provider-name {
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: var(--surface-2);
   font-size: var(--text-sm);
@@ -84,9 +84,15 @@
   border-radius: var(--radius-sm);
 }
 
+/* Título sem espaço ou muito longo não pode empurrar o texto para fora do diálogo. */
+.pick-card > div {
+  min-width: 0;
+}
+
 .pick-card .pick-name {
   display: block;
   font-size: var(--text-md);
+  overflow-wrap: anywhere;
 }
 
 .pick-card .pick-meta {
@@ -120,14 +126,14 @@
 
 .tag-field {
   display: grid;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .tag-field__list {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 8px;
 }
 
 .manual-form {
@@ -159,6 +165,8 @@
 }
 
 /* O tema de grade vem depois de library.css na cascata: o id garante a coluna única do modo lista. */
+/* Em 1440 px+ a linha esticava com metade vazia; o limite mantém metadados e ações perto do título. */
 #lib-list .grid.as-list {
   grid-template-columns: 1fr;
+  max-width: 960px;
 }

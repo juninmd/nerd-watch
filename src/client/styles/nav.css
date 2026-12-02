@@ -99,9 +99,11 @@
 }
 
 /* Abas do destino (Biblioteca, Explorar, Ajustes): colam sob a barra superior e rolam de lado no celular. */
+/* Padding compensa a margem negativa: o anel de foco (4 px) das abas não é cortado pelo scroller. */
 .section-tabs {
-  margin: -10px 0 22px;
-  max-width: 100%;
+  margin: -14px -4px 18px;
+  padding: 4px;
+  max-width: calc(100% + 8px);
   overflow-x: auto;
   scrollbar-width: none;
 }

@@ -4,7 +4,7 @@
 .select,
 .textarea {
   width: 100%;
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -65,7 +65,7 @@
 
 .form-row {
   margin-bottom: 20px;
-  gap: 10px;
+  gap: 8px;
   /* Campos têm rótulo em cima: o botão alinha com a caixa, não estica até a altura do rótulo. */
   align-items: flex-end;
 }
@@ -100,14 +100,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
 .toolbar-selection {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-left: auto;
   font-size: var(--text-sm);
   color: var(--text-dim);
@@ -142,7 +142,7 @@ input[type="checkbox"] {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 18px;
+  padding: 16px;
 }
 
 .dialog::backdrop {

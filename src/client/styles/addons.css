@@ -9,9 +9,9 @@
 
 .addon-row {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   align-items: flex-start;
-  padding: 14px;
+  padding: 16px;
   border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
   border-radius: 14px;
 }
@@ -42,7 +42,7 @@
 }
 
 .addon-desc {
-  margin: 6px 0;
+  margin: 8px 0;
   overflow-wrap: anywhere;
 }
 
@@ -68,7 +68,7 @@
 }
 
 .addon-stream-group h4 {
-  margin: 14px 0 6px;
+  margin: 16px 0 8px;
   font-size: var(--text-sm);
 }
 
@@ -83,7 +83,7 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .stream-card {
@@ -92,7 +92,7 @@
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--surface, rgba(255, 255, 255, 0.03));
 }
 
@@ -104,6 +104,7 @@
 }
 
 .stream-card-title {
+  min-width: 0;
   font-size: var(--text-md);
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -118,7 +119,7 @@
 .stream-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .stream-desc {
@@ -134,7 +135,7 @@
 .stream-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 8px 12px;
   font-size: var(--text-sm);
   color: var(--text-faint, var(--text-dim));
   overflow-wrap: anywhere;
@@ -171,7 +172,7 @@
   flex: 0 0 168px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   padding: 12px;
   text-align: left;
   border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
@@ -181,8 +182,11 @@
   cursor: pointer;
 }
 
-.addon-tile:hover {
-  border-color: var(--accent, rgba(255, 255, 255, 0.35));
+/* Só no ponteiro fino: no toque o hover fica "preso" depois do toque. */
+@media (hover: hover) and (pointer: fine) {
+  .addon-tile:hover {
+    border-color: var(--accent, rgba(255, 255, 255, 0.35));
+  }
 }
 
 .addon-tile .addon-logo {
