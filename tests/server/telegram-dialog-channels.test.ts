@@ -39,6 +39,11 @@ describe('channelInfoFromDialog', () => {
     expect(channelInfoFromDialog({ isChannel: true, isGroup: true, title: 'Grupo', entity: publico })).toMatchObject({ handle: 'grupo_x', kind: 'group' });
   });
 
+  test('supergrupo com tópicos vira fórum, mesmo sendo grupo', () => {
+    const entity = channel({ title: 'Fórum', username: 'forum_x', forum: true });
+    expect(channelInfoFromDialog({ isChannel: true, isGroup: true, title: 'Fórum', entity })?.kind).toBe('forum');
+  });
+
   test('ignora conversas diretas e grupos antigos (sem id de canal)', () => {
     expect(channelInfoFromDialog({ isChannel: false, isGroup: false, title: 'Fulano', entity: undefined })).toBeNull();
     const legacy = Object.assign(Object.create(Api.Chat.prototype), { title: 'Antigo' });
