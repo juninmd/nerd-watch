@@ -1,4 +1,4 @@
-import { Button, Card, SearchField, Select } from '@juninmd/sonido';
+import { Button, Card, SearchField, Select, Stack } from '@juninmd/sonido';
 import { useState } from 'react';
 import { episodeLabel } from './addon-episode.ts';
 import { type AddonVideo, filterEpisodes, groupEpisodes } from './episode-model.ts';
@@ -52,7 +52,7 @@ export function AddonEpisodes({ episodes, current, onPick }: AddonEpisodesProps)
           onChange={setFilter}
         />
       </div>
-      <ul className="stream-list">
+      <Stack as="ul" gap="md">
         {visible.map((v) => (
           <li key={v.id}>
             <Button
@@ -66,7 +66,7 @@ export function AddonEpisodes({ episodes, current, onPick }: AddonEpisodesProps)
             </Button>
           </li>
         ))}
-      </ul>
+      </Stack>
       {/* Temporada sem resultado do filtro: mensagem em vez de lista vazia sem explicação. */}
       {visible.length === 0 && <p className="hint">Nenhum episódio com esse filtro.</p>}
     </Card>

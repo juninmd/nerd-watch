@@ -10,12 +10,6 @@
   text-align: center;
 }
 
-.cast-body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .cast-video-title {
   margin: 0;
   font-size: var(--text-sm);
@@ -25,33 +19,11 @@
   white-space: nowrap;
 }
 
-.cast-section {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cast-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .cast-section-head h3 {
   margin: 0;
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--text-dim);
-}
-
-.cast-devices {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 .cast-device {
@@ -95,13 +67,6 @@
   background: var(--surface);
 }
 
-.cast-remote-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .cast-remote-head b {
   font-size: var(--text-md);
 }
@@ -116,14 +81,6 @@
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.cast-remote-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 .cast-qr-box {
@@ -146,25 +103,12 @@
   display: block;
 }
 
-.cast-qr-info {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
 .cast-url {
   font-size: var(--text-sm);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--text-dim);
   word-break: break-all;
   margin: 0;
-}
-
-.cast-url-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .sn-button.cast-active {

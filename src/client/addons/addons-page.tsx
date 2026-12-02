@@ -1,4 +1,4 @@
-import { Button, EmptyState, PageHeader, Skeleton, TextField } from '@juninmd/sonido';
+import { Button, EmptyState, PageHeader, Skeleton, Stack, TextField } from '@juninmd/sonido';
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type AddonDto, installAddon, listAddons } from '../api/stremio.ts';
 import { showToast } from '../app/state.ts';
@@ -12,11 +12,11 @@ function AddonList({ list, onChanged }: { list: ListState; onChanged: () => void
   if (list === 'error') return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar os addons" />;
   if (list.length === 0) return <EmptyState icon={<Icon name="plug" />} title="Nenhum addon instalado ainda" />;
   return (
-    <ul className="addon-list">
+    <Stack as="ul" gap="md" className="addon-list">
       {list.map((a) => (
         <AddonRow key={a.id} addon={a} onChanged={onChanged} />
       ))}
-    </ul>
+    </Stack>
   );
 }
 

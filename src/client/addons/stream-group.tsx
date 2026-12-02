@@ -1,4 +1,4 @@
-import { Alert, Button } from '@juninmd/sonido';
+import { Alert, Button, Stack } from '@juninmd/sonido';
 import { StreamCard } from './stream-card.tsx';
 import type { AddonStreamGroup as Group, AddonStreamItem as Stream } from './stream-lookup.ts';
 import { atAddonCap, previewStreams, STREAM_PREVIEW } from './stream-preview.ts';
@@ -22,11 +22,11 @@ function GroupBody({ group, expanded, onToggle, onPlay, playingIndex }: StreamGr
   const toggle = preview.hidden > 0 ? `mostrar todos (${preview.total})` : expanded && preview.total > STREAM_PREVIEW ? 'mostrar menos' : null;
   return (
     <>
-      <ul className="stream-list">
+      <Stack as="ul" gap="md">
         {preview.visible.map((s) => (
           <StreamCard key={s.index} stream={s} playing={s.index === playingIndex} onPlay={() => onPlay(s)} />
         ))}
-      </ul>
+      </Stack>
       {toggle && (
         <Button className="stream-more" variant="ghost" size="sm" aria-expanded={expanded} onClick={onToggle}>
           {toggle}

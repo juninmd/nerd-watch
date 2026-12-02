@@ -1,4 +1,4 @@
-import { Button, Dialog, Kbd } from '@juninmd/sonido';
+import { Button, Dialog, Kbd, Stack } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import { hdStill } from '../player/episode-play-model.ts';
@@ -122,7 +122,7 @@ function EpisodeDialog({ opts, onClose }: { opts: EpisodeModalOptions; onClose: 
         </div>
         <div className="ep-modal-body">
           <p className="ep-modal-overview">{ep.overview || 'Sem sinopse disponível.'}</p>
-          <div className="ep-modal-actions">
+          <Stack className="ep-modal-actions" direction="row" gap="md">
             {!opts.onMark ? (
               <span className="hint">Adicione a série à sua lista para marcar episódios.</span>
             ) : state === 'current' ? (
@@ -146,7 +146,7 @@ function EpisodeDialog({ opts, onClose }: { opts: EpisodeModalOptions; onClose: 
                 </>
               )}
             </span>
-          </div>
+          </Stack>
           <section aria-labelledby="ep-where">
             <h3 id="ep-where">Onde assistir</h3>
             <EpisodeStreams

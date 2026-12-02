@@ -1,4 +1,4 @@
-import { Button, EmptyState, Kbd, Skeleton, Switch } from '@juninmd/sonido';
+import { Button, EmptyState, Kbd, Skeleton, Stack, Switch } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { streamFacts } from '../addons/stream-filter.ts';
 import type { AddonStreamGroup, AddonStreamItem } from '../addons/stream-lookup.ts';
@@ -177,7 +177,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
         <p className="hint">
           {[episodeCode(ep), ep.runtime ? `${ep.runtime} min` : '', ep.airDate ? dateLabel(ep.airDate) : ''].filter(Boolean).join(' · ')}
         </p>
-        <div className="watch-actions">
+        <Stack direction="row" gap="sm" align="stretch" className="watch-actions">
           <Button
             variant="ghost"
             size="sm"
@@ -208,7 +208,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
               setAutoplayState(on);
             }}
           />
-        </div>
+        </Stack>
         {ep.overview && <p className="watch-desc">{ep.overview}</p>}
         <p className="hint">
           <Kbd>Shift</Kbd>+<Kbd>N</Kbd> próximo · <Kbd>Shift</Kbd>+<Kbd>P</Kbd> anterior · demais teclas do player como

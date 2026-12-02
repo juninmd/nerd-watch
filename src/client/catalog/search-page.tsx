@@ -1,4 +1,4 @@
-import { EmptyState, Kbd, OmniSearch, Skeleton, SubTabs } from '@juninmd/sonido';
+import { EmptyState, Grid, Kbd, OmniSearch, Skeleton, SubTabs } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { SEARCH_SOURCES, searchSource, suggestTitles } from '../api/catalog.ts';
 import { isAbortError } from '../api/http.ts';
@@ -50,11 +50,11 @@ function People({ query }: { query: string }) {
       <div className="section-head">
         <h2>Pessoas</h2>
       </div>
-      <div className="tvm-people">
+      <Grid className="tvm-people" min="104px" gap="lg">
         {people.map((p) => (
           <PersonCard key={p.id} person={p} line1={p.country} line2={p.birthday ? p.birthday.slice(0, 4) : null} />
         ))}
-      </div>
+      </Grid>
     </section>
   );
 }

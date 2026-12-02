@@ -1,4 +1,4 @@
-import { Accordion, Alert, Avatar, Button, ConfirmButton, TextField } from '@juninmd/sonido';
+import { Accordion, Alert, Avatar, Button, ConfirmButton, Stack, TextField } from '@juninmd/sonido';
 import { type FormEvent, useEffect, useState } from 'react';
 import { saveTelegramSettings, submitTelegramLoginPassword, type TelegramPersonalAccount } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
@@ -105,7 +105,7 @@ export function QrStep({ dataUrl, expiresAt, onCancel }: { dataUrl: string; expi
   }, []);
   const left = qrSecondsLeft(expiresAt, now);
   return (
-    <div className="qr-row">
+    <Stack direction="row" wrap align="start" gap="xl" className="qr-row">
       <img src={dataUrl} alt="QR code de login do Telegram" width={232} height={232} />
       <div>
         <ol className="howto">
@@ -122,7 +122,7 @@ export function QrStep({ dataUrl, expiresAt, onCancel }: { dataUrl: string; expi
         </p>
         <CancelButton onCancel={onCancel} />
       </div>
-    </div>
+    </Stack>
   );
 }
 
@@ -159,12 +159,12 @@ export function PasswordStep({ hint, onCancel }: { hint: string; onCancel: () =>
     <>
       <p className="hint">QR lido. Sua conta tem verificação em duas etapas{hint ? ` (dica: ${hint})` : ''}: digite a senha para concluir.</p>
       <form className="conn-form" noValidate onSubmit={submit}>
-        <div className="pw-row">
+        <Stack direction="row" align="start" gap="sm" wrap={false} className="pw-row">
           <TextField label="Senha" type={show ? 'text' : 'password'} autoComplete="off" autoFocus value={password} error={error || undefined} onChange={(e) => setPassword(e.currentTarget.value)} />
           <Button variant="ghost" size="sm" aria-pressed={show} onClick={() => setShow((s) => !s)}>
             {show ? 'Ocultar' : 'Mostrar'}
           </Button>
-        </div>
+        </Stack>
         <Button variant="primary" type="submit" loading={busy}>
           Concluir
         </Button>

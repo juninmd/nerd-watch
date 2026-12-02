@@ -1,4 +1,4 @@
-import { Button } from '@juninmd/sonido';
+import { Button, Stack } from '@juninmd/sonido';
 import type { TelegramChannelDetailDto } from '../api/index.ts';
 import { canShareAppLink } from '../app/share-link.ts';
 import { itemDescription, itemFileName } from '../channels/telegram-items.ts';
@@ -37,7 +37,7 @@ export function WatchInfo({ channel: d, detail, title, embed, onCopyLink, onMini
       </a>
       <h1 className="watch-title">{title}</h1>
       {fileName && <p className="watch-file">arquivo: {fileName}</p>}
-      <div className="watch-channel">
+      <Stack direction="row" align="center" gap="md" className="watch-channel">
         {/* biome-ignore lint/a11y/useAnchorContent: avatar decorativo; o mesmo destino é o link do nome ao lado, então fica fora do teclado e do leitor */}
         <a
           className="watch-avatar"
@@ -52,7 +52,7 @@ export function WatchInfo({ channel: d, detail, title, embed, onCopyLink, onMini
           </a>
           <small>{meta}</small>
         </div>
-        <div className="watch-actions">
+        <Stack direction="row" gap="sm" align="stretch" className="watch-actions">
           {canShareAppLink() && (
             <Button
               variant="ghost"
@@ -74,8 +74,8 @@ export function WatchInfo({ channel: d, detail, title, embed, onCopyLink, onMini
               {MODE_INFO[d.mode].open}
             </a>
           )}
-        </div>
-      </div>
+        </Stack>
+      </Stack>
       {description && <p className="watch-desc">{description}</p>}
     </div>
   );

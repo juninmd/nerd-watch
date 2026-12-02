@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, Select, Slider } from '@juninmd/sonido';
+import { Alert, Button, Dialog, Select, Slider, Stack } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import type { CastSessionDto } from '../api/cast.ts';
 import { Icon } from '../ui/icon.tsx';
@@ -30,7 +30,7 @@ function RemoteControl({ cast, s, active }: { cast: CastController; s: CastState
   };
   return (
     <div className="cast-remote">
-      <div className="cast-remote-head">
+      <Stack direction="row" justify="between" gap="sm" wrap={false} className="cast-remote-head">
         <div>
           <b>{active.device?.name ?? 'TV na rede local'}</b>
           <div className="cast-remote-status">{view.statusLabel}</div>
@@ -44,7 +44,7 @@ function RemoteControl({ cast, s, active }: { cast: CastController; s: CastState
         >
           Parar
         </Button>
-      </div>
+      </Stack>
       {view.hasDuration ? (
         <Slider
           className="cast-remote-seek"
@@ -58,7 +58,7 @@ function RemoteControl({ cast, s, active }: { cast: CastController; s: CastState
       ) : (
         <div className="cast-remote-time">{view.timeLabel}</div>
       )}
-      <div className="cast-remote-actions">
+      <Stack direction="row" justify="center" gap="sm" className="cast-remote-actions">
         <Button
           variant="ghost"
           size="sm"
@@ -88,7 +88,7 @@ function RemoteControl({ cast, s, active }: { cast: CastController; s: CastState
         >
           +10s
         </Button>
-      </div>
+      </Stack>
     </div>
   );
 }
@@ -97,10 +97,10 @@ function QrSection({ cast, s }: { cast: CastController; s: CastState }) {
   const active = s.session;
   if (!active) {
     return (
-      <div className="cast-section">
-        <div className="cast-section-head">
+      <Stack gap="sm" className="cast-section">
+        <Stack direction="row" justify="between" gap="sm" wrap={false} className="cast-section-head">
           <h3>Navegador da TV ou QR Code</h3>
-        </div>
+        </Stack>
         <p className="hint">
           Funciona em qualquer Smart TV (mesmo sem DLNA), Apple TV, Fire TV ou celular no mesmo Wi-Fi.
         </p>
@@ -113,34 +113,34 @@ function QrSection({ cast, s }: { cast: CastController; s: CastState }) {
         >
           Gerar QR Code e link na rede local
         </Button>
-      </div>
+      </Stack>
     );
   }
   return (
-    <div className="cast-section">
-      <div className="cast-section-head">
+    <Stack gap="sm" className="cast-section">
+      <Stack direction="row" justify="between" gap="sm" wrap={false} className="cast-section-head">
         <h3>Link e QR Code na rede local</h3>
         {!active.device && (
           <Button variant="ghost" size="sm" disabled={s.busy} onClick={() => void cast.stop()}>
             Encerrar link
           </Button>
         )}
-      </div>
+      </Stack>
       <div className="cast-qr-box">
         <img className="cast-qr-img" src={active.qrDataUrl} alt="QR Code para abrir o vídeo na TV" />
-        <div className="cast-qr-info">
+        <Stack gap="sm" className="cast-qr-info">
           <p className="cast-url">{active.watchUrl}</p>
-          <div className="cast-url-actions">
+          <Stack direction="row" gap="sm" align="stretch" className="cast-url-actions">
             <Button variant="primary" size="sm" onClick={() => cast.copy('watch')}>
               Copiar link da TV
             </Button>
             <Button variant="ghost" size="sm" onClick={() => cast.copy('media')}>
               Link direto (VLC/Kodi)
             </Button>
-          </div>
-        </div>
+          </Stack>
+        </Stack>
       </div>
-    </div>
+    </Stack>
   );
 }
 
@@ -155,7 +155,7 @@ function DeviceList({ cast, s }: { cast: CastController; s: CastState }) {
     );
   }
   return (
-    <ul className="cast-devices">
+    <Stack as="ul" gap="sm" className="cast-devices">
       {s.devices.map((dev) => (
         <li key={dev.id} className="cast-device">
           <span className="cast-device-meta">
@@ -173,7 +173,7 @@ function DeviceList({ cast, s }: { cast: CastController; s: CastState }) {
           </Button>
         </li>
       ))}
-    </ul>
+    </Stack>
   );
 }
 
@@ -182,7 +182,7 @@ function CastDialog({ cast, onClose }: { cast: CastController; onClose(): void }
   const s = cast.state();
   return (
     <Dialog open onClose={onClose} title="Enviar para a TV" className="cast-dialog">
-      <div className="cast-body">
+      <Stack gap="lg" className="cast-body">
         {s.item && <p className="cast-video-title">{s.item.title}</p>}
         {s.errorMsg && <Alert tone="danger">{s.errorMsg}</Alert>}
         {s.interfaces.length > 1 && (
@@ -195,8 +195,8 @@ function CastDialog({ cast, onClose }: { cast: CastController; onClose(): void }
           />
         )}
         {s.session?.device && <RemoteControl cast={cast} s={s} active={s.session} />}
-        <div className="cast-section">
-          <div className="cast-section-head">
+        <Stack gap="sm" className="cast-section">
+          <Stack direction="row" justify="between" gap="sm" wrap={false} className="cast-section-head">
             <h3>TVs encontradas no Wi-Fi</h3>
             <Button
               variant="ghost"
@@ -207,18 +207,18 @@ function CastDialog({ cast, onClose }: { cast: CastController; onClose(): void }
             >
               Buscar
             </Button>
-          </div>
+          </Stack>
           <DeviceList cast={cast} s={s} />
-        </div>
+        </Stack>
         <QrSection cast={cast} s={s} />
         {s.hasNative && (
-          <div className="cast-section">
+          <Stack gap="sm" className="cast-section">
             <Button variant="ghost" size="sm" iconStart={<Icon name="cast" size="sm" />} onClick={cast.native}>
               Transmitir pelo navegador (AirPlay / Chromecast)
             </Button>
-          </div>
+          </Stack>
         )}
-      </div>
+      </Stack>
     </Dialog>
   );
 }

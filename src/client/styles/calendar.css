@@ -78,7 +78,6 @@
   height: 100%;
 }
 
-.cal-body { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .cal-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .cal-title { margin: 0; font-size: var(--text-md); line-height: 1.25; }
 .cal-ep { font-size: var(--text-sm); color: var(--text-dim); }

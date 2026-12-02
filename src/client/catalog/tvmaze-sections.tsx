@@ -1,4 +1,4 @@
-import { Artwork, Button } from '@juninmd/sonido';
+import { Artwork, Button, Grid, Stack } from '@juninmd/sonido';
 import { useState } from 'react';
 import type { TvmazeCrewMember, TvmazeEpisodeMeta, TvmazeImage, TvmazeMoreDto, TvmazePerson } from '../api/index.ts';
 import { SideCard } from './side-card.tsx';
@@ -54,20 +54,20 @@ export function Crew({ crew }: { crew: TvmazeCrewMember[] }) {
       <div className="section-head">
         <h2>Equipe</h2>
       </div>
-      <div className="tvm-crew">
+      <Stack className="tvm-crew" gap="md">
         {shown.map((g) => (
           <div className="tvm-crew-row" key={g.role}>
             <h3>{g.role}</h3>
-            <div className="tvm-chips">
+            <Stack className="tvm-chips" direction="row" align="stretch" gap="sm">
               {g.people.map((p) => (
                 <a className="tvm-chip" href={personHref(p.id)} key={p.id}>
                   {p.name}
                 </a>
               ))}
-            </div>
+            </Stack>
           </div>
         ))}
-      </div>
+      </Stack>
       {groups.length > CREW_PREVIEW && (
         <Button variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll(!all)}>
           {all ? 'Mostrar menos' : `Ver equipe completa (+${groups.length - CREW_PREVIEW} funções)`}
@@ -85,7 +85,7 @@ export function Gallery({ images }: { images: TvmazeImage[] }) {
       <div className="section-head">
         <h2>Galeria</h2>
       </div>
-      <div className="tvm-gallery">
+      <Grid className="tvm-gallery" min="150px" gap="md">
         {images.slice(0, MAX_IMAGES).map((i) => (
           <a
             className={`tvm-shot ${i.type}`}
@@ -108,7 +108,7 @@ export function Gallery({ images }: { images: TvmazeImage[] }) {
             />
           </a>
         ))}
-      </div>
+      </Grid>
     </>
   );
 }
@@ -116,7 +116,7 @@ export function Gallery({ images }: { images: TvmazeImage[] }) {
 function EpisodeLine({ label, e }: { label: string; e: TvmazeEpisodeMeta | null }) {
   if (!e) return null;
   return (
-    <div className="tvm-next">
+    <Stack className="tvm-next" gap="xs">
       <span className="tvm-next-label">{label}</span>
       <strong>
         {episodeCodeOf(e)} · {e.name}
@@ -125,7 +125,7 @@ function EpisodeLine({ label, e }: { label: string; e: TvmazeEpisodeMeta | null 
         {stampLabel(e)}
         {e.rating ? ` · ★ ${e.rating.toFixed(1)}` : ''}
       </span>
-    </div>
+    </Stack>
   );
 }
 
@@ -145,7 +145,7 @@ export function Channels({ more }: { more: TvmazeMoreDto }) {
   if (more.channels.length === 0) return null;
   return (
     <SideCard title="Onde assistir">
-      <div className="tvm-chips">
+      <Stack className="tvm-chips" direction="row" align="stretch" gap="sm">
         {more.channels.map((c) => {
           const label = (
             <>
@@ -163,7 +163,7 @@ export function Channels({ more }: { more: TvmazeMoreDto }) {
             </span>
           );
         })}
-      </div>
+      </Stack>
     </SideCard>
   );
 }
@@ -173,14 +173,14 @@ export function Facts({ more }: { more: TvmazeMoreDto }) {
   if (rows.length === 0) return null;
   return (
     <SideCard title="Ficha técnica">
-      <dl className="tvm-facts">
+      <Stack as="dl" className="tvm-facts" gap="sm">
         {rows.map(([k, v]) => (
-          <div className="tvm-fact" key={k}>
+          <Stack className="tvm-fact" direction="row" justify="between" align="stretch" gap="md" wrap={false} key={k}>
             <dt>{k}</dt>
             <dd>{v}</dd>
-          </div>
+          </Stack>
         ))}
-      </dl>
+      </Stack>
     </SideCard>
   );
 }
@@ -189,14 +189,14 @@ export function Akas({ more }: { more: TvmazeMoreDto }) {
   if (more.akas.length === 0) return null;
   return (
     <SideCard title="Títulos alternativos">
-      <ul className="tvm-akas">
+      <Stack as="ul" className="tvm-akas" gap="sm">
         {more.akas.map((a) => (
           <li key={`${a.name}:${a.country ?? ''}`}>
             {a.name}
             {a.country && <span className="dim"> · {a.country}</span>}
           </li>
         ))}
-      </ul>
+      </Stack>
     </SideCard>
   );
 }
@@ -205,12 +205,12 @@ export function ExternalLinks({ more }: { more: TvmazeMoreDto }) {
   const links = externalLinks(more);
   if (links.length === 0) return null;
   return (
-    <div className="tvm-chips tvm-ext-links">
+    <Stack className="tvm-chips tvm-ext-links" direction="row" align="stretch" gap="sm">
       {links.map(([name, url]) => (
         <a className="tvm-chip" href={url} target="_blank" rel="noopener noreferrer" key={name}>
           {name}
         </a>
       ))}
-    </div>
+    </Stack>
   );
 }

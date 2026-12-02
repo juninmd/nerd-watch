@@ -1,4 +1,4 @@
-import { Artwork, Button, Hero } from '@juninmd/sonido';
+import { Artwork, Button, Hero, Stack } from '@juninmd/sonido';
 import { type ReactNode, useEffect, useRef } from 'react';
 import type { CalendarInfoDto } from '../api/index.ts';
 import { releaseIn } from '../home/home-status.ts';
@@ -95,7 +95,7 @@ export function CalendarCard({ entry, info, onInfo, onOpen }: CalendarCardProps)
       <div className="cal-poster">
         <Artwork title={entry.titleName} src={entry.posterUrl ?? undefined} ratio="poster" />
       </div>
-      <div className="cal-body">
+      <Stack className="cal-body" gap="sm">
         <CalendarBadges entry={entry} info={info}>
           {when && <span className="is-accent">{when}</span>}
         </CalendarBadges>
@@ -117,7 +117,7 @@ export function CalendarCard({ entry, info, onInfo, onOpen }: CalendarCardProps)
           ) : null}
           {info?.pageUrl && <ExtLink href={info.pageUrl}>Página</ExtLink>}
         </div>
-      </div>
+      </Stack>
     </article>
   );
 }

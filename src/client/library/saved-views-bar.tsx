@@ -1,4 +1,4 @@
-import { Button, ConfirmButton, Menu, Select, TextField } from '@juninmd/sonido';
+import { Button, ConfirmButton, Menu, Select, Stack, TextField } from '@juninmd/sonido';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { type LibraryViewQuery, serializeViewQuery } from '../../server/saved-views/schema.ts';
 import { createSavedView, deleteSavedView, type SavedViewDto, updateSavedView } from '../api/saved-views.ts';
@@ -69,7 +69,7 @@ function NameForm({
 /** Exclusão em dois passos pelo próprio botão do Sonido; a pergunta diz que os títulos ficam. */
 function DeleteForm({ view, onConfirm, onCancel }: { view: SavedViewDto; onConfirm: () => void; onCancel: () => void }) {
   return (
-    <div className="views-form">
+    <Stack direction="row" gap="sm" align="center">
       <ConfirmButton
         variant="danger"
         size="sm"
@@ -82,7 +82,7 @@ function DeleteForm({ view, onConfirm, onCancel }: { view: SavedViewDto; onConfi
       <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
         Cancelar
       </Button>
-    </div>
+    </Stack>
   );
 }
 
@@ -145,7 +145,7 @@ export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViews
           }}
         />
       )}
-      <div className="views-actions">
+      <Stack direction="row" gap="sm" align="center">
         {editing?.mode === 'save' ? (
           <NameForm
             label="Nome da visão"
@@ -172,7 +172,7 @@ export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViews
             {views.length > 0 && <Menu trigger="Gerenciar visões" items={manage} />}
           </>
         )}
-      </div>
+      </Stack>
     </section>
   );
 }

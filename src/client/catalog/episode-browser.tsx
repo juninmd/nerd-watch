@@ -1,5 +1,5 @@
-import { EmptyState, SearchField, Select, Skeleton, Switch, Tabs } from '@juninmd/sonido';
-import { type Ref, useEffect, useRef, useState } from 'react';
+import { EmptyState, Grid, SearchField, Select, Skeleton, Stack, Switch, Tabs } from '@juninmd/sonido';
+import { type HTMLAttributes, type Ref, useEffect, useRef, useState } from 'react';
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import type { EpisodeMarker } from '../library/episode-progress.ts';
 import { Icon } from '../ui/icon.tsx';
@@ -97,6 +97,10 @@ const useSeason = (load: EpisodeBrowserProps['load'], season: number, loadKey: s
 };
 
 /** Episódios com abas de temporada, busca, ordem, "só não vistos" e grade/lista. Clique abre o modal do episódio. */
+/** Lista ou grade de episódios: o Sonido dá espaço e colunas; a margem de baixo fica no CSS. */
+const EpisodeBox = ({ list, ...props }: HTMLAttributes<HTMLElement> & { list: boolean }) =>
+  list ? <Stack gap="md" className="ep-list" {...props} /> : <Grid min="230px" gap="lg" className="ep-grid" {...props} />;
+
 export function EpisodeBrowser(props: EpisodeBrowserProps) {
   const { seasons, season, marker, onMark } = props;
   const real = seasons.filter((s) => s.count > 0);
@@ -153,7 +157,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
           onChange={(k) => props.onSeasonChange(Number(k))}
         />
       )}
-      <div className="ep-toolbar">
+      <Stack className="ep-toolbar" direction="row" align="end" gap="sm">
         <SearchField
           value={query}
           onChange={setQuery}
@@ -176,7 +180,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
             saveLayout(v);
           }}
         />
-      </div>
+      </Stack>
       {/* Interruptores em linha própria: na mesma fileira dos campos, quebravam o alinhamento da barra. */}
       <div className="ep-toggles">
         <Switch label="Só não vistos" checked={onlyUnseen} onChange={setOnlyUnseen} />
@@ -191,7 +195,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
           />
         )}
       </div>
-      <div className={layout === 'list' ? 'ep-list' : 'ep-grid'} aria-busy={res.status === 'loading' || undefined}>
+      <EpisodeBox list={layout === 'list'} aria-busy={res.status === 'loading' || undefined}>
         {res.status === 'loading' &&
           Array.from({ length: 6 }, (_, i) => <Skeleton key={i} media rows={2} label="Carregando episódios…" />)}
         {res.status === 'error' && (
@@ -214,7 +218,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
             spoiler={hidesSpoiler(episodeState(marker, ep), marker, reveal)}
           />
         ))}
-      </div>
+      </EpisodeBox>
     </section>
   );
 }

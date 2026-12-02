@@ -1,4 +1,4 @@
-import { Artwork, Avatar, Dialog, Skeleton } from '@juninmd/sonido';
+import { Artwork, Avatar, Dialog, Skeleton, Stack } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { getTvmazePersonCard, type TvmazePersonCardDto } from '../api/index.ts';
 import { openOverlay } from '../ui/overlay.tsx';
@@ -66,14 +66,14 @@ function PersonDialog({ seed, onClose }: { seed: PersonModalSeed; onClose: () =>
   const personHref = `#/person/tvmaze/${seed.id}`;
   return (
     <Dialog open onClose={onClose} title={seed.name} className="person-modal">
-      <div className="person-modal-head">
+      <Stack className="person-modal-head" direction="row" gap="lg" wrap={false}>
         <Avatar name={seed.name} src={seed.imageUrl ?? undefined} size={104} />
         <div className="person-modal-id">
           <span className="dim">Elenco de {seed.seriesTitle}</span>
           {seed.role && <span className="dim">{seed.role}</span>}
           {res.status === 'ok' && <span className="hint">{personFacts(res.card.person).join(' · ')}</span>}
         </div>
-      </div>
+      </Stack>
       <div className="person-modal-body" aria-busy={res.status === 'loading' || undefined}>
         {res.status === 'loading' && <Skeleton rows={4} label="Carregando pessoa…" />}
         {res.status === 'error' && (

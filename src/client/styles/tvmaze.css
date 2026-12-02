@@ -4,9 +4,6 @@
 }
 
 .tvm-people {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 16px;
   margin-bottom: 24px;
 }
 
@@ -83,11 +80,6 @@
   }
 }
 
-.tvm-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 
 .tvm-chip {
   display: inline-flex;
@@ -112,8 +104,6 @@ a.tvm-chip:focus-visible {
 }
 
 .tvm-crew {
-  display: grid;
-  gap: 12px;
   margin-bottom: 24px;
 }
 
@@ -124,9 +114,6 @@ a.tvm-chip:focus-visible {
 }
 
 .tvm-gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
   margin-bottom: 24px;
 }
 
@@ -140,16 +127,8 @@ a.tvm-chip:focus-visible {
   object-fit: cover;
 }
 
-.tvm-facts {
-  margin: 0;
-  display: grid;
-  gap: 8px;
-}
 
 .tvm-fact {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
   font-size: var(--text-sm);
 }
 
@@ -164,17 +143,10 @@ a.tvm-chip:focus-visible {
 }
 
 .tvm-akas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
   font-size: var(--text-sm);
 }
 
 .tvm-next {
-  display: grid;
-  gap: 4px;
   font-size: var(--text-sm);
   margin-bottom: 12px;
 }
@@ -192,8 +164,6 @@ a.tvm-chip:focus-visible {
 }
 
 .tvm-credits {
-  display: grid;
-  gap: 8px;
   margin-bottom: 24px;
 }
 

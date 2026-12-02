@@ -62,12 +62,6 @@
 }
 
 /* Sorteio "o que assistir hoje": filtros, resultado (aria-live) dentro do Dialog do Sonido. */
-.pick-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .pick-result {
   min-height: 120px;
   margin: 16px 0 0;
@@ -139,11 +133,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.manual-form {
-  display: grid;
-  gap: 12px;
 }
 
 /* Celular: as ações ficam numa linha só, do início à esquerda, e a barra de visões ocupa a linha inteira

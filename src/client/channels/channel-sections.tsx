@@ -1,4 +1,4 @@
-import { Artwork, Badge, Button, Card, EmptyState } from '@juninmd/sonido';
+import { Artwork, Badge, Button, Card, EmptyState, Stack } from '@juninmd/sonido';
 import type { TelegramItemDto } from '../api/index.ts';
 import { resumePoint } from '../player/playback-store.ts';
 import { savedPosition } from '../player/player-dock.ts';
@@ -22,13 +22,13 @@ export function TopicsSection({ lists, onOpen }: { lists: readonly Playlist[]; o
               onOpen(tab.id);
             }}>
             <Artwork title={tab.title} src={cover ?? undefined} ratio="wide" />
-            <div className="tg-card-meta">
+            <Stack gap="sm" className="tg-card-meta">
               <div className="tg-card-title">{tab.pinned ? `Fixado · ${tab.title}` : tab.title}</div>
               <p className="inline-facts">
                 <span>{tab.count} vídeo{tab.count === 1 ? '' : 's'}</span>
                 {latestAt && <span>{date(latestAt)}</span>}
               </p>
-            </div>
+            </Stack>
           </Card>
         </li>
       ))}
@@ -49,25 +49,25 @@ export function PinnedSection({ channelId, handle, items, pins, onPlay }: Pinned
   const posts = pinnedPosts(items, pins);
   if (posts.length === 0) return <EmptyState icon={<Icon name="inbox" />} title="Nenhum post fixado neste canal" />;
   return (
-    <ul className="tg-pinned">
+    <Stack as="ul" gap="lg" className="tg-pinned">
       {posts.map(({ pin, item }) => {
         const saved = item ? savedPosition(`${channelId}:${item.messageId}`) : undefined;
         return (
           <li key={pin.messageId}>
-            <Card className="tg-pinned-post" padding="md">
+            <Card padding="md">
               {pin.text && <p className="tg-pinned-text">{pin.text}</p>}
               {item && <VideoCard item={item} resumeAt={resumePoint(saved)} watched={saved?.done === true} row onPlay={() => onPlay(item)} />}
-              <div className="tg-pinned-foot">
+              <Stack direction="row" justify="between" align="center" gap="md" wrap={false} className="tg-pinned-foot">
                 {pin.postedAt && <time dateTime={pin.postedAt}>{date(pin.postedAt)}</time>}
                 <Button variant="ghost" size="sm" href={messageLink(handle, pin.messageId)} target="_blank" rel="noopener noreferrer">
                   Abrir no Telegram
                 </Button>
-              </div>
+              </Stack>
             </Card>
           </li>
         );
       })}
-    </ul>
+    </Stack>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Artwork, Button, Dialog, EmptyState, Select } from '@juninmd/sonido';
+import { Artwork, Button, Dialog, EmptyState, Select, Stack } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type LibraryItemDto, listLibrary } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
@@ -136,7 +136,7 @@ function PickDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <div className="pick-filters">
+      <Stack direction="row" gap="md" align="stretch">
         <Select
           label="Tipo"
           options={TYPE_OPTIONS}
@@ -149,7 +149,7 @@ function PickDialog({ onClose }: { onClose: () => void }) {
           value={filters.minRating === null ? '' : String(filters.minRating)}
           onChange={(v) => changeFilters({ ...filters, minRating: v ? Number(v) : null })}
         />
-      </div>
+      </Stack>
       <div className="pick-result" aria-live="polite">
         {result}
       </div>

@@ -121,11 +121,6 @@ input[type="checkbox"] {
   accent-color: var(--accent);
 }
 
-.card.is-selected {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent);
-}
-
 /* Diálogo modal nativo (<dialog>) */
 .dialog {
   width: min(560px, calc(100vw - 32px));

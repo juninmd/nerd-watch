@@ -25,7 +25,8 @@ const group = (count: number, error: string | null = null): AddonStreamGroup => 
 const render = (g: AddonStreamGroup, expanded: boolean, playingIndex: number | null = null) =>
   renderToStaticMarkup(<StreamGroup group={g} expanded={expanded} onToggle={() => undefined} onPlay={() => undefined} playingIndex={playingIndex} />);
 
-const cards = (html: string) => html.match(/<li class="stream-card/g)?.length ?? 0;
+// Cada cartão é um <li> do Stack ("sn-stack stream-card"): conta pela classe, não pela ordem das classes.
+const cards = (html: string) => html.match(/<li class="[^"]*\bstream-card\b/g)?.length ?? 0;
 
 describe('StreamGroup', () => {
   test('lista longa mostra só a prévia e oferece abrir o resto, para 500 cartões não travarem a tela', () => {

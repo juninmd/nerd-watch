@@ -1,4 +1,4 @@
-import { Button, RadioGroup, Rating } from '@juninmd/sonido';
+import { Button, RadioGroup, Rating, Stack } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import type { WatchStatus } from '../../server/types.ts';
 import {
@@ -140,14 +140,14 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
       )}
       {watchStatus && (
         <>
-          <div className="rating-row">
+          <Stack className="rating-row" direction="row" gap="xs" align="stretch" wrap={false}>
             {/* Clicar na nota atual remove a nota. */}
             <Rating
               label="Sua nota (clique na atual para remover)"
               value={Math.round((rating ?? 0) / 2)}
               onChange={rate}
             />
-          </div>
+          </Stack>
           {entryId && (
             <TagField
               tags={tags}
