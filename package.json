@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@juninmd/sonido": "2.28.0",
-    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/api": "2.12.5",
     "hono": "^4.13.23",
     "parse-torrent": "^11.0.24",
     "qrcode": "^1.5.4",
@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@tauri-apps/cli": "^2.13.0",
+    "@tauri-apps/cli": "2.12.5",
     "@types/bun": "latest",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",

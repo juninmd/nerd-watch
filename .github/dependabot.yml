@@ -9,6 +9,10 @@ updates:
       minor-and-patch:
         patterns: ['*']
         update-types: ['minor', 'patch']
+    # O build do Tauri exige api/cli do npm na mesma minor do crate `tauri` do Cargo.lock; o Dependabot não
+    # atualiza o Cargo.lock, então essas duas sobem à mão, junto com `cargo update -p tauri`.
+    ignore:
+      - dependency-name: '@tauri-apps/*'
 
   - package-ecosystem: github-actions
     directory: /
