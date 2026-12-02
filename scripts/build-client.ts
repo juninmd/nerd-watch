@@ -5,6 +5,7 @@
  *  - `.br` e `.gz` gerados aqui, uma vez, para o servidor não comprimir a cada requisição;
  *  - `index.html` reescrito com os nomes finais e `modulepreload` dos chunks que a entrada importa.
  */
+import tailwind from 'bun-plugin-tailwind';
 import { copyFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
@@ -22,6 +23,7 @@ const fail = (logs: unknown[]): never => {
 
 const app = await Bun.build({
   entrypoints: ['src/client/main.ts', 'src/client/styles.css'],
+  plugins: [tailwind],
   outdir: OUT,
   naming: { entry: 'assets/[name]-[hash].[ext]', chunk: 'assets/[name]-[hash].[ext]', asset: 'assets/[name]-[hash].[ext]' },
   target: 'browser',

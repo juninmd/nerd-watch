@@ -47,7 +47,7 @@ export function ShareDialog({ s, onClose }: { s: StatsSummary; onClose: () => vo
       <Text as="p" size="sm" tone="faint" role="status">
         {status}
       </Text>
-      {state.kind === 'ready' && <img style={{ maxWidth: '100%', height: 'auto' }} src={state.url} alt={`Cartão do ano ${s.year}: ${model.headline}`} />}
+      {state.kind === 'ready' && <img className="h-auto max-w-full" src={state.url} alt={`Cartão do ano ${s.year}: ${model.headline}`} />}
     </Dialog>
   );
 }

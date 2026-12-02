@@ -52,8 +52,8 @@ function ArchivePlayer({ d }: { d: ArchiveDetailDto }) {
           }
         />
       ) : (
-        <div style={{ position: 'relative', aspectRatio: '16 / 9' }}>
-          <iframe src={d.embedUrl} allowFullScreen title={d.title} style={{ width: '100%', height: '100%', border: 0 }} />
+        <div className="relative aspect-video">
+          <iframe src={d.embedUrl} allowFullScreen title={d.title} className="size-full border-0" />
         </div>
       )}
       <Text as="p" tone="dim">

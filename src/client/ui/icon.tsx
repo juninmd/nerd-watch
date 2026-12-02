@@ -12,7 +12,7 @@ export function Icon({ name, size }: { name: IconName; size?: 'sm' }) {
       strokeWidth={1.8}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ flex: "none" }}
+      className="flex-none"
       viewBox="0 0 24 24"
       aria-hidden="true"
       // Seguro: traços SVG constantes de icons.ts, nunca dado externo.
