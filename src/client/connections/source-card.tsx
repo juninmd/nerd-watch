@@ -17,7 +17,7 @@ const statusOf = (s: SourceDto): ConnStatus => {
 /** Passo a passo do cadastro, vindo do descritor do servidor. */
 export function SourceGuide({ guide }: { guide: NonNullable<SourceDto['guide']> }) {
   const steps = (
-    <ol className="diag">
+    <ol className="diag source-guide">
       {guide.steps.map((step) => (
         <li key={step}>{renderGuideStep(step)}</li>
       ))}

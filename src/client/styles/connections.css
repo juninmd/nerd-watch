@@ -357,3 +357,8 @@
     white-space: nowrap;
   }
 }
+
+/* URL de redirect e similares não têm espaço: sem quebrar, estouram o cartão estreito do passo a passo. */
+.source-guide code {
+  overflow-wrap: anywhere;
+}

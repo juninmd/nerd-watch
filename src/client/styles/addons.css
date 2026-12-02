@@ -219,3 +219,12 @@
     width: 100%;
   }
 }
+
+.addon-detail {
+  margin-top: 20px;
+}
+
+/* O pôster do Hero é absoluto dentro do Artwork: sem largura fixa a coluna do Hero fica com 0px. */
+.addon-hero-poster {
+  width: clamp(120px, 14vw, 190px);
+}

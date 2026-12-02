@@ -4,7 +4,6 @@ import { healthSources, type SourceProbeDto } from '../api/health.ts';
 import {
   type ArchiveSearchResponse,
   type CalendarEntryDto,
-  type CatalogSource,
   getCalendar,
   getStats,
   type HealthResponse,
@@ -21,7 +20,6 @@ import { paletteKeyLabel } from '../app/shortcut-keys.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import type { StatsResponse } from '../api/stats.ts';
 import { TelegramFeed } from '../channels/telegram-feed.tsx';
-import { watchPath } from '../channels/telegram-items.ts';
 import { openPickDialog } from '../library/pick-dialog.tsx';
 import { ClearContinueWatchingButton, ContinueWatchingCards } from '../player/continue-watching.tsx';
 import { yearStrip } from '../stats/insights.ts';
@@ -31,7 +29,8 @@ import { PosterCard } from '../ui/poster-card.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { addDays, browserTimeZone, localIsoDate } from '../ui/time-format.ts';
 import { libraryItemPath, titlePath } from '../ui/title-link.ts';
-import { heroSlides, progressLabel } from './home-hero.ts';
+import { heroSlides, progressLabel, upNextIndex } from './home-hero.ts';
+import { upNextPath } from './up-next-path.ts';
 import { greetingFor, homeDigest, todayLabel } from './home-greeting.ts';
 import { ForYouRail } from './for-you-rail.tsx';
 import { HomeHeroCarousel } from './home-hero-carousel.tsx';
@@ -61,12 +60,6 @@ interface HomeData {
   stats: StatsResponse | null;
   probes: SourceProbeDto[];
 }
-
-const upNextPath = (item: UpNextItemDto): string =>
-  // Com vídeo de canal vinculado, o card leva direto a ele (o vídeo é o que se assiste de fato).
-  item.channelVideo
-    ? watchPath(item.channelVideo.channelId, item.channelVideo.messageId)
-    : titlePath(item.title.source as CatalogSource, item.title.mediaType, item.title.sourceId);
 
 export function HomePage() {
   const [data, setData] = useState<HomeData | 'loading' | 'error'>('loading');
@@ -119,8 +112,7 @@ export function HomePage() {
     if (data === 'loading') return <Skeleton label="Carregando o início…" rows={6} media />;
     if (data === 'error')
       return <RetryState title="Não foi possível carregar o início agora" onRetry={reload} />;
-    const newByTitle = new Map(data.upNext.map((u) => [u.titleId, u.newEpisodes]));
-    const nextByTitle = new Map(data.upNext.map((u) => [u.titleId, { season: u.seasonNumber, episode: u.episodeNumber }]));
+    const { fresh: newByTitle, next: nextByTitle } = upNextIndex(data.upNext);
     const slides = heroSlides(data.watching, newByTitle, nextByTitle);
     // Quem já está em "Continuar assistindo" não se repete em "Próximos episódios".
     const watchingIds = new Set(data.watching.map((w) => w.titleId));
