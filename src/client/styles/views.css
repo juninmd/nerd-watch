@@ -280,7 +280,7 @@
   padding: 0;
   line-height: 1;
   font-size: var(--text-lg);
-  color: var(--border);
+  color: var(--text-faint);
   cursor: pointer;
 }
 
