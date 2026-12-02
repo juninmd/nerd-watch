@@ -158,7 +158,7 @@ export function PublicDomainPage() {
       />
       {/* Muitas fontes numa fileira de chips viram parede de botões: uma lista de opções em toda largura de tela. */}
       <Select
-        className="pd-select"
+        className="max-w-[320px]"
         label="Fonte do acervo"
         options={sources.map((s) => ({ value: s.key, label: s.label }))}
         value={source}

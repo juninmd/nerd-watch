@@ -24,7 +24,7 @@
     "desktop:build": "bun run build:client && bun run build:server && tauri build"
   },
   "dependencies": {
-    "@juninmd/sonido": "2.38.0",
+    "@juninmd/sonido": "2.40.1",
     "@tauri-apps/api": "2.12.5",
     "hono": "^4.13.23",
     "parse-torrent": "^11.0.24",

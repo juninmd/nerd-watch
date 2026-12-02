@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { episodeCode, type EpisodeView } from '../catalog/episode-browser-model.ts';
 import { isEpisodeWatched } from '../library/episode-progress.ts';
 import { playPath } from './episode-play-model.ts';
+import { NEXT_ITEM, ARTWORK_WIDE } from './watch-queue.tsx';
 import type { PlayContext } from './play-context.ts';
 
 interface EpisodeQueueProps {
@@ -27,7 +28,7 @@ export function EpisodeQueue({ ctx, list, current, marker, hidden }: EpisodeQueu
       id="play-tabs-panel-q"
       role="tabpanel"
       aria-labelledby="play-tabs-q"
-      className="play-panel"
+      className="min-h-0 overflow-auto max-[1260px]:max-h-[35rem]"
       hidden={hidden}
     >
       {list.map((ep) => {
@@ -37,7 +38,7 @@ export function EpisodeQueue({ ctx, list, current, marker, hidden }: EpisodeQueu
         return (
           <a
             key={`${ep.season}x${ep.number}`}
-            className={`next-item play-q${seen && !now ? ' is-seen' : ''}`}
+            className={`${NEXT_ITEM} ${ARTWORK_WIDE} aria-[current=true]:shadow-[inset_3px_0_0_var(--sn-color-accent)]${seen && !now ? ' is-seen' : ''}`}
             href={`#${playPath(ctx.source, ctx.id, ep.season, ep.number)}`}
             aria-current={now ? 'true' : undefined}
           >

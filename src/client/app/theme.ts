@@ -1,18 +1,26 @@
-/** Tema do app: escuro (padrão), claro ou o do sistema. A lógica pura fica separada do DOM para ser testável. */
-export type ThemePref = 'dark' | 'light' | 'system';
-export type Theme = 'dark' | 'light';
+import { SONIDO_THEMES, type ThemeOption } from '@juninmd/sonido';
+
+/** Tema do app: qualquer tema do Sonido (padrão Hueco Mundo) ou "sistema". A lógica pura fica separada do DOM para ser testável. */
+export type Theme = string;
+export type ThemePref = string;
 
 export const THEME_KEY = 'nerd-watch:theme';
-export const THEME_PREFS: readonly ThemePref[] = ['dark', 'light', 'system'];
-export const THEME_LABEL: Record<ThemePref, string> = { dark: 'Escuro', light: 'Claro', system: 'Sistema' };
-/** Cor da barra do navegador (PWA/mobile) em cada tema; bate com `--sn-color-bg` de sonido-theme.css. */
-export const THEME_COLOR: Record<Theme, string> = { dark: '#000000', light: '#eeedf6' };
+export const DEFAULT_THEME = 'hueco-mundo';
+export const LIGHT_THEME = 'light';
+export const SYSTEM_PREF = 'system';
 
-export const parseThemePref = (raw: string | null | undefined): ThemePref => (THEME_PREFS.includes(raw as ThemePref) ? (raw as ThemePref) : 'dark');
+/** Opções da troca: "Sistema" primeiro, depois todos os temas do Sonido. */
+export const THEME_OPTIONS: ThemeOption[] = [{ id: SYSTEM_PREF, label: 'Sistema', swatch: ['#050506', '#ede9e0', '#f3f3f8'] }, ...SONIDO_THEMES];
+export const THEME_PREFS: readonly ThemePref[] = THEME_OPTIONS.map((t) => t.id);
+export const THEME_LABEL: Record<string, string> = Object.fromEntries(THEME_OPTIONS.map((t) => [t.id, t.label]));
+/** Cor da barra do navegador (PWA/mobile): o fundo de cada tema, primeira cor da amostra. */
+export const themeColor = (theme: Theme): string => SONIDO_THEMES.find((t) => t.id === theme)?.swatch[0] ?? '#050506';
 
-export const resolveTheme = (pref: ThemePref, systemDark: boolean): Theme => (pref === 'system' ? (systemDark ? 'dark' : 'light') : pref);
+export const parseThemePref = (raw: string | null | undefined): ThemePref => (raw && THEME_PREFS.includes(raw) ? raw : DEFAULT_THEME);
 
-/** Ciclo do botão da barra: escuro → claro → sistema → escuro. */
+export const resolveTheme = (pref: ThemePref, systemDark: boolean): Theme => (pref === SYSTEM_PREF ? (systemDark ? DEFAULT_THEME : LIGHT_THEME) : pref);
+
+/** Ciclo do atalho "v": sistema → cada tema do Sonido → sistema. */
 export const nextThemePref = (pref: ThemePref): ThemePref => THEME_PREFS[(THEME_PREFS.indexOf(pref) + 1) % THEME_PREFS.length] as ThemePref;
 
 type Listener = (pref: ThemePref) => void;
@@ -22,7 +30,7 @@ export const getThemePref = (): ThemePref => {
   try {
     return parseThemePref(localStorage.getItem(THEME_KEY));
   } catch {
-    return 'dark';
+    return DEFAULT_THEME;
   }
 };
 
@@ -32,8 +40,7 @@ const apply = (pref: ThemePref): void => {
   const theme = resolveTheme(pref, systemQuery().matches);
   const root = document.documentElement;
   root.dataset.theme = theme;
-  root.style.colorScheme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor(theme));
 };
 
 export const setThemePref = (pref: ThemePref): void => {

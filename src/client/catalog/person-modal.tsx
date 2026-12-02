@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { getTvmazePersonCard, type TvmazePersonCardDto } from '../api/index.ts';
 import { openOverlay } from '../ui/overlay.tsx';
 import { titlePath } from '../ui/title-link.ts';
+import { MODAL_WIDTH } from './modal-width.ts';
 import { personFacts } from './person-facts.ts';
 
 export interface PersonModalSeed {
@@ -69,7 +70,7 @@ function PersonDialog({ seed, onClose }: { seed: PersonModalSeed; onClose: () =>
   }, [seed.id]);
   const personHref = `#/person/tvmaze/${seed.id}`;
   return (
-    <Dialog open onClose={onClose} title={seed.name} className="person-modal">
+    <Dialog open onClose={onClose} title={seed.name} className={MODAL_WIDTH}>
       <Stack direction="row" gap="lg" wrap={false}>
         <Avatar name={seed.name} src={seed.imageUrl ?? undefined} size={104} />
         <Stack gap="xs">

@@ -52,7 +52,7 @@ export function ResultCard({ r }: { r: SearchResultDto }) {
       });
   };
   return (
-    <div className="search-hit">
+    <div className="relative">
       <PosterCard
         title={r.title}
         posterUrl={r.posterUrl}
@@ -62,7 +62,7 @@ export function ResultCard({ r }: { r: SearchResultDto }) {
         onClick={() => navigate(titlePath(r.source, r.source === 'archive' ? '_' : r.mediaType, r.sourceId))}
       />
       <Button
-        className="search-hit__add"
+        className="absolute top-[var(--sn-space-2)] right-[var(--sn-space-2)] z-2"
         variant={state === 'added' ? 'primary' : 'secondary'}
         size="icon"
         loading={state === 'busy'}

@@ -1,5 +1,6 @@
 import { Button, Stack, Text } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { OVERLAY_CLASS } from './player-overlays.tsx';
 
 /** Cartão de fim por cima do vídeo (fim do canal ou do episódio), com contagem opcional até seguir sozinho. */
 
@@ -48,7 +49,7 @@ export function WatchEndCard({ caption, title, countText, onGo, onStay }: WatchE
   const go = useRef<HTMLButtonElement>(null);
   useEffect(() => go.current?.focus(), []);
   return (
-    <div className="player-overlay">
+    <div className={OVERLAY_CLASS}>
       <Stack direction="column" align="center" gap="sm">
         {/* O alerta anuncia só o título, uma vez; a contagem muda a cada segundo e não pode falar a cada tique. */}
         <Stack direction="column" align="center" gap="sm" role="alert">

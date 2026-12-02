@@ -6,7 +6,13 @@ import { allAnswered, type Collected, hasPlayable } from './source-collector.ts'
 export function SourceCollectorCard({ collected, onPlayNow }: { collected: Collected; onPlayNow: () => void }) {
   const done = collected.addons.filter((a) => a.status !== 'pending').length;
   return (
-    <Card className="source-collector" padding="md" surface="solid" role="status" aria-live="polite">
+    <Card
+      className="source-collector absolute top-1/2 left-1/2 w-[min(26rem,calc(100%_-_2rem))] -translate-x-1/2 -translate-y-1/2"
+      padding="md"
+      surface="solid"
+      role="status"
+      aria-live="polite"
+    >
       <Stack gap="sm">
         <Stack direction="row" align="center" gap="sm">
           {!allAnswered(collected) && <Spinner size={14} />}

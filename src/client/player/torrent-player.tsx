@@ -194,7 +194,7 @@ export function TorrentPanel(opts: TorrentPanelOptions) {
   };
 
   return (
-    <div className="torrent-panel" ref={wrap}>
+    <div className="grid gap-[var(--sn-space-2)]" ref={wrap}>
       {view.kind === 'checking' && <Skeleton rows={1} label="Verificando o P2P" />}
       {view.kind === 'disabled' && (
         <Text as="p" tone="dim">

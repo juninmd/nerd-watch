@@ -145,7 +145,12 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
         </div>
         <div>
           {tv && <TmdbProgress d={d} marker={marker} />}
-          <div id="where-card" tabIndex={-1} ref={where}>
+          <div
+            id="where-card"
+            tabIndex={-1}
+            ref={where}
+            className="focus-visible:[outline:2px_solid_var(--sn-color-accent-2)] focus-visible:[outline-offset:3px]"
+          >
             <Card padding="md">
               <WhereToWatch providers={d.watchProviders} />
             </Card>

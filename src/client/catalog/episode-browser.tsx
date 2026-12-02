@@ -99,7 +99,16 @@ const useSeason = (load: EpisodeBrowserProps['load'], season: number, loadKey: s
 /** Episódios com abas de temporada, busca, ordem, "só não vistos" e grade/lista. Clique abre o modal do episódio. */
 /** Lista ou grade de episódios: o Sonido dá espaço e colunas. */
 const EpisodeBox = ({ list, ...props }: HTMLAttributes<HTMLElement> & { list: boolean }) =>
-  list ? <Stack gap="md" className="ep-list" {...props} /> : <Grid min="230px" gap="lg" {...props} />;
+  list ? (
+    // Lista: cada cartão vira duas colunas (miniatura e texto); a sinopse some no celular.
+    <Stack
+      gap="md"
+      className="*:grid *:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] max-[640px]:[&_.ep-overview]:hidden"
+      {...props}
+    />
+  ) : (
+    <Grid min="230px" gap="lg" {...props} />
+  );
 
 export function EpisodeBrowser(props: EpisodeBrowserProps) {
   const { seasons, season, marker, onMark } = props;
@@ -158,7 +167,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
         />
       ) : (
         <Select
-          className="ep-season-select"
+          className="max-w-[320px]"
           label="Temporada"
           options={real.map((s) => ({ value: String(s.number), label: `${s.name} · ${s.count} episódios` }))}
           value={String(current)}

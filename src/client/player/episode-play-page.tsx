@@ -131,16 +131,24 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
           : 'Nenhuma fonte tocável aqui; veja os links externos em “Onde assistir”.';
   const left = end.end?.left ?? null;
   return (
-    <div className="watch play">
+    <div className="grid grid-cols-[minmax(0,1fr)_24rem] gap-[var(--sn-space-6)] max-[1260px]:grid-cols-[1fr]">
       <div className="watch-main">
         <div className="play-frame">
-          <section className="play-host" ref={setHost} tabIndex={-1} aria-label="Player do stream">
-            {hd && <img className="play-poster" src={hd} alt="" />}
+          <section
+            className="play-host relative min-h-[7.5rem] overflow-hidden bg-black"
+            ref={setHost}
+            tabIndex={-1}
+            aria-label="Player do stream"
+          >
+            {hd && <img className="play-poster aspect-[16/9] w-full object-cover opacity-[0.45]" src={hd} alt="" />}
             {streams.kind === 'loading' && collect && (
               <SourceCollectorCard collected={collect} onPlayNow={playNow} />
             )}
             {status && !(streams.kind === 'loading' && collect) && (
-              <p className="play-status" role="status">
+              <p
+                className="play-status absolute inset-x-0 bottom-0 p-[var(--sn-space-4)] text-center [text-shadow:0_1px_6px_rgb(0_0_0)]"
+                role="status"
+              >
                 {status}
                 {/* No celular o painel lateral fica lá embaixo: o atalho para resolver vai junto do aviso. */}
                 {streams.kind === 'none' && streams.message === NO_ADDON && (
@@ -212,7 +220,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
             />
           </Stack>
           {ep.overview && (
-            <Text as="p" tone="dim" className="watch-desc">
+            <Text as="p" tone="dim" className="wrap-anywhere whitespace-pre-line">
               {ep.overview}
             </Text>
           )}

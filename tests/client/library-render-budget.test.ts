@@ -7,10 +7,10 @@ const css = (name: string): string => readFileSync(join(import.meta.dir, `../../
 // Biblioteca com milhares de títulos: sem estas regras cada tecla no filtro redesenhava a grade inteira (~2–3 s com 5000).
 describe('orçamento de render da biblioteca', () => {
   test('cards fora da tela pulam layout e pintura, com tamanho reservado', () => {
-    expect(css('library.css')).toMatch(/#lib-list \.sn-grid > \.poster-card \{[^}]*content-visibility: auto;[^}]*contain-intrinsic-size: auto/);
+    expect(css('screens.css')).toMatch(/#lib-list \.sn-grid > \.poster-card \{[^}]*content-visibility: auto;[^}]*contain-intrinsic-size: auto/);
   });
 
   test('cards da biblioteca não têm animação de entrada: a grade grande não paga frames por item', () => {
-    expect(css('effects.css')).not.toMatch(/\.grid > \.card[^{]*\{[^}]*animation:/);
+    expect(css('screens.css')).not.toMatch(/\.grid > \.card[^{]*\{[^}]*animation:/);
   });
 });

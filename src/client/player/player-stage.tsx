@@ -30,6 +30,10 @@ export interface PlayerStageProps {
  * Palco 16:9 onde o `<video>` global aparece grande. O elemento é movido para cá por `showInPage`; se outro palco
  * assumir o vídeo, este fica só com as próprias camadas. Ao desmontar, o vídeo volta para a barra antes de o nó sair.
  */
+/* `watch-stage` fica como gancho: o teclado (tela cheia) e a barra (cursor) o procuram pela classe. */
+const STAGE_CLASS =
+  'watch-stage media-host relative aspect-[16/9] max-h-[78vh] overflow-hidden bg-black [&_video]:block [&_video]:size-full [&_video]:border-0 [&_video]:object-contain [&_video]:touch-manipulation [&_video[hidden]]:hidden fullscreen:h-full fullscreen:max-h-none fullscreen:aspect-auto [&.pc-hide-cursor]:cursor-none';
+
 export function PlayerStage({ className, style, onStage, children }: PlayerStageProps) {
   usePlayerUi();
   const [el, setEl] = useState<HTMLDivElement | null>(null);
@@ -48,13 +52,13 @@ export function PlayerStage({ className, style, onStage, children }: PlayerStage
   );
   const owns = el !== null && getPageStage() === el;
   return (
-    <div ref={ref} className={`watch-stage media-host${className ? ` ${className}` : ''}`} style={style}>
+    <div ref={ref} className={className ? `${STAGE_CLASS} ${className}` : STAGE_CLASS} style={style}>
       {children}
       {owns && (
         <>
           <MediaBadge />
           <PageControls stage={el} />
-          <CaptionsControl />
+          <CaptionsControl className="absolute top-[var(--sn-space-3)] right-[var(--sn-space-3)]" />
           <PlayerOverlays />
         </>
       )}

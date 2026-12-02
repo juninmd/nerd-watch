@@ -43,21 +43,34 @@ export function PlayerDock() {
   return (
     // `#dock` fica fora da transição de tela (effects.css): o vídeo não pisca nem congela ao navegar.
     <div id="dock">
-      <section className="dock" aria-label="Player de vídeo" hidden={!docked}>
-        <div className="dock-video media-host" ref={attachDockSlot}>
+      <section
+        className="dock fixed right-0 bottom-0 left-[var(--sidebar-w)] z-30 grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,2fr)_auto_auto] items-center gap-[var(--sn-space-3)] border-t border-solid border-t-[color:var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] px-[var(--sn-space-4)] py-[var(--sn-space-2)] [&[hidden]]:hidden [body:has(.shell.nav-compact)_&]:min-[881px]:left-[5.5rem] max-[1120px]:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-[880px]:bottom-[calc(3.875rem+env(safe-area-inset-bottom,0px))] max-[880px]:left-0 max-[880px]:grid-cols-[auto_minmax(0,1fr)_auto] pointer-coarse:[&_.sn-button]:min-h-[var(--sn-hit)] pointer-coarse:[&_.sn-button]:min-w-[var(--sn-hit)]"
+        aria-label="Player de vídeo"
+        hidden={!docked}
+      >
+        <div
+          className="media-host [&_video]:aspect-[16/9] [&_video]:w-24 [&_video]:object-contain max-[880px]:[&_video]:w-16"
+          ref={attachDockSlot}
+        >
           {docked && <MediaBadge />}
         </div>
-        <div className="dock-info" aria-live="polite">
-          <Button className="dock-title" variant="link" onClick={expand}>
+        <div className="grid min-w-0" aria-live="polite">
+          <Button className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap" variant="link" onClick={expand}>
             {now?.item.title ?? ''}
           </Button>
           <Text as="small" tone="faint" truncate>
             {getDockSubtitle()}
           </Text>
         </div>
-        <Stack direction="row" gap="xs" align="stretch" wrap={false} className="dock-controls">
+        <Stack
+          direction="row"
+          gap="xs"
+          align="stretch"
+          wrap={false}
+          className="max-[880px]:col-span-full max-[880px]:order-1"
+        >
           <Button
-            className="dock-prev"
+            className="max-[880px]:hidden"
             variant="ghost"
             size="icon"
             aria-label="Vídeo anterior"
@@ -75,7 +88,6 @@ export function PlayerDock() {
             <Icon name="replay10" />
           </Button>
           <Button
-            className="dock-toggle"
             variant="primary"
             size="icon"
             aria-label={playing ? 'Pausar' : 'Reproduzir'}
@@ -92,7 +104,7 @@ export function PlayerDock() {
             <Icon name="forward10" />
           </Button>
           <Button
-            className="dock-next"
+            className="max-[880px]:hidden"
             variant="ghost"
             size="icon"
             aria-label="Próximo vídeo"
@@ -115,7 +127,7 @@ export function PlayerDock() {
           {docked && <CaptionsControl />}
         </Stack>
         <Slider
-          className="dock-seek"
+          className="max-[1120px]:order-1 max-[1120px]:col-span-full max-[880px]:hidden [&_.sn-slider__meta]:absolute [&_.sn-slider__meta]:overflow-hidden [&_.sn-slider__meta]:[clip-path:inset(50%)]"
           label="Posição do vídeo"
           min={0}
           max={SEEK_STEPS}
@@ -125,10 +137,10 @@ export function PlayerDock() {
             if (video && d) video.currentTime = (v / SEEK_STEPS) * d;
           }}
         />
-        <Text as="span" tone="dim" numeric truncate className="dock-time" aria-hidden="true">
+        <Text as="span" tone="dim" numeric truncate className="max-[1120px]:hidden" aria-hidden="true">
           {video ? timeLabel(video, d) : ''}
         </Text>
-        <Stack direction="row" gap="xs" align="stretch" wrap={false} className="dock-end">
+        <Stack direction="row" gap="xs" align="stretch" wrap={false}>
           <Button
             className={casting ? 'cast-active' : undefined}
             variant="ghost"

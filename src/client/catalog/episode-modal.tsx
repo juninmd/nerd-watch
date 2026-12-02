@@ -9,6 +9,7 @@ import { Icon } from '../ui/icon.tsx';
 import { openOverlay } from '../ui/overlay.tsx';
 import { episodeCode, type EpisodeState, type EpisodeView } from './episode-browser-model.ts';
 import { EpisodeStreams } from './episode-streams-section.tsx';
+import { MODAL_WIDTH } from './modal-width.ts';
 import { dateLabel } from './tvmaze-view.ts';
 
 export interface EpisodeModalOptions {
@@ -94,12 +95,15 @@ function EpisodeDialog({ opts, onClose }: { opts: EpisodeModalOptions; onClose: 
   // Capa em alta no modal (a miniatura da lista continua leve).
   const still = hdStill(ep.stillUrl);
   return (
-    <Dialog open onClose={onClose} title={ep.name} className="ep-modal">
+    <Dialog open onClose={onClose} title={ep.name} className={MODAL_WIDTH}>
       <div ref={body}>
         <Stack gap="md">
           {/* Via CSSOM + posterCssUrl: escapa aspas/barras e a URL nunca é parseada como marcação. */}
-          <div className="ep-modal-still" style={still ? { backgroundImage: posterCssUrl(still) } : undefined}>
-            <Stack direction="row" gap="sm" className="ep-modal-tools">
+          <div
+            className="relative aspect-[21/8] bg-cover [background-position:center_30%]"
+            style={still ? { backgroundImage: posterCssUrl(still) } : undefined}
+          >
+            <Stack direction="row" gap="sm" className="absolute top-[var(--sn-space-3)] right-[var(--sn-space-3)]">
               <Button
                 variant="ghost"
                 size="icon"
@@ -139,7 +143,7 @@ function EpisodeDialog({ opts, onClose }: { opts: EpisodeModalOptions; onClose: 
                 {state === 'watched' ? 'Voltar o marcador para cá' : 'Marcar visto até aqui'}
               </Button>
             )}
-            <Text tone="dim" size="sm" className="ep-keys">
+            <Text tone="dim" size="sm" className="max-[640px]:hidden">
               <Kbd>←</Kbd> <Kbd>→</Kbd> trocam de episódio
               {opts.onMark && (
                 <>

@@ -58,8 +58,14 @@ export function PosterCard({
   // Em modo seleção o cartão é um rótulo de caixa de marcação; fora dele, um botão que abre o título.
   if (selection) {
     return (
-      <label className="poster-select">
-        <input type="checkbox" checked={selection.selected} onChange={selection.onToggle} />
+      <label className="relative">
+        {/* Marca nativa no canto da arte, com alvo de 24 px. */}
+        <input
+          type="checkbox"
+          className="absolute top-[var(--sn-space-2)] right-[var(--sn-space-2)] z-4 m-0 h-[var(--sn-hit-min)] w-[var(--sn-hit-min)]"
+          checked={selection.selected}
+          onChange={selection.onToggle}
+        />
         <SonidoPosterCard {...card} />
       </label>
     );

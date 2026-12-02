@@ -1,4 +1,4 @@
-import { Button, PageHeader, SearchField, Select, Stack, SubTabs } from '@juninmd/sonido';
+import { Button, PageHeader, SearchField, Select, SubTabs } from '@juninmd/sonido';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SavedViewSort } from '../../server/saved-views/schema.ts';
 import type { WatchStatus } from '../../server/types.ts';
@@ -161,7 +161,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         variant="plain"
         description={'Tudo o que você marcou, de "quero ver" a "abandonado".'}
       />
-      <Stack direction="row" gap="md" align="end">
+      <div className="flex flex-wrap items-center gap-3">
         <SubTabs
           label="Filtrar por status"
           items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_CHIPS.map((c) => ({ ...c, badge: counts[c.key] }))]}
@@ -171,18 +171,20 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
             resetSelection();
           }}
         />
-        <SearchField
-          label="Filtrar por nome"
-          placeholder="Filtrar por nome"
-          value={nameQuery}
-          onChange={(v) => {
-            setNameQuery(v);
-            resetSelection();
-          }}
-        />
-      </Stack>
+        <div className="min-w-56 flex-1">
+          <SearchField
+            label="Filtrar por nome"
+            placeholder="Filtrar por nome"
+            value={nameQuery}
+            onChange={(v) => {
+              setNameQuery(v);
+              resetSelection();
+            }}
+          />
+        </div>
+      </div>
       {/* Segunda linha: seletores rotulados alinhados pela base com as ações e as visões salvas. */}
-      <Stack direction="row" gap="sm" align="end">
+      <div className="flex flex-wrap items-end gap-3">
         <Select
           label="Origem"
           options={SOURCES}
@@ -204,6 +206,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
           />
         )}
         <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
+        <div className="ml-auto flex flex-wrap items-center gap-2">
         <Button variant="ghost" size="sm" iconStart={<Icon name="plus" size="sm" />} onClick={() => openManualTitleDialog()}>
           Adicionar à mão
         </Button>
@@ -241,7 +244,8 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
           onApply={applyView}
           onRefresh={refreshViews}
         />
-      </Stack>
+        </div>
+      </div>
       {selecting && (
         <LibraryBulkBar
           picked={[...picked]}

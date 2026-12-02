@@ -44,7 +44,7 @@ function CaptionsAnnouncer({ text, seq }: { text: string; seq: number }) {
   return <span ref={ref} className="sn-visually-hidden" role="status" aria-live="polite" />;
 }
 
-export function CaptionsControl() {
+export function CaptionsControl({ className }: { className?: string }) {
   usePlayerUi();
   const captions = getCaptions();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -61,9 +61,9 @@ export function CaptionsControl() {
   };
 
   return (
-    <div className="player-captions">
+    <div className={className}>
       <Button
-        className="captions-btn"
+        className="min-h-[var(--sn-hit)] min-w-[var(--sn-hit)] [.watch-stage_&]:bg-[rgb(0_0_0/0.55)] [.watch-stage_&]:text-white data-[active=true]:text-[color:var(--sn-color-accent)]"
         variant="ghost"
         size="sm"
         aria-haspopup="dialog"
@@ -106,7 +106,13 @@ export function CaptionsControl() {
             {vm.message}
           </Text>
         )}
-        <Text as="div" tone="dim" className="captions-drop" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+        <Text
+          as="div"
+          tone="dim"
+          className="border border-dashed border-[color:var(--sn-color-border)] p-[var(--sn-space-2-5)]"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={onDrop}
+        >
           Ou arraste um arquivo .srt ou .vtt para cá
         </Text>
         <input
@@ -120,7 +126,7 @@ export function CaptionsControl() {
             if (file) actions.pickFile(file);
           }}
         />
-        <Stack as="fieldset" gap="sm" align="center" wrap aria-label="Sincronia da legenda. Mais atrasa a legenda, menos adianta." className="captions-offset">
+        <Stack as="fieldset" gap="sm" align="center" wrap aria-label="Sincronia da legenda. Mais atrasa a legenda, menos adianta." className="m-0 min-w-0 border-0">
           <span>
             Sincronia <output>{formatOffset(vm.offsetMs)}</output>
           </span>
@@ -130,10 +136,14 @@ export function CaptionsControl() {
             </Button>
           ))}
         </Stack>
-        <div className="captions-preview" style={captionStyleVars(vm.style) as CSSProperties} aria-hidden="true">
+        <div
+          className="grid min-h-24 place-items-[end_center] bg-[linear-gradient(135deg,rgb(27_39_53),rgb(74_106_138)_55%,rgb(217_212_199))] p-[var(--sn-space-3)]"
+          style={captionStyleVars(vm.style) as CSSProperties}
+          aria-hidden="true"
+        >
           <span className="captions-preview__cue">Assim fica a legenda sobre o vídeo.</span>
         </div>
-        <Stack as="fieldset" gap="sm" align="center" wrap aria-label="Aparência da legenda" className="captions-style">
+        <Stack as="fieldset" gap="sm" align="center" wrap aria-label="Aparência da legenda" className="m-0 min-w-0 border-0">
           <Select
             label="Tamanho"
             options={SIZE_OPTIONS}
