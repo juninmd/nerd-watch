@@ -58,7 +58,7 @@ function MyChannelsDialog({ onImported, onClose }: { onImported: () => void; onC
       if (!open.current) break;
       setProgress(`importando ${i + 1}/${handles.length}…`);
       try {
-        await addTelegramChannel(handle, 'personal');
+        await addTelegramChannel(handle, 'personal', all.find((c) => c.handle === handle)?.kind);
         ok++;
         toggle([handle], false);
         setChannels((list) => list?.map((c) => (c.handle === handle ? { ...c, added: true } : c)) ?? null);

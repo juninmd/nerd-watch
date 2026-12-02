@@ -3,6 +3,8 @@ import type { LibraryEntryDto } from './library.ts';
 
 export type TelegramChannelMode = 'public' | 'personal' | 'bot' | 'drive' | 'local' | 'webdav' | 'dropbox' | 'onedrive' | 'jellyfin' | 'plex' | 'peertube' | 's3' | 'youtube' | 'torrent' | 'dailymotion' | 'archive';
 
+export type TelegramChannelKind = 'channel' | 'group' | 'forum';
+
 export interface TelegramChannelDto {
   titleId: string;
   handle: string;
@@ -13,6 +15,8 @@ export interface TelegramChannelDto {
   /** Fontes sem página própria (pasta local, torrent) não têm link. */
   link: string | null;
   itemCount: number;
+  /** Canal, grupo ou fórum; nulo enquanto o Telegram não disse (canais antigos, pastas e outras fontes). */
+  kind: TelegramChannelKind | null;
   /** Ainda há vídeos mais antigos no Telegram para carregar. */
   canLoadMore: boolean;
 }
@@ -24,11 +28,11 @@ export interface TelegramChannelListResponse {
 export const listTelegramChannels = (signal?: AbortSignal): Promise<TelegramChannelListResponse> =>
   getJson<TelegramChannelListResponse>('/api/telegram/channels', signal);
 
-export const addTelegramChannel = (handle: string, mode: TelegramChannelMode): Promise<TelegramChannelDto> =>
+export const addTelegramChannel = (handle: string, mode: TelegramChannelMode, kind?: TelegramChannelKind): Promise<TelegramChannelDto> =>
   fetch('/api/telegram/channels', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ handle, mode }),
+    body: JSON.stringify({ handle, mode, kind }),
   }).then((r) => json<TelegramChannelDto>(r));
 
 export interface TelegramItemDto {
@@ -118,7 +122,7 @@ export interface MyTelegramChannelDto {
   /** `usuario` (público) ou `c/<id>` (privado). */
   handle: string;
   members: number | null;
-  kind: 'channel' | 'group' | 'forum';
+  kind: TelegramChannelKind;
   added: boolean;
 }
 
