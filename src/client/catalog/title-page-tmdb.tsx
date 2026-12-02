@@ -114,7 +114,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
           </>
         }
       />
-      <Grid min="320px" gap="xl">
+      <Grid min="320px" max={2} gap="xl" className="xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div>
           <TrailerFrame trailerKey={d.trailerKey} />
           <div ref={setPlayerHost} />

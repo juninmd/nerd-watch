@@ -139,6 +139,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
             onToggleNavTop={actions.toggleNavTop}
             onOpenPalette={actions.openPalette}
             onCopyLink={actions.copyLink}
+            onLogout={s.showLogout ? actions.logout : undefined}
           />
           <OfflineBanner />
           <main id="view" tabIndex={-1}>

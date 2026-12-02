@@ -1,10 +1,17 @@
 #view {
-  padding-inline: var(--sn-space-4);
-  padding-block: var(--sn-space-4) var(--sn-space-7);
+  padding-inline: clamp(1rem, 3.6vw, 4rem);
+  padding-block: clamp(1rem, 2vw, 2rem) var(--sn-space-7);
   /* Ritmo vertical único: toda tela empilha seções com o mesmo respiro. */
   display: flex;
   flex-direction: column;
   gap: var(--sn-space-5);
+}
+
+/* A barra fixa não deve esconder a última ação da página em telas de toque. */
+@media (max-width: 860px) {
+  #view {
+    padding-bottom: calc(var(--sn-space-7) + 4.5rem + env(safe-area-inset-bottom));
+  }
 }
 
 #view > * {
@@ -17,12 +24,9 @@
   outline: none;
 }
 
-/* Celular com toque: a ação da faixa some (as abas levam ao mesmo destino) e o título cabe numa linha. */
-@media (max-width: 560px) and (hover: none) {.sn-carousel__head > a {
-    display: none;
+/* Mantém a marca alinhada aos trilhos na navegação desktop. */
+@media (width >= 48rem) {
+  .topbar .sn-appheader__bar {
+    padding-inline: clamp(1rem, 3.6vw, 4rem);
   }
-
-
 }
-
-

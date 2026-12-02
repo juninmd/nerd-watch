@@ -1,30 +1,24 @@
-import { Button, Hero, Text, useReducedMotion } from '@juninmd/sonido';
-import { useEffect, useState } from 'react';
+import { Button, Hero, Text } from '@juninmd/sonido';
+import { useState } from 'react';
 import { navigate } from '../app/router.ts';
 import { playPath } from '../player/episode-play-model.ts';
+import { Icon } from '../ui/icon.tsx';
 import { scoreLabel } from '../ui/poster-badges.ts';
 import { libraryItemPath } from '../ui/title-link.ts';
-import { HERO_INTERVAL_MS, type HeroSlide, nextSlide } from './home-hero.ts';
+import type { HeroSlide } from './home-hero.ts';
 
 /**
- * Destaque do início que gira pelos títulos em andamento: a cada 9 s, com pontos para escolher. Para com o mouse
- * em cima, com foco dentro ou com "reduzir movimento"; o slide é anunciado quando parado ou trocado pela pessoa.
+ * Destaque do início para os títulos em andamento. A troca é sempre manual: os controles do Sonido
+ * funcionam com mouse, teclado e leitor de tela, evitando que a arte e a ação mudem sob a pessoa.
  *
  * A arte larga é a protagonista: sem pôster duplicando o título, o degradê escurece só a coluna do texto.
  */
 export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const calm = useReducedMotion();
   const count = slides.length;
 
-  useEffect(() => {
-    if (paused || calm || count < 2) return;
-    const timer = setTimeout(() => setIndex((i) => nextSlide(i, count)), HERO_INTERVAL_MS);
-    return () => clearTimeout(timer);
-  }, [index, paused, calm, count]);
-
-  const slide = slides[Math.min(index, count - 1)];
+  const activeIndex = Math.min(index, count - 1);
+  const slide = slides[activeIndex];
   if (!slide) return null;
   const { item } = slide;
   const score = scoreLabel(item.title.voteAverage);
@@ -45,57 +39,50 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
     <section
       aria-roledescription="carrossel"
       aria-label="Destaques em andamento"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => {
-        // Foco indo de um botão para outro dentro do carrossel não retoma a rotação.
-        if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false);
-      }}
       onKeyDown={(event) => {
         if (count < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
         event.preventDefault();
-        setIndex((i) => nextSlide(i, count, event.key === 'ArrowLeft' ? -1 : 1));
+        const target = activeIndex + (event.key === 'ArrowLeft' ? -1 : 1);
+        setIndex(Math.max(0, Math.min(target, count - 1)));
       }}
     >
-      {/* Girando sozinho, não anuncia (padrão WAI de carrossel); parado ou trocado pela pessoa, o leitor lê o novo slide. */}
-      <div aria-live={paused || calm ? 'polite' : 'off'} aria-atomic="true">
-        <Hero
-          key={item.titleId}
-          title={item.title.title}
-          titleAs="h2"
-          className="min-h-72"
-          slides={count}
-          slideIndex={index}
-          onSlideChange={setIndex}
-          dots
-          arrows
-          // Sem imagem larga, o pôster borrado dá a cor do título ao fundo (como na ficha) em vez de um card vazio.
-          backdrop={item.title.backdropUrl ?? item.title.posterUrl ?? undefined}
-          meta={
-            <>
-              {slide.highlight && (
-                <Text as="span" tone="accent" weight="strong">
-                  {slide.highlight}
-                </Text>
-              )}
-              <span>{[slide.meta, item.title.releaseDate?.slice(0, 4), score ? `★ ${score}` : null].filter(Boolean).join(' · ')}</span>
-            </>
-          }
-          actions={
-            <>
-              <Button variant="primary" onClick={continueTo}>
-                {readyToPlay || item.title.mediaType === 'tv' ? 'Continuar' : 'Ver ficha'}
+      <span className="sr-only" aria-live="polite" aria-atomic="true">
+        {activeIndex + 1} de {count}: {item.title.title}
+      </span>
+      <Hero
+        title={item.title.title}
+        titleAs="h2"
+        className="nw-feature-hero min-h-[21rem] gap-5 rounded-2xl px-5 py-6 sm:px-8 md:min-h-[29rem] lg:px-12 lg:py-9"
+        slides={count}
+        slideIndex={activeIndex}
+        onSlideChange={setIndex}
+        dots
+        arrows
+        data-art={item.title.backdropUrl ? 'wide' : item.title.posterUrl ? 'poster' : 'none'}
+        backdrop={item.title.backdropUrl ?? item.title.posterUrl ?? undefined}
+        meta={
+          <>
+            {slide.highlight && (
+              <Text as="span" tone="accent" weight="strong">
+                {slide.highlight}
+              </Text>
+            )}
+            <span>{[slide.meta, item.title.releaseDate?.slice(0, 4), score ? `★ ${score}` : null].filter(Boolean).join(' · ')}</span>
+          </>
+        }
+        actions={
+          <>
+            <Button variant="primary" iconStart={<Icon name={readyToPlay ? 'play' : 'film'} size="sm" />} onClick={continueTo}>
+              {readyToPlay ? 'Continuar' : 'Ver ficha'}
+            </Button>
+            {!isTelegram && readyToPlay && (
+              <Button variant="secondary" onClick={openDetails}>
+                Ficha
               </Button>
-              {!isTelegram && readyToPlay && (
-                <Button variant="secondary" onClick={openDetails}>
-                  Ficha
-                </Button>
-              )}
-            </>
-          }
-        />
-      </div>
+            )}
+          </>
+        }
+      />
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { Artwork, Button, Card, ConfirmButton, ProgressBar, Stack, Text } from '@juninmd/sonido';
+import { Button, ConfirmButton, Stack } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { navigate } from '../app/router.ts';
 import { canShareAppLink, copyAppLink } from '../app/share-link.ts';
@@ -6,6 +6,7 @@ import { watchPath } from '../channels/telegram-items.ts';
 import { mediaUrl } from '../platform/tauri.ts';
 import { Icon } from '../ui/icon.tsx';
 import { formatDuration } from '../ui/time-format.ts';
+import { PosterCard } from '../ui/poster-card.tsx';
 import {
   clearContinueWatching,
   continueWatching,
@@ -20,35 +21,24 @@ type Entry = ReturnType<typeof continueWatching>[number];
 
 function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
   const { meta, position, resumeAt } = entry;
+  const title = meta.title?.trim() || 'Vídeo sem título';
   const total = position.duration && position.duration > 0 ? position.duration : null;
   const percent = total ? Math.min(100, Math.round((resumeAt / total) * 100)) : 0;
   const left = total ? formatDuration(Math.max(0, Math.round(total - resumeAt))) : null;
+  const progressText = left ? `faltam ${left}` : `parou em ${formatDuration(resumeAt)}`;
   const route = meta.route ?? watchPath(meta.channelId, meta.messageId);
   const go = () => navigate(route);
   return (
-    <Card
-      className="cursor-pointer self-start"
-      interactive
-      padding="sm"
-      role="link"
-      tabIndex={0}
-      aria-label={`Continuar ${meta.title} de ${formatDuration(resumeAt)}`}
+    <PosterCard
+      className="continue-watching-card"
+      title={title}
+      posterUrl={meta.poster ? mediaUrl(meta.poster) : null}
+      meta={[meta.subtitle, progressText].filter(Boolean).join(' · ')}
+      ratio="wide"
+      progress={percent / 100}
+      progressLabel={`${percent}% assistido`}
       onClick={go}
-      onKeyDown={(e) => {
-        if (e.target === e.currentTarget && e.key === 'Enter') go();
-      }}
-    >
-      <Artwork ratio="wide" src={meta.poster ? mediaUrl(meta.poster) : undefined} title={meta.title} decorative />
-      <Stack gap="xs">
-        <Text weight="strong" size="sm">
-          {meta.title}
-        </Text>
-        <Text size="sm" tone="faint">
-          {meta.subtitle} · {left ? `faltam ${left}` : `parou em ${formatDuration(resumeAt)}`}
-        </Text>
-      </Stack>
-      <ProgressBar size="sm" value={percent} label={`${percent}% assistido`} />
-      <Stack
+      actions={<Stack
         direction="row"
         gap="xs"
         justify="end"
@@ -58,7 +48,7 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label={`Marcar ${meta.title} como visto`}
+          aria-label={`Marcar ${title} como visto`}
           title="Marcar como visto"
           onClick={(e) => {
             e.stopPropagation();
@@ -72,7 +62,7 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`Copiar link para continuar ${meta.title}`}
+            aria-label={`Copiar link para continuar ${title}`}
             title="Copiar link para continuar"
             onClick={(e) => {
               e.stopPropagation();
@@ -85,7 +75,7 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label={`Remover ${meta.title} de continuar assistindo`}
+          aria-label={`Remover ${title} de continuar assistindo`}
           title="Remover de continuar assistindo"
           onClick={(e) => {
             e.stopPropagation();
@@ -95,8 +85,8 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
         >
           <Icon name="x" size="sm" />
         </Button>
-      </Stack>
-    </Card>
+      </Stack>}
+    />
   );
 }
 

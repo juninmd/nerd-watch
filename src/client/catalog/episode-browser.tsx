@@ -153,6 +153,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
         <Tabs
           variant="pill"
           label="Temporadas"
+          className="max-w-full"
           items={real.map((s) => ({
             key: String(s.number),
             label: s.name,

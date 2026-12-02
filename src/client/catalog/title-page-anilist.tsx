@@ -75,7 +75,7 @@ export function AnilistTitle({ id }: { id: string }) {
           ) : undefined
         }
       />
-      <Grid min="320px" gap="xl">
+      <Grid min="320px" max={2} gap="xl" className="xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div>
           <TrailerFrame trailerKey={d.trailerKey} />
           {/* Sem este h2 o "Sua lista" (h3) da coluna lateral pularia um nível de título. */}

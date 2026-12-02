@@ -159,90 +159,93 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         title="Biblioteca"
         titleAs="h1"
         variant="plain"
-        description={'Tudo o que você marcou, de "quero ver" a "abandonado".'}
+        className="[&_h1]:text-3xl [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
+        description={Array.isArray(items) ? `${items.length} ${items.length === 1 ? 'título salvo' : 'títulos salvos'}` : undefined}
       />
-      <div className="flex flex-wrap items-center gap-3">
-        <SubTabs
-          label="Filtrar por status"
-          items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_CHIPS.map((c) => ({ ...c, badge: counts[c.key] }))]}
-          value={status}
-          onChange={(v) => {
-            setStatus(v);
-            resetSelection();
-          }}
-        />
-        <div className="min-w-56 flex-1">
-          <SearchField
-            label="Filtrar por nome"
-            placeholder="Filtrar por nome"
-            value={nameQuery}
+      <div className="grid gap-4 rounded-2xl border border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] p-3 sm:p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <SubTabs
+            label="Filtrar por status"
+            items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_CHIPS.map((c) => ({ ...c, badge: counts[c.key] }))]}
+            value={status}
             onChange={(v) => {
-              setNameQuery(v);
+              setStatus(v);
               resetSelection();
             }}
           />
-        </div>
-      </div>
-      {/* Segunda linha: seletores rotulados alinhados pela base com as ações e as visões salvas. */}
-      <div className="flex flex-wrap items-end gap-3">
-        <Select
-          label="Origem"
-          options={SOURCES}
-          value={source}
-          onChange={(v) => {
-            setSource(v as SourceFilter);
-            resetSelection();
-          }}
-        />
-        {tags.length > 0 && (
-          <Select
-            label="Tag"
-            options={[{ value: '', label: 'Todas' }, ...tags.map((t) => ({ value: t.tag, label: `${t.tag} (${t.count})` }))]}
-            value={activeTag}
-            onChange={(v) => {
-              setTag(v);
-              resetSelection();
-            }}
-          />
-        )}
-        <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-        {/* Grade ou lista é uma escolha entre dois modos: controle segmentado, não botão que liga e desliga. */}
-        <SubTabs
-          label="Exibição"
-          items={[
-            { key: 'grid', label: 'Grade' },
-            { key: 'list', label: 'Lista' },
-          ]}
-          value={layout}
-          onChange={(next) => {
-            setLayout(next);
-            saveLayout(next);
-          }}
-        />
-        <Menu
-          align="end"
-          trigger="Ações"
-          items={[
-            { key: 'add', label: 'Adicionar à mão', icon: <Icon name="plus" size="sm" />, onSelect: () => openManualTitleDialog() },
-            { key: 'pick', label: 'O que assistir hoje', icon: <Icon name="dice" size="sm" />, onSelect: openPickDialog },
-            {
-              key: 'select',
-              label: selecting ? 'Cancelar seleção' : 'Selecionar',
-              icon: <Icon name={selecting ? 'x' : 'select'} size="sm" />,
-              onSelect: () => {
-                setSelecting(!selecting);
+          <div className="min-w-56 flex-1">
+            <SearchField
+              label="Filtrar por nome"
+              placeholder="Filtrar por nome"
+              value={nameQuery}
+              onChange={(v) => {
+                setNameQuery(v);
                 resetSelection();
+              }}
+            />
+          </div>
+        </div>
+        {/* Segunda linha: seletores rotulados alinhados pela base com as ações e as visões salvas. */}
+        <div className="flex flex-wrap items-end gap-3">
+          <Select
+            label="Origem"
+            options={SOURCES}
+            value={source}
+            onChange={(v) => {
+              setSource(v as SourceFilter);
+              resetSelection();
+            }}
+          />
+          {tags.length > 0 && (
+            <Select
+              label="Tag"
+              options={[{ value: '', label: 'Todas' }, ...tags.map((t) => ({ value: t.tag, label: `${t.tag} (${t.count})` }))]}
+              value={activeTag}
+              onChange={(v) => {
+                setTag(v);
+                resetSelection();
+              }}
+            />
+          )}
+          <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+          {/* Grade ou lista é uma escolha entre dois modos: controle segmentado, não botão que liga e desliga. */}
+          <SubTabs
+            label="Exibição"
+            items={[
+              { key: 'grid', label: 'Grade' },
+              { key: 'list', label: 'Lista' },
+            ]}
+            value={layout}
+            onChange={(next) => {
+              setLayout(next);
+              saveLayout(next);
+            }}
+          />
+          <Menu
+            align="end"
+            trigger="Ações"
+            items={[
+              { key: 'add', label: 'Adicionar à mão', icon: <Icon name="plus" size="sm" />, onSelect: () => openManualTitleDialog() },
+              { key: 'pick', label: 'O que assistir hoje', icon: <Icon name="dice" size="sm" />, onSelect: openPickDialog },
+              {
+                key: 'select',
+                label: selecting ? 'Cancelar seleção' : 'Selecionar',
+                icon: <Icon name={selecting ? 'x' : 'select'} size="sm" />,
+                onSelect: () => {
+                  setSelecting(!selecting);
+                  resetSelection();
+                },
               },
-            },
-          ]}
-        />
-        <SavedViewsBar
-          views={views}
-          current={{ status, source, layout, sort }}
-          onApply={applyView}
-          onRefresh={refreshViews}
-        />
+            ]}
+          />
+          <SavedViewsBar
+            views={views}
+            current={{ status, source, layout, sort }}
+            onApply={applyView}
+            onRefresh={refreshViews}
+          />
+          </div>
         </div>
       </div>
       {selecting && (

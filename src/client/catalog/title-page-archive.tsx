@@ -95,7 +95,7 @@ export function ArchiveTitle({ identifier }: { identifier: string }) {
         ]}
         overview={d.overview || 'Sem sinopse disponível para este item.'}
       />
-      <Grid min="320px" gap="xl">
+      <Grid min="320px" max={2} gap="xl" className="xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div>
           <Text as="h2" size="lg" weight="strong">
             Assistir agora, dentro do app
