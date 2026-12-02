@@ -9,17 +9,3 @@ code {
 input[type="checkbox"] {
   accent-color: var(--sn-color-accent);
 }
-
-
-
-/* Four labels side by side overlap on narrow screens: only the current step shows text (the rest stay for screen readers). */
-@media (max-width: 520px) {
-  .tg-steps .sn-stepper__step:not([data-state="current"]) .sn-stepper__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}

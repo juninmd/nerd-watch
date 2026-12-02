@@ -1,6 +1,0 @@
-/* Seven days must fit in 320 px: the Sonido minimum (44 px each) would overflow the agenda. */
-@media (max-width: 420px) {
-  .week-strip .sn-week__day {
-    min-width: 0;
-  }
-}

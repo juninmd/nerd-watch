@@ -115,7 +115,6 @@ export function CalendarPage() {
         {/* Sempre montada: durante o carregamento fica sem contagem e inerte, mas com a mesma altura, sem pulo. */}
         <div inert={data === 'loading'}>
           <WeekStrip
-            className="week-strip"
             label="Próximos 7 dias"
             counts={typeof data === 'object' ? countByDay([...data.entries, ...data.discover]) : {}}
             value={dayFilter}

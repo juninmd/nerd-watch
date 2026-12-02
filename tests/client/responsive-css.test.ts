@@ -47,12 +47,6 @@ describe('grades que cedem em tela estreita', () => {
   test('listas: a linha do item quebra no celular, e as ações descem em vez de espremer o título', () => {
     expect(source('lists/list-detail-page.tsx')).toMatch(/<Stack direction="row" gap="md" align="center" justify="between">/);
   });
-
-  test('faixa da semana: dias encolhem abaixo de 420 px em vez de estourar a agenda', () => {
-    expect(read('calendar.css')).toMatch(
-      /@media \(max-width: 420px\)[\s\S]*?\.week-strip \.sn-week__day\s*\{[^}]*min-width:\s*0/,
-    );
-  });
 });
 
 describe('casca e player em tela estreita', () => {

@@ -1,8 +1,7 @@
-import { Button, Hero, Stack, Text, useReducedMotion } from '@juninmd/sonido';
+import { Button, Hero, Text, useReducedMotion } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { navigate } from '../app/router.ts';
 import { playPath } from '../player/episode-play-model.ts';
-import { Icon } from '../ui/icon.tsx';
 import { scoreLabel } from '../ui/poster-badges.ts';
 import { libraryItemPath } from '../ui/title-link.ts';
 import { HERO_INTERVAL_MS, type HeroSlide, nextSlide } from './home-hero.ts';
@@ -44,7 +43,6 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
   };
   return (
     <section
-      className="home-hero"
       aria-roledescription="carrossel"
       aria-label="Destaques em andamento"
       onMouseEnter={() => setPaused(true)}
@@ -66,6 +64,11 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
           key={item.titleId}
           title={item.title.title}
           titleAs="h2"
+          slides={count}
+          slideIndex={index}
+          onSlideChange={setIndex}
+          dots
+          arrows
           // Sem imagem larga, o pôster borrado dá a cor do título ao fundo (como na ficha) em vez de um card vazio.
           backdrop={item.title.backdropUrl ?? item.title.posterUrl ?? undefined}
           meta={
@@ -92,38 +95,6 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
           }
         />
       </div>
-      {count > 1 && (
-        <Stack direction="row" align="center" gap="xs" className="home-hero__nav">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Destaque anterior"
-            onClick={() => setIndex((i) => nextSlide(i, count, -1))}
-          >
-            <Icon name="back" />
-          </Button>
-          <Stack as="nav" direction="row" align="center" gap="xs" aria-label="Escolher destaque">
-            {slides.map((s, i) => (
-              <Button
-                key={s.item.titleId}
-                variant={i === index ? 'primary' : 'ghost'}
-                size="xs"
-                aria-label={`Destaque ${i + 1} de ${count}: ${s.item.title.title}`}
-                aria-current={i === index ? 'true' : undefined}
-                onClick={() => setIndex(i)}
-              />
-            ))}
-          </Stack>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Próximo destaque"
-            onClick={() => setIndex((i) => nextSlide(i, count, 1))}
-          >
-            <Icon name="forward" />
-          </Button>
-        </Stack>
-      )}
     </section>
   );
 }

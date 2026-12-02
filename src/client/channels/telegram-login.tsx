@@ -235,7 +235,7 @@ export function TelegramLogin() {
   const showSteps = stage.kind !== 'loading' && stage.kind !== 'unavailable';
   return (
     <ConnCard id="conn-telegram" icon="send" title="Telegram" description="Assista aos vídeos dos seus canais aqui dentro, sem baixar nada." status={status}>
-      {showSteps && <Stepper className="tg-steps" steps={STEPS} current={STEP_OF[stage.kind]} />}
+      {showSteps && <Stepper steps={STEPS} current={STEP_OF[stage.kind]} />}
       {body}
     </ConnCard>
   );
