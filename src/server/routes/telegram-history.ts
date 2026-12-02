@@ -9,6 +9,7 @@ import { TelegramPersonalNotConfiguredError } from '../providers/telegram/person
 import { TelegramChannelNotFoundError } from '../providers/telegram/public.ts';
 import { fetchPersonalChannelMeta } from '../providers/telegram/personal-meta.ts';
 import { getTelegramChannel } from '../repo/telegram.ts';
+import { setChannelKind } from '../repo/telegram-kind.ts';
 import { getChannelMeta, replaceChannelMeta } from '../repo/telegram-topics.ts';
 import { hasHistory, loadMoreHistory, searchHistory } from '../telegram/history.ts';
 
@@ -72,7 +73,9 @@ telegramHistoryRoutes.post('/:id/sync-meta', async (c) => {
   if (channel.mode !== 'personal') return c.json({ topics: [], pins: [], syncedAt: null });
   if (!telegramPersonalEnabled()) return c.json({ error: 'conta pessoal do Telegram não configurada — entre com o QR code em Conexões' }, 501);
   try {
-    replaceChannelMeta(db, channel.id, await fetchPersonalChannelMeta(channel.handle));
+    const { kind, ...meta } = await fetchPersonalChannelMeta(channel.handle);
+    replaceChannelMeta(db, channel.id, meta);
+    if (kind) setChannelKind(db, channel.id, kind);
     return c.json(getChannelMeta(db, channel.id));
   } catch (err) {
     if (err instanceof TelegramFloodWaitError) return floodWaitResponse(c, err);

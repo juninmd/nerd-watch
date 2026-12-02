@@ -17,6 +17,7 @@ import {
   upsertTelegramChannel,
   upsertTelegramItems,
 } from '../repo/telegram.ts';
+import { channelKinds, isChannelKind, setChannelKind } from '../repo/telegram-kind.ts';
 import { getLibraryEntryByTitle } from '../repo/library.ts';
 import { TelegramChannelNotFoundError, fetchPublicChannelItems, fetchPublicChannelPage, resolvePublicPlayUrl } from '../providers/telegram/public.ts';
 import { TelegramBotNotConfiguredError, resolveBotFileUrl, telegramBotEnabled } from '../providers/telegram/bot.ts';
@@ -51,8 +52,9 @@ telegramRoutes.get('/channels', async (c) => {
   const db = await getDb();
   const channels = listTelegramChannels(db);
   const counts = countTelegramItemsByChannel(db);
+  const kinds = channelKinds(db);
   return c.json({
-    channels: channels.map((ch) => toChannelResponse(ch, counts.get(ch.id) ?? 0)),
+    channels: channels.map((ch) => toChannelResponse(ch, counts.get(ch.id) ?? 0, kinds.get(ch.id) ?? null)),
   });
 });
 
@@ -131,6 +133,9 @@ telegramRoutes.post('/channels', (c) =>
   try {
     const page = await fetchPersonalVideoPage(handle);
     let channel = upsertTelegramChannel(db, { handle, mode: 'personal', displayName: ref.private ? `Canal privado ${handle.slice(2)}` : undefined });
+    // Quem importa por "Meus canais" já sabe o tipo; o valor é validado, nunca gravado como veio.
+    const kind = isChannelKind(body.kind) ? body.kind : null;
+    if (kind) setChannelKind(db, channel.id, kind);
     if (await syncChannelInfo(db, channel)) channel = getTelegramChannel(db, channel.id) ?? channel;
     const saved = upsertTelegramItems(
       db,
@@ -151,7 +156,7 @@ telegramRoutes.post('/channels', (c) =>
     await localizeThumbs(db, channel, saved);
     updateChannelCursor(db, channel.id, nextCursor(page, null));
     channel = getTelegramChannel(db, channel.id) ?? channel;
-    return c.json(toChannelResponse(channel, saved.length), 201);
+    return c.json(toChannelResponse(channel, saved.length, kind), 201);
   } catch (err) {
     if (err instanceof TelegramPersonalNotConfiguredError) return c.json({ error: err.message }, 501);
     if (err instanceof TelegramFloodWaitError) return floodWaitResponse(c, err);

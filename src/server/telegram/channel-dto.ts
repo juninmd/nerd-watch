@@ -2,6 +2,7 @@ import { posterUrl } from '../routes/library.ts';
 import { getSource } from '../providers/sources/registry.ts';
 import { isPrivateHandle } from '../providers/telegram/ref.ts';
 import { HISTORY_END } from '../repo/telegram.ts';
+import type { ChannelKind } from '../repo/telegram-kind.ts';
 import { type LinkedTitleInfo, itemLinkFromRow } from '../repo/telegram-links.ts';
 import type { TelegramItemRow } from '../types.ts';
 import { hasHistory } from './history.ts';
@@ -19,7 +20,7 @@ export const channelLink = (channel: Pick<TelegramChannel, 'mode' | 'handle'>): 
 export const itemEmbedUrl = (channel: Pick<TelegramChannel, 'mode'>, fileRef: string | null): string | undefined =>
   fileRef ? (getSource(channel.mode)?.embedUrl?.(fileRef) ?? undefined) : undefined;
 
-export const toChannelResponse =(channel: TelegramChannel, itemCount: number) => ({
+export const toChannelResponse = (channel: TelegramChannel, itemCount: number, kind: ChannelKind | null = null) => ({
   titleId: channel.id,
   handle: channel.handle,
   mode: channel.mode,
@@ -28,6 +29,8 @@ export const toChannelResponse =(channel: TelegramChannel, itemCount: number) =>
   description: channel.title.overview,
   link: channelLink(channel),
   itemCount,
+  /** Canal, grupo ou fórum; nulo enquanto o Telegram não disse (canais antigos, fontes de arquivo). */
+  kind,
   /** Ainda há vídeos mais antigos no Telegram para carregar (o bot e as fontes de arquivo não têm). */
   canLoadMore: hasHistory(channel.mode) && channel.cursor !== HISTORY_END,
 });

@@ -7,6 +7,7 @@ import { originLabel } from '../connections/source-modes.ts';
 import { Icon } from '../ui/icon.tsx';
 import { PosterCard } from '../ui/poster-card.tsx';
 import { ChannelAddForm } from './channel-add-form.tsx';
+import { groupChannelList } from './channel-list-groups.ts';
 import { TelegramFeed } from './telegram-feed.tsx';
 import { openMyChannelsDialog } from './telegram-my-channels.tsx';
 
@@ -142,18 +143,25 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
       ) : list.length === 0 ? (
         <EmptyState icon={<Icon name="send" />} title="Nenhum canal adicionado ainda" description='Adicione um @usuário ou link acima, ou use "Meus canais"' />
       ) : (
-        <div className="grid">
-          {list.map((ch) => (
-            <PosterCard
-              key={ch.titleId}
-              title={ch.title}
-              posterUrl={ch.posterUrl}
-              meta={`${originLabel(ch.mode, ch.handle)} · ${ch.itemCount} vídeo${ch.itemCount === 1 ? '' : 's'}`}
-              selection={selecting ? { selected: picked.has(ch.titleId), onToggle: () => togglePick(ch.titleId) } : undefined}
-              onClick={() => navigate(`/telegram/${ch.titleId}`)}
-            />
-          ))}
-        </div>
+        groupChannelList(list).map((section) => (
+          <section key={section.key} className="section channel-section" aria-labelledby={`channels-${section.key}`}>
+            <h2 id={`channels-${section.key}`} className="channel-section-head">
+              {section.label} <small>{section.items.length}</small>
+            </h2>
+            <div className="grid">
+              {section.items.map((ch) => (
+                <PosterCard
+                  key={ch.titleId}
+                  title={ch.title}
+                  posterUrl={ch.posterUrl}
+                  meta={`${originLabel(ch.mode, ch.handle)} · ${ch.itemCount} vídeo${ch.itemCount === 1 ? '' : 's'}`}
+                  selection={selecting ? { selected: picked.has(ch.titleId), onToggle: () => togglePick(ch.titleId) } : undefined}
+                  onClick={() => navigate(`/telegram/${ch.titleId}`)}
+                />
+              ))}
+            </div>
+          </section>
+        ))
       )}
     </>
   );

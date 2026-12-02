@@ -193,6 +193,17 @@ input[type="checkbox"] {
   text-transform: uppercase;
 }
 
+/* Listagem de #/telegram: um título por tipo, no mesmo tom do restante das seções. */
+.channel-section-head {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+}
+
+.channel-section-head small {
+  opacity: 0.6;
+  font-weight: 400;
+}
+
 .my-channels-head small {
   opacity: 0.7;
 }

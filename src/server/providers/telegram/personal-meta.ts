@@ -1,5 +1,7 @@
 import { Api } from 'teleproto';
 import type { ChannelPin, ChannelTopic } from '../../repo/telegram-topics.ts';
+import type { ChannelKind } from '../../repo/telegram-kind.ts';
+import { channelKindOf } from './personal-channels.ts';
 import { resolvePeer } from './peer.ts';
 import { withLiveSession } from './personal.ts';
 
@@ -13,9 +15,11 @@ const PIN_TEXT_MAX = 300;
  * Tópicos do fórum e mensagens fixadas do canal. Canal sem fórum rejeita `GetForumTopics` (CHANNEL_FORUM_MISSING):
  * isso não é erro, só significa "sem tópicos". Fixadas valem para qualquer canal ou grupo.
  */
-export const fetchPersonalChannelMeta = async (handle: string): Promise<{ topics: ChannelTopic[]; pins: ChannelPin[] }> =>
+export const fetchPersonalChannelMeta = async (handle: string): Promise<{ topics: ChannelTopic[]; pins: ChannelPin[]; kind: ChannelKind | null }> =>
   withLiveSession(async (client) => {
     const peer = await resolvePeer(client, handle);
+    const entity = await client.getEntity(peer);
+    const kind = entity instanceof Api.Channel ? channelKindOf(entity) : null;
     const topics: ChannelTopic[] = [];
     try {
       const res = await client.invoke(new Api.messages.GetForumTopics({ peer, offsetDate: 0, offsetId: 0, offsetTopic: 0, limit: TOPIC_LIMIT }));
@@ -32,5 +36,5 @@ export const fetchPersonalChannelMeta = async (handle: string): Promise<{ topics
       text: m.message ? m.message.slice(0, PIN_TEXT_MAX) : null,
       postedAt: m.date ? new Date(m.date * 1000).toISOString() : null,
     }));
-    return { topics, pins };
+    return { topics, pins, kind: kind === 'channel' && topics.length > 0 ? 'forum' : kind };
   });

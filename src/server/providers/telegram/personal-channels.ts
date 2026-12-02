@@ -25,10 +25,12 @@ export const channelInfoFromDialog = (d: DialogLike): PersonalChannelInfo | null
   if (!d.isChannel || !(d.entity instanceof Api.Channel)) return null;
   const ch = d.entity;
   const handle = ch.username ?? ch.usernames?.find((u) => u.active)?.username ?? privateHandle(String(ch.id));
-  // Fórum é supergrupo com tópicos: tem prioridade sobre "grupo" para aparecer na própria seção.
-  const kind = ch.forum === true ? 'forum' : d.isGroup ? 'group' : 'channel';
-  return { title: d.title || ch.title, handle, members: ch.participantsCount ?? null, kind };
+  return { title: d.title || ch.title, handle, members: ch.participantsCount ?? null, kind: ch.forum === true ? 'forum' : d.isGroup ? 'group' : 'channel' };
 };
+
+/** Fórum é supergrupo com tópicos: tem prioridade sobre "grupo" para aparecer na própria seção. */
+export const channelKindOf = (ch: Pick<Api.Channel, 'forum' | 'megagroup'>): PersonalChannelInfo['kind'] =>
+  ch.forum === true ? 'forum' : ch.megagroup === true ? 'group' : 'channel';
 
 const MAX_DIALOGS = 500;
 
