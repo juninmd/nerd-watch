@@ -100,3 +100,33 @@ describe('GET, PATCH e DELETE /api/views', () => {
     expect(names).toEqual([b.id]);
   });
 });
+
+describe('GET /api/views/smart: contagem por visão sem mandar a biblioteca inteira', () => {
+  test('devolve só id, contagem e até 4 capas por visão, aplicando o filtro no servidor', async () => {
+    const { upsertTitle } = await import('../../src/server/repo/titles.ts');
+    const { upsertLibraryEntry } = await import('../../src/server/repo/library.ts');
+    for (let i = 0; i < 6; i++) {
+      const t = upsertTitle(db, { source: 'tmdb', sourceId: `s${i}`, mediaType: 'movie', title: `Filme ${i}`, posterPath: `/p${i}.jpg` });
+      upsertLibraryEntry(db, t.id, { watchStatus: i < 5 ? 'want' : 'watched' });
+    }
+    const want = await create('Quero ver', { status: 'want' });
+    const watched = await create('Vistos', { status: 'watched' });
+    const empty = await create('Abandonados', { status: 'dropped' });
+
+    const res = await send('/smart');
+    expect(res.status).toBe(200);
+    const { items } = (await res.json()) as { items: Array<{ id: string; count: number; covers: unknown[] }> };
+    const by = new Map(items.map((i) => [i.id, i]));
+    expect(by.get(want.id)?.count).toBe(5);
+    expect(by.get(want.id)?.covers).toHaveLength(4);
+    expect(by.get(watched.id)?.count).toBe(1);
+    expect(by.get(empty.id)).toEqual({ id: empty.id, count: 0, covers: [] });
+    expect(Object.keys(items[0] ?? {}).sort()).toEqual(['count', 'covers', 'id']);
+  });
+
+  test('sem visões devolve lista vazia (não confunde "smart" com um id)', async () => {
+    const res = await send('/smart');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ items: [] });
+  });
+});

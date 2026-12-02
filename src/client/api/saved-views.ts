@@ -10,7 +10,16 @@ export interface SavedViewDto {
   updatedAt: string;
 }
 
+/** Contagem e capas de cada visão, calculadas no servidor. Espelha `GET /api/views/smart`. */
+export interface SmartCountDto {
+  id: string;
+  count: number;
+  covers: Array<string | null>;
+}
+
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
+
+export const listSmartCounts = (): Promise<{ items: SmartCountDto[] }> => fetch('/api/views/smart').then((r) => json<{ items: SmartCountDto[] }>(r));
 
 export const listSavedViews = (): Promise<{ items: SavedViewDto[] }> => fetch('/api/views').then((r) => json<{ items: SavedViewDto[] }>(r));
 

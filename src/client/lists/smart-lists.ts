@@ -1,7 +1,5 @@
 import type { LibraryViewQuery } from '../../server/saved-views/schema.ts';
-import type { LibraryItemDto } from '../api/index.ts';
-import type { SavedViewDto } from '../api/saved-views.ts';
-import { applyLibraryQuery } from '../library/library-filter.ts';
+import type { SavedViewDto, SmartCountDto } from '../api/saved-views.ts';
 
 /**
  * Listas inteligentes: cada visão salva da biblioteca vira uma lista que se atualiza sozinha, porque o filtro é
@@ -39,8 +37,8 @@ export interface SmartList {
   covers: Array<string | null>;
 }
 
-export const smartLists = (views: SavedViewDto[], items: LibraryItemDto[]): SmartList[] =>
-  views.map((v) => {
-    const matched = applyLibraryQuery(items, v.query);
-    return { id: v.id, name: v.name, rule: describeQuery(v.query), count: matched.length, covers: matched.slice(0, 4).map((i) => i.title.posterUrl) };
-  });
+/** Junta cada visão com a contagem e as capas que o servidor calculou; visão sem contagem (criada agora) vale 0. */
+export const smartLists = (views: SavedViewDto[], counts: SmartCountDto[]): SmartList[] => {
+  const byId = new Map(counts.map((c) => [c.id, c]));
+  return views.map((v) => ({ id: v.id, name: v.name, rule: describeQuery(v.query), count: byId.get(v.id)?.count ?? 0, covers: byId.get(v.id)?.covers ?? [] }));
+};

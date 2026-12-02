@@ -1,8 +1,7 @@
 import { Button, EmptyState, Skeleton, TextField } from '@juninmd/sonido';
 import { type FormEvent, useEffect, useState } from 'react';
-import { listLibrary } from '../api/library.ts';
 import { createList, listLists } from '../api/lists.ts';
-import { listSavedViews } from '../api/saved-views.ts';
+import { listSavedViews, listSmartCounts } from '../api/saved-views.ts';
 import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { useAlive } from '../library/use-alive.ts';
@@ -28,8 +27,8 @@ export function ListsPage() {
 
   useEffect(() => {
     // Falha aqui não derruba as listas comuns, mas a seção avisa em vez de sumir sem explicação.
-    void Promise.all([listSavedViews(), listLibrary()])
-      .then(([views, lib]) => alive.current && setSmart(smartLists(views.items, lib.items)))
+    void Promise.all([listSavedViews(), listSmartCounts()])
+      .then(([views, counts]) => alive.current && setSmart(smartLists(views.items, counts.items)))
       .catch(() => alive.current && setSmart('error'));
   }, []);
 
