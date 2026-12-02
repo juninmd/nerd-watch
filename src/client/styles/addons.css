@@ -1,3 +1,8 @@
+/* O botão "Instalar" acompanha a altura do campo (44 px mínimo do Sonido) em vez de ficar 12 px mais baixo. */
+.addons-page .form-row > .sn-button {
+  min-height: 44px;
+}
+
 .addon-list {
   list-style: none;
   padding: 0;

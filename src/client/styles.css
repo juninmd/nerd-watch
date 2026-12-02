@@ -2,6 +2,13 @@
 @import "./styles/tokens.css";
 @import "./styles/layout.css";
 @import "./styles/components.css";
+@import "./styles/poster-card.css";
+@import "./styles/relink.css";
+@import "./styles/home-hero.css";
+@import "./styles/home-hero-dots.css";
+@import "./styles/title-hero.css";
+@import "./styles/panels.css";
+@import "./styles/status.css";
 @import "./styles/controls.css";
 @import "./styles/palette.css";
 @import "./styles/connections.css";
@@ -12,7 +19,10 @@
 @import "./styles/captions.css";
 @import "./styles/cast.css";
 @import "./styles/watch.css";
+@import "./styles/watch-queue.css";
+@import "./styles/watch-overlays.css";
 @import "./styles/player-controls.css";
+@import "./styles/player-markers.css";
 @import "./styles/views.css";
 @import "./styles/channel-videos.css";
 @import "./styles/stats.css";

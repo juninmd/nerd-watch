@@ -7,7 +7,8 @@
   --surface: #07070b;
   --surface-2: #11121a;
   --surface-hover: #181a26;
-  --border: #272a3a;
+  /* Bordas de controle: 3:1 sobre as superfícies (WCAG 1.4.11). Divisores decorativos usam --border-soft. */
+  --border: #606687;
   --border-soft: #171925;
 
   --text: #f1f2f8;
@@ -89,7 +90,7 @@
   --surface: #ffffff;
   --surface-2: #e4e2f0;
   --surface-hover: #d9d6ea;
-  --border: #cfcce2;
+  --border: #76729c;
   --border-soft: #e0deee;
 
   --text: #14122b;
@@ -199,7 +200,7 @@ img {
 /* prefers-contrast: more pede bordas e textos secundários mais fortes. */
 @media (prefers-contrast: more) {
   :root {
-    --border: #5b6186;
+    --border: #7a80a6;
     --text-dim: #c4c9de;
     --text-faint: #b3b9d1;
   }

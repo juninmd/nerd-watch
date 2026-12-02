@@ -197,7 +197,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         <h1 className="view-title">Biblioteca</h1>
         <p className="view-subtitle">Tudo o que você marcou, de "quero ver" a "abandonado".</p>
       </header>
-      <div className="toolbar">
+      <div className="toolbar library-status">
         <SubTabs
           label="Filtrar por status"
           items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_CHIPS.map((c) => ({ ...c, badge: counts[c.key] }))]}

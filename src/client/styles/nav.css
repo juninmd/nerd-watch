@@ -37,7 +37,7 @@
     border-radius: 12px;
     background: none;
     color: var(--text-faint);
-    font: 700 10.5px/1.1 var(--font);
+    font: 700 var(--text-xs)/1.1 var(--font);
     text-align: center;
     transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }

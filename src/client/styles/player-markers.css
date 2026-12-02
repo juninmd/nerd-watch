@@ -1,0 +1,29 @@
+/* Marcas de abertura/créditos na linha do tempo e o botão "Pular". */
+.pc-seekwrap {
+  position: relative;
+}
+
+.pc-seg {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: var(--gold);
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Centro, acima da barra: no centro não colide com o CC (canto superior direito) nem com o selo (esquerdo). */
+.pc-skip {
+  align-self: center;
+  margin-bottom: 8px;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+}
+
+/* Menu da barra aberto: o "Pular" sai da frente da lista. */
+*:has(> .pc-skip):has(:is(.pc-speedwrap, .pc-sourcewrap) .sn-menu__list) > .pc-skip {
+  visibility: hidden;
+}

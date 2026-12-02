@@ -162,17 +162,6 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
           autoComplete="off"
         />
         <Select label="Ordenar episódios" options={SORTS} value={sort} onChange={(v) => setSort(v as EpisodeSort)} />
-        <Switch label="Só não vistos" checked={onlyUnseen} onChange={setOnlyUnseen} />
-        {marker && (
-          <Switch
-            label="Mostrar sinopses futuras"
-            checked={reveal}
-            onChange={(v) => {
-              setReveal(v);
-              saveReveal(v);
-            }}
-          />
-        )}
         <Tabs
           className="ep-seg"
           variant="pill"
@@ -187,6 +176,20 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
             saveLayout(v);
           }}
         />
+      </div>
+      {/* Interruptores em linha própria: na mesma fileira dos campos, quebravam o alinhamento da barra. */}
+      <div className="ep-toggles">
+        <Switch label="Só não vistos" checked={onlyUnseen} onChange={setOnlyUnseen} />
+        {marker && (
+          <Switch
+            label="Mostrar sinopses futuras"
+            checked={reveal}
+            onChange={(v) => {
+              setReveal(v);
+              saveReveal(v);
+            }}
+          />
+        )}
       </div>
       <div className={layout === 'list' ? 'ep-list' : 'ep-grid'} aria-busy={res.status === 'loading' || undefined}>
         {res.status === 'loading' &&

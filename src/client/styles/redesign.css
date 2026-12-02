@@ -4,12 +4,6 @@
   position: relative;
 }
 
-.view-title {
-  font-size: clamp(28px, 4vw, 40px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
 .view-head-action {
   margin-top: 16px;
 }
@@ -102,10 +96,6 @@ code {
 
 :root[data-theme="light"] .brand {
   box-shadow: 0 8px 22px -8px rgba(200, 30, 69, 0.5);
-}
-
-.conn-card > .conn-head ~ .hint {
-  margin: 14px 0 0;
 }
 
 /* "terça-feira" não parte no hífen: o cartão encolhe a fonte em vez de quebrar a palavra. */

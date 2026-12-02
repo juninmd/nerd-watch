@@ -18,7 +18,7 @@ export function ProgressCard({ watched, total, next }: { watched: number; total:
   return (
     <SideCard title="Seu progresso" className="prem-progress">
       <div className="prem-ring">
-        <ProgressRing value={pct / 100} size={64} label={`${pct}% visto`}>
+        <ProgressRing value={pct / 100} size={72} label={`${pct}% visto`}>
           <strong>{pct}%</strong>
         </ProgressRing>
         <span className="dim">
