@@ -1,4 +1,4 @@
-import { Button, PageHeader, SearchField, Select, SubTabs } from '@juninmd/sonido';
+import { Menu, PageHeader, SearchField, Select, SubTabs } from '@juninmd/sonido';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SavedViewSort } from '../../server/saved-views/schema.ts';
 import type { WatchStatus } from '../../server/types.ts';
@@ -207,12 +207,6 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         )}
         <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
         <div className="ml-auto flex flex-wrap items-center gap-2">
-        <Button variant="ghost" size="sm" iconStart={<Icon name="plus" size="sm" />} onClick={() => openManualTitleDialog()}>
-          Adicionar à mão
-        </Button>
-        <Button variant="ghost" size="sm" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
-          O que assistir hoje
-        </Button>
         {/* Grade ou lista é uma escolha entre dois modos: controle segmentado, não botão que liga e desliga. */}
         <SubTabs
           label="Exibição"
@@ -226,18 +220,23 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
             saveLayout(next);
           }}
         />
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-pressed={selecting}
-          iconStart={<Icon name={selecting ? 'x' : 'select'} size="sm" />}
-          onClick={() => {
-            setSelecting(!selecting);
-            resetSelection();
-          }}
-        >
-          {selecting ? 'Cancelar seleção' : 'Selecionar'}
-        </Button>
+        <Menu
+          align="end"
+          trigger="Ações"
+          items={[
+            { key: 'add', label: 'Adicionar à mão', icon: <Icon name="plus" size="sm" />, onSelect: () => openManualTitleDialog() },
+            { key: 'pick', label: 'O que assistir hoje', icon: <Icon name="dice" size="sm" />, onSelect: openPickDialog },
+            {
+              key: 'select',
+              label: selecting ? 'Cancelar seleção' : 'Selecionar',
+              icon: <Icon name={selecting ? 'x' : 'select'} size="sm" />,
+              onSelect: () => {
+                setSelecting(!selecting);
+                resetSelection();
+              },
+            },
+          ]}
+        />
         <SavedViewsBar
           views={views}
           current={{ status, source, layout, sort }}
