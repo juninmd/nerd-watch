@@ -187,6 +187,16 @@
   margin-left: auto;
 }
 
+/* A confirmação ("Limpar tudo de ...?") é longa: sem quebra, espreme o título e a ação "ver biblioteca" em duas linhas. */
+.sn-carousel__head:has(.sn-confirm) {
+  flex-wrap: wrap;
+}
+
+.sn-carousel__head:has(.sn-confirm) > a,
+.sn-carousel__head:has(.sn-confirm) > h2 {
+  white-space: nowrap;
+}
+
 .resume-thumb {
   position: relative;
   display: grid;

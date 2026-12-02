@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { LibraryItemDto } from '../../src/client/api/index.ts';
-import { HERO_MAX, heroHue, heroInitials, heroMeta, heroSlides, nextSlide, progressLabel } from '../../src/client/home/home-hero.ts';
+import { HERO_MAX, heroHue, heroInitials, heroMeta, heroSlides, nextSlide, progressLabel, upNextIndex } from '../../src/client/home/home-hero.ts';
 
 const item = (over: Partial<LibraryItemDto> = {}, title: Partial<LibraryItemDto['title']> = {}): LibraryItemDto => ({
   id: 'l1',
@@ -75,5 +75,14 @@ describe('destaque Continuar', () => {
     expect(nextSlide(4, 5)).toBe(0);
     expect(nextSlide(0, 5, -1)).toBe(4);
     expect(nextSlide(0, 0)).toBe(0);
+  });
+});
+
+describe('upNextIndex', () => {
+  test('indexa novos episódios e o próximo episódio por título', () => {
+    const { fresh, next } = upNextIndex([{ titleId: 'a', newEpisodes: 2, seasonNumber: 3, episodeNumber: 5 }]);
+    expect(fresh.get('a')).toBe(2);
+    expect(next.get('a')).toEqual({ season: 3, episode: 5 });
+    expect(upNextIndex([]).fresh.size).toBe(0);
   });
 });

@@ -77,3 +77,16 @@ export const heroHue = (title: string): number => {
   for (let i = 0; i < title.length; i++) hash = ((hash << 5) + hash + title.charCodeAt(i)) >>> 0;
   return hash % 360;
 };
+
+interface UpNextLike {
+  titleId: string;
+  newEpisodes: number;
+  seasonNumber: number;
+  episodeNumber: number;
+}
+
+/** Índices por título da fila de próximos: quantos episódios são novos e qual é o próximo. */
+export const upNextIndex = (upNext: readonly UpNextLike[]) => ({
+  fresh: new Map(upNext.map((u) => [u.titleId, u.newEpisodes])),
+  next: new Map<string, EpisodeRef>(upNext.map((u) => [u.titleId, { season: u.seasonNumber, episode: u.episodeNumber }])),
+});

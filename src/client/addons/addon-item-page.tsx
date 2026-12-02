@@ -91,12 +91,17 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
       <Hero
         title={meta.name}
         backdrop={meta.background ?? undefined}
-        aside={<Artwork title={meta.name} src={meta.poster ?? undefined} ratio="poster" />}
+        aside={
+          <div className="addon-hero-poster">
+            <Artwork title={meta.name} src={meta.poster ?? undefined} ratio="poster" />
+          </div>
+        }
         meta={
-          <>
+          // Um bloco só: o meta do Hero é flex em linha, e sem o wrapper a sinopse fica ao lado da linha de fatos.
+          <div>
             <span>{metaLine(meta)}</span>
             <p className="hero-overview">{meta.description || 'Sem sinopse disponível.'}</p>
-          </>
+          </div>
         }
         actions={
           meta.trailerKey ? (
@@ -106,7 +111,7 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
           ) : undefined
         }
       />
-      <div className="detail-grid">
+      <div className="detail-grid addon-detail">
         <div>
           <TrailerFrame trailerKey={meta.trailerKey} />
           <div ref={setPlayerHost} />
