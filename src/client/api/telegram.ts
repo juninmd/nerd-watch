@@ -118,7 +118,7 @@ export interface MyTelegramChannelDto {
   /** `usuario` (público) ou `c/<id>` (privado). */
   handle: string;
   members: number | null;
-  kind: 'channel' | 'group';
+  kind: 'channel' | 'group' | 'forum';
   added: boolean;
 }
 

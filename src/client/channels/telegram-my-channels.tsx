@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { addTelegramChannel, listMyTelegramChannels, type MyTelegramChannelDto } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
 import { handleLabel, isPrivateHandle } from '../connections/source-modes.ts';
+import { groupMyChannels } from './my-channel-groups.ts';
 import { openDialog } from './open-dialog.tsx';
 
 const formatMembers = (n: number | null): string => (n === null ? '' : `${n.toLocaleString('pt-BR')} membros`);
@@ -108,10 +109,32 @@ function MyChannelsDialog({ onImported, onClose }: { onImported: () => void; onC
                 )
               }
             />
-            {visible.map((ch) => {
-              const origin = isPrivateHandle(ch.handle) ? 'privado' : `@${ch.handle}`;
-              const meta = [ch.added ? 'já adicionado' : origin, ch.kind === 'group' ? 'grupo' : '', formatMembers(ch.members)].filter(Boolean).join(' · ');
-              return <Checkbox key={ch.handle} label={ch.title} description={meta} disabled={ch.added} checked={!ch.added && picked.has(ch.handle)} onChange={(on) => toggle([ch.handle], on)} />;
+            {groupMyChannels(visible).map((section) => {
+              const free = section.items.filter((ch) => !ch.added);
+              return (
+                <section key={section.kind} className="my-channels-section" aria-label={section.label}>
+                  <h3 className="my-channels-head">
+                    {section.label} <small>{section.items.length}</small>
+                  </h3>
+                  {free.length > 1 && (
+                    <Checkbox
+                      label={`Selecionar todos (${section.label.toLowerCase()})`}
+                      checked={free.every((ch) => picked.has(ch.handle))}
+                      onChange={(on) =>
+                        toggle(
+                          free.map((ch) => ch.handle),
+                          on,
+                        )
+                      }
+                    />
+                  )}
+                  {section.items.map((ch) => {
+                    const origin = isPrivateHandle(ch.handle) ? 'privado' : `@${ch.handle}`;
+                    const meta = [ch.added ? 'já adicionado' : origin, formatMembers(ch.members)].filter(Boolean).join(' · ');
+                    return <Checkbox key={ch.handle} label={ch.title} description={meta} disabled={ch.added} checked={!ch.added && picked.has(ch.handle)} onChange={(on) => toggle([ch.handle], on)} />;
+                  })}
+                </section>
+              );
             })}
           </>
         )}
