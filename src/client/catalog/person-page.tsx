@@ -1,4 +1,4 @@
-import { Artwork, EmptyState, Skeleton } from '@juninmd/sonido';
+import { Artwork, EmptyState, Skeleton, Stack } from '@juninmd/sonido';
 import { getTvmazePerson, type TvmazePersonDto } from '../api/index.ts';
 import { BackLink } from '../ui/back.tsx';
 import { pluralize } from '../ui/pluralize.ts';
@@ -18,14 +18,14 @@ function Credits({ heading, credits }: { heading: string; credits: TvmazePersonD
           {heading} <span className="dim">· {pluralize(byShow.length, 'série', 'séries')}</span>
         </h2>
       </div>
-      <div className="tvm-credits">
+      <Stack className="tvm-credits" gap="sm">
         {byShow.map((e) => (
           <a className="tvm-credit" href={`#${titlePath('tvmaze', 'tv', String(e.showId))}`} key={e.showId}>
             <strong>{e.name}</strong>
             {e.roles.length > 0 && <span className="dim">{e.roles.join(', ')}</span>}
           </a>
         ))}
-      </div>
+      </Stack>
     </>
   );
 }

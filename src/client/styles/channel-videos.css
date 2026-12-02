@@ -17,9 +17,10 @@
 .tg-list .tg-topic-head:first-child { margin-top: 0; }
 
 /* Card (Card + Artwork do Sonido): título em até 2 linhas, nome do arquivo e data de upload sempre visíveis. */
-.tg-card { flex: 1; display: flex; flex-direction: column; }
+/* Card do Sonido já é flex em coluna: só o crescimento na grade fica aqui. */
+.tg-card { flex: 1; }
 .tg-card .sn-artwork__badge { display: flex; flex-wrap: wrap; gap: 4px; }
-.tg-card-meta { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; flex: 1; min-width: 0; }
+.tg-card-meta { padding: 12px 16px 16px; flex: 1; min-width: 0; }
 .tg-card-title {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -40,8 +41,8 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.tg-facts { margin: auto 0 0; padding-top: 4px; display: flex; flex-direction: column; gap: 4px; }
-.tg-fact { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--text-sm); color: var(--text-faint); }
+.tg-facts { margin: auto 0 0; padding-top: 4px; }
+.tg-fact { min-width: 0; font-size: var(--text-sm); color: var(--text-faint); }
 .tg-fact .i { flex: none; opacity: 0.8; }
 .tg-fact dd { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tg-file dd { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text-dim); }
@@ -79,10 +80,9 @@
 .tg-playlists, .tg-pinned, .tg-shelf-row { list-style: none; margin: 0; padding: 0; }
 .tg-playlists { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: var(--space-5) var(--space-4); }
 .tg-playlist { height: 100%; }
-.tg-pinned { display: flex; flex-direction: column; gap: var(--space-4); max-width: 760px; }
-.tg-pinned-post { display: flex; flex-direction: column; gap: var(--space-3); }
+.tg-pinned { max-width: 760px; }
 .tg-pinned-text { margin: 0; font-size: var(--text-md); white-space: pre-wrap; overflow-wrap: anywhere; }
-.tg-pinned-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); color: var(--text-dim); }
+.tg-pinned-foot { font-size: var(--text-sm); color: var(--text-dim); }
 .tg-shelf { margin-bottom: var(--space-5); }
 .tg-shelf-row { display: flex; gap: var(--space-4); overflow-x: auto; padding-bottom: var(--space-2); scroll-snap-type: x proximity; scrollbar-width: thin; }
 .tg-shelf-row > li { flex: none; width: min(260px, 72vw); scroll-snap-align: start; display: flex; }

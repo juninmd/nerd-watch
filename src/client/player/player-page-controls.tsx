@@ -1,4 +1,4 @@
-import { Button, Menu, Slider } from '@juninmd/sonido';
+import { Button, Menu, Slider, Stack } from '@juninmd/sonido';
 import { type CSSProperties, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { formatDuration } from '../ui/time-format.ts';
@@ -141,7 +141,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
             }}
           />
         </div>
-        <div className="pc-row">
+        <Stack direction="row" gap="xs" align="stretch" wrap={false} className="pc-row">
           <div className="pc-main">
             <Button
               variant="ghost"
@@ -269,7 +269,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
               <Icon name={full ? 'minimize' : 'expand'} />
             </Button>
           </div>
-        </div>
+        </Stack>
       </div>
     </div>
   );

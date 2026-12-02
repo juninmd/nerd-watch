@@ -1,4 +1,4 @@
-import { Artwork, Button, ConfirmButton, Tooltip } from '@juninmd/sonido';
+import { Artwork, Button, ConfirmButton, Stack, Tooltip } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type AddonDto, getAddonStatus, removeAddon, setAddonEnabled } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
@@ -65,7 +65,7 @@ export function AddonRow({ addon: a, onChanged }: { addon: AddonDto; onChanged: 
         <p className="hint addon-status">{status}</p>
         <p className="hint">{a.resources.map(resourceLabel).join(' · ')}</p>
       </div>
-      <div className="addon-actions">
+      <Stack gap="sm" className="addon-actions">
         {canBrowse(a) && (
           <Button size="sm" onClick={() => navigate(addonPath(a.id))}>
             Explorar
@@ -89,7 +89,7 @@ export function AddonRow({ addon: a, onChanged }: { addon: AddonDto; onChanged: 
         >
           Remover
         </ConfirmButton>
-      </div>
+      </Stack>
     </li>
   );
 }

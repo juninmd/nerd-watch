@@ -11,10 +11,6 @@
 
 /* "Ordenar episódios" tem rótulo em cima: alinhar pela base deixa os controles na mesma linha. */
 .ep-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px;
   margin-bottom: 12px;
 }
 
@@ -36,17 +32,8 @@
   margin-bottom: 16px;
 }
 
-.ep-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 16px;
-  margin-bottom: 32px;
-}
-
+.ep-grid,
 .ep-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   margin-bottom: 32px;
 }
 
@@ -290,13 +277,6 @@
   line-height: 1.6;
 }
 
-.ep-modal-actions,
-.ep-stream-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
 
 .ep-modal-body h3 {
   margin: 0 0 12px;
@@ -329,11 +309,6 @@
 }
 
 /* Lateral */
-.prem-ring {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
 
 /* O anel tem 72px de diâmetro e traço de 6px: o miolo cabe ~60px, então a porcentagem fica em texto médio. */
 .prem-ring strong {
@@ -347,18 +322,12 @@
   font-weight: 600;
 }
 
-.prem-cast-list,
-.prem-seasons ol,
 .prem-credits {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
 .prem-cast-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
   margin-bottom: 12px;
 }
 
@@ -392,11 +361,6 @@
   font-size: var(--text-sm);
 }
 
-.prem-seasons ol {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
 
 /* biome-ignore lint/style/noDescendingSpecificity: `.prem-cast-list button:hover` e `.prem-seasons button` têm pais diferentes; a regra não se aplica. */
 .prem-seasons button {
@@ -431,9 +395,6 @@
 }
 
 .person-modal-head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
   padding: 24px 24px 8px;
 }
 

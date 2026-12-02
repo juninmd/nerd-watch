@@ -72,13 +72,6 @@
   overflow-wrap: anywhere;
 }
 
-.watch-channel {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .watch-avatar {
   width: 44px;
   height: 44px;
@@ -97,12 +90,6 @@
 .watch-channel-text small {
   color: var(--text-faint);
   font-size: var(--text-sm);
-}
-
-.watch-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .watch-desc {

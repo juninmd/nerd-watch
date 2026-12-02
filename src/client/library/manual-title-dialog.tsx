@@ -1,4 +1,4 @@
-import { Button, Dialog, NumberInput, Select, TextField } from '@juninmd/sonido';
+import { Button, Dialog, NumberInput, Select, Stack, TextField } from '@juninmd/sonido';
 import { useState } from 'react';
 import { createManualTitle, type ManualTitleInput, updateManualTitle } from '../api/manual-titles.ts';
 import { navigate } from '../app/router.ts';
@@ -59,7 +59,7 @@ function ManualTitleDialog({ sourceId, initial, onSaved, onClose }: Props & { on
         </>
       }
     >
-      <div className="manual-form">
+      <Stack gap="md">
         <TextField label="Nome" value={form.title} maxLength={200} onChange={(e) => set({ title: e.currentTarget.value })} />
         <Select label="Tipo" options={TYPES} value={form.mediaType} onChange={(v) => set({ mediaType: v as 'movie' | 'tv' })} />
         <NumberInput label="Ano" value={form.year ?? null} min={1870} max={year} onChange={(v) => set({ year: v })} />
@@ -78,7 +78,7 @@ function ManualTitleDialog({ sourceId, initial, onSaved, onClose }: Props & { on
           value={form.overview ?? ''}
           onChange={(e) => set({ overview: e.currentTarget.value || null })}
         />
-      </div>
+      </Stack>
     </Dialog>
   );
 }

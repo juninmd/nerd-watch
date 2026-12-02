@@ -243,11 +243,6 @@
   flex-wrap: wrap;
 }
 
-.rating-row {
-  display: flex;
-  gap: 4px;
-}
-
 .rewatch-row {
   display: flex;
   align-items: center;
@@ -272,16 +267,6 @@
 .history-list time {
   color: var(--text-dim);
   margin-right: 6px;
-}
-
-.star {
-  background: none;
-  border: 0;
-  padding: 0;
-  line-height: 1;
-  font-size: var(--text-lg);
-  color: var(--text-faint);
-  cursor: pointer;
 }
 
 /* Canal do Telegram: link e descrição com as quebras de linha originais. */

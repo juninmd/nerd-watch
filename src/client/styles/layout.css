@@ -155,10 +155,6 @@ body.is-scrolled .topbar {
   text-overflow: ellipsis;
 }
 
-.view-head {
-  margin-bottom: 24px;
-}
-
 .view-title {
   margin: 0 0 4px;
 }
@@ -175,11 +171,6 @@ body.is-scrolled .topbar {
   font-size: var(--text-md);
   line-height: 1.55;
   margin: 0 0 24px;
-}
-
-.view-head .view-subtitle {
-  max-width: 65ch;
-  margin-bottom: 0;
 }
 
 .section {

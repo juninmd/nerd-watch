@@ -1,4 +1,4 @@
-import { Button, Checkbox, TextField } from '@juninmd/sonido';
+import { Button, Checkbox, Stack, TextField } from '@juninmd/sonido';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { addTitlesToList, createList, type ListSummaryDto, listLists, removeTitleFromList } from '../api/lists.ts';
 import { showToast } from '../app/state.ts';
@@ -118,7 +118,7 @@ export function AddToList({ titleId }: { titleId: string }) {
             ))}
           </div>
         </fieldset>
-        <form className="atl-new" onSubmit={create}>
+        <Stack as="form" direction="row" gap="sm" align="center" onSubmit={create}>
           <TextField
             label="Nome da nova lista"
             placeholder="nova lista…"
@@ -130,7 +130,7 @@ export function AddToList({ titleId }: { titleId: string }) {
           <Button type="submit" variant="ghost" size="sm" loading={creating}>
             Criar e adicionar
           </Button>
-        </form>
+        </Stack>
         <p className="atl-status" role="status" aria-live="polite">
           {status}
         </p>

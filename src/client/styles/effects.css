@@ -45,7 +45,7 @@
   }
 
   /* Brilho que segue o ponteiro sobre o pôster. */
-  .card:not(.is-selected):hover .poster::after,
+  .card:hover .poster::after,
   .poster-card:hover .poster-card__art::after {
     content: "";
     position: absolute;

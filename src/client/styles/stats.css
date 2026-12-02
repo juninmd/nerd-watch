@@ -98,12 +98,6 @@
 }
 
 /* Meta do ano: anel do Sonido com o número no centro. */
-.goal-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-}
 .goal-text {
   flex: 1 1 160px;
   min-width: 0;

@@ -1,5 +1,5 @@
 import type { TelegramItemDto } from '../api/index.ts';
-import { Artwork, Card, Skeleton } from '@juninmd/sonido';
+import { Artwork, Card, Skeleton, Stack } from '@juninmd/sonido';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { formatDuration } from '../ui/time-format.ts';
@@ -45,32 +45,32 @@ export function VideoCard({ item, resumeAt, watched, row, onPlay }: VideoCardPro
       onKeyDown={onKeyDown}
     >
       <Artwork title={title} src={item.thumbnailUrl ?? undefined} ratio="wide" />
-      <div className="tg-card-meta">
+      <Stack gap="sm" className="tg-card-meta">
         <div className="tg-card-title">{title}</div>
         {(item.durationSeconds || resumeAt !== null || watched) && state}
         {description && <p className="tg-card-desc">{description}</p>}
         {facts.length > 0 && (
-          <dl className="tg-facts">
+          <Stack as="dl" gap="xs" className="tg-facts">
             {facts.map((f) =>
               f.kind === 'file' ? (
-                <div key="file" className="tg-fact tg-file" title={f.label}>
+                <Stack key="file" as="div" direction="row" align="center" gap="sm" wrap={false} className="tg-fact tg-file" title={f.label}>
                   <Icon name="film" size="sm" />
                   <dt className="sr-only">Arquivo</dt>
                   <dd>{f.label}</dd>
-                </div>
+                </Stack>
               ) : (
-                <div key="posted" className="tg-fact">
+                <Stack key="posted" as="div" direction="row" align="center" gap="sm" wrap={false} className="tg-fact">
                   <Icon name="calendar" size="sm" />
                   <dt className="sr-only">Enviado em</dt>
                   <dd>
                     <time dateTime={f.iso}>{f.label}</time>
                   </dd>
-                </div>
+                </Stack>
               ),
             )}
-          </dl>
+          </Stack>
         )}
-      </div>
+      </Stack>
     </Card>
   );
 }

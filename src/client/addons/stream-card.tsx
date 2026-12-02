@@ -1,4 +1,4 @@
-import { Button } from '@juninmd/sonido';
+import { Button, Stack } from '@juninmd/sonido';
 import type { AddonStreamDto } from '../api/stremio.ts';
 import { Icon } from '../ui/icon.tsx';
 import { parseStreamDetails } from './stream-details.ts';
@@ -58,7 +58,7 @@ export function StreamCard(props: StreamCardProps) {
   const details = parseStreamDetails(stream);
   const cls = ['stream-card', stream.kind === 'torrent' && 'stream-torrent', stream.kind === 'error' && 'stream-notice', playing && 'is-playing'];
   return (
-    <li className={cls.filter(Boolean).join(' ')}>
+    <Stack as="li" gap="sm" className={cls.filter(Boolean).join(' ')}>
       <div className="stream-card-head">
         <strong className="stream-card-title">{details.heading}</strong>
         <StreamAction {...props} />
@@ -86,6 +86,6 @@ export function StreamCard(props: StreamCardProps) {
           ))}
         </div>
       )}
-    </li>
+    </Stack>
   );
 }

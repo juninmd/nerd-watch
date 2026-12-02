@@ -1,5 +1,5 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
-import { Card, ProgressRing, TextField } from '@juninmd/sonido';
+import { Card, ProgressRing, Stack, TextField } from '@juninmd/sonido';
 import { useState } from 'react';
 import { localIsoDate } from '../ui/time-format.ts';
 import { GOAL_MAX, GOAL_MIN, parseGoal, readGoal, saveGoal } from './goal.ts';
@@ -35,7 +35,7 @@ export function GoalCard({ s }: { s: StatsSummary }) {
     <Card padding="md" className="stat-card stat-goal">
       <StatLabel icon="target">Meta do ano</StatLabel>
       {view === null && <p className="stat-hint">Defina quantos títulos quer concluir no ano e acompanhe o ritmo. Fica só neste navegador.</p>}
-      <div className="goal-body">
+      <Stack direction="row" gap="lg" align="center">
         {view && goal !== null && (
           <ProgressRing value={view.progress} size={128} thickness={10} label={`${percent}% da meta: ${view.headline} títulos`}>
             <span className="ring-center">
@@ -74,7 +74,7 @@ export function GoalCard({ s }: { s: StatsSummary }) {
             }}
           />
         </div>
-      </div>
+      </Stack>
     </Card>
   );
 }

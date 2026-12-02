@@ -4,12 +4,7 @@
 }
 
 .addon-list {
-  list-style: none;
-  padding: 0;
   margin: 16px 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
 .addon-row {
@@ -51,12 +46,6 @@
   overflow-wrap: anywhere;
 }
 
-.addon-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 /* Addon desligado: continua na lista para reativar, mas com peso visual menor. */
 .addon-off {
   opacity: 0.6;
@@ -82,19 +71,7 @@
   opacity: 0.6;
 }
 
-.stream-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .stream-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   padding: 12px;
   border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
   border-radius: 14px;

@@ -1,4 +1,4 @@
-import { Badge, Button, ConfirmButton, TextField } from '@juninmd/sonido';
+import { Badge, Button, ConfirmButton, Stack, TextField } from '@juninmd/sonido';
 import { useState } from 'react';
 import { type CredentialDto, removeCredential, saveCredentialValue, testCredentialValue } from '../api/credentials.ts';
 import { showToast } from '../app/state.ts';
@@ -59,13 +59,13 @@ export function CredentialField({ field: f, onChanged }: { field: CredentialDto;
 
   return (
     <div className="cred-field">
-      <div className="cred-top">
+      <Stack direction="row" justify="between" align="center" gap="sm">
         <code>{f.key}</code>
         <Badge className="badge-text" tone={f.configured ? 'success' : 'neutral'} dot>
           {credentialStatus(f)}
         </Badge>
-      </div>
-      <div className="pw-row">
+      </Stack>
+      <Stack direction="row" align="start" gap="sm" wrap={false} className="pw-row">
         <TextField
           id={`cred-${f.key}`}
           label={f.label}
@@ -82,7 +82,7 @@ export function CredentialField({ field: f, onChanged }: { field: CredentialDto;
             <Icon name="eye" size="sm" />
           </Button>
         )}
-      </div>
+      </Stack>
       <p className={`cred-msg${msg?.ok ? ' is-ok' : ''}`} role="status">
         {msg?.text}
       </p>

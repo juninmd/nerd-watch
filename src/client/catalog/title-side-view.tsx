@@ -1,4 +1,4 @@
-import { Avatar, Button, ProgressBar, ProgressRing } from '@juninmd/sonido';
+import { Avatar, Button, ProgressBar, ProgressRing, Stack } from '@juninmd/sonido';
 import { useState } from 'react';
 import type { TvmazeCastMember, TvmazeMoreDto } from '../api/index.ts';
 import { pluralize } from '../ui/pluralize.ts';
@@ -17,14 +17,14 @@ export function ProgressCard({ watched, total, next }: { watched: number; total:
   if (pct === null) return null;
   return (
     <SideCard title="Seu progresso" className="prem-progress">
-      <div className="prem-ring">
+      <Stack className="prem-ring" direction="row" gap="lg">
         <ProgressRing value={pct / 100} size={72} label={`${pct}% visto`}>
           <strong>{pct}%</strong>
         </ProgressRing>
         <span className="dim">
           {watched} de {pluralize(total, 'episódio', 'episódios')}
         </span>
-      </div>
+      </Stack>
       {next && (
         <p className="prem-next">
           <strong>Próximo:</strong> {next}
@@ -51,7 +51,7 @@ export function CastCard({ cast, onPerson }: { cast: TvmazeCastMember[]; onPerso
         </>
       }
     >
-      <ul className="prem-cast-list" id="prem-cast-list">
+      <Stack as="ul" className="prem-cast-list" gap="xs" id="prem-cast-list">
         {shown.map((c) => {
           const role = roleOf(c);
           return (
@@ -75,7 +75,7 @@ export function CastCard({ cast, onPerson }: { cast: TvmazeCastMember[]; onPerso
             </li>
           );
         })}
-      </ul>
+      </Stack>
       {extra > 0 && (
         <Button
           variant="secondary"
@@ -118,7 +118,7 @@ export function SeasonsCard({ rows, onJump }: { rows: SeasonRow[]; onJump: (seas
   if (rows.length === 0) return null;
   return (
     <SideCard title="Temporadas" className="prem-seasons">
-      <ol>
+      <Stack as="ol" gap="xs">
         {rows.map((s) => (
           <li key={s.number}>
             <button type="button" aria-label={`Ir para a temporada ${s.number}`} onClick={() => onJump(s.number)}>
@@ -130,7 +130,7 @@ export function SeasonsCard({ rows, onJump }: { rows: SeasonRow[]; onJump: (seas
             </button>
           </li>
         ))}
-      </ol>
+      </Stack>
     </SideCard>
   );
 }

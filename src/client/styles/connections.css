@@ -35,10 +35,9 @@
   grid-column: 1 / -1;
 }
 
+/* Cartão do Sonido já é flex em coluna: aqui fica só o que o Sonido não dá (padding, raio, borda, fundo, sombra). */
 .conn-card,
 .conn-grid > .sn-card {
-  display: flex;
-  flex-direction: column;
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
@@ -152,24 +151,6 @@
   margin-bottom: var(--space-4);
 }
 
-.field {
-  display: grid;
-  gap: 6px;
-}
-
-.field label {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--text-dim);
-}
-
-/* Botão ao lado do campo fica no topo da caixa do input: o centro da linha caía sob o campo (rótulo + dica entram na conta). */
-.pw-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
 /* Altura do rótulo do Sonido (line-height 1.2) + o gap de 6px do campo. */
 .pw-row > .sn-button {
   margin-top: calc(var(--sn-text-sm) * 1.2 + var(--sn-space-1-5));
@@ -193,36 +174,6 @@
     width: 44px;
     min-width: 44px;
   }
-}
-
-.banner {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  margin-bottom: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
-.banner.warn {
-  background: rgba(251, 191, 36, 0.08);
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  color: var(--warning);
-}
-
-.banner.err {
-  background: rgba(255, 90, 90, 0.08);
-  border: 1px solid rgba(255, 90, 90, 0.35);
-  color: var(--danger);
-}
-
-.qr-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5);
-  align-items: flex-start;
 }
 
 .qr-row img {
@@ -288,14 +239,6 @@
   margin-top: var(--space-4);
   padding-top: 16px;
   border-top: 1px solid var(--border-soft);
-}
-
-.cred-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 
 .cred-field .pw-row {

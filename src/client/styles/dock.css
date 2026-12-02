@@ -69,12 +69,6 @@
   white-space: nowrap;
 }
 
-.dock-controls,
-.dock-end {
-  display: flex;
-  gap: 4px;
-}
-
 .dock-controls .sn-button,
 .dock-end .sn-button {
   border-radius: 50%;

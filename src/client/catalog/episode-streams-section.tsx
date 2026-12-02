@@ -1,4 +1,4 @@
-import { Button, Select, Skeleton, SubTabs } from '@juninmd/sonido';
+import { Button, Select, Skeleton, Stack, SubTabs } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import {
@@ -90,7 +90,7 @@ export function EpisodeStreams({ seriesTitle, ep, streams, playPath, onClose }: 
   return (
     <>
       {counts.all > 0 && (
-        <div className="ep-stream-tools">
+        <Stack className="ep-stream-tools" direction="row" gap="md">
           <SubTabs<StreamKind>
             label="Tipo de link"
             items={[{ key: 'all', label: 'Todos', badge: counts.all }, ...kinds.map((k) => ({ key: k, label: KIND_LABEL[k], badge: counts[k] }))]}
@@ -109,7 +109,7 @@ export function EpisodeStreams({ seriesTitle, ep, streams, playPath, onClose }: 
             value={filter.sort}
             onChange={(v) => setFilter({ ...filter, sort: v as StreamFilter['sort'] })}
           />
-        </div>
+        </Stack>
       )}
       <StreamsPanel
         // Trocar o filtro remonta a lista: o painel antigo encerra o player/torrent que tocava nela.
