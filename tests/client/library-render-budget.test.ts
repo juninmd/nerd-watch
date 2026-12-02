@@ -7,12 +7,10 @@ const css = (name: string): string => readFileSync(join(import.meta.dir, `../../
 // Biblioteca com milhares de títulos: sem estas regras cada tecla no filtro redesenhava a grade inteira (~2–3 s com 5000).
 describe('orçamento de render da biblioteca', () => {
   test('cards fora da tela pulam layout e pintura, com tamanho reservado', () => {
-    const lib = css('library.css');
-    expect(lib).toMatch(/#lib-list \.grid > \.poster-card \{[^}]*content-visibility: auto;[^}]*contain-intrinsic-size: auto/);
-    expect(lib).toMatch(/#lib-list \.grid\.as-list > \.poster-card \{[^}]*contain-intrinsic-size: auto/);
+    expect(css('library.css')).toMatch(/#lib-list \.sn-grid > \.poster-card \{[^}]*content-visibility: auto;[^}]*contain-intrinsic-size: auto/);
   });
 
-  test('a cascata de entrada não anima cards além da primeira tela', () => {
-    expect(css('effects.css')).toMatch(/\.grid > \.card:nth-child\(n \+ 41\)[^{]*\{ animation: none; \}/);
+  test('cards da biblioteca não têm animação de entrada: a grade grande não paga frames por item', () => {
+    expect(css('effects.css')).not.toMatch(/\.grid > \.card[^{]*\{[^}]*animation:/);
   });
 });

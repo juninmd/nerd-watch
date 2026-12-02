@@ -1,4 +1,4 @@
-import { PageHeader } from '@juninmd/sonido';
+import { Grid, PageHeader } from '@juninmd/sonido';
 
 import { useEffect } from 'react';
 import { LibraryIo } from '../library/library-io.tsx';
@@ -11,11 +11,11 @@ export function DataPage({ query }: { query: URLSearchParams }) {
   }, [query]);
   return (
     <>
-      <PageHeader titleAs="h1" title="Importar e backup" description="Leve sua lista para outro lugar ou traga de volta: backup completo em JSON, planilha CSV e lista do MyAnimeList. Nada sai deste computador." />
-      <div className="conn-grid">
+      <PageHeader variant="plain" titleAs="h1" title="Importar e backup" description="Leve sua lista para outro lugar ou traga de volta: backup completo em JSON, planilha CSV e lista do MyAnimeList. Nada sai deste computador." />
+      <Grid min="340px" align="start">
         <BackupCard />
         <LibraryIo />
-      </div>
+      </Grid>
     </>
   );
 }

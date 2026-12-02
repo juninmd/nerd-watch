@@ -1,8 +1,16 @@
-import { Artwork, Button, Card } from '@juninmd/sonido';
-import { useState } from 'react';
+import { Artwork, Badge, Button, Card, Stack, Text } from '@juninmd/sonido';
+import { type CSSProperties, useState } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { episodeCode, type EpisodeState, type EpisodeView } from './episode-browser-model.ts';
 import { dateLabel } from './tvmaze-view.ts';
+
+/** Sinopse em 2 linhas no cartão; inline porque o Sonido não tem clamp (mesmo caso do Hero da ficha). */
+const CLAMP_2_LINES: CSSProperties = {
+  display: '-webkit-box',
+  WebkitLineClamp: 2,
+  WebkitBoxOrient: 'vertical',
+  overflow: 'hidden',
+};
 
 export interface EpisodeCardProps {
   ep: EpisodeView;
@@ -31,29 +39,37 @@ export function EpisodeCard({ ep, state, onOpen, onMark, spoiler = false }: Epis
     <Card className={`ep-card is-${state}${hidden ? ' is-spoiler' : ''}`} padding="none">
       <div className="ep-still" aria-hidden="true">
         <Artwork title={ep.name} src={ep.stillUrl ?? undefined} ratio="wide" />
-        <span className="ep-play">
-          <Icon name="play" size="sm" />
-        </span>
       </div>
-      <div className="ep-info">
-        <span className="ep-code">
+      <Stack className="ep-info" gap="xs" align="start">
+        <Text tone="accent" numeric weight="medium" size="sm">
           {code}
           {state === 'current' ? ' · onde parou' : ''}
-        </span>
+        </Text>
         <h3>{ep.name}</h3>
-        <div className="ep-meta">
-          {ep.tag && <span className="ep-tag">{ep.tag}</span>}
-          {ep.rating ? <span className="ep-rate">★ {ep.rating.toFixed(1)}</span> : null}
-          {ep.runtime ? <span>{ep.runtime} min</span> : null}
-          <span>{ep.airDate ? dateLabel(ep.airDate) : 'Data a confirmar'}</span>
-        </div>
-        {ep.overview && !hidden && <p>{ep.overview}</p>}
+        <Stack direction="row" gap="sm" align="center" wrap>
+          {ep.tag && <Badge tone="accent">{ep.tag}</Badge>}
+          {ep.rating ? (
+            <Text tone="warning" weight="strong" size="sm">
+              ★ {ep.rating.toFixed(1)}
+            </Text>
+          ) : null}
+          <Text tone="dim" size="sm">
+            {[ep.runtime ? `${ep.runtime} min` : null, ep.airDate ? dateLabel(ep.airDate) : 'Data a confirmar']
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+        </Stack>
+        {ep.overview && !hidden && (
+          <Text as="p" tone="dim" size="sm" className="ep-overview" style={CLAMP_2_LINES}>
+            {ep.overview}
+          </Text>
+        )}
         {ep.overview && hidden && (
-          <Button className="ep-reveal" variant="ghost" size="sm" onClick={() => setShown(true)}>
+          <Button variant="ghost" size="sm" onClick={() => setShown(true)}>
             Sinopse escondida · mostrar
           </Button>
         )}
-      </div>
+      </Stack>
       <button type="button" className="ep-open" aria-label={`${label}: detalhes e onde assistir`} onClick={onOpen} />
       {onMark && state !== 'current' && (
         <Button

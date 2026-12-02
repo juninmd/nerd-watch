@@ -1,4 +1,4 @@
-import { Button, Checkbox, Dialog, SearchField } from '@juninmd/sonido';
+import { Button, Checkbox, Dialog, SearchField, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import { addTelegramChannel, listMyTelegramChannels, type MyTelegramChannelDto } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
@@ -76,9 +76,9 @@ function MyChannelsDialog({ onImported, onClose }: { onImported: () => void; onC
 
   const footer = (
     <>
-      <span className="hint">
+      <Text as="span" tone="dim">
         {picked.size} de {selectable.length} selecionado{picked.size === 1 ? '' : 's'}
-      </span>
+      </Text>
       <Button variant="primary" size="sm" disabled={progress !== null || picked.size === 0} onClick={() => void importPicked()}>
         {progress ?? 'importar selecionados'}
       </Button>
@@ -88,15 +88,15 @@ function MyChannelsDialog({ onImported, onClose }: { onImported: () => void; onC
   return (
     <Dialog open onClose={onClose} title="Meus canais do Telegram" footer={footer}>
       <SearchField label="Filtrar canais" placeholder="filtrar por nome ou @usuário" autoComplete="off" value={filter} onChange={setFilter} />
-      <div className="dialog-body" aria-live="polite">
+      <Stack gap="md" aria-live="polite">
         {error ? (
-          <p className="hint" role="alert">
+          <Text as="p" tone="danger" role="alert">
             {error}
-          </p>
+          </Text>
         ) : channels === null ? (
-          <p className="hint">Carregando seus canais…</p>
+          <Text as="p" tone="dim">Carregando seus canais…</Text>
         ) : visible.length === 0 ? (
-          <p className="hint">{all.length === 0 ? 'Você não participa de nenhum canal ou grupo.' : 'Nenhum canal bate com o filtro.'}</p>
+          <Text as="p" tone="dim">{all.length === 0 ? 'Você não participa de nenhum canal ou grupo.' : 'Nenhum canal bate com o filtro.'}</Text>
         ) : (
           <>
             <Checkbox
@@ -112,10 +112,10 @@ function MyChannelsDialog({ onImported, onClose }: { onImported: () => void; onC
             {groupMyChannels(visible).map((section) => {
               const free = section.items.filter((ch) => !ch.added);
               return (
-                <section key={section.kind} className="my-channels-section" aria-label={section.label}>
-                  <h3 className="my-channels-head">
+                <Stack as="section" key={section.kind} gap="sm" aria-label={section.label}>
+                  <Text as="h3" weight="strong">
                     {section.label} <small>{section.items.length}</small>
-                  </h3>
+                  </Text>
                   {free.length > 1 && (
                     <Checkbox
                       label={`Selecionar todos (${section.label.toLowerCase()})`}
@@ -133,12 +133,12 @@ function MyChannelsDialog({ onImported, onClose }: { onImported: () => void; onC
                     const meta = [ch.added ? 'já adicionado' : origin, formatMembers(ch.members)].filter(Boolean).join(' · ');
                     return <Checkbox key={ch.handle} label={ch.title} description={meta} disabled={ch.added} checked={!ch.added && picked.has(ch.handle)} onChange={(on) => toggle([ch.handle], on)} />;
                   })}
-                </section>
+                </Stack>
               );
             })}
           </>
         )}
-      </div>
+      </Stack>
     </Dialog>
   );
 }

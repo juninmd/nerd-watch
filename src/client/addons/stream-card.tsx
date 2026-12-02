@@ -1,4 +1,4 @@
-import { Button, Stack } from '@juninmd/sonido';
+import { Badge, Button, Card, Stack, Text } from '@juninmd/sonido';
 import type { AddonStreamDto } from '../api/stremio.ts';
 import { Icon } from '../ui/icon.tsx';
 import { parseStreamDetails } from './stream-details.ts';
@@ -15,9 +15,9 @@ function StreamAction({ stream, onPlay, playing }: StreamCardProps) {
   // `error`: o addon devolveu um vídeo de aviso (token/cache). Não há o que tocar: mostra só o texto.
   if (stream.kind === 'error') {
     return (
-      <span className="stream-warn">
+      <Text as="span" tone="warning">
         <Icon name="alert" size="sm" /> Aviso do addon
-      </span>
+      </Text>
     );
   }
   if (stream.kind === 'external') {
@@ -25,7 +25,6 @@ function StreamAction({ stream, onPlay, playing }: StreamCardProps) {
       <Button
         variant="ghost"
         size="sm"
-        className="stream-action"
         href={stream.url ?? ''}
         target="_blank"
         rel="noopener noreferrer"
@@ -38,7 +37,6 @@ function StreamAction({ stream, onPlay, playing }: StreamCardProps) {
   const torrent = stream.kind === 'torrent';
   return (
     <Button
-      className="stream-action"
       size="sm"
       iconStart={<Icon name={torrent ? 'download' : 'play'} size="sm" />}
       aria-current={playing ? 'true' : undefined}
@@ -54,38 +52,43 @@ function StreamAction({ stream, onPlay, playing }: StreamCardProps) {
  * descrição completa preservando quebras de linha e metadados técnicos (arquivo, trackers, servidor).
  */
 export function StreamCard(props: StreamCardProps) {
-  const { stream, playing } = props;
+  const { stream } = props;
   const details = parseStreamDetails(stream);
-  const cls = ['stream-card', stream.kind === 'torrent' && 'stream-torrent', stream.kind === 'error' && 'stream-notice', playing && 'is-playing'];
   return (
-    <Stack as="li" gap="sm" className={cls.filter(Boolean).join(' ')}>
-      <div className="stream-card-head">
-        <strong className="stream-card-title">{details.heading}</strong>
+    <Card as="li" padding="sm" surface="solid">
+      <Stack direction="row" justify="between" align="start" gap="sm" wrap>
+        <Text as="strong" weight="strong">
+          {details.heading}
+        </Text>
         <StreamAction {...props} />
-      </div>
+      </Stack>
       {details.badges.length > 0 && (
-        <p className="inline-facts stream-badges">
+        <Stack direction="row" gap="xs" wrap>
           {details.badges.map((b) => (
-            <span key={b.label} className={`is-${b.tone}`}>
+            <Badge key={b.label} tone={b.tone === 'warn' ? 'warning' : b.tone}>
               {b.label}
-            </span>
+            </Badge>
           ))}
-        </p>
+        </Stack>
       )}
       {details.lines.length > 0 && (
-        <div className="stream-desc">
+        <Stack gap="xs">
           {details.lines.map((line, i) => (
-            <div key={i}>{line}</div>
+            <Text key={i} as="div" tone="dim" size="sm">
+              {line}
+            </Text>
           ))}
-        </div>
+        </Stack>
       )}
       {details.meta.length > 0 && (
-        <div className="stream-meta">
+        <Stack direction="row" gap="sm" wrap>
           {details.meta.map((m) => (
-            <span key={m}>{m}</span>
+            <Text key={m} as="span" tone="faint" size="xs">
+              {m}
+            </Text>
           ))}
-        </div>
+        </Stack>
       )}
-    </Stack>
+    </Card>
   );
 }

@@ -1,8 +1,8 @@
-import { Card, Switch, TextField } from '@juninmd/sonido';
+import { Card, Stack, Switch, TextField } from '@juninmd/sonido';
 import { useState } from 'react';
 import { parseTagInput } from '../../shared/tags.ts';
-import { Icon } from '../ui/icon.tsx';
 import { HIDE_TYPES, type HideRules, readHideRules, saveHideRules } from './hide-rules.ts';
+import { SectionHead } from './section-head.tsx';
 
 /** Ajustes > Esconder: gêneros somem das estreias da Agenda; tipos somem dos catálogos de Descobrir. */
 export function HideCard() {
@@ -14,15 +14,7 @@ export function HideCard() {
   };
   return (
     <Card padding="md">
-      <div className="conn-head">
-        <span className="conn-ic">
-          <Icon name="sliders" />
-        </span>
-        <div>
-          <h2>Esconder</h2>
-          <p>O que você não quer ver nas estreias da Agenda e nos catálogos de Descobrir. Sua lista nunca some.</p>
-        </div>
-      </div>
+      <SectionHead icon="sliders" title="Esconder" text="O que você não quer ver nas estreias da Agenda e nos catálogos de Descobrir. Sua lista nunca some." />
       <TextField
         label="Gêneros"
         hint="Separe por vírgula. Ex.: reality, talk show"
@@ -34,7 +26,7 @@ export function HideCard() {
           update({ ...rules, genres });
         }}
       />
-      <div className="hide-types">
+      <Stack gap="sm">
         {HIDE_TYPES.map((t) => (
           <Switch
             key={t.key}
@@ -45,7 +37,7 @@ export function HideCard() {
             }
           />
         ))}
-      </div>
+      </Stack>
     </Card>
   );
 }

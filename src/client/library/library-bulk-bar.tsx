@@ -1,4 +1,4 @@
-import { Button, ConfirmButton, Select } from '@juninmd/sonido';
+import { Button, ConfirmButton, Select, Stack } from '@juninmd/sonido';
 import type { WatchStatus } from '../../server/types.ts';
 import { Icon } from '../ui/icon.tsx';
 import { BulkAddToList } from './library-bulk-lists.tsx';
@@ -24,7 +24,7 @@ export interface LibraryBulkBarProps {
 export function LibraryBulkBar({ picked, shown, busy, onToggleAll, onStatus, onRemove }: LibraryBulkBarProps) {
   const none = picked.length === 0 || busy;
   return (
-    <div className="toolbar">
+    <Stack direction="row" gap="sm" align="center">
       <span role="status">
         {picked.length} de {shown} selecionado{picked.length === 1 ? '' : 's'}
       </span>
@@ -50,6 +50,6 @@ export function LibraryBulkBar({ picked, shown, busy, onToggleAll, onStatus, onR
       >
         Remover da lista
       </ConfirmButton>
-    </div>
+    </Stack>
   );
 }

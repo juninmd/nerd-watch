@@ -1,10 +1,9 @@
-import { Button, ConfirmButton, ProgressBar } from '@juninmd/sonido';
+import { Artwork, Button, Card, ConfirmButton, ProgressBar, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { navigate } from '../app/router.ts';
 import { canShareAppLink, copyAppLink } from '../app/share-link.ts';
 import { watchPath } from '../channels/telegram-items.ts';
 import { mediaUrl } from '../platform/tauri.ts';
-import { posterCssUrl } from '../ui/poster-css.ts';
 import { Icon } from '../ui/icon.tsx';
 import { formatDuration } from '../ui/time-format.ts';
 import {
@@ -27,9 +26,10 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
   const route = meta.route ?? watchPath(meta.channelId, meta.messageId);
   const go = () => navigate(route);
   return (
-    // biome-ignore lint/a11y/useSemanticElements: o card tem botões dentro, então não pode ser um <a>; o papel de link fica no contêiner
-    <div
+    <Card
       className="resume-card"
+      interactive
+      padding="sm"
       role="link"
       tabIndex={0}
       aria-label={`Continuar ${meta.title} de ${formatDuration(resumeAt)}`}
@@ -38,22 +38,18 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
         if (e.target === e.currentTarget && e.key === 'Enter') go();
       }}
     >
-      <div
-        className={`resume-thumb${meta.poster ? '' : ' placeholder'}`}
-        style={meta.poster ? { backgroundImage: posterCssUrl(mediaUrl(meta.poster)) } : undefined}
-      >
-        {!meta.poster && <Icon name="film" />}
-        <div className="resume-text">
-          <b>{meta.title}</b>
-          <small>
-            {meta.subtitle} · {left ? `faltam ${left}` : `parou em ${formatDuration(resumeAt)}`}
-          </small>
-        </div>
-        <ProgressBar className="resume-bar" size="sm" value={percent} label={`${percent}% assistido`} />
-      </div>
-      <div className="resume-actions">
+      <Artwork ratio="wide" src={meta.poster ? mediaUrl(meta.poster) : undefined} title={meta.title} decorative />
+      <Stack gap="xs">
+        <Text weight="strong" size="sm">
+          {meta.title}
+        </Text>
+        <Text size="sm" tone="faint">
+          {meta.subtitle} · {left ? `faltam ${left}` : `parou em ${formatDuration(resumeAt)}`}
+        </Text>
+      </Stack>
+      <ProgressBar size="sm" value={percent} label={`${percent}% assistido`} />
+      <Stack direction="row" gap="xs" justify="end" wrap className="resume-actions">
         <Button
-          className="resume-action"
           variant="ghost"
           size="icon"
           aria-label={`Marcar ${meta.title} como visto`}
@@ -68,7 +64,6 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
         </Button>
         {canShareAppLink() && (
           <Button
-            className="resume-action"
             variant="ghost"
             size="icon"
             aria-label={`Copiar link para continuar ${meta.title}`}
@@ -82,7 +77,6 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
           </Button>
         )}
         <Button
-          className="resume-action"
           variant="ghost"
           size="icon"
           aria-label={`Remover ${meta.title} de continuar assistindo`}
@@ -95,8 +89,8 @@ function ResumeCard({ entry, onRemove }: { entry: Entry; onRemove(): void }) {
         >
           <Icon name="x" size="sm" />
         </Button>
-      </div>
-    </div>
+      </Stack>
+    </Card>
   );
 }
 
@@ -127,7 +121,6 @@ export function ClearContinueWatchingButton() {
     <ConfirmButton
       variant="ghost"
       size="sm"
-      className="resume-clear"
       ask='Limpar tudo de "Continuar assistindo"? Só o progresso some; os vídeos continuam nos canais e na biblioteca.'
       confirmLabel="Limpar"
       onConfirm={clearContinueWatching}

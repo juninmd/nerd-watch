@@ -1,26 +1,24 @@
-/* Player fixo no canto: só aparece depois de "Minimizar" na tela de reprodução. */
+/* Player fixo no rodapé: só aparece depois de "Minimizar" na tela de reprodução. */
 .dock {
   position: fixed;
   z-index: 30;
-  /* Alinhado à coluna de conteúdo: com o menu expandido, o player não cobre o rodapé do menu. */
   left: var(--sidebar-w);
   right: 0;
   bottom: 0;
   display: grid;
-  grid-template-columns: auto minmax(120px, 1.2fr) auto minmax(100px, 2fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 2fr) auto auto;
   align-items: center;
-  gap: 14px;
-  padding: 10px clamp(16px, 2.6vw, 36px);
-  background: var(--glass-strong);
-  backdrop-filter: blur(16px);
-  border-top: 1px solid var(--border-soft);
+  gap: var(--sn-space-3);
+  padding: var(--sn-space-2) var(--sn-space-4);
+  background: var(--sn-color-surface);
+  border-top: 1px solid var(--sn-color-border-soft);
 }
 
-/* Menu compacto (preferência do desktop): o trilho de ícones tem 88 px. */
-@media (min-width: 881px) {
-  body:has(.shell.nav-compact) .dock {
-    left: 88px;
+@media (min-width: 881px) {body:has(.shell.nav-compact) .dock {
+    left: 5.5rem;
   }
+
+
 }
 
 .dock[hidden] {
@@ -28,234 +26,116 @@
 }
 
 .dock-video video {
-  width: 96px;
+  width: 6rem;
   aspect-ratio: 16 / 9;
-  display: block;
-  border-radius: 8px;
-  background: #000;
   object-fit: contain;
 }
 
 .dock-info {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   min-width: 0;
 }
 
 .dock-title {
-  justify-content: flex-start;
-  max-width: 100%;
-  padding: 0;
-  text-align: left;
-  font-weight: 700;
-  font-size: var(--text-md);
-  color: var(--text);
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-@media (hover: hover) {
-  .dock-title:hover {
-    text-decoration: underline;
-  }
-}
-
-.dock-sub {
-  color: var(--text-faint);
-  font-size: var(--text-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dock-controls .sn-button,
-.dock-end .sn-button {
-  border-radius: 50%;
-}
-
-/* Barras de posição e volume (dock e player) são Sliders do Sonido: o rótulo fica só para leitor de tela; o tempo já aparece ao lado. */
-.dock-seek {
-  width: 100%;
-}
-
+/* Barra de posição e volume são Sliders do Sonido: o rótulo fica só para leitor de tela; o tempo já aparece ao lado. */
 .dock-seek .sn-slider__meta,
 .pc-seek .sn-slider__meta,
 .pc-vol .sn-slider__meta {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
-.dock-time {
-  font-size: var(--text-sm);
-  color: var(--text-dim);
-  white-space: nowrap;
-}
-
-/* Com o player fixo aberto o conteúdo ganha espaço para não ficar escondido atrás dele. */
+/* Com o player fixo aberto, o conteúdo rola por cima da barra sem ficar escondido atrás dela. */
 body.has-dock .main {
-  padding-bottom: 120px;
+  padding-bottom: 7.5rem;
 }
 
-/* Velocidade: botão de texto ("1.25x"), não círculo. */
-.dock-controls .dock-speed {
-  min-width: 40px;
-  border-radius: 999px;
-  font-variant-numeric: tabular-nums;
-}
-
-.dock-video video,
-.watch-stage video {
-  touch-action: manipulation;
-}
-
-/* Overlays do player: "Toque para reproduzir" (autoplay bloqueado) e próximo vídeo com contagem. */
+/* Sobreposições do player (toque para reproduzir, próximo vídeo com contagem) sobre o palco. */
 .player-overlay {
   position: absolute;
   inset: 0;
   z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  padding: 12px var(--space-4);
-  background: rgba(6, 7, 12, 0.86);
-  color: var(--text);
-  text-align: center;
+  display: grid;
+  place-content: center;
+  gap: var(--sn-space-3);
+  padding: var(--sn-space-3) var(--sn-space-4);
+  background: color-mix(in srgb, var(--sn-color-bg) 86%, transparent);
+  color: var(--sn-color-text);
 }
 
 .player-tap {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: var(--space-3) 22px;
-  border-radius: 999px;
-  background: var(--gradient);
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-  font-size: var(--text-md);
-  cursor: pointer;
-}
-
-.upnext-text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.upnext-text small,
-.upnext-count {
-  color: var(--text-faint);
-  font-size: var(--text-sm);
-}
-
-.upnext-text b {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-md);
-}
-
-.upnext-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-}
-
-.dock .player-upnext {
-  flex-direction: row;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-4);
-}
-
-.sr-only {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  translate: -50% -50%;
 }
 
-/* Janela média (até 1120 px): a barra vira três linhas — vídeo, título e ações; a barra de posição; e os
-   controles. Com o menu expandido a coluna de conteúdo não comporta as dez ações na mesma fileira. */
-@media (max-width: 1120px) {
-  .dock {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "video info end"
-      "seek seek seek"
-      "controls controls controls";
-    gap: 6px 10px;
+/* Janela média: a barra vira duas linhas, com a posição embaixo, ocupando a largura. */
+@media (max-width: 1120px) {.dock {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
   }
-  .dock-video {
-    grid-area: video;
-  }
-  .dock-info {
-    grid-area: info;
-  }
-  .dock-end {
-    grid-area: end;
-  }
-  .dock-seek {
-    grid-area: seek;
-  }
-  .dock-controls {
-    grid-area: controls;
-    justify-content: center;
-  }
-  .dock-time {
+
+.dock-time {
     display: none;
   }
-  body.has-dock .main {
-    padding-bottom: 190px;
+
+.dock-seek {
+    grid-column: 1 / -1;
+    order: 1;
   }
+
+body.has-dock .main {
+    padding-bottom: 11.875rem;
+  }
+
+
 }
 
-@media (max-width: 880px) {
-  .dock {
+/* Celular: a barra fica acima da navegação inferior; passo e posição vão para a tela cheia de reprodução. */
+@media (max-width: 880px) {.dock {
     left: 0;
-    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(3.875rem + env(safe-area-inset-bottom, 0px));
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "video info end"
-      "controls controls controls";
-    gap: 6px var(--space-2);
   }
-  /* Passo entre vídeos e barra de posição ficam na tela cheia de reprodução; aqui sobra espaço para os controles. */
-  .dock-controls .dock-prev,
-  .dock-controls .dock-next,
-  .dock-seek,
-  .dock-time {
+
+.dock-prev,
+.dock-next,
+.dock-seek,
+.dock-time {
     display: none;
   }
-  .dock-video video {
-    width: 64px;
+
+.dock-controls {
+    grid-column: 1 / -1;
+    order: 1;
   }
-  body.has-dock .main {
-    padding-bottom: calc(240px + env(safe-area-inset-bottom, 0px));
+
+.dock-video video {
+    width: 4rem;
   }
+
+body.has-dock .main {
+    padding-bottom: calc(15rem + env(safe-area-inset-bottom, 0px));
+  }
+
+
 }
 
-/* Alvo de toque mínimo de 44 px em telas de toque (vence os tamanhos menores das regras acima). */
-@media (pointer: coarse) {
-  .dock .sn-button {
-    min-width: 44px;
-    min-height: 44px;
+/* Alvo de toque de 44 px nas telas de toque. */
+@media (pointer: coarse) {.dock .sn-button {
+    min-width: var(--sn-hit);
+    min-height: var(--sn-hit);
   }
+
+
 }
+
+

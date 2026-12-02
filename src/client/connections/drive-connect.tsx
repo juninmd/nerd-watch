@@ -1,4 +1,4 @@
-import { Button, ConfirmButton, TextField } from '@juninmd/sonido';
+import { Button, ConfirmButton, Stack, Text, TextField } from '@juninmd/sonido';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { type DriveStatusDto, disconnectDrive, getDriveOAuthState, getDriveStatus, saveDriveSettings, startDriveOAuth } from '../api/drive.ts';
 import { showToast } from '../app/state.ts';
@@ -43,16 +43,16 @@ function CredentialsForm({ replacing, onSaved }: { replacing: boolean; onSaved: 
   };
   return (
     <>
-      <p className="hint">
+      <Text as="p" tone="dim">
         O Google exige um <b>client ID</b> e um <b>client secret</b> do seu próprio app (acesso só leitura). Eles ficam só no seu computador.
-      </p>
-      <form className="conn-form" noValidate onSubmit={submit}>
+      </Text>
+      <Stack as="form" gap="md" onSubmit={submit}>
         <TextField label="Client ID" placeholder="123456-abc.apps.googleusercontent.com" spellCheck={false} autoComplete="off" value={clientId} onChange={(e) => setClientId(e.currentTarget.value)} />
         <TextField label="Client secret" type="password" placeholder="GOCSPX-…" spellCheck={false} autoComplete="off" value={clientSecret} onChange={(e) => setClientSecret(e.currentTarget.value)} />
         <Button variant="primary" type="submit" loading={busy}>
           Salvar{replacing ? ' (substituir)' : ''}
         </Button>
-      </form>
+      </Stack>
     </>
   );
 }
@@ -104,15 +104,15 @@ export function DriveConnect() {
   };
 
   const body = (() => {
-    if (failed) return <p className="hint">Não foi possível consultar o servidor</p>;
-    if (!status) return <p className="hint">Consultando o Drive…</p>;
+    if (failed) return <Text as="p" tone="dim">Não foi possível consultar o servidor</Text>;
+    if (!status) return <Text as="p" tone="dim">Consultando o Drive…</Text>;
     if (status.connected) {
       return (
         <>
-          <p className="hint">
+          <Text as="p" tone="dim">
             Conectado com acesso <b>somente leitura</b>. Adicione pastas em <a href="#/telegram">Canais</a> (opção "pasta do Google Drive").
-          </p>
-          <div className="conn-actions">
+          </Text>
+          <Stack direction="row" gap="sm" wrap>
             <ConfirmButton
               variant="ghost"
               loading={disconnecting}
@@ -122,7 +122,7 @@ export function DriveConnect() {
             >
               Desconectar
             </ConfirmButton>
-          </div>
+          </Stack>
         </>
       );
     }
@@ -136,19 +136,19 @@ export function DriveConnect() {
     }
     return (
       <>
-        <p className="hint">Credenciais salvas. Falta autorizar o acesso (só leitura) na sua conta Google.</p>
-        <div className="conn-actions">
+        <Text as="p" tone="dim">Credenciais salvas. Falta autorizar o acesso (só leitura) na sua conta Google.</Text>
+        <Stack direction="row" gap="sm" wrap>
           <Button variant="primary" iconStart={<Icon name="folder" size="sm" />} loading={oauth.starting} onClick={oauth.connect}>
             Conectar ao Google Drive
           </Button>
           <Button variant="ghost" onClick={() => setChanging(true)}>
             Trocar credenciais
           </Button>
-        </div>
+        </Stack>
         {oauth.waiting && (
-          <p className="hint" role="status">
+          <Text as="p" tone="dim" role="status">
             Conclua a autorização na aba que abriu: esta tela atualiza sozinha.
-          </p>
+          </Text>
         )}
         <SourceGuide guide={GUIDE} />
       </>
@@ -158,7 +158,6 @@ export function DriveConnect() {
   return (
     <ConnCard
       id="conn-drive"
-      wide
       icon="folder"
       title="Google Drive"
       description='Assista aos vídeos de pastas do seu Drive aqui dentro, com fila e "continuar assistindo".'

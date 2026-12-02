@@ -40,8 +40,7 @@ describe('comentários CSS', () => {
   }
 
   test('regras vizinhas continuam vivas depois do bloco removido', () => {
-    // `.tg-link` era a regra apagada; `.torrent-stats` fica logo abaixo do trecho e serve de canário.
-    expect(stripComments(read('components.css'))).toContain('.torrent-stats');
-    expect(stripComments(read('views.css'))).toContain('.tg-link');
+    // `.tg-link` era a regra apagada; `controls.css` segue logo depois do bloco e serve de canário.
+    expect(stripComments(read('controls.css'))).toContain('accent-color');
   });
 });

@@ -1,5 +1,5 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
-import { Button, Select, Skeleton } from '@juninmd/sonido';
+import { Button, PageHeader, Select, Skeleton, Stack } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { isAbortError } from '../api/http.ts';
 import { openDialog } from '../app/open-dialog.ts';
@@ -80,12 +80,13 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
 
   return (
     <div>
-      <header className="view-head">
-        <h1 className="view-title">Estatísticas</h1>
-        <p className="view-subtitle">Seu ano na lista: conclusões, tempo, gêneros e notas. Calculado no seu aparelho a partir do histórico.</p>
-      </header>
-      <fieldset className="stats-toolbar">
-        <legend className="sn-visually-hidden">Filtros das estatísticas</legend>
+      <PageHeader
+        title="Estatísticas"
+        titleAs="h1"
+        variant="plain"
+        description="Seu ano na lista: conclusões, tempo, gêneros e notas. Calculado no seu aparelho a partir do histórico."
+      />
+      <Stack direction="row" gap="md" align="end" role="group" aria-label="Filtros das estatísticas">
         <Select
           label="Ano"
           options={years.map((y) => ({ value: String(y), label: String(y) }))}
@@ -112,8 +113,8 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
         >
           Compartilhar ano
         </Button>
-      </fieldset>
-      <div className="stats-root" aria-live="polite" aria-busy={busy}>
+      </Stack>
+      <div aria-live="polite" aria-busy={busy}>
         {load.kind === 'loading' && <Skeleton label="Carregando estatísticas" rows={6} />}
         {load.kind === 'error' && (
           <RetryState title={`Não foi possível carregar as estatísticas (${load.message}).`} onRetry={reload} />

@@ -1,4 +1,4 @@
-import { Alert } from '@juninmd/sonido';
+import { Alert, Surface } from '@juninmd/sonido';
 import { openAddonStream } from '../api/stremio.ts';
 import { InlinePlayer } from '../player/inline-player.tsx';
 import type { CaptionContext } from '../player/player-captions-model.ts';
@@ -47,9 +47,9 @@ export function StreamPlayer({ state, view, onUnsupported, onRelease }: StreamPl
   if (state.kind === 'unsupported') return <Alert tone="warning">O navegador não tocou este stream; tente outro da lista.</Alert>;
   if (state.kind === 'embed') {
     return (
-      <div className="player-frame">
+      <Surface depth="flat" padding="none" radius="md" style={{ aspectRatio: '16 / 9', overflow: 'hidden', marginBottom: 'var(--sn-space-5)', background: 'black' }}>
         <EmbedFrame url={state.url} title={view.title} />
-      </div>
+      </Surface>
     );
   }
   const { group: g, stream: s } = state;

@@ -1,4 +1,4 @@
-import { Artwork, Button, ConfirmButton, EmptyState, Skeleton, TextField } from '@juninmd/sonido';
+import { Artwork, Button, Card, ConfirmButton, EmptyState, PageHeader, Skeleton, Stack, Text, TextField } from '@juninmd/sonido';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { moveItem } from '../../server/lists/rules.ts';
 import {
@@ -35,32 +35,34 @@ function ListEditForm({
 }) {
   const [name, setName] = useState(list.name);
   const [description, setDescription] = useState(list.description ?? '');
-  const ref = useRef<HTMLFormElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => ref.current?.querySelector('input')?.focus(), []);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     onSave(name.trim(), description);
   };
   return (
-    <form ref={ref} className="list-edit" onSubmit={submit}>
-      <TextField label="Nome" maxLength={80} required value={name} onChange={(e) => setName(e.target.value)} />
-      <TextField
-        label="Descrição (opcional)"
-        multiline
-        maxLength={500}
-        rows={2}
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-      />
-      <div className="list-head-actions">
-        <Button type="submit" variant="primary" size="sm" loading={busy}>
-          Salvar
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          Cancelar
-        </Button>
-      </div>
-    </form>
+    <div ref={ref}>
+      <Stack as="form" gap="sm" onSubmit={submit}>
+        <TextField label="Nome" maxLength={80} required value={name} onChange={(e) => setName(e.target.value)} />
+        <TextField
+          label="Descrição (opcional)"
+          multiline
+          maxLength={500}
+          rows={2}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
+        <Stack direction="row" gap="sm" align="center">
+          <Button type="submit" variant="primary" size="sm" loading={busy}>
+            Salvar
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+            Cancelar
+          </Button>
+        </Stack>
+      </Stack>
+    </div>
   );
 }
 
@@ -72,7 +74,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
   /** Uma ação por vez: um clique novo antes da resposta enviaria uma ordem calculada sobre a base antiga. */
   const [busy, setBusy] = useState(false);
   const alive = useAlive();
-  const listRef = useRef<HTMLOListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const editBtn = useRef<HTMLButtonElement>(null);
   const focusIndex = useRef<number | null>(null);
 
@@ -85,7 +87,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
   // Devolve o foco ao mesmo item na nova posição (o botão recriado perderia o foco).
   useEffect(() => {
     if (focusIndex.current === null) return;
-    const row = listRef.current?.children[focusIndex.current];
+    const row = listRef.current?.querySelectorAll('li')[focusIndex.current];
     focusIndex.current = null;
     if (row instanceof HTMLElement) row.focus();
   });
@@ -172,14 +174,17 @@ export function ListDetailPage({ listId }: { listId: string }) {
 
   return (
     <>
-      <header className="view-head list-head">
-        <BackLink href="#/lists" label="Listas" />
-        <h1 className="view-title">{list.name}</h1>
-        {list.description && <p className="view-subtitle">{list.description}</p>}
-        <p className="list-meta">
+      <PageHeader
+        title={list.name}
+        titleAs="h1"
+        variant="plain"
+        leading={<BackLink href="#/lists" label="Listas" />}
+        description={list.description || undefined}
+      >
+        <Text as="p" tone="dim" size="sm">
           {total} título{total === 1 ? '' : 's'}
-        </p>
-        <div className="list-head-actions">
+        </Text>
+        <Stack direction="row" gap="sm" align="center">
           <Button ref={editBtn} variant="ghost" size="sm" aria-expanded={editing} onClick={() => setEditing(!editing)}>
             Editar nome e descrição
           </Button>
@@ -196,8 +201,8 @@ export function ListDetailPage({ listId }: { listId: string }) {
           >
             Excluir lista
           </ConfirmButton>
-        </div>
-      </header>
+        </Stack>
+      </PageHeader>
       {editing && (
         <ListEditForm
           list={list}
@@ -216,59 +221,63 @@ export function ListDetailPage({ listId }: { listId: string }) {
           description={'Adicione títulos pela página de cada um ("Adicionar à lista") ou pela Biblioteca'}
         />
       ) : (
-        <ol className="list-items" aria-label="Itens da lista, em ordem" ref={listRef}>
-          {items.map((item, i) => {
-            const name = item.title.title;
-            const year = item.title.releaseDate?.slice(0, 4);
-            return (
-              <li key={item.titleId} className="list-item" tabIndex={-1}>
-                <span className="list-pos" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <span className="list-thumb" aria-hidden="true">
-                  <Artwork title={name} src={item.title.posterUrl ?? undefined} ratio="poster" />
-                </span>
-                <a className="list-item-title" href={`#${libraryItemPath(item)}`}>
-                  {name}
-                  {year && <small> {year}</small>}
-                </a>
-                <span className="list-item-actions">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Subir ${name} na lista`}
-                    disabled={i === 0}
-                    onClick={() => move(i, -1)}
-                  >
-                    ↑
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Descer ${name} na lista`}
-                    disabled={i === total - 1}
-                    onClick={() => move(i, 1)}
-                  >
-                    ↓
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Remover ${name} da lista`}
-                    disabled={busy}
-                    onClick={() => remove(item)}
-                  >
-                    <Icon name="x" size="sm" />
-                  </Button>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+        <div ref={listRef}>
+          <Stack as="ol" gap="sm" aria-label="Itens da lista, em ordem">
+            {items.map((item, i) => {
+              const name = item.title.title;
+              const year = item.title.releaseDate?.slice(0, 4);
+              return (
+                <Card as="li" key={item.titleId} padding="sm" tabIndex={-1}>
+                  <Stack direction="row" gap="md" align="center" justify="between">
+                    <Stack direction="row" gap="md" align="center">
+                      <Text numeric tone="dim" aria-hidden="true">
+                        {i + 1}
+                      </Text>
+                      <Artwork title={name} src={item.title.posterUrl ?? undefined} ratio="poster" decorative />
+                      <Button variant="link" href={`#${libraryItemPath(item)}`}>
+                        {name}
+                        {year && <small> {year}</small>}
+                      </Button>
+                    </Stack>
+                    <Stack direction="row" gap="xs" align="center">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Subir ${name} na lista`}
+                        disabled={i === 0}
+                        onClick={() => move(i, -1)}
+                      >
+                        ↑
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Descer ${name} na lista`}
+                        disabled={i === total - 1}
+                        onClick={() => move(i, 1)}
+                      >
+                        ↓
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remover ${name} da lista`}
+                        disabled={busy}
+                        onClick={() => remove(item)}
+                      >
+                        <Icon name="x" size="sm" />
+                      </Button>
+                    </Stack>
+                  </Stack>
+                </Card>
+              );
+            })}
+          </Stack>
+        </div>
       )}
-      <p className="list-status" role="status" aria-live="polite">
+      <Text as="p" tone="dim" size="sm" role="status" aria-live="polite">
         {status}
-      </p>
+      </Text>
     </>
   );
 }

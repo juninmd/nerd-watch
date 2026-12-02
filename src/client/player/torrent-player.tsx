@@ -1,4 +1,4 @@
-import { Button, Select, Skeleton } from '@juninmd/sonido';
+import { Button, Select, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import {
   closeTorrent,
@@ -75,15 +75,15 @@ type View =
   | { kind: 'playing'; result: TorrentOpenResponse };
 
 function TorrentStats({ status, lost }: { status: TorrentStatusDto | null; lost: boolean }) {
-  if (lost) return <div className="torrent-stats">Perdemos o torrent: use "Parar e liberar o torrent" e tente de novo</div>;
-  if (!status) return <div className="torrent-stats">Conectando aos peers...</div>;
+  if (lost) return <Text as="div" tone="dim" size="sm">Perdemos o torrent: use "Parar e liberar o torrent" e tente de novo</Text>;
+  if (!status) return <Text as="div" tone="dim" size="sm">Conectando aos peers...</Text>;
   return (
-    <p className="torrent-stats inline-facts">
-      <span>{`${status.numPeers} peer${status.numPeers === 1 ? '' : 's'}`}</span>
-      <span>{`${formatBytes(status.downloadSpeed)}/s`}</span>
-      <span>{`${(status.progress * 100).toFixed(1)}% baixado`}</span>
-      <span>{`${formatBytes(status.downloaded)} de ${formatBytes(status.totalLength)}`}</span>
-    </p>
+    <Stack as="p" direction="row" gap="sm" align="center">
+      <Text as="span" tone="dim" size="sm" numeric>{`${status.numPeers} peer${status.numPeers === 1 ? '' : 's'}`}</Text>
+      <Text as="span" tone="dim" size="sm" numeric>{`${formatBytes(status.downloadSpeed)}/s`}</Text>
+      <Text as="span" tone="dim" size="sm" numeric>{`${(status.progress * 100).toFixed(1)}% baixado`}</Text>
+      <Text as="span" tone="dim" size="sm" numeric>{`${formatBytes(status.downloaded)} de ${formatBytes(status.totalLength)}`}</Text>
+    </Stack>
   );
 }
 
@@ -197,16 +197,15 @@ export function TorrentPanel(opts: TorrentPanelOptions) {
     <div className="torrent-panel" ref={wrap}>
       {view.kind === 'checking' && <Skeleton rows={1} label="Verificando o P2P" />}
       {view.kind === 'disabled' && (
-        <p className="hint">
+        <Text as="p" tone="dim">
           P2P desligado neste servidor (<code>TORRENT_ENABLED=false</code>).
-        </p>
+        </Text>
       )}
-      {view.kind === 'loading' && <p className="hint">{view.message}</p>}
+      {view.kind === 'loading' && <Text as="p" tone="dim">{view.message}</Text>}
       {view.kind === 'idle' && (
         <>
-          {view.message && <p className="hint">{view.message}</p>}
+          {view.message && <Text as="p" tone="dim">{view.message}</Text>}
           <Button
-            className="torrent-start"
             variant="primary"
             size="sm"
             iconStart={<Icon name="download" size="sm" />}
@@ -214,7 +213,7 @@ export function TorrentPanel(opts: TorrentPanelOptions) {
           >
             Assistir via torrent (P2P)
           </Button>
-          <p className="hint">{opts.hint ?? ARCHIVE_HINT}</p>
+          <Text as="p" tone="dim">{opts.hint ?? ARCHIVE_HINT}</Text>
         </>
       )}
       {view.kind === 'playing' && (
@@ -249,7 +248,6 @@ export function TorrentPanel(opts: TorrentPanelOptions) {
           />
           <TorrentStats status={status} lost={lost} />
           <Button
-            className="torrent-stop"
             variant="ghost"
             size="sm"
             iconStart={<Icon name="stop" size="sm" />}

@@ -1,22 +1,20 @@
-import { Button, Card } from '@juninmd/sonido';
+import { Button, Card, Stack, Text } from '@juninmd/sonido';
 import type { ReactNode } from 'react';
 import type { IconName } from '../ui/icons.ts';
 import { Icon } from '../ui/icon.tsx';
 
 /** Cartão da coluna lateral das fichas: Card do Sonido com o título da seção. */
-export function SideCard({
-  title,
-  className,
-  children,
-}: {
-  title?: ReactNode;
-  className?: string;
-  children: ReactNode;
-}) {
+export function SideCard({ title, children }: { title?: ReactNode; children: ReactNode }) {
   return (
-    <Card className={`side-card${className ? ` ${className}` : ''}`} padding="none">
-      {title && <h3>{title}</h3>}
-      {children}
+    <Card padding="md">
+      <Stack gap="sm">
+        {title && (
+          <Text as="h3" weight="strong">
+            {title}
+          </Text>
+        )}
+        {children}
+      </Stack>
     </Card>
   );
 }

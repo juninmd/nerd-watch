@@ -4,7 +4,7 @@ export const SCROLL_CHROME_AT = 16;
 export const isScrolled = (scrollY: number): boolean => scrollY >= SCROLL_CHROME_AT;
 
 /**
- * Liga a classe `is-scrolled` no <body> para a barra superior reagir à rolagem. Mexer em classe (e não em estado
+ * Marca `data-scrolled` no <body> para a barra superior reagir à rolagem. Mexer em atributo (e não em estado
  * React) evita re-renderizar a tela inteira a cada quadro de rolagem.
  */
 export const installScrollChrome = (): (() => void) => {
@@ -13,7 +13,7 @@ export const installScrollChrome = (): (() => void) => {
 
   const apply = (): void => {
     frame = 0;
-    document.body.classList.toggle('is-scrolled', isScrolled(window.scrollY));
+    document.body.dataset.scrolled = String(isScrolled(window.scrollY));
   };
 
   const onScroll = (): void => {
@@ -25,6 +25,6 @@ export const installScrollChrome = (): (() => void) => {
   return () => {
     window.removeEventListener('scroll', onScroll);
     if (frame) cancelAnimationFrame(frame);
-    document.body.classList.remove('is-scrolled');
+    delete document.body.dataset.scrolled;
   };
 };

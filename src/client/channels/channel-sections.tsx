@@ -1,4 +1,4 @@
-import { Artwork, Badge, Button, Card, EmptyState, Stack } from '@juninmd/sonido';
+import { Artwork, Badge, Button, Card, EmptyState, Grid, Stack, Text } from '@juninmd/sonido';
 import type { TelegramItemDto } from '../api/index.ts';
 import { resumePoint } from '../player/playback-store.ts';
 import { savedPosition } from '../player/player-dock.ts';
@@ -13,26 +13,24 @@ const date = (iso: string | null): string => (iso ? new Date(iso).toLocaleDateSt
 export function TopicsSection({ lists, onOpen }: { lists: readonly Playlist[]; onOpen: (id: string) => void }) {
   if (lists.length === 0) return <EmptyState icon={<Icon name="inbox" />} title="Este canal não tem tópicos" />;
   return (
-    <ul className="tg-playlists">
+    <Grid as="ul" min="236px">
       {lists.map(({ tab, cover, latestAt }) => (
         <li key={tab.id}>
-          <Card className="tg-playlist" interactive padding="none" role="button" tabIndex={0} aria-label={`Abrir tópico ${tab.title}, ${tab.count} vídeos`} onClick={() => onOpen(tab.id)} onKeyDown={(e) => {
+          <Card interactive padding="sm" role="button" tabIndex={0} aria-label={`Abrir tópico ${tab.title}, ${tab.count} vídeos`} onClick={() => onOpen(tab.id)} onKeyDown={(e) => {
               if (e.key !== 'Enter' && e.key !== ' ') return;
               e.preventDefault();
               onOpen(tab.id);
             }}>
             <Artwork title={tab.title} src={cover ?? undefined} ratio="wide" />
-            <Stack gap="sm" className="tg-card-meta">
-              <div className="tg-card-title">{tab.pinned ? `Fixado · ${tab.title}` : tab.title}</div>
-              <p className="inline-facts">
-                <span>{tab.count} vídeo{tab.count === 1 ? '' : 's'}</span>
-                {latestAt && <span>{date(latestAt)}</span>}
-              </p>
+            <Text weight="strong">{tab.pinned ? `Fixado · ${tab.title}` : tab.title}</Text>
+            <Stack direction="row" gap="sm" wrap>
+              <Text size="xs" tone="dim">{tab.count} vídeo{tab.count === 1 ? '' : 's'}</Text>
+              {latestAt && <Text size="xs" tone="dim">{date(latestAt)}</Text>}
             </Stack>
           </Card>
         </li>
       ))}
-    </ul>
+    </Grid>
   );
 }
 
@@ -49,15 +47,15 @@ export function PinnedSection({ channelId, handle, items, pins, onPlay }: Pinned
   const posts = pinnedPosts(items, pins);
   if (posts.length === 0) return <EmptyState icon={<Icon name="inbox" />} title="Nenhum post fixado neste canal" />;
   return (
-    <Stack as="ul" gap="lg" className="tg-pinned">
+    <Stack as="ul" gap="lg">
       {posts.map(({ pin, item }) => {
         const saved = item ? savedPosition(`${channelId}:${item.messageId}`) : undefined;
         return (
           <li key={pin.messageId}>
             <Card padding="md">
-              {pin.text && <p className="tg-pinned-text">{pin.text}</p>}
+              {pin.text && <Text as="p">{pin.text}</Text>}
               {item && <VideoCard item={item} resumeAt={resumePoint(saved)} watched={saved?.done === true} row onPlay={() => onPlay(item)} />}
-              <Stack direction="row" justify="between" align="center" gap="md" wrap={false} className="tg-pinned-foot">
+              <Stack direction="row" justify="between" align="center" gap="md" wrap>
                 {pin.postedAt && <time dateTime={pin.postedAt}>{date(pin.postedAt)}</time>}
                 <Button variant="ghost" size="sm" href={messageLink(handle, pin.messageId)} target="_blank" rel="noopener noreferrer">
                   Abrir no Telegram
@@ -75,16 +73,16 @@ export function PinnedSection({ channelId, handle, items, pins, onPlay }: Pinned
 export function PinnedShelf({ channelId, videos, onPlay, onAll }: { channelId: string; videos: readonly TelegramItemDto[]; onPlay: (item: TelegramItemDto) => void; onAll: () => void }) {
   if (videos.length === 0) return null;
   return (
-    <section className="tg-shelf" aria-label="Vídeos fixados">
-      <div className="section-head">
-        <h3>
+    <Stack as="section" gap="md" aria-label="Vídeos fixados">
+      <Stack direction="row" justify="between" align="center" gap="sm" wrap>
+        <Text as="h3" weight="strong">
           Fixados <Badge>{videos.length}</Badge>
-        </h3>
+        </Text>
         <Button variant="ghost" size="sm" onClick={onAll}>
           Ver tudo
         </Button>
-      </div>
-      <ul className="tg-shelf-row">
+      </Stack>
+      <Grid as="ul" min="236px" align="start">
         {videos.map((item) => {
           const saved = savedPosition(`${channelId}:${item.messageId}`);
           return (
@@ -93,7 +91,7 @@ export function PinnedShelf({ channelId, videos, onPlay, onAll }: { channelId: s
             </li>
           );
         })}
-      </ul>
-    </section>
+      </Grid>
+    </Stack>
   );
 }

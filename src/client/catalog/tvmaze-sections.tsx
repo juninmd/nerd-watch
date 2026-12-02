@@ -1,4 +1,4 @@
-import { Artwork, Button, Grid, KeyValueList, Stack } from '@juninmd/sonido';
+import { Artwork, Badge, Button, Grid, KeyValueList, Section, Stack, Text } from '@juninmd/sonido';
 import { useState } from 'react';
 import type { TvmazeCrewMember, TvmazeEpisodeMeta, TvmazeImage, TvmazeMoreDto, TvmazePerson } from '../api/index.ts';
 import { SideCard } from './side-card.tsx';
@@ -35,11 +35,23 @@ export function PersonCard({
   line2: string | null;
 }) {
   return (
-    <a className="tvm-person" href={personHref(person.id)} aria-label={person.name}>
-      <Artwork title={person.name} src={person.imageUrl ?? undefined} ratio="poster" decorative />
-      <span className="tvm-person-name">{person.name}</span>
-      {line1 && <span className="tvm-person-sub">{line1}</span>}
-      {line2 && <span className="tvm-person-sub dim">{line2}</span>}
+    <a href={personHref(person.id)} aria-label={person.name}>
+      <Stack gap="xs">
+        <Artwork title={person.name} src={person.imageUrl ?? undefined} ratio="poster" decorative />
+        <Text weight="strong" size="sm">
+          {person.name}
+        </Text>
+        {line1 && (
+          <Text tone="faint" size="sm">
+            {line1}
+          </Text>
+        )}
+        {line2 && (
+          <Text tone="dim" size="sm">
+            {line2}
+          </Text>
+        )}
+      </Stack>
     </a>
   );
 }
@@ -50,22 +62,21 @@ export function Crew({ crew }: { crew: TvmazeCrewMember[] }) {
   if (groups.length === 0) return null;
   const shown = all ? groups : groups.slice(0, CREW_PREVIEW);
   return (
-    <>
-      <div className="section-head">
-        <h2>Equipe</h2>
-      </div>
-      <Stack className="tvm-crew" gap="md">
+    <Section title="Equipe" spacing="lg">
+      <Stack gap="md">
         {shown.map((g) => (
-          <div className="tvm-crew-row" key={g.role}>
-            <h3>{g.role}</h3>
-            <Stack className="tvm-chips" direction="row" align="stretch" gap="sm">
+          <Stack gap="xs" key={g.role}>
+            <Text as="h3" tone="dim" size="sm" weight="strong">
+              {g.role}
+            </Text>
+            <Stack direction="row" gap="sm" wrap>
               {g.people.map((p) => (
-                <a className="tvm-chip" href={personHref(p.id)} key={p.id}>
+                <Button variant="secondary" size="sm" href={personHref(p.id)} key={p.id}>
                   {p.name}
-                </a>
+                </Button>
               ))}
             </Stack>
-          </div>
+          </Stack>
         ))}
       </Stack>
       {groups.length > CREW_PREVIEW && (
@@ -73,7 +84,7 @@ export function Crew({ crew }: { crew: TvmazeCrewMember[] }) {
           {all ? 'Mostrar menos' : `Ver equipe completa (+${groups.length - CREW_PREVIEW} funções)`}
         </Button>
       )}
-    </>
+    </Section>
   );
 }
 
@@ -81,50 +92,38 @@ export function Crew({ crew }: { crew: TvmazeCrewMember[] }) {
 export function Gallery({ images }: { images: TvmazeImage[] }) {
   if (images.length === 0) return null;
   return (
-    <>
-      <div className="section-head">
-        <h2>Galeria</h2>
-      </div>
-      <Grid className="tvm-gallery" min="150px" gap="md">
+    <Section title="Galeria" spacing="lg">
+      <Grid min="150px" gap="md">
         {images.slice(0, MAX_IMAGES).map((i) => (
           <a
-            className={`tvm-shot ${i.type}`}
             href={i.url}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${IMAGE_TYPE_LABEL[i.type] ?? i.type}: abrir imagem original`}
             key={i.url}
           >
-            {/* Miniatura que não carrega some, em vez de deixar um quadro vazio na grade. */}
-            <img
-              src={i.thumbUrl}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              onError={(e) => {
-                const tile = e.currentTarget.parentElement;
-                if (tile) tile.hidden = true;
-              }}
-            />
+            <Artwork title={IMAGE_TYPE_LABEL[i.type] ?? i.type} src={i.thumbUrl} ratio="wide" decorative />
           </a>
         ))}
       </Grid>
-    </>
+    </Section>
   );
 }
 
 function EpisodeLine({ label, e }: { label: string; e: TvmazeEpisodeMeta | null }) {
   if (!e) return null;
   return (
-    <Stack className="tvm-next" gap="xs">
-      <span className="tvm-next-label">{label}</span>
-      <strong>
+    <Stack gap="xs">
+      <Text tone="accent" size="sm">
+        {label}
+      </Text>
+      <Text weight="strong">
         {episodeCodeOf(e)} · {e.name}
-      </strong>
-      <span className="dim">
+      </Text>
+      <Text tone="dim" size="sm">
         {stampLabel(e)}
         {e.rating ? ` · ★ ${e.rating.toFixed(1)}` : ''}
-      </span>
+      </Text>
     </Stack>
   );
 }
@@ -136,7 +135,7 @@ export function Agenda({ more }: { more: TvmazeMoreDto }) {
     <SideCard title="Agenda">
       <EpisodeLine label="Próximo episódio" e={more.nextEpisode} />
       <EpisodeLine label="Último episódio" e={more.previousEpisode} />
-      {empty && <p className="hint">Sem próximo episódio anunciado</p>}
+      {empty && <Text tone="dim">Sem próximo episódio anunciado</Text>}
     </SideCard>
   );
 }
@@ -145,22 +144,22 @@ export function Channels({ more }: { more: TvmazeMoreDto }) {
   if (more.channels.length === 0) return null;
   return (
     <SideCard title="Onde assistir">
-      <Stack className="tvm-chips" direction="row" align="stretch" gap="sm">
+      <Stack direction="row" gap="sm" wrap>
         {more.channels.map((c) => {
           const label = (
             <>
               {c.name}
-              {c.country && <span className="dim"> ({c.country})</span>} · {channelKind(c)}
+              {c.country && <Text as="span" tone="dim">
+                ({c.country})
+              </Text>} · {channelKind(c)}
             </>
           );
           return c.url ? (
-            <a className="tvm-chip" href={c.url} target="_blank" rel="noopener noreferrer" key={c.name}>
+            <Button variant="secondary" size="sm" href={c.url} target="_blank" rel="noopener noreferrer" key={c.name}>
               {label}
-            </a>
+            </Button>
           ) : (
-            <span className="tvm-chip-text" key={c.name}>
-              {label}
-            </span>
+            <Badge key={c.name}>{label}</Badge>
           );
         })}
       </Stack>
@@ -182,12 +181,12 @@ export function Akas({ more }: { more: TvmazeMoreDto }) {
   if (more.akas.length === 0) return null;
   return (
     <SideCard title="Títulos alternativos">
-      <Stack as="ul" className="tvm-akas" gap="sm">
+      <Stack as="ul" gap="sm">
         {more.akas.map((a) => (
-          <li key={`${a.name}:${a.country ?? ''}`}>
+          <Text as="li" size="sm" key={`${a.name}:${a.country ?? ''}`}>
             {a.name}
-            {a.country && <span className="dim"> · {a.country}</span>}
-          </li>
+            {a.country && <Text as="span" tone="dim"> · {a.country}</Text>}
+          </Text>
         ))}
       </Stack>
     </SideCard>
@@ -198,11 +197,11 @@ export function ExternalLinks({ more }: { more: TvmazeMoreDto }) {
   const links = externalLinks(more);
   if (links.length === 0) return null;
   return (
-    <Stack className="tvm-chips tvm-ext-links" direction="row" align="stretch" gap="sm">
+    <Stack direction="row" gap="sm" wrap>
       {links.map(([name, url]) => (
-        <a className="tvm-chip" href={url} target="_blank" rel="noopener noreferrer" key={name}>
+        <Button variant="secondary" size="sm" href={url} target="_blank" rel="noopener noreferrer" key={name}>
           {name}
-        </a>
+        </Button>
       ))}
     </Stack>
   );

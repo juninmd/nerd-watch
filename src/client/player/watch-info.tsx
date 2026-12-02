@@ -1,10 +1,9 @@
-import { Button, Stack } from '@juninmd/sonido';
+import { Avatar, Button, Stack, Surface, Text } from '@juninmd/sonido';
 import type { TelegramChannelDetailDto } from '../api/index.ts';
 import { canShareAppLink } from '../app/share-link.ts';
 import { itemDescription, itemFileName } from '../channels/telegram-items.ts';
 import { MODE_INFO } from '../connections/source-modes.ts';
 import { mediaUrl } from '../platform/tauri.ts';
-import { posterCssUrl } from '../ui/poster-css.ts';
 import { Icon } from '../ui/icon.tsx';
 import { formatDuration } from '../ui/time-format.ts';
 
@@ -31,28 +30,32 @@ export function WatchInfo({ channel: d, detail, title, embed, onCopyLink, onMini
     .join(' · ');
   const channelHref = `#/telegram/${d.titleId}`;
   return (
-    <div>
-      <a className="btn btn-ghost btn-sm watch-back" href={channelHref}>
-        <Icon name="back" size="sm" /> Voltar ao canal
-      </a>
-      <h1 className="watch-title">{title}</h1>
-      {fileName && <p className="watch-file">arquivo: {fileName}</p>}
-      <Stack direction="row" align="center" gap="md" className="watch-channel">
+    <Stack gap="md">
+      <Button variant="ghost" size="sm" href={channelHref} iconStart={<Icon name="back" size="sm" />}>
+        Voltar ao canal
+      </Button>
+      <Text as="h1" size="lg" weight="strong">
+        {title}
+      </Text>
+      {fileName && (
+        <Text as="p" size="sm" tone="faint" className="watch-file">
+          arquivo: {fileName}
+        </Text>
+      )}
+      <Stack direction="row" align="center" gap="md">
         {/* biome-ignore lint/a11y/useAnchorContent: avatar decorativo; o mesmo destino é o link do nome ao lado, então fica fora do teclado e do leitor */}
-        <a
-          className="watch-avatar"
-          href={channelHref}
-          style={d.posterUrl ? { backgroundImage: posterCssUrl(mediaUrl(d.posterUrl)) } : undefined}
-          aria-hidden="true"
-          tabIndex={-1}
-        />
-        <div className="watch-channel-text">
+        <a href={channelHref} aria-hidden="true" tabIndex={-1}>
+          <Avatar name={d.title} src={d.posterUrl ? mediaUrl(d.posterUrl) : undefined} size={44} />
+        </a>
+        <Stack gap="xs">
           <a href={channelHref}>
             <b>{d.title}</b>
           </a>
-          <small>{meta}</small>
-        </div>
-        <Stack direction="row" gap="sm" align="stretch" className="watch-actions">
+          <Text as="small" size="sm" tone="faint">
+            {meta}
+          </Text>
+        </Stack>
+        <Stack direction="row" gap="sm" align="stretch" wrap>
           {canShareAppLink() && (
             <Button
               variant="ghost"
@@ -70,13 +73,19 @@ export function WatchInfo({ channel: d, detail, title, embed, onCopyLink, onMini
             </Button>
           )}
           {d.link && (
-            <a className="btn btn-ghost btn-sm" href={d.link} target="_blank" rel="noopener noreferrer">
+            <Button variant="ghost" size="sm" href={d.link} target="_blank" rel="noopener noreferrer">
               {MODE_INFO[d.mode].open}
-            </a>
+            </Button>
           )}
         </Stack>
       </Stack>
-      {description && <p className="watch-desc">{description}</p>}
-    </div>
+      {description && (
+        <Surface padding="md" className="watch-desc">
+          <Text as="p" tone="dim">
+            {description}
+          </Text>
+        </Surface>
+      )}
+    </Stack>
   );
 }

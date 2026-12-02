@@ -1,4 +1,4 @@
-import { Button } from '@juninmd/sonido';
+import { Button, Grid, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type ArchiveDetailDto, getArchiveTitle } from '../api/index.ts';
 import { StatusActions } from '../library/status-actions.tsx';
@@ -52,11 +52,11 @@ function ArchivePlayer({ d }: { d: ArchiveDetailDto }) {
           }
         />
       ) : (
-        <div className="player-frame">
-          <iframe src={d.embedUrl} allowFullScreen title={d.title} />
+        <div style={{ position: 'relative', aspectRatio: '16 / 9' }}>
+          <iframe src={d.embedUrl} allowFullScreen title={d.title} style={{ width: '100%', height: '100%', border: 0 }} />
         </div>
       )}
-      <p className="view-subtitle archive-note">
+      <Text as="p" tone="dim">
         Reprodução direta do Internet Archive: este título está em domínio público, sem custo e 100% legal.{' '}
         {mode.kind === 'app' && (
           <Button variant="link" size="sm" onClick={() => toEmbed('')}>
@@ -70,7 +70,7 @@ function ArchivePlayer({ d }: { d: ArchiveDetailDto }) {
             Usar o player do app
           </Button>
         )}
-      </p>
+      </Text>
     </>
   );
 }
@@ -95,11 +95,11 @@ export function ArchiveTitle({ identifier }: { identifier: string }) {
         ]}
         overview={d.overview || 'Sem sinopse disponível para este item.'}
       />
-      <div className="detail-grid">
+      <Grid min="320px" gap="xl">
         <div>
-          <div className="section-head">
-            <h2>Assistir agora, dentro do app</h2>
-          </div>
+          <Text as="h2" size="lg" weight="strong">
+            Assistir agora, dentro do app
+          </Text>
           <ArchivePlayer d={d} />
         </div>
         <div>
@@ -114,7 +114,7 @@ export function ArchiveTitle({ identifier }: { identifier: string }) {
               onChange={reload}
             />
           </SideCard>
-          <SideCard title="Baixar" className="side-card--stack">
+          <SideCard title="Baixar">
             <LinkButton href={d.torrentUrl} icon="download" block>
               Torrent oficial (Internet Archive)
             </LinkButton>
@@ -124,15 +124,15 @@ export function ArchiveTitle({ identifier }: { identifier: string }) {
           </SideCard>
           <SideCard title="Assistir por P2P">
             {d.hasPlayableVideo === false ? (
-              <p className="hint">
+              <Text as="p" tone="dim" size="sm">
                 Este item da Archive só tem formatos que o navegador não toca (OGV/AVI). Baixe pelo torrent ao lado para
                 ver num player de vídeo.
-              </p>
+              </Text>
             ) : (
               <TorrentPanel identifier={d.identifier} title={d.title} posterUrl={d.posterUrl} />
             )}
           </SideCard>
-          <SideCard title="Legendas" className="side-card--stack">
+          <SideCard title="Legendas">
             {d.subtitleUrl && (
               <LinkButton href={d.subtitleUrl} icon="download" variant="primary" block>
                 Legenda hospedada na Archive.org
@@ -141,7 +141,7 @@ export function ArchiveTitle({ identifier }: { identifier: string }) {
             <SubtitlesPanel query={query} />
           </SideCard>
         </div>
-      </div>
+      </Grid>
     </div>
   );
 }

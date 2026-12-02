@@ -1,4 +1,4 @@
-import { Button } from '@juninmd/sonido';
+import { Button, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useRef } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { getOverlays } from './player-dock.ts';
@@ -11,7 +11,7 @@ function TapToPlay({ onPlay }: { onPlay(): void }) {
   return (
     <Button
       ref={ref}
-      className="player-overlay player-tap"
+      className="player-tap"
       variant="primary"
       aria-label="Toque para reproduzir"
       iconStart={<Icon name="play" />}
@@ -40,23 +40,27 @@ function UpNext({
   // O anúncio usa o número do começo da contagem: mudar o texto da região a cada segundo faria o leitor repetir.
   const announced = useRef(remaining);
   return (
-    <div className="player-overlay player-upnext" role="status" aria-live="polite">
-      <span className="sr-only">
+    <div className="player-overlay" role="status" aria-live="polite">
+      <span className="sn-visually-hidden">
         Próximo vídeo: {title}. Começa em {announced.current} segundos. Cancelar disponível.
       </span>
-      <span className="upnext-text" aria-hidden="true">
-        <small>Próximo vídeo</small>
-        <b>{title}</b>
-        <span className="upnext-count">Começa em {remaining}s</span>
-      </span>
-      <span className="upnext-actions">
+      <Stack direction="column" align="center" gap="xs" aria-hidden="true">
+        <Text as="small" tone="faint">
+          Próximo vídeo
+        </Text>
+        <Text size="lg" weight="strong">
+          {title}
+        </Text>
+        <Text tone="faint">Começa em {remaining}s</Text>
+      </Stack>
+      <Stack direction="row" justify="center" gap="sm" wrap>
         <Button variant="primary" size="sm" onClick={onPlayNow}>
           Reproduzir agora
         </Button>
         <Button variant="ghost" size="sm" onClick={onCancel}>
           Cancelar
         </Button>
-      </span>
+      </Stack>
     </div>
   );
 }

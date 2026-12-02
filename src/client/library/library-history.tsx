@@ -1,4 +1,4 @@
-import { Accordion, Button } from '@juninmd/sonido';
+import { Accordion, Button, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import { getLibraryHistory, type LibraryHistoryItemDto } from '../api/index.ts';
 import { describeHistoryEvent } from './library-history-format.ts';
@@ -57,7 +57,6 @@ export function LibraryHistory({ titleId }: { titleId: string }) {
 
   return (
     <Accordion
-      className="history-details"
       onToggle={(_, open) => {
         if (open && total === null) load();
       }}
@@ -66,18 +65,20 @@ export function LibraryHistory({ titleId }: { titleId: string }) {
           key: 'history',
           title: 'Histórico',
           content: (
-            <div className="history-body">
-              <ol className="history-list" ref={listRef}>
-                {items.map((item, i) => (
-                  <li key={i} tabIndex={-1}>
-                    <time dateTime={item.at}>{whenLabel(item.at)}</time>{' '}
-                    <span>{describeHistoryEvent(item.kind, item.detail)}</span>
-                  </li>
-                ))}
-              </ol>
-              <p className="history-status" aria-live="polite">
+            <div>
+              <Text as="div" size="sm">
+                <ol ref={listRef}>
+                  {items.map((item, i) => (
+                    <li key={i} tabIndex={-1}>
+                      <time dateTime={item.at}>{whenLabel(item.at)}</time>{' '}
+                      <span>{describeHistoryEvent(item.kind, item.detail)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </Text>
+              <Text as="p" size="sm" tone="dim" aria-live="polite">
                 {status}
-              </p>
+              </Text>
               {total !== null && items.length < total && (
                 <Button variant="ghost" size="sm" loading={loading} onClick={load}>
                   Ver mais

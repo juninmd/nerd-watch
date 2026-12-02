@@ -1,4 +1,4 @@
-import { Button } from '@juninmd/sonido';
+import { Button, Grid, Text } from '@juninmd/sonido';
 import { useRef } from 'react';
 import { type AnilistDetailDto, getAnilistTitle } from '../api/index.ts';
 import { RelinkButton } from '../library/relink-dialog.tsx';
@@ -36,9 +36,9 @@ const dateLabel = (iso: string): string =>
 function NextEpisode({ d }: { d: AnilistDetailDto }) {
   if (!d.nextEpisode) return null;
   return (
-    <p className="hint hero-note">
+    <Text as="p" tone="dim" size="sm">
       Próximo episódio: <strong>{d.nextEpisode.episode}</strong> em {dateLabel(d.nextEpisode.airDate)} (horário local)
-    </p>
+    </Text>
   );
 }
 
@@ -75,17 +75,17 @@ export function AnilistTitle({ id }: { id: string }) {
           ) : undefined
         }
       />
-      <div className="detail-grid">
+      <Grid min="320px" gap="xl">
         <div>
           <TrailerFrame trailerKey={d.trailerKey} />
           {/* Sem este h2 o "Sua lista" (h3) da coluna lateral pularia um nível de título. */}
-          <div className="section-head">
-            <h2>Episódios</h2>
-          </div>
-          <p className="view-subtitle">
+          <Text as="h2" size="lg" weight="strong">
+            Episódios
+          </Text>
+          <Text as="p" tone="dim">
             Anime com dados do AniList. O AniList informa só o próximo episódio; a lista de episódios não está
             disponível aqui.
-          </p>
+          </Text>
         </div>
         <div>
           <SideCard title="Sua lista">
@@ -99,7 +99,7 @@ export function AnilistTitle({ id }: { id: string }) {
               onChange={reload}
             />
             {d.library && (
-              <div className="side-card__row">
+              <div>
                 <RelinkButton titleId={d.titleId} current={{ source: 'anilist', sourceId: id }} initialQuery={d.title} />
               </div>
             )}
@@ -110,7 +110,7 @@ export function AnilistTitle({ id }: { id: string }) {
             </LinkButton>
           </SideCard>
         </div>
-      </div>
+      </Grid>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Button, Menu, Slider, Stack } from '@juninmd/sonido';
+import { Button, Menu, Slider, Stack, Text } from '@juninmd/sonido';
 import { type CSSProperties, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { formatDuration } from '../ui/time-format.ts';
@@ -141,7 +141,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
             }}
           />
         </div>
-        <Stack direction="row" gap="xs" align="stretch" wrap={false} className="pc-row">
+        <Stack direction="row" gap="xs" align="stretch" className="pc-row">
           <div className="pc-main">
             <Button
               variant="ghost"
@@ -202,9 +202,9 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
                 }}
               />
             </span>
-            <span className="pc-time" aria-hidden="true">
+            <Text as="span" numeric truncate className="pc-time" aria-hidden="true">
               {timeText}
-            </span>
+            </Text>
             <span className="pc-clock" aria-hidden="true">
               {clockLabel(new Date(), video.currentTime, d, rate)}
             </span>

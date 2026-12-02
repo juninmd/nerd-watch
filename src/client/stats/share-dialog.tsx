@@ -1,5 +1,5 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
-import { Button, Dialog } from '@juninmd/sonido';
+import { Button, Dialog, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { shareCardPng } from './share-card.ts';
 import { shareCardModel } from './share-model.ts';
@@ -44,10 +44,10 @@ export function ShareDialog({ s, onClose }: { s: StatsSummary; onClose: () => vo
         )
       }
     >
-      <p className="stat-hint" role="status">
+      <Text as="p" size="sm" tone="faint" role="status">
         {status}
-      </p>
-      {state.kind === 'ready' && <img className="stats-share-img" src={state.url} alt={`Cartão do ano ${s.year}: ${model.headline}`} />}
+      </Text>
+      {state.kind === 'ready' && <img style={{ maxWidth: '100%', height: 'auto' }} src={state.url} alt={`Cartão do ano ${s.year}: ${model.headline}`} />}
     </Dialog>
   );
 }

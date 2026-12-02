@@ -1,88 +1,53 @@
-/* Legendas do player: texto sobre o vídeo (::cue, estilo por variáveis), botão CC e menu de escolha. */
-
-/* Padrão de alto contraste: branco sobre fundo preto em 90%. As variáveis vêm de player-captions.ts. */
+/* Legendas: texto sobre o vídeo (::cue, cores por variáveis de player-captions.ts), botão CC e a janela de escolha. */
 video::cue,
 .captions-preview__cue {
-  color: var(--nw-cue-color, #ffffff);
-  background-color: rgba(0, 0, 0, var(--nw-cue-bg, 0.9));
+  color: var(--nw-cue-color, white);
+  background-color: rgb(0 0 0 / var(--nw-cue-bg, 0.9));
   font-size: calc(var(--nw-cue-scale, 1) * 1.15rem);
   line-height: 1.3;
 }
 
-.player-captions {
-  position: relative;
-  display: inline-flex;
-}
-
 .watch-stage > .player-captions {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 4;
+  top: var(--sn-space-3);
+  right: var(--sn-space-3);
 }
 
 .player-captions .captions-btn {
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 10px;
-  font-weight: 700;
+  min-width: var(--sn-hit);
+  min-height: var(--sn-hit);
 }
 
+/* Sobre o vídeo o botão precisa de fundo próprio para ler em qualquer cena. */
 .watch-stage .player-captions .captions-btn {
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  background: rgb(0 0 0 / 0.55);
+  color: white;
 }
 
 .player-captions .captions-btn[data-active="true"] {
-  color: var(--accent);
+  color: var(--sn-color-accent);
 }
 
-/* Diálogo de legendas: escolha (RadioGroup), busca/arquivo, sincronia e aparência. */
-.captions-actions {
-  margin-top: 10px;
-}
-
-.captions-hint {
-  margin: var(--space-2) var(--space-1) 0;
-  color: var(--text-dim);
-  font-size: var(--text-sm);
+/* Campos sem a moldura padrão do navegador (fieldset). */
+.captions-offset,
+.captions-style {
+  margin: 0;
+  border: 0;
+  min-width: 0;
 }
 
 .captions-drop {
-  margin: var(--space-2) 0;
-  padding: 10px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-dim);
-  font-size: var(--text-sm);
-  text-align: center;
+  padding: var(--sn-space-2-5);
+  border: 1px dashed var(--sn-color-border);
 }
 
-.captions-offset,
-.captions-style {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  margin: var(--space-2) 0 0;
-  padding: var(--space-2) 0 0;
-  border: 0;
-  border-top: 1px solid var(--border-soft);
-  font-size: var(--text-sm);
-}
-
-/* Prévia ao vivo do estilo, sobre um quadro com claro e escuro para julgar o contraste. */
+/* Prévia ao vivo do estilo, sobre um quadro claro e escuro para julgar o contraste. */
 .captions-preview {
   display: grid;
   place-items: end center;
-  min-height: 96px;
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, #1b2735 0%, #4a6a8a 55%, #d9d4c7 100%);
+  min-height: 6rem;
+  padding: var(--sn-space-3);
+  background: linear-gradient(135deg, rgb(27 39 53), rgb(74 106 138) 55%, rgb(217 212 199));
 }
 
-.captions-preview__cue {
-  padding: 2px 6px;
-  text-align: center;
-}
+

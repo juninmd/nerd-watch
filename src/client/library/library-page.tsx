@@ -1,4 +1,4 @@
-import { Button, SearchField, Select, SubTabs } from '@juninmd/sonido';
+import { Button, PageHeader, SearchField, Select, Stack, SubTabs } from '@juninmd/sonido';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SavedViewSort } from '../../server/saved-views/schema.ts';
 import type { WatchStatus } from '../../server/types.ts';
@@ -155,11 +155,13 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
 
   return (
     <>
-      <header className="view-head">
-        <h1 className="view-title">Biblioteca</h1>
-        <p className="view-subtitle">Tudo o que você marcou, de "quero ver" a "abandonado".</p>
-      </header>
-      <div className="toolbar library-status">
+      <PageHeader
+        title="Biblioteca"
+        titleAs="h1"
+        variant="plain"
+        description={'Tudo o que você marcou, de "quero ver" a "abandonado".'}
+      />
+      <Stack direction="row" gap="md" align="end">
         <SubTabs
           label="Filtrar por status"
           items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_CHIPS.map((c) => ({ ...c, badge: counts[c.key] }))]}
@@ -178,9 +180,9 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
             resetSelection();
           }}
         />
-      </div>
+      </Stack>
       {/* Segunda linha: seletores rotulados alinhados pela base com as ações e as visões salvas. */}
-      <div className="toolbar library-toolbar">
+      <Stack direction="row" gap="sm" align="end">
         <Select
           label="Origem"
           options={SOURCES}
@@ -202,7 +204,6 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
           />
         )}
         <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
-        <span className="toolbar-spacer" />
         <Button variant="ghost" size="sm" iconStart={<Icon name="plus" size="sm" />} onClick={() => openManualTitleDialog()}>
           Adicionar à mão
         </Button>
@@ -240,7 +241,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
           onApply={applyView}
           onRefresh={refreshViews}
         />
-      </div>
+      </Stack>
       {selecting && (
         <LibraryBulkBar
           picked={[...picked]}
@@ -264,6 +265,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
           selecting={selecting}
           picked={picked}
           onToggle={toggle}
+          onPickedChange={setPicked}
           onRetry={() => {
             setItems('loading');
             reload();

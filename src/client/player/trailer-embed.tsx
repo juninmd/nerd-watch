@@ -1,3 +1,4 @@
+import { Surface } from '@juninmd/sonido';
 import { EMBED_ALLOW, EMBED_SANDBOX } from './watch-embed.ts';
 
 const KEY_RE = /^[A-Za-z0-9_-]{6,32}$/;
@@ -11,8 +12,9 @@ export function TrailerFrame({ trailerKey }: { trailerKey: string | null | undef
   const src = trailerSrc(trailerKey);
   if (!src) return null;
   return (
-    <div className="trailer-frame" id="trailer" tabIndex={-1}>
+    <Surface id="trailer" tabIndex={-1} depth="flat" padding="none" radius="md" style={{ aspectRatio: '16 / 9', overflow: 'hidden', marginBottom: 'var(--sn-space-5)' }}>
       <iframe
+        style={{ width: '100%', height: '100%', border: 'none' }}
         src={src}
         allowFullScreen
         title="Trailer"
@@ -20,6 +22,6 @@ export function TrailerFrame({ trailerKey }: { trailerKey: string | null | undef
         allow={EMBED_ALLOW}
         referrerPolicy="strict-origin-when-cross-origin"
       />
-    </div>
+    </Surface>
   );
 }

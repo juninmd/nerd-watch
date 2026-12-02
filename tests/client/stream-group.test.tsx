@@ -25,8 +25,8 @@ const group = (count: number, error: string | null = null): AddonStreamGroup => 
 const render = (g: AddonStreamGroup, expanded: boolean, playingIndex: number | null = null) =>
   renderToStaticMarkup(<StreamGroup group={g} expanded={expanded} onToggle={() => undefined} onPlay={() => undefined} playingIndex={playingIndex} />);
 
-// Cada cartão é um <li> do Stack ("sn-stack stream-card"): conta pela classe, não pela ordem das classes.
-const cards = (html: string) => html.match(/<li class="[^"]*\bstream-card\b/g)?.length ?? 0;
+// Cada cartão é um <li> (Card as="li"): o marcador é a própria lista, sem classe de CSS.
+const cards = (html: string) => html.match(/<li\b/g)?.length ?? 0;
 
 describe('StreamGroup', () => {
   test('lista longa mostra só a prévia e oferece abrir o resto, para 500 cartões não travarem a tela', () => {
@@ -49,6 +49,7 @@ describe('StreamGroup', () => {
 
   test('marca só o cartão que está tocando', () => {
     const html = render(group(3), false, 1);
-    expect(html.match(/is-playing/g)?.length).toBe(1);
+    // O estado "tocando" vai no botão do stream (aria-current), não numa classe de CSS.
+    expect(html.match(/aria-current="true"/g)?.length).toBe(1);
   });
 });

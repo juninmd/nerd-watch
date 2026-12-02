@@ -1,4 +1,4 @@
-import { Button, EmptyState, Skeleton, TextField } from '@juninmd/sonido';
+import { Button, EmptyState, Grid, PageHeader, Section, Skeleton, Stack, TextField } from '@juninmd/sonido';
 import { type FormEvent, useEffect, useState } from 'react';
 import { createList, listLists } from '../api/lists.ts';
 import { listSavedViews, listSmartCounts } from '../api/saved-views.ts';
@@ -62,7 +62,7 @@ export function ListsPage() {
       );
     }
     return (
-      <div className="list-grid">
+      <Grid min="9.5rem" gap="md" align="start">
         {page.items.map((l) => (
           <ListCard
             key={l.id}
@@ -73,17 +73,19 @@ export function ListsPage() {
             covers={l.covers.map((c) => c.posterUrl)}
           />
         ))}
-      </div>
+      </Grid>
     );
   })();
 
   return (
     <>
-      <header className="view-head">
-        <h1 className="view-title">Listas</h1>
-        <p className="view-subtitle">Coleções suas, só neste computador. Um título pode estar em várias listas.</p>
-      </header>
-      <form className="lists-new" onSubmit={create}>
+      <PageHeader
+        title="Listas"
+        titleAs="h1"
+        variant="plain"
+        description="Coleções suas, só neste computador. Um título pode estar em várias listas."
+      />
+      <Stack as="form" direction="row" gap="sm" align="end" onSubmit={create}>
         <TextField
           label="Nome da nova lista"
           placeholder="nome da nova lista"
@@ -96,7 +98,7 @@ export function ListsPage() {
         <Button type="submit" variant="primary" size="sm" iconStart={<Icon name="plus" size="sm" />} loading={creating}>
           Criar lista
         </Button>
-      </form>
+      </Stack>
       {grid}
       {hasMore(page) && typeof page === 'object' && (
         <Button variant="ghost" size="sm" loading={loadingMore} onClick={loadMore}>
@@ -104,16 +106,19 @@ export function ListsPage() {
         </Button>
       )}
       {(smart === 'error' || smart.length > 0) && (
-        <section>
-          <h2 className="view-title lists-smart-title">Listas inteligentes</h2>
-          <p className="view-subtitle">
-            Visões salvas da biblioteca. Elas se atualizam sozinhas conforme você marca e avalia. Crie novas na{' '}
-            <a href="#/library">biblioteca</a>.
-          </p>
+        <Section
+          title="Listas inteligentes"
+          description={
+            <>
+              Visões salvas da biblioteca. Elas se atualizam sozinhas conforme você marca e avalia. Crie novas na{' '}
+              <a href="#/library">biblioteca</a>.
+            </>
+          }
+        >
           {smart === 'error' ? (
             <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar as listas inteligentes agora" />
           ) : (
-            <div className="list-grid">
+            <Grid min="9.5rem" gap="md" align="start">
               {smart.map((l) => (
                 // Mesmo cartão das listas comuns, com a regra no lugar do contador seco; leva à biblioteca já filtrada.
                 <ListCard
@@ -125,9 +130,9 @@ export function ListsPage() {
                   covers={l.covers}
                 />
               ))}
-            </div>
+            </Grid>
           )}
-        </section>
+        </Section>
       )}
     </>
   );

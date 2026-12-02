@@ -1,4 +1,4 @@
-import { Button, EmptyState, Kbd, Skeleton, Stack, Switch } from '@juninmd/sonido';
+import { Button, EmptyState, Kbd, Skeleton, Stack, Switch, Text } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { streamFacts } from '../addons/stream-filter.ts';
 import type { AddonStreamGroup, AddonStreamItem } from '../addons/stream-lookup.ts';
@@ -164,56 +164,63 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
             />
           )}
         </div>
-        <Button
-          className="watch-back"
-          variant="ghost"
-          size="sm"
-          href={ctx.backHref}
-          iconStart={<Icon name="back" size="sm" />}
-        >
-          {ctx.seriesTitle}
-        </Button>
-        <h1 className="watch-title">{ep.name}</h1>
-        <p className="hint">
-          {[episodeCode(ep), ep.runtime ? `${ep.runtime} min` : '', ep.airDate ? dateLabel(ep.airDate) : ''].filter(Boolean).join(' · ')}
-        </p>
-        <Stack direction="row" gap="sm" align="stretch" className="watch-actions">
+        <Stack gap="md">
           <Button
             variant="ghost"
             size="sm"
-            disabled={!prev}
+            href={ctx.backHref}
             iconStart={<Icon name="back" size="sm" />}
-            onClick={() => go(prev)}
           >
-            Anterior
+            {ctx.seriesTitle}
           </Button>
-          {/* Anterior e Próximo lado a lado: no celular "Próximo" caía sozinho na linha de baixo. */}
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={!next}
-            iconEnd={<Icon name="forward" size="sm" />}
-            onClick={() => go(next)}
-          >
-            Próximo
-          </Button>
-          <Button variant="primary" size="sm" onClick={() => void mark()}>
-            Marcar visto até aqui
-          </Button>
-          <Switch
-            label="Próximo episódio automático"
-            checked={autoplay}
-            onChange={(on) => {
-              setAutoplay(on);
-              setAutoplayState(on);
-            }}
-          />
+          <Text as="h1" size="lg" weight="strong">
+            {ep.name}
+          </Text>
+          <Text as="p" tone="dim">
+            {[episodeCode(ep), ep.runtime ? `${ep.runtime} min` : '', ep.airDate ? dateLabel(ep.airDate) : ''].filter(Boolean).join(' · ')}
+          </Text>
+          <Stack direction="row" gap="sm" align="stretch" className="watch-actions">
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={!prev}
+              iconStart={<Icon name="back" size="sm" />}
+              onClick={() => go(prev)}
+            >
+              Anterior
+            </Button>
+            {/* Anterior e Próximo lado a lado: no celular "Próximo" caía sozinho na linha de baixo. */}
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={!next}
+              iconEnd={<Icon name="forward" size="sm" />}
+              onClick={() => go(next)}
+            >
+              Próximo
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => void mark()}>
+              Marcar visto até aqui
+            </Button>
+            <Switch
+              label="Próximo episódio automático"
+              checked={autoplay}
+              onChange={(on) => {
+                setAutoplay(on);
+                setAutoplayState(on);
+              }}
+            />
+          </Stack>
+          {ep.overview && (
+            <Text as="p" tone="dim" className="watch-desc">
+              {ep.overview}
+            </Text>
+          )}
+          <Text as="p" tone="dim">
+            <Kbd>Shift</Kbd>+<Kbd>N</Kbd> próximo · <Kbd>Shift</Kbd>+<Kbd>P</Kbd> anterior · demais teclas do player como
+            no YouTube
+          </Text>
         </Stack>
-        {ep.overview && <p className="watch-desc">{ep.overview}</p>}
-        <p className="hint">
-          <Kbd>Shift</Kbd>+<Kbd>N</Kbd> próximo · <Kbd>Shift</Kbd>+<Kbd>P</Kbd> anterior · demais teclas do player como
-          no YouTube
-        </p>
       </div>
       <EpisodePlaySide
         ctx={ctx}

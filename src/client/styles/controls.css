@@ -1,211 +1,25 @@
-/* Controles de formulário, barra de ferramentas, seleção em massa e diálogo modal. */
-
-.input,
-.select,
-.textarea {
-  width: 100%;
-  padding: 10px var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-md);
-  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
-}
-
-.input::placeholder,
-.textarea::placeholder {
-  color: var(--text-faint);
-}
-
-.textarea {
-  border-radius: var(--radius-sm);
-  resize: vertical;
-}
-
-.input:focus-visible,
-.select:focus-visible,
-.textarea:focus-visible {
-  outline: none;
-  border-color: var(--accent-2);
-  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.22);
-}
-
-.input:disabled,
-.select:disabled,
-.textarea:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Erro de validação: mesmo anel do foco, na cor de perigo. */
-.input:user-invalid,
-.select:user-invalid,
-.textarea:user-invalid,
-.input[aria-invalid="true"],
-.select[aria-invalid="true"],
-.textarea[aria-invalid="true"] {
-  border-color: var(--danger);
-}
-
-.input:user-invalid:focus-visible,
-.select:user-invalid:focus-visible,
-.textarea:user-invalid:focus-visible,
-.input[aria-invalid="true"]:focus-visible,
-.select[aria-invalid="true"]:focus-visible,
-.textarea[aria-invalid="true"]:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 28%, transparent);
-}
-
-.input.grow {
-  flex: 1;
-  min-width: 220px;
-}
-
-.form-row {
-  margin-bottom: 20px;
-  gap: var(--space-2);
-  /* Campos têm rótulo em cima: o botão alinha com a caixa, não estica até a altura do rótulo. */
-  align-items: flex-end;
-}
-
-.form-row > .sn-field.grow {
-  flex: 2 1 280px;
-  min-width: 0;
-}
-
-.form-row > .sn-field:not(.grow) {
-  flex: 1 1 200px;
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  filter: none;
-  transform: none;
-}
-
-.view-head {
-  margin-bottom: 20px;
-}
-
-.view-head .view-subtitle {
-  max-width: 72ch;
-  margin-bottom: 0;
-  line-height: 1.55;
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-}
-
-.toolbar-selection {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
-  font-size: var(--text-sm);
-  color: var(--text-dim);
-}
-
-.toolbar-selection[hidden] {
-  display: none;
+/* Só o que o Sonido não cobre: `code` em texto corrido e a caixa nativa da seleção em massa. */
+code {
+  font: var(--sn-text-sm) var(--sn-font-mono);
+  padding: 0 var(--sn-space-1);
+  border-radius: var(--sn-radius-sm);
+  background: var(--sn-color-surface-2);
 }
 
 input[type="checkbox"] {
-  accent-color: var(--accent);
-}
-
-/* Diálogo modal nativo (<dialog>) */
-.dialog {
-  width: min(560px, calc(100vw - 32px));
-  max-height: min(80vh, 720px);
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow-pop);
-}
-
-.dialog[open] {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-
-.dialog::backdrop {
-  background: rgba(5, 6, 10, 0.7);
-  backdrop-filter: blur(4px);
-}
-
-.dialog-body {
-  flex: 1;
-  min-height: 160px;
-  overflow-y: auto;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-}
-
-.dialog-body > .hint {
-  padding: var(--space-4);
-  margin: 0;
-}
-
-/* "Meus canais": cada tipo (canais, grupos, fóruns) numa seção com cabeçalho fixo ao rolar. */
-.my-channels-section {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding-bottom: 6px;
-}
-
-.my-channels-section > :not(.my-channels-head) {
-  margin-inline: var(--space-3);
-}
-
-.my-channels-section + .my-channels-section {
-  border-top: 1px solid var(--border-soft);
-}
-
-.my-channels-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface-2);
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-/* Listagem de #/telegram: um título por tipo, no mesmo tom do restante das seções. */
-.channel-section-head {
-  margin: 0 0 var(--space-3);
-  font-size: 1.05rem;
-}
-
-.channel-section-head small {
-  opacity: 0.6;
-  font-weight: 400;
-}
-
-.my-channels-head small {
-  opacity: 0.7;
+  accent-color: var(--sn-color-accent);
 }
 
 
-.hide-types {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+
+/* Four labels side by side overlap on narrow screens: only the current step shows text (the rest stay for screen readers). */
+@media (max-width: 520px) {
+  .tg-steps .sn-stepper__step:not([data-state="current"]) .sn-stepper__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

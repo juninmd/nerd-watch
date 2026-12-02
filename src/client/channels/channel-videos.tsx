@@ -1,5 +1,5 @@
-import { Button, EmptyState, SearchField, Select } from '@juninmd/sonido';
-import { Fragment, useEffect, useState } from 'react';
+import { Button, EmptyState, Grid, SearchField, Section, Select, Stack, Text } from '@juninmd/sonido';
+import { useEffect, useState } from 'react';
 import { acceptTelegramSuggestions, refreshTelegramChannel, type TelegramChannelDetailDto, type TelegramItemDto } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
 import { canRefreshMode } from '../connections/source-modes.ts';
@@ -93,106 +93,139 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPl
   const plural = total === 1 ? '' : 's';
   const count = view.q.trim() ? `${list.matches.length} de ${total} vídeo${plural} carregado${plural}` : total > visible.length ? `mostrando ${visible.length} de ${total}` : '';
   const suggested = d.items.filter((i) => i.link?.status === 'suggested').length;
-  let lastHeading = '';
+  const groups = groupByHeading(visible, list.headings);
 
   return (
-    <div>
-      <div className="section-head tg-toolbar">
-        <h2>Vídeos</h2>
-        {total > 1 && (
-          <Select
-            label="Ordem dos vídeos"
-            options={ORDER_OPTIONS}
-            value={view.order}
-            onChange={(v) => {
-              setQueueOrder(v as QueueOrder);
-              patch({ order: v as QueueOrder });
-            }}
-          />
-        )}
-        {total > 0 && (
-          <fieldset className="tg-view-toggle">
-            <legend className="sr-only">Modo de exibição</legend>
-            <Button size="icon" variant={view.list ? 'ghost' : 'primary'} aria-pressed={!view.list} aria-label="Ver em grade" title="Grade" onClick={() => setList(false)}>
-              <Icon name="grid" size="sm" />
-            </Button>
-            <Button size="icon" variant={view.list ? 'primary' : 'ghost'} aria-pressed={view.list} aria-label="Ver em lista" title="Lista" onClick={() => setList(true)}>
-              <Icon name="list" size="sm" />
-            </Button>
-          </fieldset>
-        )}
-        {canRefreshMode(d.mode) && (
-          <Button variant="ghost" size="sm" iconStart={<Icon name="download" size="sm" />} loading={refreshing} onClick={refresh}>
-            Atualizar
-          </Button>
-        )}
-      </div>
-      {d.mode === 'bot' && <p className="hint">Modo bot só recebe vídeos postados a partir de agora: sem histórico retroativo.</p>}
-      {suggested > 0 && (
-        <section className="tg-links-bar" aria-label="Sugestões de vínculo">
-          <span>{suggested} sugestão(ões) de vínculo para confirmar</span>
-          <Button variant="ghost" size="sm" loading={accepting} onClick={accept}>
-            Aceitar sugestões
-          </Button>
-        </section>
-      )}
-      <div className="tg-search">
-        <SearchField label="Buscar nos vídeos deste canal" placeholder="buscar nos vídeos" autoComplete="off" value={text} onChange={setText} />
-        <span className="hint" role="status" aria-live="polite">
-          {count}
-        </span>
-      </div>
-      <TopicTabs tabs={tabs} active={view.topic} total={total} onChange={(topic) => patch({ topic, shown: PAGE_SIZE })} />
-      {view.topic === ALL && !view.q.trim() && <PinnedShelf channelId={d.titleId} videos={pinned} onPlay={onPlayItem} onAll={onShowPins} />}
-      <div className={view.list ? 'tg-list' : 'tg-grid'}>
-        {visible.map((item, i) => {
-          const heading = list.headings.get(item.messageId);
-          const showHeading = heading !== undefined && heading !== lastHeading;
-          if (showHeading) lastHeading = heading;
-          return (
-            <Fragment key={item.messageId}>
-              {showHeading && (
-                <h3 className="tg-topic-head">
-                  {d.title} › {heading}
-                  {item.topicId && (
-                    <Button variant="ghost" size="sm" onClick={() => patch({ topic: item.topicId ?? ALL, shown: PAGE_SIZE })}>
+    <Stack gap="lg">
+      <Section
+        title="Vídeos"
+        action={
+          <Stack direction="row" align="end" gap="sm" wrap>
+            {total > 1 && (
+              <Select
+                label="Ordem dos vídeos"
+                options={ORDER_OPTIONS}
+                value={view.order}
+                onChange={(v) => {
+                  setQueueOrder(v as QueueOrder);
+                  patch({ order: v as QueueOrder });
+                }}
+              />
+            )}
+            {total > 0 && (
+              <Stack role="group" aria-label="Modo de exibição" direction="row" gap="xs">
+                <Button size="icon" variant={view.list ? 'ghost' : 'primary'} aria-pressed={!view.list} aria-label="Ver em grade" title="Grade" onClick={() => setList(false)}>
+                  <Icon name="grid" size="sm" />
+                </Button>
+                <Button size="icon" variant={view.list ? 'primary' : 'ghost'} aria-pressed={view.list} aria-label="Ver em lista" title="Lista" onClick={() => setList(true)}>
+                  <Icon name="list" size="sm" />
+                </Button>
+              </Stack>
+            )}
+            {canRefreshMode(d.mode) && (
+              <Button variant="ghost" size="sm" iconStart={<Icon name="download" size="sm" />} loading={refreshing} onClick={refresh}>
+                Atualizar
+              </Button>
+            )}
+          </Stack>
+        }
+      >
+        <Stack gap="md">
+          {d.mode === 'bot' && <Text as="p" tone="dim">Modo bot só recebe vídeos postados a partir de agora: sem histórico retroativo.</Text>}
+          {suggested > 0 && (
+            <Stack as="section" direction="row" align="center" gap="sm" wrap aria-label="Sugestões de vínculo">
+              <Text>{suggested} sugestão(ões) de vínculo para confirmar</Text>
+              <Button variant="ghost" size="sm" loading={accepting} onClick={accept}>
+                Aceitar sugestões
+              </Button>
+            </Stack>
+          )}
+          <Stack gap="xs">
+            <SearchField label="Buscar nos vídeos deste canal" placeholder="buscar nos vídeos" autoComplete="off" value={text} onChange={setText} />
+            <Text as="span" tone="dim" role="status" aria-live="polite">
+              {count}
+            </Text>
+          </Stack>
+          <TopicTabs tabs={tabs} active={view.topic} total={total} onChange={(topic) => patch({ topic, shown: PAGE_SIZE })} />
+          {view.topic === ALL && !view.q.trim() && <PinnedShelf channelId={d.titleId} videos={pinned} onPlay={onPlayItem} onAll={onShowPins} />}
+          {groups.map((g) => (
+            <Stack key={g.key} gap="md">
+              {g.heading !== null && (
+                <Stack direction="row" align="center" gap="sm" wrap>
+                  <Text as="h3" weight="strong">
+                    {d.title} › {g.heading}
+                  </Text>
+                  {g.topicId && (
+                    <Button variant="ghost" size="sm" onClick={() => patch({ topic: g.topicId ?? ALL, shown: PAGE_SIZE })}>
                       Ver tudo
                     </Button>
                   )}
-                </h3>
+                </Stack>
               )}
-              <VideoItem channelId={d.titleId} item={item} row={view.list} onPlay={() => onPlay(i)} onLinked={reload} />
-            </Fragment>
-          );
-        })}
-      </div>
-      {total === 0 ? (
-        <EmptyState
-          icon={<Icon name="inbox" />}
-          title={
-            d.mode === 'bot' ? 'Nenhum vídeo ainda: o bot precisa estar adicionado como admin do canal, e só grava o que for postado a partir de agora' : 'Nenhum vídeo encontrado nesse canal ainda'
-          }
-        />
-      ) : list.matches.length === 0 ? (
-        <EmptyState
-          icon={<span aria-hidden="true">🔎</span>}
-          title={`Nenhum vídeo com “${view.q.trim()}” entre os ${total} carregados`}
-          description={remote ? 'Use o botão abaixo para procurar no canal inteiro' : undefined}
-        />
-      ) : null}
-      <div className="tg-more">
-        <VideosFooter
-          d={d}
-          matches={list.matches.length}
-          visible={visible.length}
-          query={view.q}
-          onShowMore={() => patch({ shown: view.shown + PAGE_SIZE })}
-          onLoaded={(added) => {
-            patch({ shown: view.shown + added });
-            reload();
-          }}
-        />
-      </div>
-    </div>
+              {view.list ? (
+                <Stack gap="md">
+                  {g.entries.map(({ item, index }) => (
+                    <VideoItem key={item.messageId} channelId={d.titleId} item={item} row onPlay={() => onPlay(index)} onLinked={reload} />
+                  ))}
+                </Stack>
+              ) : (
+                <Grid min="236px" align="start">
+                  {g.entries.map(({ item, index }) => (
+                    <VideoItem key={item.messageId} channelId={d.titleId} item={item} row={false} onPlay={() => onPlay(index)} onLinked={reload} />
+                  ))}
+                </Grid>
+              )}
+            </Stack>
+          ))}
+          {total === 0 ? (
+            <EmptyState
+              icon={<Icon name="inbox" />}
+              title={
+                d.mode === 'bot' ? 'Nenhum vídeo ainda: o bot precisa estar adicionado como admin do canal, e só grava o que for postado a partir de agora' : 'Nenhum vídeo encontrado nesse canal ainda'
+              }
+            />
+          ) : list.matches.length === 0 ? (
+            <EmptyState
+              icon={<span aria-hidden="true">🔎</span>}
+              title={`Nenhum vídeo com “${view.q.trim()}” entre os ${total} carregados`}
+              description={remote ? 'Use o botão abaixo para procurar no canal inteiro' : undefined}
+            />
+          ) : null}
+          <VideosFooter
+            d={d}
+            matches={list.matches.length}
+            visible={visible.length}
+            query={view.q}
+            onShowMore={() => patch({ shown: view.shown + PAGE_SIZE })}
+            onLoaded={(added) => {
+              patch({ shown: view.shown + added });
+              reload();
+            }}
+          />
+        </Stack>
+      </Section>
+    </Stack>
   );
+}
+
+interface VideoGroup {
+  key: string;
+  heading: string | null;
+  topicId?: string;
+  entries: { item: TelegramItemDto; index: number }[];
+}
+
+/** Agrupa os vídeos visíveis pelo cabeçalho de tópico: cada tópico vira um bloco com título e sua própria grade. */
+function groupByHeading(visible: readonly TelegramItemDto[], headings: ChannelList<TelegramItemDto>['headings']): VideoGroup[] {
+  const groups: VideoGroup[] = [];
+  let current: VideoGroup | undefined;
+  visible.forEach((item, index) => {
+    const heading = headings.get(item.messageId);
+    if (!current || (heading !== undefined && heading !== current.heading)) {
+      current = { key: `${item.messageId}`, heading: heading ?? null, topicId: item.topicId ?? undefined, entries: [] };
+      groups.push(current);
+    }
+    current.entries.push({ item, index });
+  });
+  return groups;
 }

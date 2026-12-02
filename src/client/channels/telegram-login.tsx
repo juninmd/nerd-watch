@@ -1,4 +1,4 @@
-import { Button, Stepper } from '@juninmd/sonido';
+import { Button, Stepper, Text } from '@juninmd/sonido';
 import QRCode from 'qrcode';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cancelTelegramLogin, getTelegramLoginStatus, getTelegramSettings, logoutTelegram, startTelegramLogin, type TelegramLoginState, type TelegramPersonalAccount } from '../api/index.ts';
@@ -192,9 +192,9 @@ export function TelegramLogin() {
   const body = (() => {
     switch (stage.kind) {
       case 'loading':
-        return <p className="hint">Consultando o Telegram…</p>;
+        return <Text as="p" tone="dim">Consultando o Telegram…</Text>;
       case 'unavailable':
-        return <p className="hint">Não foi possível consultar o Telegram agora</p>;
+        return <Text as="p" tone="dim">Não foi possível consultar o Telegram agora</Text>;
       case 'credentials':
         return (
           <>
@@ -206,7 +206,7 @@ export function TelegramLogin() {
         return (
           <>
             {endedAlert}
-            <p className="hint">Entrar leva um minuto: você escaneia um QR code com o app do Telegram no celular. O app nunca vê seu telefone nem o código de SMS.</p>
+            <Text as="p" tone="dim">Entrar leva um minuto: você escaneia um QR code com o app do Telegram no celular. O app nunca vê seu telefone nem o código de SMS.</Text>
             <Button variant="primary" iconStart={<Icon name="send" size="sm" />} loading={starting} onClick={startLogin}>
               Entrar com QR code
             </Button>
@@ -215,9 +215,9 @@ export function TelegramLogin() {
       case 'connecting':
         return (
           <>
-            <p className="hint" role="status">
+            <Text as="p" tone="dim" role="status">
               Conectando ao Telegram… (até 30 s)
-            </p>
+            </Text>
             <CancelButton onCancel={cancel} />
           </>
         );
@@ -234,7 +234,7 @@ export function TelegramLogin() {
 
   const showSteps = stage.kind !== 'loading' && stage.kind !== 'unavailable';
   return (
-    <ConnCard id="conn-telegram" wide icon="send" title="Telegram" description="Assista aos vídeos dos seus canais aqui dentro, sem baixar nada." status={status}>
+    <ConnCard id="conn-telegram" icon="send" title="Telegram" description="Assista aos vídeos dos seus canais aqui dentro, sem baixar nada." status={status}>
       {showSteps && <Stepper className="tg-steps" steps={STEPS} current={STEP_OF[stage.kind]} />}
       {body}
     </ConnCard>

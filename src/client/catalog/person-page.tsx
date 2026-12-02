@@ -1,4 +1,4 @@
-import { Artwork, EmptyState, Skeleton, Stack } from '@juninmd/sonido';
+import { Artwork, Card, EmptyState, Hero, Section, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { getTvmazePerson, type TvmazePersonDto } from '../api/index.ts';
 import { BackLink } from '../ui/back.tsx';
 import { pluralize } from '../ui/pluralize.ts';
@@ -12,21 +12,26 @@ function Credits({ heading, credits }: { heading: string; credits: TvmazePersonD
   if (credits.length === 0) return null;
   const byShow = groupCredits(credits);
   return (
-    <>
-      <div className="section-head">
-        <h2>
-          {heading} <span className="dim">· {pluralize(byShow.length, 'série', 'séries')}</span>
-        </h2>
-      </div>
-      <Stack className="tvm-credits" gap="sm">
+    <Section
+      title={
+        <>
+          {heading} <Text as="span" tone="dim" size="sm">· {pluralize(byShow.length, 'série', 'séries')}</Text>
+        </>
+      }
+    >
+      <Stack as="ul" gap="sm">
         {byShow.map((e) => (
-          <a className="tvm-credit" href={`#${titlePath('tvmaze', 'tv', String(e.showId))}`} key={e.showId}>
-            <strong>{e.name}</strong>
-            {e.roles.length > 0 && <span className="dim">{e.roles.join(', ')}</span>}
-          </a>
+          <Card as="li" key={e.showId} padding="sm">
+            <a href={`#${titlePath('tvmaze', 'tv', String(e.showId))}`}>
+              <Stack gap="xs">
+                <Text weight="strong">{e.name}</Text>
+                {e.roles.length > 0 && <Text tone="dim" size="sm">{e.roles.join(', ')}</Text>}
+              </Stack>
+            </a>
+          </Card>
         ))}
       </Stack>
-    </>
+    </Section>
   );
 }
 
@@ -39,26 +44,22 @@ export function TvmazePersonPage({ id }: { id: string }) {
   return (
     <div>
       <BackLink href="#/search" label="Voltar" useHistory />
-      <div className="tvm-person-head">
-        <div className="tvm-portrait">
-          <Artwork title={p.name} src={p.imageUrl ?? undefined} ratio="poster" />
-        </div>
-        <div>
-          <h1 className="view-title">{p.name}</h1>
-          <p className="view-subtitle">{facts.join(' · ') || 'sem dados pessoais na TVmaze'}</p>
-          {p.pageUrl && <LinkButton href={p.pageUrl}>Ver na TVmaze</LinkButton>}
-        </div>
-      </div>
+      <Hero
+        title={p.name}
+        poster={<Artwork title={p.name} src={p.imageUrl ?? undefined} ratio="poster" />}
+        meta={facts.join(' · ') || 'sem dados pessoais na TVmaze'}
+        actions={p.pageUrl ? <LinkButton href={p.pageUrl}>Ver na TVmaze</LinkButton> : undefined}
+      />
       <Credits heading="Atuação" credits={p.cast} />
       <Credits heading="Equipe" credits={p.crew} />
       {p.cast.length + p.crew.length === 0 && <EmptyState title="Sem créditos listados" />}
-      <p className="hint">
+      <Text as="p" tone="dim" size="sm">
         Dados:{' '}
         <a href={p.attribution.url} target="_blank" rel="noopener noreferrer">
           TVmaze
         </a>
         , licença {p.attribution.license ?? 'CC BY-SA'}.
-      </p>
+      </Text>
     </div>
   );
 }

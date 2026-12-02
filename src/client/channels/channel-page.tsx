@@ -1,4 +1,4 @@
-import { Badge, ConfirmButton, EmptyState, Tabs } from '@juninmd/sonido';
+import { Badge, Card, ConfirmButton, EmptyState, Grid, Stack, Tabs } from '@juninmd/sonido';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { deleteTelegramChannel, getTelegramChannel, refreshTelegramLinks, syncTelegramChannelMeta, type TelegramChannelDetailDto } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
@@ -125,17 +125,17 @@ export function ChannelPage({ titleId }: { titleId: string }) {
     <>
       <BackLink href="#/telegram" label="Canais" />
       <ChannelHero d={d} topicCount={tabs.length} onPlayAll={() => play(0)} />
-      <div className="detail-grid">
-        <div>
-          {sections.length > 1 && <Tabs className="tg-sections" items={sections} value={current} onChange={setSection} label="Seções do canal" />}
+      <Grid min="min(100%, 360px)" align="start">
+        <Stack gap="md">
+          {sections.length > 1 && <Tabs items={sections} value={current} onChange={setSection} label="Seções do canal" />}
           {current === 'videos' && (
             <ChannelVideos d={d} tabs={tabs} view={{ ...view, topic }} patch={patch} list={list} onPlay={play} pinned={pinned} onPlayItem={playItem} onShowPins={() => setSection('pins')} reload={load} />
           )}
           {current === 'topics' && <TopicsSection lists={playlists} onOpen={openTopic} />}
           {current === 'pins' && <PinnedSection channelId={d.titleId} handle={d.handle} items={d.items} pins={pins} onPlay={playItem} />}
-        </div>
-        <aside className="tg-side">
-          <div className="side-card">
+        </Stack>
+        <Stack as="aside" gap="md">
+          <Card>
             <h3>Sua lista</h3>
             <StatusActions
               titleId={d.titleId}
@@ -146,9 +146,8 @@ export function ChannelPage({ titleId }: { titleId: string }) {
               tags={parseStoredTags(d.library?.tags ?? null)}
               onChange={load}
             />
-          </div>
+          </Card>
           <ConfirmButton
-            className="tg-delete"
             size="sm"
             ask={`Remover ${handleLabel(d.handle, d.title)} do app? Os vídeos importados e o seu status somem (o canal no Telegram não é afetado).`}
             confirmLabel="Remover"
@@ -158,8 +157,8 @@ export function ChannelPage({ titleId }: { titleId: string }) {
           >
             Remover canal
           </ConfirmButton>
-        </aside>
-      </div>
+        </Stack>
+      </Grid>
     </>
   );
 }

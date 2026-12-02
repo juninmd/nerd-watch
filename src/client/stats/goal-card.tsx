@@ -1,5 +1,5 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
-import { Card, ProgressRing, Stack, TextField } from '@juninmd/sonido';
+import { Card, ProgressRing, Stack, Text, TextField } from '@juninmd/sonido';
 import { useState } from 'react';
 import { localIsoDate } from '../ui/time-format.ts';
 import { GOAL_MAX, GOAL_MIN, parseGoal, readGoal, saveGoal } from './goal.ts';
@@ -32,29 +32,38 @@ export function GoalCard({ s }: { s: StatsSummary }) {
   const view = goal === null ? null : goalView(s.period.finished, goal, s.year, localIsoDate(new Date()));
   const percent = view ? Math.min(999, Math.round(view.progress * 100)) : 0;
   return (
-    <Card padding="md" className="stat-card stat-goal">
+    <Card padding="md">
       <StatLabel icon="target">Meta do ano</StatLabel>
-      {view === null && <p className="stat-hint">Defina quantos títulos quer concluir no ano e acompanhe o ritmo. Fica só neste navegador.</p>}
-      <Stack direction="row" gap="lg" align="center">
+      {view === null && (
+        <Text as="p" size="sm" tone="faint">
+          Defina quantos títulos quer concluir no ano e acompanhe o ritmo. Fica só neste navegador.
+        </Text>
+      )}
+      <Stack direction="row" gap="lg" align="center" wrap>
         {view && goal !== null && (
           <ProgressRing value={view.progress} size={128} thickness={10} label={`${percent}% da meta: ${view.headline} títulos`}>
-            <span className="ring-center">
-              <strong>{percent}%</strong>
-              <span>da meta</span>
-            </span>
+            <Stack gap="xs" align="center">
+              <Text size="lg" weight="strong" numeric>
+                {percent}%
+              </Text>
+              <Text size="xs" tone="dim">
+                da meta
+              </Text>
+            </Stack>
           </ProgressRing>
         )}
-        <div className="goal-text">
+        <Stack gap="sm">
           {view && goal !== null && (
             <>
-              <p className="stat-value stat-value-sm">
-                {view.headline} <span className="stat-unit">{plural(goal, 'título', 'títulos')}</span>
-              </p>
-              <p className="stat-hint">{view.detail}</p>
+              <Text as="p" size="lg" weight="strong">
+                {view.headline} <Text tone="dim" weight="medium">{plural(goal, 'título', 'títulos')}</Text>
+              </Text>
+              <Text as="p" size="sm" tone="faint">
+                {view.detail}
+              </Text>
             </>
           )}
           <TextField
-            className="goal-field"
             label={`Meta de conclusões em ${s.year}`}
             type="number"
             inputMode="numeric"
@@ -73,7 +82,7 @@ export function GoalCard({ s }: { s: StatsSummary }) {
               if (e.key === 'Enter') commit();
             }}
           />
-        </div>
+        </Stack>
       </Stack>
     </Card>
   );

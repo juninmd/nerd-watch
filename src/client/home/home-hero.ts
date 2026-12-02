@@ -59,25 +59,6 @@ export const heroSlides = (
 /** Próximo slide com volta ao início; lista vazia fica em 0. */
 export const nextSlide = (index: number, count: number, dir: 1 | -1 = 1): number => (count ? (index + dir + count) % count : 0);
 
-/** Iniciais do título para o brasão gigante do destaque sem arte (duas primeiras palavras). */
-export const heroInitials = (title: string): string =>
-  title
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('');
-
-/**
- * Matiz estável do título (djb2), usada só quando não há arte: o destaque ganha um fundo próprio
- * em vez do degradê padrão repetido. Mesmo título, mesma cor.
- */
-export const heroHue = (title: string): number => {
-  let hash = 5381;
-  for (let i = 0; i < title.length; i++) hash = ((hash << 5) + hash + title.charCodeAt(i)) >>> 0;
-  return hash % 360;
-};
-
 interface UpNextLike {
   titleId: string;
   newEpisodes: number;

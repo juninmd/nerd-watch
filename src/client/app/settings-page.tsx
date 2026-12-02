@@ -1,31 +1,15 @@
-import { Badge, Button, Card, EmptyState, RadioGroup, SearchField } from '@juninmd/sonido';
-import { type ReactNode, useEffect, useState } from 'react';
+import { Badge, Button, Card, EmptyState, Grid, PageHeader, RadioGroup, SearchField, Stack, Text } from '@juninmd/sonido';
+import { useEffect, useState } from 'react';
 import { type HealthResponse, health } from '../api/index.ts';
 import { resolveVersionStatus, type VersionStatus } from '../platform/version-info.ts';
 import { Icon } from '../ui/icon.tsx';
-import type { IconName } from '../ui/icons.ts';
 import { HideCard } from './hide-card.tsx';
 import { logout } from './logout.ts';
 import { openReportIssue } from './report-issue.ts';
+import { SectionHead } from './section-head.tsx';
 import { matchSettings, notifySummary } from './settings-model.ts';
 import { openShortcutHelp } from './shortcuts.ts';
 import { getThemePref, onThemeChange, setThemePref, THEME_LABEL, THEME_PREFS, type ThemePref } from './theme.ts';
-
-/** Cabeçalho comum dos cartões: ícone, título e a frase de estado; `badge` fica à direita. */
-function SectionHead({ icon, title, text, badge }: { icon: IconName; title: string; text: ReactNode; badge?: ReactNode }) {
-  return (
-    <div className="conn-head">
-      <span className="conn-ic">
-        <Icon name={icon} />
-      </span>
-      <div>
-        <h2>{title}</h2>
-        <p>{text}</p>
-      </div>
-      {badge}
-    </div>
-  );
-}
 
 function ThemeCard() {
   const [pref, setPref] = useState<ThemePref>(getThemePref);
@@ -49,17 +33,17 @@ function NotifyCard({ status }: { status: HealthResponse | null | 'error' }) {
   const text =
     status === null ? 'Consultando o servidor…' : status === 'error' ? 'Não foi possível consultar o servidor.' : notifySummary(status.notifyEnabled, status.notifyLeadDays);
   const badge = ready ? (
-    <Badge className="badge-text" tone={status.notifyEnabled ? 'success' : 'neutral'} dot>
+    <Badge tone={status.notifyEnabled ? 'success' : 'neutral'} dot>
       {status.notifyEnabled ? 'Ligados' : 'Desligados'}
     </Badge>
   ) : undefined;
   return (
     <Card padding="md">
       <SectionHead icon="bell" title="Avisos de lançamento" text={text} badge={badge} />
-      <p className="hint">
+      <Text as="p" tone="dim" size="sm">
         Os destinos ficam no <code>.env</code>, nunca no navegador: configure em <a href="#/credentials">Credenciais</a>. A antecedência (0 a 7
         dias) vai em <code>NOTIFY_LEAD_DAYS</code>. Detalhes em docs/providers/notifications.md.
-      </p>
+      </Text>
     </Card>
   );
 }
@@ -87,7 +71,7 @@ function VersionCard() {
     <Card padding="md">
       <SectionHead icon="download" title="Versão do app" text={text} />
       {latest && (
-        <div className="sn-card__footer">
+        <Stack direction="row" gap="sm">
           {/* Link, não botão: o desktop abre `a[href]` externo no navegador do sistema. */}
           <Button
             href={latest.url}
@@ -97,7 +81,7 @@ function VersionCard() {
           >
             Baixar v{latest.version}
           </Button>
-        </div>
+        </Stack>
       )}
     </Card>
   );
@@ -112,11 +96,11 @@ function SessionCard() {
   return (
     <Card padding="md">
       <SectionHead icon="shield" title="Acesso por token" text="Este servidor pede login. Sair encerra a sessão em todos os aparelhos." />
-      <div className="sn-card__footer">
+      <Stack direction="row" gap="sm">
         <Button variant="ghost" iconStart={<Icon name="logout" size="sm" />} loading={busy} onClick={exit}>
           Sair
         </Button>
-      </div>
+      </Stack>
     </Card>
   );
 }
@@ -139,23 +123,25 @@ export function SettingsPage() {
   const anyShown = [...shown].some((id) => id !== 'session' || sessionOn);
 
   return (
-    <div>
-      <header className="view-head">
-        <h1 className="view-title">Ajustes e avisos</h1>
-        <p className="view-subtitle">Aparência, atalhos e o estado dos avisos de lançamento.</p>
-      </header>
-      <SearchField className="settings-search" value={query} onChange={setQuery} label="Buscar nos ajustes" placeholder="tema, avisos, versão…" autoComplete="off" />
+    <Stack gap="lg">
+      <PageHeader
+        variant="plain"
+        titleAs="h1"
+        title="Ajustes e avisos"
+        description="Aparência, atalhos e o estado dos avisos de lançamento."
+      />
+      <SearchField label="Buscar nos ajustes" value={query} onChange={setQuery} placeholder="tema, avisos, versão…" autoComplete="off" />
       {!anyShown && <EmptyState icon={<Icon name="search" />} title={`Nenhum ajuste para "${query}"`} />}
-      <div className="conn-grid settings-grid">
+      <Grid min="340px" gap="md">
         {shown.has('theme') && <ThemeCard />}
         {shown.has('shortcuts') && (
           <Card padding="md">
             <SectionHead icon="keyboard" title="Atalhos de teclado" text="Ctrl K abre a paleta; g + letra vai a uma tela; ? lista todos." />
-            <div className="sn-card__footer">
+            <Stack direction="row" gap="sm">
               <Button variant="ghost" iconStart={<Icon name="keyboard" size="sm" />} onClick={openShortcutHelp}>
                 Ver atalhos
               </Button>
-            </div>
+            </Stack>
           </Card>
         )}
         {shown.has('hide') && <HideCard />}
@@ -164,15 +150,15 @@ export function SettingsPage() {
         {shown.has('report') && (
           <Card padding="md">
             <SectionHead icon="alert" title="Relatar problema" text="Abre uma issue no GitHub já com a versão, a tela e o navegador. Você revisa antes de enviar." />
-            <div className="sn-card__footer">
+            <Stack direction="row" gap="sm">
               <Button variant="ghost" iconStart={<Icon name="send" size="sm" />} onClick={() => void openReportIssue()}>
                 Relatar problema
               </Button>
-            </div>
+            </Stack>
           </Card>
         )}
         {shown.has('session') && sessionOn && <SessionCard />}
-      </div>
-    </div>
+      </Grid>
+    </Stack>
   );
 }

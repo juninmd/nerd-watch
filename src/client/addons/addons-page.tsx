@@ -12,7 +12,7 @@ function AddonList({ list, onChanged }: { list: ListState; onChanged: () => void
   if (list === 'error') return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar os addons" />;
   if (list.length === 0) return <EmptyState icon={<Icon name="plug" />} title="Nenhum addon instalado ainda" />;
   return (
-    <Stack as="ul" gap="md" className="addon-list">
+    <Stack as="ul" gap="md">
       {list.map((a) => (
         <AddonRow key={a.id} addon={a} onChanged={onChanged} />
       ))}
@@ -79,8 +79,8 @@ export function AddonsPage() {
   const hasCatalog = Array.isArray(list) && list.some((a) => a.catalogs.length > 0);
 
   return (
-    <div className="addons-page">
-      <PageHeader titleAs="h1"
+    <Stack gap="lg">
+      <PageHeader variant="plain" titleAs="h1"
         title="Addons do Stremio"
         description={
           <>
@@ -89,10 +89,9 @@ export function AddonsPage() {
           </>
         }
       />
-      <form className="chip-row form-row" noValidate onSubmit={submit}>
+      <Stack as="form" gap="sm" align="start" onSubmit={submit}>
         <TextField
           id={inputId}
-          className="grow"
           label="Link do manifest do addon"
           type="text"
           inputMode="url"
@@ -106,17 +105,17 @@ export function AddonsPage() {
         <Button type="submit" size="sm" loading={installing} iconStart={<Icon name="plus" size="sm" />}>
           Instalar
         </Button>
-      </form>
+      </Stack>
       {hasCatalog && (
-        <p className="chip-row">
+        <div>
           <Button variant="ghost" size="sm" href="#/descobrir" iconStart={<Icon name="grid" size="sm" />}>
             Descobrir nos catálogos
           </Button>
-        </p>
+        </div>
       )}
       <div aria-live="polite">
         <AddonList list={list} onChanged={() => void load()} />
       </div>
-    </div>
+    </Stack>
   );
 }

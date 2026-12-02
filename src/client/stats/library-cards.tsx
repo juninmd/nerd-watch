@@ -1,5 +1,5 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
-import { Card, SegmentedBar } from '@juninmd/sonido';
+import { Card, SegmentedBar, Text } from '@juninmd/sonido';
 import { libraryParts } from './insights.ts';
 import { backlogView, formatCount, formatHours, plural } from './model.ts';
 import { StatLabel } from './stat-label.tsx';
@@ -17,25 +17,29 @@ export function LibraryCards({ s }: { s: StatsSummary }) {
       : 'Duração completa para todos os assistidos.';
   return (
     <>
-      <Card padding="md" className="stat-card stat-library">
+      <Card padding="md">
         <StatLabel icon="library">Biblioteca</StatLabel>
-        <p className="stat-value">
-          {formatCount(lib.total)} <span className="stat-unit">{plural(lib.total, 'título', 'títulos')}</span>
-        </p>
+        <Text as="p" size="lg" weight="strong">
+          {formatCount(lib.total)} <Text tone="dim" weight="medium">{plural(lib.total, 'título', 'títulos')}</Text>
+        </Text>
         <SegmentedBar
           label="Composição da biblioteca por status"
           segments={parts}
           format={(n) => `${formatCount(n)} ${plural(n, 'título', 'títulos')}`}
         />
-        <p className="stat-hint">
+        <Text as="p" size="sm" tone="faint">
           {formatCount(lib.byStatus.watched)} {plural(lib.byStatus.watched, 'assistido', 'assistidos')}, tempo estimado de {formatHours(wt.hours)}. {missing}
-        </p>
+        </Text>
         <NumbersTable caption="Biblioteca por status" headers={['Status', 'Títulos']} rows={parts.map((p) => [p.label, String(p.value)])} />
       </Card>
-      <Card padding="md" className="stat-card">
+      <Card padding="md">
         <StatLabel icon="bookmark">Fila (quero ver)</StatLabel>
-        <p className="stat-value stat-value-sm">{b.headline}</p>
-        <p className="stat-hint">{b.detail}</p>
+        <Text as="p" size="lg" weight="strong">
+          {b.headline}
+        </Text>
+        <Text as="p" size="sm" tone="faint">
+          {b.detail}
+        </Text>
       </Card>
     </>
   );

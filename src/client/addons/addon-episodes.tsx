@@ -1,4 +1,4 @@
-import { Button, Card, SearchField, Select, Stack } from '@juninmd/sonido';
+import { Button, Card, SearchField, Select, Stack, Text } from '@juninmd/sonido';
 import { useState } from 'react';
 import { episodeLabel } from './addon-episode.ts';
 import { type AddonVideo, filterEpisodes, groupEpisodes } from './episode-model.ts';
@@ -31,9 +31,9 @@ export function AddonEpisodes({ episodes, current, onPick }: AddonEpisodesProps)
   const visible = filterEpisodes(group?.episodes ?? [], filter);
 
   return (
-    <Card className="side-card">
+    <Card>
       <h3>Episódios</h3>
-      <div className="chip-row form-row">
+      <Stack gap="sm">
         {/* Uma temporada só não precisa de seletor. */}
         {seasons.length > 1 && (
           <Select
@@ -44,19 +44,17 @@ export function AddonEpisodes({ episodes, current, onPick }: AddonEpisodesProps)
           />
         )}
         <SearchField
-          className="grow"
           label="Filtrar episódio"
           placeholder="filtrar episódio"
           autoComplete="off"
           value={filter}
           onChange={setFilter}
         />
-      </div>
+      </Stack>
       <Stack as="ul" gap="md">
         {visible.map((v) => (
           <li key={v.id}>
             <Button
-              className="stream-btn"
               variant="ghost"
               size="sm"
               aria-current={v.id === current ? 'true' : undefined}
@@ -68,7 +66,7 @@ export function AddonEpisodes({ episodes, current, onPick }: AddonEpisodesProps)
         ))}
       </Stack>
       {/* Temporada sem resultado do filtro: mensagem em vez de lista vazia sem explicação. */}
-      {visible.length === 0 && <p className="hint">Nenhum episódio com esse filtro.</p>}
+      {visible.length === 0 && <Text as="p" tone="dim">Nenhum episódio com esse filtro.</Text>}
     </Card>
   );
 }

@@ -1,4 +1,4 @@
-import { Button } from '@juninmd/sonido';
+import { Button, Text } from '@juninmd/sonido';
 import { useState } from 'react';
 import { loadMoreTelegramHistory, searchTelegramHistory, type TelegramChannelDetailDto } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
@@ -75,5 +75,5 @@ export function VideosFooter({ d, matches, visible, query, onShowMore, onLoaded 
       />
     );
   }
-  return d.items.length > 0 ? <p className="hint">Fim do histórico: todos os vídeos desse canal já estão aqui.</p> : null;
+  return d.items.length > 0 ? <Text as="p" tone="dim">Fim do histórico: todos os vídeos desse canal já estão aqui.</Text> : null;
 }

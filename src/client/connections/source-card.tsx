@@ -1,4 +1,4 @@
-import { Accordion, Button, ConfirmButton, TextField } from '@juninmd/sonido';
+import { Accordion, Button, ConfirmButton, Stack, Text, TextField } from '@juninmd/sonido';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { disconnectSource, getSourceOAuthState, type SourceDto, saveSourceSettings, startSourceOAuth } from '../api/sources.ts';
 import { showToast } from '../app/state.ts';
@@ -17,11 +17,11 @@ const statusOf = (s: SourceDto): ConnStatus => {
 /** Passo a passo do cadastro, vindo do descritor do servidor. */
 export function SourceGuide({ guide }: { guide: NonNullable<SourceDto['guide']> }) {
   const steps = (
-    <ol className="diag source-guide">
+    <Stack as="ol" gap="sm" style={{ paddingInlineStart: 'var(--sn-space-5)' }}>
       {guide.steps.map((step) => (
         <li key={step}>{renderGuideStep(step)}</li>
       ))}
-    </ol>
+    </Stack>
   );
   return <Accordion items={[{ key: 'guide', title: guide.summary, content: steps }]} />;
 }
@@ -98,7 +98,7 @@ export function SourceCard({ initial, onChange, extra }: SourceCardProps) {
   return (
     <ConnCard id={`conn-${source.id}`} icon={isIconName(source.icon) ? source.icon : 'folder'} title={source.title} description={source.description} status={statusOf(source)}>
       {source.fields.length > 0 && (
-        <form className="conn-form" noValidate onSubmit={save}>
+        <Stack as="form" gap="md" onSubmit={save}>
           {source.fields.map((f) => (
             <TextField
               key={f.key}
@@ -121,10 +121,10 @@ export function SourceCard({ initial, onChange, extra }: SourceCardProps) {
           <Button variant="primary" type="submit" loading={saving}>
             Salvar{source.configured ? ' (substituir)' : ''}
           </Button>
-        </form>
+        </Stack>
       )}
       {source.oauth && source.configured && (
-        <div className="conn-actions">
+        <Stack direction="row" gap="sm" wrap>
           {source.connected ? (
             <ConfirmButton
               variant="ghost"
@@ -140,17 +140,17 @@ export function SourceCard({ initial, onChange, extra }: SourceCardProps) {
               Conectar a {source.title}
             </Button>
           )}
-        </div>
+        </Stack>
       )}
       {oauth.waiting && (
-        <p className="hint" role="status">
+        <Text as="p" tone="dim" role="status">
           Conclua a autorização na aba que abriu: esta tela atualiza sozinha.
-        </p>
+        </Text>
       )}
       {source.add && source.connected && (
-        <p className="hint">
+        <Text as="p" tone="dim">
           Pronto. Adicione em <a href="#/telegram">Canais</a> (opção "{source.add.label}").
-        </p>
+        </Text>
       )}
       {extra}
       {source.guide && <SourceGuide guide={source.guide} />}

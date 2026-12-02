@@ -1,125 +1,7 @@
+/* Cores, tipo, espaço e movimento vêm do Sonido (tokens --sn-*); sonido-theme.css mapeia o tema preto e o claro. */
 :root {
-  color-scheme: dark;
-
-  --bg: #000000;
-  --bg-soft: radial-gradient(1200px 600px at 15% -10%, rgba(124, 92, 255, 0.04), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgba(255, 61, 110, 0.025), transparent 55%), #000000;
-  --surface: #07070b;
-  --surface-2: #11121a;
-  --surface-hover: #181a26;
-  /* Bordas de controle: 3:1 sobre as superfícies (WCAG 1.4.11). Divisores decorativos usam --border-soft. */
-  --border: #606687;
-  --border-soft: #171925;
-
-  --text: #f1f2f8;
-  --text-dim: #9aa0b8;
-  --text-faint: #8a90aa;
-
-  --accent: #ff3d6e;
-  --accent-2: #7c5cff;
-  /* Mais fundo que --accent/--accent-2: texto branco sobre o gradiente precisa de 4.5:1 (ver tests/a11y-contrast.test.ts). */
-  --gradient: linear-gradient(135deg, #d92a5c 0%, #6d4ef5 100%);
-  --gradient-soft: linear-gradient(135deg, rgba(255, 61, 110, 0.18), rgba(124, 92, 255, 0.18));
-
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --info: #60a5fa;
-
-  --radius-sm: 8px;
-  --radius: 16px;
-  --radius-lg: 22px;
-  --radius-xl: var(--radius-lg);
-
-  --shadow-card: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
-  --shadow-pop: 0 20px 50px -12px rgba(0, 0, 0, 0.65);
-
-  /* Cor com função: coral = ação, ciano = progresso, dourado = nota. Nunca decoração. */
-  --signal: #3fe3d3;
-  --gold: #f5b73d;
-  --link: #a996ff;
-
-  /* Vidro (menu, barra superior, controles flutuantes) e véus sobre imagem. */
-  --glass: rgba(11, 11, 17, 0.5);
-  --glass-strong: rgba(8, 8, 13, 0.9);
-  --topbar-bg: rgba(3, 3, 5, 0.5);
-  --topbar-solid: rgba(3, 3, 5, 0.9);
-  --scrim: rgba(5, 4, 15, 0.55);
-  --hero-fade: 3, 3, 5;
-
-  /* Tipografia: sem fonte externa (app local-first, PWA offline). Display compacto e pesado nos títulos. */
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI Variable Display", "SF Pro Display", var(--font);
-  --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
-
-  /* Movimento: uma curva e três durações, usadas por todas as telas. Interação fica entre 140 e 240 ms. */
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 0.15s;
-  --dur: 0.2s;
-  --dur-slow: 0.4s;
-
-  /* Três tamanhos no corpo (13/15/18, os mesmos do Sonido); só h1 e números de destaque usam xl/display.
-     Nada abaixo de 13 px. xs fica como apelido de sm para quem já usa. */
-  --text-xs: 13px;
-  --text-sm: 13px;
-  --text-md: 15px;
-  --text-lg: 18px;
-  --text-xl: clamp(24px, 3.2vw, 32px);
-  --text-display: clamp(30px, 4.4vw, 46px);
-
-  /* Espaço e anel de foco compartilhados. */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 40px;
-  /* Margem lateral das telas e da barra superior: a mesma faixa em todo lugar que encosta na borda. */
-  --gutter: clamp(16px, 2.6vw, 36px);
-  --ring: 0 0 0 4px rgba(124, 92, 255, 0.22);
-
+  /* Largura do menu lateral: dock.css e o palco do player dependem dela. */
   --sidebar-w: 248px;
-}
-
-/* Tema claro completo ("lilás névoa"). `theme.ts` grava data-theme="dark|light" no <html>; sem JS fica o escuro. */
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  --bg: #eeedf6;
-  --bg-soft: radial-gradient(1200px 600px at 15% -10%, rgba(124, 92, 255, 0.14), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgba(228, 40, 79, 0.1), transparent 55%), #eeedf6;
-  --surface: #ffffff;
-  --surface-2: #e4e2f0;
-  --surface-hover: #d9d6ea;
-  --border: #76729c;
-  --border-soft: #e0deee;
-
-  --text: #14122b;
-  --text-dim: #4a4770;
-  --text-faint: #5c5980;
-
-  --accent: #e4284f;
-  --accent-2: #5b3fd9;
-  --gradient: linear-gradient(135deg, #c81e45 0%, #5b3fd9 100%);
-  --gradient-soft: linear-gradient(135deg, rgba(228, 40, 79, 0.14), rgba(91, 63, 217, 0.14));
-
-  --success: #0a7a55;
-  --warning: #7a4f08;
-  --danger: #b42318;
-  --info: #1d5fbf;
-  --signal: #08665e;
-  --gold: #7a4f08;
-  --link: #5b3fd9;
-
-  --shadow-card: 0 8px 24px -10px rgba(40, 30, 90, 0.28);
-  --shadow-pop: 0 20px 50px -14px rgba(40, 30, 90, 0.35);
-
-  --glass: rgba(255, 255, 255, 0.7);
-  --glass-strong: rgba(255, 255, 255, 0.94);
-  --topbar-bg: rgba(238, 237, 246, 0.78);
-  --topbar-solid: rgba(238, 237, 246, 0.94);
-  --scrim: rgba(20, 18, 43, 0.35);
-  --hero-fade: 238, 237, 246;
 }
 
 * {
@@ -129,112 +11,26 @@
 html,
 body {
   margin: 0;
-  padding: 0;
-  /* Balões de tooltip invisíveis (largura do texto) não podem criar rolagem horizontal perto da borda. `clip`, não `hidden`, para não quebrar o `position: sticky`. */
+  /* Balões de tooltip invisíveis não podem criar rolagem horizontal; `clip` mantém o `position: sticky`. */
   overflow-x: clip;
 }
 
 body {
-  background: var(--bg-soft);
-  color: var(--text);
-  font-family: var(--font);
-  /* Nitidez: suavização de subpixel desligada no fundo escuro (texto claro engorda), kerning e ligaduras ligados. */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  font-kerning: normal;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  min-height: 100vh;
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
+  color: var(--sn-color-text);
+  font-family: var(--sn-font);
 }
 
 button {
   font-family: inherit;
-  cursor: pointer;
 }
 
 img {
-  display: block;
   max-width: 100%;
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--surface-hover);
-  border-radius: 99px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
 :focus-visible {
-  outline: 2px solid var(--accent-2);
+  outline: 2px solid var(--sn-color-accent-2);
   outline-offset: 2px;
 }
 
-/* biome-ignore-start lint/complexity/noImportantStyles: o opt-out de movimento do usuário precisa vencer qualquer animação/transição de componente */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-/* biome-ignore-end lint/complexity/noImportantStyles: fim do bloco reduced-motion */
 
-/* prefers-contrast: more pede bordas e textos secundários mais fortes. */
-@media (prefers-contrast: more) {
-  :root {
-    --border: #7a80a6;
-    --text-dim: #c4c9de;
-    --text-faint: #b3b9d1;
-  }
-
-  :root[data-theme="light"] {
-    --border: #6a668f;
-    --text-dim: #2c2950;
-    --text-faint: #3a3760;
-  }
-}
-
-/* forced-colors: o sistema tira fundos e sombras, então bordas e foco viram cores do sistema para continuar visíveis. */
-@media (forced-colors: active) {
-  .btn,
-  .card,
-  .select,
-  .textarea,
-  .input {
-    border: 1px solid ButtonText;
-  }
-
-  :focus-visible,
-  .input:focus-visible,
-  .select:focus-visible,
-  .textarea:focus-visible {
-    outline: 2px solid Highlight;
-    outline-offset: 2px;
-  }
-}
-
-::selection {
-  background: var(--accent);
-  color: white;
-}

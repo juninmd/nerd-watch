@@ -1,120 +1,25 @@
-/* Diálogo (Sonido) para enviar vídeo à TV via Wi-Fi / rede local. */
-/* Coluna de grid sem mínimo fixo: o botão "Transmitir…" (nowrap) estourava o painel no celular. */
+/* Diálogo para enviar o vídeo à TV: uma coluna, e rótulos longos quebram linha em vez de estourar. */
 .cast-dialog .sn-dialog__panel {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Rótulo longo ("…AirPlay / Chromecast") quebra linha em vez de cortar no celular. */
 .cast-dialog .sn-button {
   white-space: normal;
-  text-align: center;
-}
-
-.cast-video-title {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-dim);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cast-section-head h3 {
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--text-dim);
-}
-
-.cast-device,
-.cast-remote,
-.cast-qr-box {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-
-.cast-device {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-3);
-  color: var(--text);
-}
-
-.cast-device-meta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.cast-device-meta b {
-  font-size: var(--text-md);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cast-device-meta small {
-  font-size: var(--text-sm);
-  color: var(--text-dim);
-}
-
-.cast-remote {
-  padding: var(--space-4);
-}
-
-.cast-remote-head b {
-  font-size: var(--text-md);
-}
-
-.cast-remote-status {
-  font-size: var(--text-sm);
-  color: var(--text-dim);
-}
-
-.cast-remote-time {
-  font-size: var(--text-sm);
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.cast-qr-box {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-4);
-  align-items: center;
-  padding: var(--space-3);
-}
-
-.cast-qr-img {
-  width: 128px;
-  height: 128px;
-  border-radius: 8px;
-  background: #fff;
-  padding: var(--space-1);
-  display: block;
-}
-
-.cast-url {
-  font-size: var(--text-sm);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--text-dim);
-  word-break: break-all;
-  margin: 0;
 }
 
 .sn-button.cast-active {
-  color: var(--accent-2);
+  color: var(--sn-color-accent-2);
 }
 
-@media (max-width: 520px) {
-  .cast-qr-box {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-  }
+/* QR Code sempre sobre fundo branco: o contraste é o que deixa a câmera do celular ler. */
+.cast-qr-img {
+  width: 8rem;
+  height: 8rem;
+  background: rgb(255 255 255);
 }
+
+.cast-url {
+  overflow-wrap: anywhere;
+}
+
+

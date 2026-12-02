@@ -1,4 +1,4 @@
-import { Button, Select, TextField } from '@juninmd/sonido';
+import { Button, Select, Stack, TextField } from '@juninmd/sonido';
 import { type FormEvent, useEffect, useState } from 'react';
 import { addTelegramChannel, type TelegramChannelMode } from '../api/index.ts';
 import { addSourceChannel, listSources, type SourceDto } from '../api/sources.ts';
@@ -63,9 +63,8 @@ export function ChannelAddForm({ onAdded }: { onAdded: () => void }) {
   };
 
   return (
-    <form className="chip-row form-row" onSubmit={submit}>
+    <Stack as="form" gap="sm" align="start" onSubmit={submit}>
       <TextField
-        className="grow"
         label={source?.add?.label ?? '@usuário ou link do canal'}
         placeholder={source?.add?.placeholder ?? DEFAULT_PLACEHOLDER}
         hint={source?.add?.hint}
@@ -77,6 +76,6 @@ export function ChannelAddForm({ onAdded }: { onAdded: () => void }) {
       <Button variant="primary" size="sm" type="submit" loading={busy}>
         Adicionar
       </Button>
-    </form>
+    </Stack>
   );
 }

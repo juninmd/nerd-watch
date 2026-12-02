@@ -1,4 +1,4 @@
-import { Artwork, Button, ConfirmButton, Stack, Tooltip } from '@juninmd/sonido';
+import { Avatar, Button, Card, ConfirmButton, Stack, Text, Tooltip } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type AddonDto, getAddonStatus, removeAddon, setAddonEnabled } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
@@ -51,21 +51,21 @@ export function AddonRow({ addon: a, onChanged }: { addon: AddonDto; onChanged: 
   };
 
   return (
-    <li className={`addon-row${a.enabled ? '' : ' addon-off'}`}>
-      <div className="addon-logo" aria-hidden="true">
-        {a.logo ? <Artwork ratio="square" title={a.name} src={a.logo} referrerPolicy="no-referrer" /> : <Icon name="plug" />}
-      </div>
-      <div className="addon-body">
-        <h3>
-          {a.name} {a.version && <small>v{a.version}</small>} {!a.enabled && <small>· desligado</small>}
-        </h3>
-        <p className="hint">{a.host}</p>
-        {a.description && <p className="addon-desc">{a.description}</p>}
-        <p className="hint addon-summary">{capabilitySummary(a)}</p>
-        <p className="hint addon-status">{status}</p>
-        <p className="hint">{a.resources.map(resourceLabel).join(' · ')}</p>
-      </div>
-      <Stack gap="sm" className="addon-actions">
+    <Card as="li" padding="md">
+      <Stack direction="row" align="start" gap="md" wrap>
+        <Avatar name={a.name} src={a.logo ?? undefined} size={48} referrerPolicy="no-referrer" />
+        <Stack gap="xs">
+          <h3>
+            {a.name} {a.version && <small>v{a.version}</small>} {!a.enabled && <small>· desligado</small>}
+          </h3>
+          <Text as="p" tone="dim" size="sm">{a.host}</Text>
+          {a.description && <Text as="p">{a.description}</Text>}
+          <Text as="p" tone="dim" size="sm">{capabilitySummary(a)}</Text>
+          <Text as="p" tone="dim" size="sm">{status}</Text>
+          <Text as="p" tone="dim" size="sm">{a.resources.map(resourceLabel).join(' · ')}</Text>
+        </Stack>
+      </Stack>
+      <Stack direction="row" gap="sm" wrap>
         {canBrowse(a) && (
           <Button size="sm" onClick={() => navigate(addonPath(a.id))}>
             Explorar
@@ -90,6 +90,6 @@ export function AddonRow({ addon: a, onChanged }: { addon: AddonDto; onChanged: 
           Remover
         </ConfirmButton>
       </Stack>
-    </li>
+    </Card>
   );
 }

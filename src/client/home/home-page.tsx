@@ -1,4 +1,4 @@
-import { Button, Carousel, EmptyState, Kbd, Skeleton } from '@juninmd/sonido';
+import { Button, Carousel, EmptyState, Kbd, PageHeader, Skeleton, Stack } from '@juninmd/sonido';
 import { Fragment, type ReactNode, useEffect, useState } from 'react';
 import { healthSources, type SourceProbeDto } from '../api/health.ts';
 import {
@@ -137,7 +137,6 @@ export function HomePage() {
           {/* Cards 16:9 e pôsteres 2:3 em um mesmo trilho esticam os cards baixos até a altura do pôster: ficam em trilhos separados. */}
           <div hidden={resumeCount === 0}>
             <Carousel
-              className="section"
               title="Continuar assistindo"
               itemWidth={300}
               icon={<Icon name="play" size="sm" />}
@@ -148,7 +147,6 @@ export function HomePage() {
           </div>
           {data.watching.length > 0 && (
             <Carousel
-              className="section"
               title="Em andamento"
               icon={<Icon name="play" size="sm" />}
               action={<a href="#/library">Ver biblioteca</a>}
@@ -170,7 +168,6 @@ export function HomePage() {
           {/* Fora do trilho: dentro dele o card herda a largura de um pôster (160 px) e o texto quebra em 4 linhas. */}
           {data.watching.length === 0 && resumeCount === 0 && (
             <EmptyState
-              className="section"
               title="Nada em andamento"
               description={
                 <>
@@ -183,7 +180,7 @@ export function HomePage() {
       ),
       // Sem série em andamento com episódio seguinte, a seção some em vez de mostrar um trilho vazio.
       upnext: upNextOnly.length > 0 && (
-        <Carousel className="section" title="Próximos episódios" icon={<Icon name="play" size="sm" />}>
+        <Carousel title="Próximos episódios" icon={<Icon name="play" size="sm" />}>
           {upNextOnly.map((item) => (
             <PosterCard
               key={`${item.titleId}:${item.seasonNumber}:${item.episodeNumber}`}
@@ -202,7 +199,7 @@ export function HomePage() {
       ),
       // Seção vazia só ocupa espaço: some quando não há lançamento nos dois dias.
       soon: soon.length > 0 && (
-        <section className="section">
+        <section>
           <SectionHead icon="calendar" title="Hoje e amanhã" link={{ href: '#/agenda', label: 'Ver agenda' }} />
           <HomeUpcoming entries={soon} todayIso={todayIso} />
         </section>
@@ -211,7 +208,6 @@ export function HomePage() {
       channels: <TelegramFeed hideWhenEmpty />,
       addons: addons.length > 0 && (
         <Carousel
-          className="section"
           title="Dos seus addons"
           icon={<Icon name="puzzle" size="sm" />}
           action={<a href="#/addons">Gerenciar</a>}
@@ -224,7 +220,6 @@ export function HomePage() {
       public: (
         <>
           <Carousel
-            className="section"
             title="Domínio público"
             icon={<Icon name="film" size="sm" />}
             action={<a href="#/public-domain">Ver tudo</a>}
@@ -247,7 +242,6 @@ export function HomePage() {
           {/* Fora do trilho, pelo mesmo motivo do "Continuar assistindo": o texto precisa de largura de bloco. */}
           {archive?.length === 0 && (
             <EmptyState
-              className="section"
               title="Acervo do Internet Archive indisponível agora"
               description={<a href="#/public-domain">tentar na página do acervo</a>}
             />
@@ -258,9 +252,9 @@ export function HomePage() {
     return (
       <>
         {slides.length > 0 && <HomeHeroCarousel slides={slides} />}
-        {homeSectionOrder(layout).map((key) => (
+        <Stack gap="lg">{homeSectionOrder(layout).map((key) => (
           <Fragment key={key}>{sections[key]}</Fragment>
-        ))}
+        ))}</Stack>
       </>
     );
   })();
@@ -273,26 +267,29 @@ export function HomePage() {
   // dados chegassem jogaria esse foco fora. Por isso a saudação é fixada na montagem; o resumo abaixo muda à vontade.
   return (
     <>
-      <header className="view-head">
-        <h1 className="view-title">{greeting}</h1>
-        <p className="view-subtitle">
-          {data !== 'loading' && data !== 'error'
+      <PageHeader variant="plain"
+        titleAs="h1"
+        title={greeting}
+        description={
+          data !== 'loading' && data !== 'error'
             ? `${todayText} · ${homeDigest(data.watching.length, data.upNext.length)}`
-            : 'O que você está assistindo, o que sai hoje e amanhã, o que chegou nos seus canais e clássicos de domínio público.'}
-        </p>
-        <div className="view-head-action home-head-actions">
-          <Button variant="ghost" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
-            O que assistir hoje
-          </Button>
-          <Button
-            variant="ghost"
-            iconStart={<Icon name="sliders" size="sm" />}
-            onClick={() => openHomeLayoutManager({ prefs: layout, onChange: changeLayout })}
-          >
-            Organizar início
-          </Button>
-        </div>
-      </header>
+            : 'O que você está assistindo, o que sai hoje e amanhã, o que chegou nos seus canais e clássicos de domínio público.'
+        }
+        actions={
+          <Stack direction="row" gap="sm" wrap>
+            <Button variant="ghost" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
+              O que assistir hoje
+            </Button>
+            <Button
+              variant="ghost"
+              iconStart={<Icon name="sliders" size="sm" />}
+              onClick={() => openHomeLayoutManager({ prefs: layout, onChange: changeLayout })}
+            >
+              Organizar início
+            </Button>
+          </Stack>
+        }
+      />
       {body}
     </>
   );

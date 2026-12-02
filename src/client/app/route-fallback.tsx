@@ -1,5 +1,5 @@
 /** Telas de reserva da casca: rota inexistente, chunk que não baixou e aparelho sem rede. */
-import { Button, EmptyState } from '@juninmd/sonido';
+import { Alert, Button, EmptyState } from '@juninmd/sonido';
 import { type ReactNode, useEffect } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { useOnline } from './online-status.ts';
@@ -54,8 +54,6 @@ export function OfflineBanner() {
   const online = useOnline();
   if (online) return null;
   return (
-    <div className="offline-banner" role="status">
-      <Icon name="globe" size="sm" /> Sem internet. O que já está aberto continua; o resto carrega quando a rede voltar.
-    </div>
+    <Alert tone="warning">Sem internet. O que já está aberto continua; o resto carrega quando a rede voltar.</Alert>
   );
 }

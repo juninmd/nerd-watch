@@ -19,69 +19,86 @@ const contrastRatio = (a: string, b: string): number => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-const tokens = readFileSync(join(import.meta.dir, '../../src/client/styles/tokens.css'), 'utf8');
-const token = (name: string): string => {
-  const m = tokens.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})\\s*;`));
-  if (!m?.[1]) throw new Error(`token --${name} não encontrado em tokens.css`);
-  return m[1];
-};
-const gradientStops = (): string[] => {
-  const m = tokens.match(/--gradient:\s*linear-gradient\([^)]*\);/);
-  if (!m) throw new Error('--gradient não encontrado');
-  return m[0].match(/#[0-9a-fA-F]{6}/g) ?? [];
-};
+// Tokens vêm do Sonido (padrão) e do mapeamento do app (sonido-theme.css), que vence o padrão.
+const read = (path: string): string => readFileSync(join(import.meta.dir, '../../', path), 'utf8');
+const sonido = read('node_modules/@juninmd/sonido/dist/tokens.css');
+const appTheme = read('src/client/styles/sonido-theme.css');
+const block = (css: string, selector: RegExp): string => css.match(selector)?.[1] ?? '';
 
-const surfaces = ['bg', 'surface', 'surface-2', 'surface-hover'].map(token);
+const DARK = [
+  block(appTheme, /:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/),
+  block(sonido, /:root\s*\{([^}]*)\}/),
+];
+const LIGHT = [
+  block(appTheme, /:root\[data-theme="light"\]\s*\{([^}]*)\}/),
+  block(sonido, /:root\[data-theme="light"\][^{]*\{([^}]*)\}/),
+];
+
+const value = (blocks: string[], name: string): string => {
+  for (const b of blocks) {
+    const m = b.match(new RegExp(`--sn-${name}:\\s*([^;]+);`));
+    if (m?.[1]) return m[1].trim();
+  }
+  throw new Error(`token --sn-${name} não encontrado`);
+};
+const hex = (blocks: string[], name: string): string => {
+  const v = value(blocks, name);
+  if (/^#[0-9a-fA-F]{3}$/.test(v)) return `#${[...v.slice(1)].map((c) => c + c).join('')}`;
+  if (!/^#[0-9a-fA-F]{6}$/.test(v)) throw new Error(`--sn-${name} não é hex: ${v}`);
+  return v;
+};
+const gradientStops = (blocks: string[]): string[] => value(blocks, 'gradient').match(/#[0-9a-fA-F]{6}/g) ?? [];
+const SURFACES = ['color-bg', 'color-surface', 'color-surface-2', 'color-surface-hover'];
 
 describe('contraste dos tokens de texto', () => {
   test('helper bate com a referência WCAG (preto sobre branco = 21:1)', () => {
     expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
   });
 
-  for (const name of ['text', 'text-dim', 'text-faint']) {
-    test(`--${name} tem 4.5:1 em todas as superfícies (metadados e placeholders não somem)`, () => {
-      for (const bg of surfaces) expect(contrastRatio(token(name), bg)).toBeGreaterThanOrEqual(AA_NORMAL);
+  for (const name of ['color-text', 'color-text-dim', 'color-text-faint']) {
+    test(`--sn-${name} tem 4.5:1 em todas as superfícies (metadados e placeholders não somem)`, () => {
+      for (const s of SURFACES) expect(contrastRatio(hex(DARK, name), hex(DARK, s))).toBeGreaterThanOrEqual(AA_NORMAL);
     });
   }
 });
 
-describe('contraste dos rótulos de dia da agenda (12px, caixa-alta, em negrito)', () => {
-  test('o violeta do cabeçalho de dia tem 4.5:1 em todas as superfícies', () => {
-    const views = readFileSync(join(import.meta.dir, '../../src/client/styles/views.css'), 'utf8');
-    const m = views.match(/\.calendar-day-label\s*\{[^}]*?color:\s*(#[0-9a-fA-F]{6})\s*;/);
-    if (!m?.[1]) throw new Error('.calendar-day-label sem cor hexadecimal em views.css');
-    for (const bg of surfaces) expect(contrastRatio(m[1], bg)).toBeGreaterThanOrEqual(AA_NORMAL);
+describe('contraste dos cabeçalhos de dia da agenda', () => {
+  test('o cabeçalho de dia é o Section do Sonido (texto principal, sem cor própria) e tem 4.5:1 em todas as superfícies', () => {
+    const page = read('src/client/calendar/calendar-page.tsx');
+    expect(page).toContain('<Section key={date} title={dayLabel(date)}');
+    for (const s of SURFACES) expect(contrastRatio(hex(DARK, 'color-text'), hex(DARK, s))).toBeGreaterThanOrEqual(AA_NORMAL);
   });
 });
 
 describe('contraste do texto branco sobre o gradiente primário', () => {
   test('botões e chips ativos: branco em cada parada do gradiente tem 4.5:1', () => {
-    const stops = gradientStops();
+    const stops = gradientStops(DARK);
     expect(stops.length).toBeGreaterThanOrEqual(2);
     for (const stop of stops) expect(contrastRatio('#ffffff', stop)).toBeGreaterThanOrEqual(AA_NORMAL);
   });
-
 });
 
 describe('tema claro', () => {
-  const light = tokens.match(/:root\[data-theme="light"\]\s*\{([^}]*)\}/)?.[1] ?? '';
-  const lightToken = (name: string): string => {
-    const m = light.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})\\s*;`));
-    if (!m?.[1]) throw new Error(`token --${name} não encontrado no tema claro`);
-    return m[1];
-  };
-  const lightSurfaces = ['bg', 'surface', 'surface-2', 'surface-hover'].map(lightToken);
+  // Nome do conceito → token do Sonido que o representa no tema claro.
+  const LIGHT_TOKENS = {
+    text: 'color-text',
+    'text-dim': 'color-text-dim',
+    'text-faint': 'color-text-faint',
+    link: 'color-accent-2',
+    danger: 'color-danger',
+    warning: 'color-warning',
+    signal: 'color-aqua',
+  } as const;
 
-  for (const name of ['text', 'text-dim', 'text-faint', 'link', 'danger', 'warning', 'signal']) {
-    test(`--${name} tem 4.5:1 em todas as superfícies claras`, () => {
-      for (const bg of lightSurfaces) expect(contrastRatio(lightToken(name), bg)).toBeGreaterThanOrEqual(AA_NORMAL);
+  for (const [concept, name] of Object.entries(LIGHT_TOKENS)) {
+    test(`${concept} (--sn-${name}) tem 4.5:1 em todas as superfícies claras`, () => {
+      for (const s of SURFACES) expect(contrastRatio(hex(LIGHT, name), hex(LIGHT, s))).toBeGreaterThanOrEqual(AA_NORMAL);
     });
   }
 
   test('botões e chips ativos: branco sobre o gradiente claro tem 4.5:1', () => {
-    const stops = light.match(/--gradient:\s*linear-gradient\([^)]*\);/)?.[0].match(/#[0-9a-fA-F]{6}/g) ?? [];
+    const stops = gradientStops(LIGHT);
     expect(stops.length).toBeGreaterThanOrEqual(2);
     for (const stop of stops) expect(contrastRatio('#ffffff', stop)).toBeGreaterThanOrEqual(AA_NORMAL);
   });
-
 });

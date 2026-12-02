@@ -1,4 +1,4 @@
-import { Button, Carousel, EmptyState, Skeleton } from '@juninmd/sonido';
+import { Button, Carousel, EmptyState, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { listRecentTelegramItems, type TelegramRecentItemDto } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
@@ -85,33 +85,33 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
   if (items?.length === 0 && hideWhenEmpty) return null;
 
   const actions = (
-    <span className="section-head-actions">
+    <Stack as="span" direction="row" align="center" gap="sm" wrap>
       <Button variant="ghost" size="sm" aria-label="Atualizar vídeos dos canais" iconStart={<Icon name="refresh" size="sm" />} loading={busy} onClick={() => void refresh(true)}>
         Atualizar
       </Button>
       {channelsLink && <a href="#/telegram">ver canais</a>}
-    </span>
+    </Stack>
   );
 
   if (items === null && failed) {
     return (
-      <section className="section">
-        <div className="section-head">
+      <Stack as="section" gap="md">
+        <Stack direction="row" align="center" justify="between" gap="sm" wrap>
           <h2>{TITLE}</h2>
           {actions}
-        </div>
+        </Stack>
         <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar os vídeos dos canais" />
-      </section>
+      </Stack>
     );
   }
 
   if (items?.length === 0) {
     return (
-      <section className="section">
-        <div className="section-head">
+      <Stack as="section" gap="md">
+        <Stack direction="row" align="center" justify="between" gap="sm" wrap>
           <h2>{TITLE}</h2>
           {actions}
-        </div>
+        </Stack>
         <EmptyState
           icon={<Icon name="send" />}
           title="Nenhum vídeo de canal ainda"
@@ -121,13 +121,13 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
             </>
           }
         />
-      </section>
+      </Stack>
     );
   }
 
   const n = items?.length ?? 0;
   return (
-    <div className="section">
+    <Stack gap="sm">
       <Carousel title={TITLE} action={actions} itemWidth={168}>
         {items === null
           ? Array.from({ length: 5 }, (_, i) => <Skeleton key={`s${i}`} media rows={1} label={i === 0 ? 'Carregando vídeos dos canais' : undefined} />)
@@ -142,10 +142,10 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
             ))}
       </Carousel>
       {n > 0 && (
-        <p className="hint">
+        <Text as="p" tone="dim">
           {n} vídeo{n === 1 ? '' : 's'} mais recente{n === 1 ? '' : 's'} dos seus canais
-        </p>
+        </Text>
       )}
-    </div>
+    </Stack>
   );
 }

@@ -1,7 +1,9 @@
+import { Button, type Column, DataTable, Grid } from '@juninmd/sonido';
 import { memo } from 'react';
 import type { LibraryItemDto } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
 import { PosterCard } from '../ui/poster-card.tsx';
+import { scoreLabel, STATUS_LABEL } from '../ui/poster-badges.ts';
 import { libraryItemPath } from '../ui/title-link.ts';
 
 const LAYOUT_KEY = 'nw.library.layout';
@@ -27,6 +29,24 @@ const metaFor = (item: LibraryItemDto): string | undefined =>
   item.currentSeason && item.title.mediaType === 'tv'
     ? `T${item.currentSeason} · Ep ${item.currentEpisode}`
     : (item.title.releaseDate?.slice(0, 4) ?? undefined);
+
+/** Modo lista: a mesma informação da grade em colunas; o título é o link de teclado, a linha só marca a seleção. */
+const LIST_COLUMNS: Column<LibraryItemDto>[] = [
+  {
+    key: 'title',
+    label: 'Título',
+    render: (item) => (
+      <>
+        <Button variant="link" onClick={() => navigate(libraryItemPath(item))}>
+          {item.title.title}
+        </Button>{' '}
+        {metaFor(item)}
+      </>
+    ),
+  },
+  { key: 'status', label: 'Status', render: (item) => STATUS_LABEL[item.watchStatus] },
+  { key: 'score', label: 'Nota', align: 'end', render: (item) => scoreLabel(item.title.voteAverage) ?? '–' },
+];
 
 /** Memo: marcar um card não redesenha a grade inteira (biblioteca grande custava caro a cada clique). */
 const LibraryCard = memo(function LibraryCard({
@@ -60,11 +80,25 @@ export interface LibraryGridProps {
   picked: ReadonlySet<string>;
   /** Estável (useCallback): é o que deixa o memo dos cards funcionar. */
   onToggle: (id: string) => void;
+  onPickedChange: (ids: Set<string>) => void;
 }
 
-export function LibraryGrid({ items, layout, selecting, picked, onToggle }: LibraryGridProps) {
+export function LibraryGrid({ items, layout, selecting, picked, onToggle, onPickedChange }: LibraryGridProps) {
+  if (layout === 'list') {
+    return (
+      <DataTable
+        label="Títulos da biblioteca"
+        columns={LIST_COLUMNS}
+        rows={items}
+        rowKey={(item) => item.titleId}
+        rowName={(item) => item.title.title}
+        selected={selecting ? picked : undefined}
+        onSelectedChange={selecting ? onPickedChange : undefined}
+      />
+    );
+  }
   return (
-    <div className={layout === 'list' ? 'grid as-list' : 'grid'}>
+    <Grid min="9rem" gap="md">
       {items.map((item) => (
         <LibraryCard
           key={item.titleId}
@@ -74,6 +108,6 @@ export function LibraryGrid({ items, layout, selecting, picked, onToggle }: Libr
           onToggle={onToggle}
         />
       ))}
-    </div>
+    </Grid>
   );
 }

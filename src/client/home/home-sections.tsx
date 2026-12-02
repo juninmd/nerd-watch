@@ -1,4 +1,4 @@
-import { Accordion, Artwork, Card, Sparkline, StatTile } from '@juninmd/sonido';
+import { Accordion, Artwork, Badge, Button, Card, Grid, Sparkline, Stack, StatTile, Text } from '@juninmd/sonido';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { addonPath } from '../addons/addon-links.ts';
 import type { CalendarEntryDto, CatalogSource } from '../api/index.ts';
@@ -27,70 +27,91 @@ export function SectionHead({
   children?: ReactNode;
 }) {
   return (
-    <div className="section-head">
-      <h2>
+    <Stack direction="row" align="center" justify="between" gap="sm" wrap>
+      <Text as="h2" size="lg" weight="strong">
         <Icon name={icon} size="sm" /> {title}
-      </h2>
+      </Text>
       {children}
       {link && (
-        <a className="section-action" href={link.href}>
+        <Button variant="link" href={link.href} iconEnd={<Icon name="forward" size="sm" />}>
           {link.label}
-          <Icon name="forward" size="sm" />
-        </a>
+        </Button>
       )}
-    </div>
+    </Stack>
   );
 }
 
 /** Faixa de números do dia e saúde das fontes: o que fazer agora e o que falta ligar, sem sair do início. */
 export function HomeStatus({ kpis, rows }: { kpis: HomeKpi[]; rows: SourceRow[] }) {
   return (
-    <div className="home-kpis">
-      {kpis.map((k) => (
-        <StatTile key={k.label} label={k.label} value={k.value} hint={k.hint} />
-      ))}
+    <Stack gap="md">
+      <Grid min="200px" gap="md">
+        {kpis.map((k) => (
+          <StatTile key={k.label} label={k.label} value={k.value} hint={k.hint} />
+        ))}
+      </Grid>
       <Accordion
-        className="home-sources"
         headingAs="h2"
         items={[
           {
             key: 'sources',
             title: `${rows.filter((r) => r.ok).length} de ${rows.length} recursos ligados`,
             content: (
-              <ul>
+              <Stack as="ul" gap="xs">
                 {rows.map((r) => (
-                  <li key={r.label} className={r.ok ? 'is-ok' : 'is-off'}>
-                    <span>{r.label}</span>
-                    <small>{r.detail}</small>
-                  </li>
+                  <Stack as="li" key={r.label} direction="row" align="center" justify="between" gap="sm" wrap>
+                    <Stack direction="row" align="center" gap="xs">
+                      <Badge tone={r.ok ? 'success' : 'neutral'} dot />
+                      <Text>{r.label}</Text>
+                    </Stack>
+                    <Text as="small" tone="dim" size="sm">
+                      {r.detail}
+                    </Text>
+                  </Stack>
                 ))}
-              </ul>
+              </Stack>
             ),
           },
         ]}
       />
-    </div>
+    </Stack>
   );
 }
 
 /** Faixa "Seu ano": três números e as conclusões por mês, levando às estatísticas. */
 export function HomeYearStrip({ strip }: { strip: YearStrip }) {
+  const go = () => navigate('/stats');
   return (
-    <a className="year-strip" href="#/stats">
-      <span className="ys-title">
-        <Icon name="chart" size="sm" /> Seu ano em {strip.year}
-      </span>
-      {strip.items.map((item) => (
-        <span key={item.label} className="ys-item">
-          <strong>{item.value}</strong>
-          <span>{item.label}</span>
-        </span>
-      ))}
-      <Sparkline className="ys-spark" data={strip.months} area />
-      <span className="ys-more">
-        Ver estatísticas <Icon name="forward" size="sm" />
-      </span>
-    </a>
+    <Card
+      interactive
+      padding="md"
+      role="link"
+      tabIndex={0}
+      onClick={go}
+      onKeyDown={enterKey(go)}
+    >
+      <Stack gap="sm">
+        <Text weight="strong">
+          <Icon name="chart" size="sm" /> Seu ano em {strip.year}
+        </Text>
+        <Stack direction="row" gap="lg" wrap>
+          {strip.items.map((item) => (
+            <Stack key={item.label} gap="xs">
+              <Text as="strong" size="lg" numeric>
+                {item.value}
+              </Text>
+              <Text tone="dim" size="sm">
+                {item.label}
+              </Text>
+            </Stack>
+          ))}
+        </Stack>
+        <Sparkline data={strip.months} area />
+        <Text tone="accent" size="sm">
+          Ver estatísticas <Icon name="forward" size="sm" />
+        </Text>
+      </Stack>
+    </Card>
   );
 }
 
@@ -102,7 +123,7 @@ const entryLine = (e: CalendarEntryDto): string =>
 /** "Hoje e amanhã": lançamentos dos dois dias; cada linha leva à página do título. */
 export function HomeUpcoming({ entries, todayIso }: { entries: CalendarEntryDto[]; todayIso: string }) {
   return (
-    <div className="calendar-list">
+    <Stack gap="sm">
       {entries.map((e) => {
         const go = () =>
           navigate(
@@ -111,7 +132,6 @@ export function HomeUpcoming({ entries, todayIso }: { entries: CalendarEntryDto[
         return (
           <Card
             key={`${e.titleSource}:${e.titleSourceId}:${e.date}:${e.seasonNumber}:${e.episodeNumber}`}
-            className="calendar-item"
             interactive
             padding="sm"
             role="link"
@@ -119,16 +139,24 @@ export function HomeUpcoming({ entries, todayIso }: { entries: CalendarEntryDto[
             onClick={go}
             onKeyDown={enterKey(go)}
           >
-            <Artwork className="thumb" title={e.titleName} src={e.posterUrl ?? undefined} ratio="poster" />
-            <div className="info">
-              <div className="t">{e.titleName}</div>
-              <div className="s">{entryLine(e)}</div>
-            </div>
-            <div className="s">{e.date === todayIso ? 'Hoje' : 'Amanhã'}</div>
+            <Stack direction="row" align="center" gap="md">
+              <Artwork title={e.titleName} src={e.posterUrl ?? undefined} ratio="poster" />
+              <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
+                <Text weight="strong" truncate>
+                  {e.titleName}
+                </Text>
+                <Text tone="dim" size="sm">
+                  {entryLine(e)}
+                </Text>
+              </Stack>
+              <Text tone="dim" size="sm">
+                {e.date === todayIso ? 'Hoje' : 'Amanhã'}
+              </Text>
+            </Stack>
           </Card>
         );
       })}
-    </div>
+    </Stack>
   );
 }
 
@@ -137,7 +165,6 @@ export function AddonTile({ addon }: { addon: AddonDto }) {
   const go = () => navigate(addonPath(addon.id));
   return (
     <Card
-      className="addon-tile"
       interactive
       padding="sm"
       role="link"
@@ -146,18 +173,22 @@ export function AddonTile({ addon }: { addon: AddonDto }) {
       onClick={go}
       onKeyDown={enterKey(go)}
     >
-      <span className="addon-logo" aria-hidden="true">
-        {/* O logo vem do servidor do addon: não envia o referrer. */}
-        {addon.logo ? (
-          <Artwork ratio="square" title={addon.name} src={addon.logo} referrerPolicy="no-referrer" />
-        ) : (
-          <Icon name="puzzle" />
-        )}
-      </span>
-      <span className="addon-tile-name">{addon.name}</span>
-      <span className="addon-tile-meta">
-        {addon.catalogs.length > 0 ? `${addon.catalogs.length} catálogo(s)` : addon.host}
-      </span>
+      <Stack gap="xs" align="start">
+        <span aria-hidden="true">
+          {/* O logo vem do servidor do addon: não envia o referrer. */}
+          {addon.logo ? (
+            <Artwork ratio="square" title={addon.name} src={addon.logo} referrerPolicy="no-referrer" />
+          ) : (
+            <Icon name="puzzle" />
+          )}
+        </span>
+        <Text weight="strong" truncate>
+          {addon.name}
+        </Text>
+        <Text tone="dim" size="sm">
+          {addon.catalogs.length > 0 ? `${addon.catalogs.length} catálogo(s)` : addon.host}
+        </Text>
+      </Stack>
     </Card>
   );
 }

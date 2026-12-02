@@ -1,8 +1,9 @@
 /**
  * Casca do app em React com os componentes do Sonido: menu lateral (NavRail), barra superior e rodapé do menu.
  * A tela atual vem do store (`page`); `main.ts` resolve a rota e faz a troca dentro da transição de tela.
+ * Sem CSS da casca: o que some em cada largura vem de `shellLayout` (app/shell-layout.ts).
  */
-import { Button, Kbd, NavRail, ToastProvider } from '@juninmd/sonido';
+import { Button, Kbd, NavRail, Stack, Text, ToastProvider } from '@juninmd/sonido';
 import { Fragment, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -10,11 +11,15 @@ import { PlayerDock } from '../player/player-dock-bar.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { OverlayHost } from '../ui/overlay.tsx';
 import { ToastBridge } from '../ui/toast-bridge.tsx';
-import { isNavActive, MOBILE_TABS, NAV_GROUPS, NAV_ITEMS } from './nav-model.ts';
+import { MobileTabs } from './mobile-tabs.tsx';
+import { isNavActive, NAV_GROUPS } from './nav-model.ts';
 import { OfflineBanner } from './route-fallback.tsx';
 import { SectionTabs } from './section-tabs.tsx';
+import { shellLayout, NARROW_QUERY, ASIDE_DESKTOP, ASIDE_DRAWER, MAIN_COLUMN, SCRIM, SR_ONLY } from './shell-layout.ts';
+import { TopHeader } from './shell-header.tsx';
 import type { ShellStore } from './shell-store.ts';
 import { THEME_LABEL } from './theme.ts';
+import { useMediaQuery } from './use-media-query.ts';
 
 const THEME_ICON = { dark: 'moon', light: 'sun', system: 'monitor' } as const;
 
@@ -47,53 +52,25 @@ const activeKey = (path: string): string =>
 /** Player e reprodução ocupam a tela inteira: a barra inferior sairia por cima dos controles. */
 const isImmersive = (path: string): boolean => path.startsWith('/watch/') || path.startsWith('/play/');
 
-/**
- * Barra de abas do celular. Quatro destinos frequentes e "Mais" abre a gaveta; a aba fica marcada
- * também nas telas filhas (ficha de título conta como Biblioteca, por exemplo).
- */
-function MobileTabs({ activePath, drawerOpen, onMore }: { activePath: string; drawerOpen: boolean; onMore: () => void }) {
-  const hasActiveTab = MOBILE_TABS.some((tab) => isNavActive(tab, activePath));
-  return (
-    <nav className="tabbar" aria-label="Navegação rápida">
-      {MOBILE_TABS.map((tab) => {
-        const active = isNavActive(tab, activePath);
-        return (
-          <a
-            key={tab.path}
-            href={`#${tab.path}`}
-            className={active ? 'is-on' : undefined}
-            aria-current={active ? 'page' : undefined}
-          >
-            <Icon name={tab.icon} />
-            <span>{tab.shortLabel ?? tab.label}</span>
-          </a>
-        );
-      })}
-      <button
-        type="button"
-        className={!hasActiveTab ? 'is-on' : undefined}
-        aria-controls="sidebar"
-        aria-expanded={drawerOpen}
-        aria-label="Mais telas"
-        onClick={onMore}
-      >
-        <Icon name="menu" />
-        <span>Mais</span>
-      </button>
-    </nav>
-  );
-}
-
 function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
   const s = useSyncExternalStore(store.subscribe, store.get);
+  const narrow = useMediaQuery(NARROW_QUERY);
+  const layout = shellLayout({
+    narrow,
+    navTop: s.navTop,
+    drawerOpen: s.drawerOpen,
+    compact: s.compact,
+    immersive: isImmersive(s.activePath),
+  });
   const compactLabel = s.compact ? 'Expandir menu' : 'Recolher menu';
+  const navModeLabel = s.navTop ? 'Usar menu lateral' : 'Usar menu no topo';
   return (
     <ToastProvider>
       <ToastBridge />
       {/* biome-ignore lint/a11y/useValidAnchor: skip link aponta para a região `#view` e move o foco; o onClick impede o roteador de tratar o hash como rota */}
       <a
-        className="skip"
         href="#view"
+        className="sn-visually-hidden-focusable"
         onClick={(event) => {
           // O hash é a rota do app: sem preventDefault, `#view` cai na tela de 404.
           event.preventDefault();
@@ -102,139 +79,90 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
       >
         pular para o conteúdo
       </a>
-      <div className={`shell${s.compact ? ' nav-compact' : ''}${s.navTop ? ' nav-top' : ''}`}>
-        <aside className={`navrail${s.drawerOpen ? ' is-open' : ''}`} id="sidebar" aria-label="Menu lateral">
-          <NavRail
-            label="Principal"
-            compact={s.compact}
-            groups={GROUPS}
-            value={activeKey(s.activePath)}
-            onChange={actions.navigate}
-            brand={
-              <span className="side-brand">
-                <span className="brand" aria-hidden="true">
+      <Stack direction="row" gap="none" align="start">
+        {layout.sidebar && (
+          <aside id="sidebar" aria-label="Menu lateral" style={narrow ? ASIDE_DRAWER : ASIDE_DESKTOP}>
+            <NavRail
+              label="Principal"
+              compact={layout.sidebarCompact}
+              groups={GROUPS}
+              value={activeKey(s.activePath)}
+              onChange={actions.navigate}
+              brand={
+                <Stack direction="row" gap="sm" align="center">
                   <Icon name="film" />
-                </span>
-                <span className="brand-name">nerd-watch</span>
-              </span>
-            }
-          />
-          <div className="side-foot">
-            <div className="side-foot__tools">
-              <Button
-                className="nav-collapse"
-                variant="ghost"
-                size="icon"
-                aria-pressed={s.compact}
-                aria-label={compactLabel}
-                title={compactLabel}
-                onClick={actions.toggleCompact}
-              >
-                <Icon name="panel" size="sm" />
-              </Button>
-              <Button
-                className="nav-mode"
-                variant="ghost"
-                size="icon"
-                aria-pressed={s.navTop}
-                aria-label={s.navTop ? 'Usar menu lateral' : 'Usar menu no topo'}
-                title={s.navTop ? 'Usar menu lateral' : 'Usar menu no topo'}
-                onClick={actions.toggleNavTop}
-              >
-                <Icon name="menu" size="sm" />
-              </Button>
-            </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              iconStart={<Icon name={THEME_ICON[s.theme]} size="sm" />}
-              iconEnd={<Kbd>v</Kbd>}
-              title="Alternar tema"
-              onClick={actions.toggleTheme}
-            >
-              <span className="side-label">Tema: {THEME_LABEL[s.theme]}</span>
-            </Button>
-            {s.showLogout && (
-              <Button variant="secondary" size="sm" iconStart={<Icon name="logout" size="sm" />} onClick={actions.logout}>
-                <span className="side-label">Sair</span>
-              </Button>
-            )}
-          </div>
-        </aside>
-        {s.drawerOpen && <div className="drawer-scrim" onClick={() => actions.setDrawer(false)} aria-hidden="true" />}
-        <div className="main">
-          <header className="topbar">
-            <a className="topbrand" href="#/" aria-label="nerd-watch, início">
-              <span className="brand" aria-hidden="true">
-                <Icon name="film" />
-              </span>
-              <span className="brand-name">nerd-watch</span>
-            </a>
-            <nav className="topnav" aria-label="Principal">
-              {NAV_ITEMS.map((it) => {
-                const on = isNavActive(it, s.activePath);
-                return (
-                  <a key={it.path} href={`#${it.path}`} className={on ? 'is-on' : undefined} aria-current={on ? 'page' : undefined}>
-                    {it.label}
-                  </a>
-                );
-              })}
-            </nav>
-            <Button
-              className="menu-btn"
-              variant="secondary"
-              size="icon"
-              aria-controls="sidebar"
-              aria-expanded={s.drawerOpen}
-              aria-label="Abrir menu"
-              onClick={() => actions.setDrawer(!s.drawerOpen)}
-            >
-              <Icon name="menu" />
-            </Button>
-            <Button
-              className="cmd"
-              variant="secondary"
-              aria-haspopup="dialog"
-              iconStart={<Icon name="search" />}
-              iconEnd={<Kbd>{paletteKey}</Kbd>}
-              onClick={actions.openPalette}
-            >
-              <span className="cmd-text">Buscar títulos, canais e ações…</span>
-            </Button>
-            <Button
-              className="nav-mode nav-mode--top"
-              variant="ghost"
-              size="icon"
-              aria-label="Usar menu lateral"
-              title="Usar menu lateral"
-              onClick={actions.toggleNavTop}
-            >
-              <Icon name="panel" size="sm" />
-            </Button>
-            {canShare && (
+                  <Text as="span" weight="strong">
+                    nerd-watch
+                  </Text>
+                </Stack>
+              }
+            />
+            <Stack gap="sm" style={{ padding: 'var(--sn-space-3)' }}>
+              {layout.sidebarToggles && (
+                <Stack direction="row" gap="xs" justify="between">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-pressed={s.compact}
+                    aria-label={compactLabel}
+                    title={compactLabel}
+                    onClick={actions.toggleCompact}
+                  >
+                    <Icon name="panel" size="sm" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-pressed={s.navTop}
+                    aria-label={navModeLabel}
+                    title={navModeLabel}
+                    onClick={actions.toggleNavTop}
+                  >
+                    <Icon name="menu" size="sm" />
+                  </Button>
+                </Stack>
+              )}
               <Button
                 variant="secondary"
                 size="sm"
-                iconStart={<Icon name="link" size="sm" />}
-                aria-label="Copiar link desta tela"
-                title="Copiar link desta tela"
-                onClick={actions.copyLink}
+                iconStart={<Icon name={THEME_ICON[s.theme]} size="sm" />}
+                iconEnd={s.compact ? undefined : <Kbd>v</Kbd>}
+                title="Alternar tema"
+                aria-label={`Tema: ${THEME_LABEL[s.theme]}`}
+                onClick={actions.toggleTheme}
               >
-                <span className="pill-label">Link</span>
+                {s.compact ? null : `Tema: ${THEME_LABEL[s.theme]}`}
               </Button>
-            )}
-          </header>
+              {s.showLogout && (
+                <Button variant="secondary" size="sm" iconStart={<Icon name="logout" size="sm" />} onClick={actions.logout}>
+                  {s.compact ? null : 'Sair'}
+                </Button>
+              )}
+            </Stack>
+          </aside>
+        )}
+        {layout.scrim && <div style={SCRIM} onClick={() => actions.setDrawer(false)} aria-hidden="true" />}
+        <div style={MAIN_COLUMN}>
+          <TopHeader
+            activePath={s.activePath}
+            layout={layout}
+            drawerOpen={s.drawerOpen}
+            paletteKey={paletteKey}
+            canShare={canShare}
+            onMenu={() => actions.setDrawer(!s.drawerOpen)}
+            onToggleNavTop={actions.toggleNavTop}
+            onOpenPalette={actions.openPalette}
+            onCopyLink={actions.copyLink}
+          />
           <OfflineBanner />
-          <SectionTabs activePath={s.activePath} />
           <main id="view" tabIndex={-1}>
+            <SectionTabs activePath={s.activePath} />
             <Fragment key={s.routeKey}>{s.page}</Fragment>
           </main>
-          <div id="route-announcer" className="sr-only" aria-live="polite" />
+          <div id="route-announcer" aria-live="polite" style={SR_ONLY} />
         </div>
-      </div>
-      {!isImmersive(s.activePath) && (
-        <MobileTabs activePath={s.activePath} drawerOpen={s.drawerOpen} onMore={() => actions.setDrawer(!s.drawerOpen)} />
-      )}
+      </Stack>
+      {layout.tabs && <MobileTabs activePath={s.activePath} drawerOpen={s.drawerOpen} onMore={() => actions.setDrawer(!s.drawerOpen)} />}
       <PlayerDock />
       <OverlayHost />
     </ToastProvider>

@@ -1,4 +1,4 @@
-import { Button } from '@juninmd/sonido';
+import { Button, Stack } from '@juninmd/sonido';
 import { useRef, useState } from 'react';
 import { exportBackup, importBackup } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
@@ -47,7 +47,7 @@ export function BackupCard() {
 
   return (
     <ConnCard id="conn-backup" tabIndex={-1} icon="download" title="Backup" description="Sua lista, notas e canais num arquivo JSON. Tudo fica neste computador (data/nerd-watch.db).">
-      <div className="conn-actions">
+      <Stack direction="row" gap="sm" wrap>
         <Button variant="ghost" iconStart={<Icon name="download" size="sm" />} loading={exporting} onClick={() => void doExport()}>
           Exportar backup
         </Button>
@@ -55,7 +55,7 @@ export function BackupCard() {
           Importar backup
         </Button>
         <input ref={file} type="file" accept="application/json" hidden onChange={(e) => void doImport(e.currentTarget)} />
-      </div>
+      </Stack>
     </ConnCard>
   );
 }

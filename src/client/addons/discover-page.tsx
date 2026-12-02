@@ -144,7 +144,7 @@ export function DiscoverPage() {
   if (all.length === 0) {
     return (
       <>
-        <PageHeader titleAs="h1" title="Descobrir nos addons" />
+        <PageHeader variant="plain" titleAs="h1" title="Descobrir nos addons" />
         <EmptyState
           icon={<Icon name="puzzle" />}
           title="Nenhum addon instalado publica catálogo"

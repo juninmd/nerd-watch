@@ -1,4 +1,4 @@
-import { Button, ConfirmButton, EmptyState, PageHeader, Skeleton } from '@juninmd/sonido';
+import { Button, ConfirmButton, EmptyState, Grid, PageHeader, Section, Skeleton, Stack } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { bulkDeleteTelegramChannels, listTelegramChannels, refreshTelegramChannelInfo, type TelegramChannelDto } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
@@ -96,7 +96,7 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
 
   return (
     <>
-      <PageHeader titleAs="h1"
+      <PageHeader variant="plain" titleAs="h1"
         title="Canais e pastas"
         description={
           <>
@@ -107,7 +107,7 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
       />
       <ChannelAddForm onAdded={load} />
       <TelegramFeed hideWhenEmpty channelsLink={false} />
-      <div className="toolbar">
+      <Stack direction="row" align="center" gap="sm" wrap>
         <Button variant="ghost" size="sm" iconStart={<Icon name="send" size="sm" />} onClick={() => openMyChannelsDialog(load)}>
           Meus canais
         </Button>
@@ -115,7 +115,7 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
           {selecting ? 'Cancelar seleção' : 'Selecionar'}
         </Button>
         {selecting && (
-          <span className="toolbar-selection">
+          <Stack as="span" direction="row" align="center" gap="sm" wrap>
             <span role="status">
               {picked.size} de {list.length} selecionado{picked.size === 1 ? '' : 's'}
             </span>
@@ -133,9 +133,9 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
             >
               Remover
             </ConfirmButton>
-          </span>
+          </Stack>
         )}
-      </div>
+      </Stack>
       {failed && channels === null ? (
         <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar os canais" />
       ) : channels === null ? (
@@ -144,11 +144,8 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
         <EmptyState icon={<Icon name="send" />} title="Nenhum canal adicionado ainda" description='Adicione um @usuário ou link acima, ou use "Meus canais"' />
       ) : (
         groupChannelList(list).map((section) => (
-          <section key={section.key} className="section channel-section" aria-labelledby={`channels-${section.key}`}>
-            <h2 id={`channels-${section.key}`} className="channel-section-head">
-              {section.label} <small>{section.items.length}</small>
-            </h2>
-            <div className="grid">
+          <Section key={section.key} title={<>{section.label} <small>{section.items.length}</small></>}>
+            <Grid min="156px">
               {section.items.map((ch) => (
                 <PosterCard
                   key={ch.titleId}
@@ -159,8 +156,8 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
                   onClick={() => navigate(`/telegram/${ch.titleId}`)}
                 />
               ))}
-            </div>
-          </section>
+            </Grid>
+          </Section>
         ))
       )}
     </>

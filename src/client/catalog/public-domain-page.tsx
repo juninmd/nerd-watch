@@ -1,4 +1,4 @@
-import { EmptyState, SearchField, Select, Skeleton } from '@juninmd/sonido';
+import { EmptyState, Grid, PageHeader, SearchField, Select, Skeleton } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import {
   type ArchiveCollectionDto,
@@ -101,21 +101,21 @@ function Shelf({ source, query }: { source: string; query: string }) {
         <p role="status" className="sn-visually-hidden">
           Carregando acervo…
         </p>
-        <div className="grid" aria-hidden="true">
+        <Grid min="160px" gap="lg" aria-hidden="true">
           {Array.from({ length: 12 }, (_, i) => (
             <Skeleton key={i} media rows={2} label="Carregando acervo…" />
           ))}
-        </div>
+        </Grid>
       </>
     );
   }
   if (data.length === 0) return <EmptyState icon={<Icon name="search" />} title="Nada encontrado nesse acervo" />;
   return (
-    <div className="grid">
+    <Grid min="160px" gap="lg">
       {data.map(({ key, ...card }) => (
         <PosterCard key={key} {...card} />
       ))}
-    </div>
+    </Grid>
   );
 }
 
@@ -151,11 +151,11 @@ export function PublicDomainPage() {
   ];
   return (
     <div>
-      <h1 className="view-title">Domínio público</h1>
-      <p className="view-subtitle">
-        Longas, cinema mudo, film noir, animação, TV clássica, cinejornais, filmes do governo dos EUA, Prelinger, NASA e o
-        domínio público da Wikimedia Commons. Sem chave de API; confira a licença mostrada em cada item.
-      </p>
+      <PageHeader variant="plain"
+        titleAs="h1"
+        title="Domínio público"
+        description="Longas, cinema mudo, film noir, animação, TV clássica, cinejornais, filmes do governo dos EUA, Prelinger, NASA e o domínio público da Wikimedia Commons. Sem chave de API; confira a licença mostrada em cada item."
+      />
       {/* Muitas fontes numa fileira de chips viram parede de botões: uma lista de opções em toda largura de tela. */}
       <Select
         className="pd-select"
@@ -164,9 +164,8 @@ export function PublicDomainPage() {
         value={source}
         onChange={setSource}
       />
-      <div className="chip-row pd-search">
+      <div>
         <SearchField
-          className="grow"
           value={text}
           onChange={setText}
           label="Buscar no acervo"

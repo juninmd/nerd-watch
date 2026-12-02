@@ -1,7 +1,5 @@
-import { Artwork, Button, Hero } from '@juninmd/sonido';
-import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
-import { setAmbient } from '../app/ambient.ts';
-import { posterCssUrl } from '../ui/poster-css.ts';
+import { Artwork, Button, Hero, Text } from '@juninmd/sonido';
+import { type CSSProperties, type ReactNode, useState } from 'react';
 
 export interface TitleHeroProps {
   title: string;
@@ -29,6 +27,14 @@ export const jumpTo = (target: HTMLElement | null | undefined): void => {
 /** Sinopse acima disso começa recolhida em 5 linhas: a do Archive passa de 2 mil caracteres e era cortada no meio. */
 export const LONG_OVERVIEW = 420;
 
+/** Sinopse recolhida em 5 linhas; inline porque o Sonido não tem clamp e a regra antiga morreu com o CSS próprio. */
+const CLAMP_5_LINES: CSSProperties = {
+  display: '-webkit-box',
+  WebkitLineClamp: 5,
+  WebkitBoxOrient: 'vertical',
+  overflow: 'hidden',
+};
+
 /** Hero das fichas: o Hero recolhível do Sonido, grudado logo abaixo da barra superior (também sticky). */
 const topbarHeight = (): number => document.querySelector<HTMLElement>('.topbar')?.offsetHeight ?? 0;
 
@@ -47,34 +53,29 @@ export function TitleHero({
   const text = overview || 'Sem sinopse disponível.';
   const long = text.length > LONG_OVERVIEW;
   const art = backdropUrl ?? posterUrl;
-  useEffect(() => {
-    setAmbient(art);
-    return () => setAmbient(null);
-  }, [art]);
   return (
-    <div className="title-hero-shell" style={art ? ({ '--title-hero-art': posterCssUrl(art) } as CSSProperties) : undefined}>
-      <Hero
-        className={`title-hero${backdropUrl ? '' : ' is-poster-bg'}`}
-        collapsible
-        stickyOffset={topbarHeight}
-        title={title}
-        backdrop={art ?? undefined}
-        poster={<Artwork title={title} src={posterUrl ?? undefined} ratio="poster" />}
-        meta={meta.filter(Boolean).map((m, i) => (
-          <span key={i}>{m}</span>
-        ))}
-        actions={actions}
-      >
-        {subtitle && <p className="view-subtitle hero-subtitle">{subtitle}</p>}
-        {genres && genres.length > 0 && <p className="title-genres">{genres.join(' · ')}</p>}
-        <p className={`hero-overview${long && !open ? ' is-clamped' : ''}`}>{text}</p>
-        {long && (
-          <Button variant="link" size="sm" className="hero-overview-more" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? 'Ler menos' : 'Ler mais'}
-          </Button>
-        )}
-        {note}
-      </Hero>
-    </div>
+    <Hero
+      collapsible
+      stickyOffset={topbarHeight}
+      title={title}
+      backdrop={art ?? undefined}
+      poster={<Artwork title={title} src={posterUrl ?? undefined} ratio="poster" />}
+      meta={meta.filter(Boolean).map((m, i) => (
+        <span key={i}>{m}</span>
+      ))}
+      actions={actions}
+    >
+      {subtitle && <Text as="p" tone="dim">{subtitle}</Text>}
+      {genres && genres.length > 0 && <Text as="p" tone="dim">{genres.join(' · ')}</Text>}
+      <Text as="p" style={long && !open ? CLAMP_5_LINES : undefined}>
+        {text}
+      </Text>
+      {long && (
+        <Button variant="link" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'Ler menos' : 'Ler mais'}
+        </Button>
+      )}
+      {note}
+    </Hero>
   );
 }

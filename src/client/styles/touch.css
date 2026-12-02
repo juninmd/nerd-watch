@@ -1,18 +1,9 @@
-/* Alvos de toque de 44px (WCAG 2.5.5) só em telas de toque: o desktop (ponteiro fino) mantém o tamanho atual. */
-@media (pointer: coarse) {
-    .btn,
-  .input,
-  .select,
-  .textarea,
-  input[type="search"],
-  select,
-  summary {
+/* Alvos de toque de 44 px (WCAG 2.5.5) só em tela de toque; o desktop mantém o tamanho compacto. */
+@media (pointer: coarse) {:is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea, summary) {
     min-height: var(--sn-hit);
   }
 
-  .section-head a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--sn-hit);
-  }
+
 }
+
+

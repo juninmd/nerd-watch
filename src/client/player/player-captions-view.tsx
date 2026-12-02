@@ -1,4 +1,4 @@
-import { Button, Dialog, RadioGroup, Select, Stack } from '@juninmd/sonido';
+import { Button, Dialog, RadioGroup, Select, Stack, Text } from '@juninmd/sonido';
 import { type CSSProperties, type DragEvent, useEffect, useRef } from 'react';
 import { getCaptions } from './player-dock.ts';
 import { OFF } from './player-captions-model.ts';
@@ -41,7 +41,7 @@ function CaptionsAnnouncer({ text, seq }: { text: string; seq: number }) {
       el.textContent = text;
     });
   }, [text, seq]);
-  return <span ref={ref} className="sr-only" role="status" aria-live="polite" />;
+  return <span ref={ref} className="sn-visually-hidden" role="status" aria-live="polite" />;
 }
 
 export function CaptionsControl() {
@@ -85,7 +85,7 @@ export function CaptionsControl() {
             ...vm.options.map((o) => ({ value: o.id, label: o.label, description: o.detail || undefined })),
           ]}
         />
-        <Stack gap="sm" wrap className="captions-actions">
+        <Stack gap="sm" wrap>
           {vm.canSearch && (
             <Button
               variant="secondary"
@@ -102,14 +102,13 @@ export function CaptionsControl() {
           </Button>
         </Stack>
         {vm.message && (
-          <p className="captions-hint" role="status">
+          <Text as="p" tone="dim" role="status">
             {vm.message}
-          </p>
+          </Text>
         )}
-        {/* biome-ignore lint/a11y/noStaticElementInteractions: alvo de arrastar; o botão acima é o caminho por teclado */}
-        <div className="captions-drop" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+        <Text as="div" tone="dim" className="captions-drop" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
           Ou arraste um arquivo .srt ou .vtt para cá
-        </div>
+        </Text>
         <input
           ref={fileRef}
           type="file"
@@ -121,7 +120,7 @@ export function CaptionsControl() {
             if (file) actions.pickFile(file);
           }}
         />
-        <fieldset aria-label="Sincronia da legenda. Mais atrasa a legenda, menos adianta." className="captions-offset">
+        <Stack as="fieldset" gap="sm" align="center" wrap aria-label="Sincronia da legenda. Mais atrasa a legenda, menos adianta." className="captions-offset">
           <span>
             Sincronia <output>{formatOffset(vm.offsetMs)}</output>
           </span>
@@ -130,11 +129,11 @@ export function CaptionsControl() {
               {label}
             </Button>
           ))}
-        </fieldset>
+        </Stack>
         <div className="captions-preview" style={captionStyleVars(vm.style) as CSSProperties} aria-hidden="true">
           <span className="captions-preview__cue">Assim fica a legenda sobre o vídeo.</span>
         </div>
-        <fieldset aria-label="Aparência da legenda" className="captions-style">
+        <Stack as="fieldset" gap="sm" align="center" wrap aria-label="Aparência da legenda" className="captions-style">
           <Select
             label="Tamanho"
             options={SIZE_OPTIONS}
@@ -153,7 +152,7 @@ export function CaptionsControl() {
             value={vm.style.color}
             onChange={(v) => setStyle({ color: v as CaptionStyle['color'] })}
           />
-        </fieldset>
+        </Stack>
       </Dialog>
     </div>
   );

@@ -1,4 +1,4 @@
-import { Button, Dialog, Kbd, Stack } from '@juninmd/sonido';
+import { Button, Dialog, Kbd, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import { hdStill } from '../player/episode-play-model.ts';
@@ -30,7 +30,7 @@ function EpisodeMeta({ ep }: { ep: EpisodeView }) {
     ep.runtime ? `${ep.runtime} min` : null,
     ep.airDate ? dateLabel(ep.airDate) : 'data a confirmar',
   ].filter((p): p is string => Boolean(p));
-  return <div className="ep-meta">{parts.join(' · ')}</div>;
+  return <Text tone="dim" size="sm">{parts.join(' · ')}</Text>;
 }
 
 function EpisodeDialog({ opts, onClose }: { opts: EpisodeModalOptions; onClose: () => void }) {
@@ -96,37 +96,38 @@ function EpisodeDialog({ opts, onClose }: { opts: EpisodeModalOptions; onClose: 
   return (
     <Dialog open onClose={onClose} title={ep.name} className="ep-modal">
       <div ref={body}>
-        <div className="ep-modal-head">
+        <Stack gap="md">
           {/* Via CSSOM + posterCssUrl: escapa aspas/barras e a URL nunca é parseada como marcação. */}
-          <div className="ep-modal-still" style={still ? { backgroundImage: posterCssUrl(still) } : undefined} />
-          <div className="ep-modal-tools">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Episódio anterior"
-              disabled={first}
-              onClick={() => step(-1)}
-            >
-              <Icon name="back" size="sm" />
-            </Button>
-            <Button variant="ghost" size="icon" aria-label="Próximo episódio" disabled={last} onClick={() => step(1)}>
-              <Icon name="forward" size="sm" />
-            </Button>
+          <div className="ep-modal-still" style={still ? { backgroundImage: posterCssUrl(still) } : undefined}>
+            <Stack direction="row" gap="sm" className="ep-modal-tools">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Episódio anterior"
+                disabled={first}
+                onClick={() => step(-1)}
+              >
+                <Icon name="back" size="sm" />
+              </Button>
+              <Button variant="ghost" size="icon" aria-label="Próximo episódio" disabled={last} onClick={() => step(1)}>
+                <Icon name="forward" size="sm" />
+              </Button>
+            </Stack>
           </div>
-          <div className="ep-modal-title">
-            <span className="dim">
+          <Stack gap="xs">
+            <Text tone="dim">
               {opts.seriesTitle} · {episodeCode(ep)}
-            </span>
+            </Text>
             <EpisodeMeta ep={ep} />
-          </div>
-        </div>
-        <div className="ep-modal-body">
-          <p className="ep-modal-overview">{ep.overview || 'Sem sinopse disponível.'}</p>
-          <Stack className="ep-modal-actions" direction="row" gap="md">
+          </Stack>
+          <Text as="p">{ep.overview || 'Sem sinopse disponível.'}</Text>
+          <Stack direction="row" gap="md" align="center" wrap>
             {!opts.onMark ? (
-              <span className="hint">Adicione a série à sua lista para marcar episódios.</span>
+              <Text as="span" tone="dim" size="sm">
+                Adicione a série à sua lista para marcar episódios.
+              </Text>
             ) : state === 'current' ? (
-              <span className="ep-here">✓ É onde você parou</span>
+              <Text tone="success" weight="strong">✓ É onde você parou</Text>
             ) : (
               <Button
                 variant={state === 'watched' ? 'ghost' : 'primary'}
@@ -138,14 +139,14 @@ function EpisodeDialog({ opts, onClose }: { opts: EpisodeModalOptions; onClose: 
                 {state === 'watched' ? 'Voltar o marcador para cá' : 'Marcar visto até aqui'}
               </Button>
             )}
-            <span className="hint ep-keys">
+            <Text tone="dim" size="sm" className="ep-keys">
               <Kbd>←</Kbd> <Kbd>→</Kbd> trocam de episódio
               {opts.onMark && (
                 <>
                   , <Kbd>w</Kbd> marca como visto
                 </>
               )}
-            </span>
+            </Text>
           </Stack>
           <section aria-labelledby="ep-where">
             <h3 id="ep-where">Onde assistir</h3>
@@ -158,7 +159,7 @@ function EpisodeDialog({ opts, onClose }: { opts: EpisodeModalOptions; onClose: 
               onClose={onClose}
             />
           </section>
-        </div>
+        </Stack>
       </div>
     </Dialog>
   );
