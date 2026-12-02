@@ -4,24 +4,14 @@
   inset: 0;
   z-index: 2;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: flex-end;
   pointer-events: none;
-  opacity: 1;
-  transition: opacity 0.2s var(--ease);
 }
 
 /* Sem <video> visível (embed por iframe) não há o que controlar. */
 .watch-stage video[hidden] ~ .pc {
   display: none;
-}
-
-/* Ocioso some por opacidade, mas o foco de teclado ainda cai nos botões: a barra volta a aparecer. */
-.pc.pc-idle {
-  opacity: 0;
-}
-
-.pc.pc-idle:focus-within {
-  opacity: 1;
 }
 
 .watch-stage.pc-hide-cursor {
@@ -33,6 +23,16 @@
   padding: 36px 16px 8px;
   background: linear-gradient(to top, rgba(6, 7, 12, 0.88), rgba(6, 7, 12, 0));
   pointer-events: auto;
+  transition: opacity 0.2s var(--ease);
+}
+
+/* Ocioso some a barra, não o "Pular" (que fica fora dela); o foco de teclado traz a barra de volta. */
+.pc.pc-idle .pc-bar {
+  opacity: 0;
+}
+
+.pc.pc-idle:focus-within .pc-bar {
+  opacity: 1;
 }
 
 .pc-row {
@@ -131,23 +131,32 @@
     rgba(255, 255, 255, 0.22);
 }
 
+/* Âncora da barra de volume: ela abre por cima, sem empurrar os vizinhos. */
 .pc-volume {
+  position: relative;
   display: inline-flex;
   align-items: center;
 }
 
 .pc-vol {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  z-index: 1;
   width: 0;
-  opacity: 0;
+  transform: translateY(-50%);
   overflow: hidden;
-  transition: width 0.2s var(--ease), opacity 0.2s var(--ease);
+  border-radius: 999px;
+  opacity: 0;
+  transition: width 0.2s var(--ease), padding 0.2s var(--ease), opacity 0.2s var(--ease);
 }
 
 .pc-volume:hover .pc-vol,
 .pc-volume:focus-within .pc-vol {
   width: 80px;
-  margin-inline: 4px 8px;
+  padding-inline: 8px;
   opacity: 1;
+  background: rgba(6, 7, 12, 0.96);
 }
 
 /* Tela cheia no palco inteiro: a barra e os overlays vão junto. */
@@ -195,6 +204,14 @@
     display: none;
   }
 
+  /* Alvo de toque de 44 px (o padrão de 40 px é pequeno demais para o dedo). */
+  .pc-row .sn-button,
+  .pc-speedwrap .sn-menu__trigger,
+  .pc-sourcewrap .sn-menu__trigger {
+    width: 44px;
+    min-width: 44px;
+  }
+
   .pc-bar {
     padding: 20px 12px 8px;
   }
@@ -206,7 +223,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pc,
+  .pc-bar,
   .pc-vol {
     transition: none;
   }
@@ -237,39 +254,9 @@
   }
 }
 
-/* Trechos de abertura/créditos marcados na linha do tempo. */
-.pc-seekwrap {
-  position: relative;
-}
-
-.pc-seg {
-  position: absolute;
-  top: 50%;
-  height: 4px;
-  transform: translateY(-50%);
-  border-radius: 2px;
-  background: var(--gold);
-  opacity: 0.85;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.pc-skip {
-  position: absolute;
-  right: 20px;
-  bottom: 96px;
-  z-index: 3;
-  backdrop-filter: blur(6px);
-}
-
 /* Na barra do player os menus abrem para cima: abaixo dela o palco corta a lista. */
 :is(.pc-speedwrap, .pc-sourcewrap) .sn-menu__list {
   top: auto;
   bottom: calc(100% + 6px);
   transform-origin: 100% 100%;
-}
-
-/* Menu da barra aberto: o "Pular" sai da frente da lista. */
-*:has(> .pc-skip):has(:is(.pc-speedwrap, .pc-sourcewrap) .sn-menu__list) > .pc-skip {
-  visibility: hidden;
 }

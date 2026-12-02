@@ -2,8 +2,10 @@
  * Tipografia aplicada: títulos com a face display e quebra equilibrada, números alinhados em colunas.
  * Fica depois de effects.css e nav.css para valer sobre eles.
  */
+/* Tamanho único do título de tela: --text-xl, igual ao PageHeader do Sonido. */
 .view-title {
   font-size: var(--text-xl);
+  font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.12;
 }

@@ -111,9 +111,6 @@ export function CalendarPage() {
           Próximos episódios e estreias dos títulos que você acompanha, mais as grandes estreias da semana para
           descobrir.
         </p>
-        <Button variant="ghost" size="sm" onClick={subscribe}>
-          Assinar no calendário
-        </Button>
       </header>
       {typeof data === 'object' && (
         <WeekStrip
@@ -140,6 +137,10 @@ export function CalendarPage() {
           value={where ?? 'all'}
           onChange={(k) => setWhere(k === 'all' ? null : k)}
         />
+        {/* Ação da tela, não filtro: fica na mesma linha dos controles, à direita no desktop. */}
+        <Button className="cal-subscribe" variant="ghost" size="sm" onClick={subscribe}>
+          Assinar no calendário
+        </Button>
       </div>
     </>
   );

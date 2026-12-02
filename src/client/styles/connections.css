@@ -132,11 +132,17 @@
   margin: 0 0 8px;
 }
 
+/* Lista rolável precisa de foco visível para o teclado (o tabindex fica no componente que a renderiza). */
 .conn-report-list {
   margin: 0;
   padding-left: 20px;
   max-height: 240px;
   overflow: auto;
+}
+
+.conn-report-list:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
 }
 
 .conn-form {
@@ -166,6 +172,21 @@
 .pw-row .input {
   flex: 1;
   min-width: 0;
+}
+
+/* Olho do campo de senha: a linha flex o espremia para 18–20 px; 32 px no mouse e 44 px no toque. */
+.pw-row > .sn-button--icon {
+  flex: none;
+  width: 32px;
+  min-width: 32px;
+  align-self: center;
+}
+
+@media (max-width: 520px) {
+  .pw-row > .sn-button--icon {
+    width: 44px;
+    min-width: 44px;
+  }
 }
 
 .banner {
@@ -290,7 +311,8 @@
 }
 
 /* Todos os cartões da grade (Conexões, Credenciais, Ajustes) partilham altura por linha, respiro e rodapé. */
-.conn-grid > .sn-card > .hint {
+.conn-grid > .sn-card > .hint,
+.conn-card > .conn-head ~ .hint {
   margin: var(--space-4) 0 0;
 }
 
@@ -298,6 +320,11 @@
   justify-content: flex-start;
   margin-top: auto;
   padding-top: 16px;
+}
+
+/* Ghost tem 16 px de respiro interno: recua esse valor para o ícone alinhar com a borda do conteúdo, como o botão primário. */
+.conn-grid .sn-card__footer > .sn-button--ghost {
+  margin-left: -16px;
 }
 
 /* O primeiro campo de Credenciais já está colado ao cabeçalho: sem divisor nem respiro dobrado. */

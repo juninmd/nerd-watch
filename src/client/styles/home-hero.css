@@ -1,0 +1,265 @@
+/* Destaque rotativo do início (home-hero-carousel.tsx). */
+.home-hero {
+  position: relative;
+  margin-bottom: var(--space-4);
+  /* O brilho ambiente fica atrás do cartão, mas acima do fundo da página. */
+  isolation: isolate;
+}
+
+/* Luz da própria arte: um halo desfocado que vaza pelas bordas, como a luz que a TV joga na parede. */
+.home-hero__glow {
+  position: absolute;
+  inset: -18px -10px -34px;
+  z-index: -1;
+  border-radius: var(--radius-xl);
+  background-position: center 30%;
+  background-size: cover;
+  filter: blur(56px) saturate(170%);
+  opacity: 0.42;
+  transform: scale(1.02);
+  pointer-events: none;
+  animation: ambient-in 0.8s var(--ease) both;
+}
+
+:root[data-theme="light"] .home-hero__glow {
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__glow {
+    animation: none;
+  }
+}
+
+@keyframes ambient-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Setas do destaque: sempre alcançáveis por teclado no desktop; no toque os pontos bastam. */
+.home-hero__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: rgba(6, 7, 12, 0.55);
+  color: #fff;
+  opacity: 0.55;
+  transform: translateY(-50%);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.home-hero__arrow.is-prev {
+  left: 12px;
+}
+
+.home-hero__arrow.is-next {
+  right: 12px;
+}
+
+.home-hero__arrow:focus-visible,
+.home-hero__arrow:active {
+  opacity: 1;
+  background: rgba(6, 7, 12, 0.78);
+}
+
+.home-hero__arrow:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.home-hero:hover .home-hero__arrow {
+  opacity: 1;
+  background: rgba(6, 7, 12, 0.78);
+}
+
+@media (pointer: coarse) {
+  .home-hero__arrow {
+    display: none;
+  }
+}
+
+/* Linha de tempo do slide: o mesmo relógio da troca automática, para ela não surpreender. */
+.home-hero__timer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  height: 3px;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: var(--signal);
+  transform-origin: 0 50%;
+  animation: hero-timer linear forwards;
+  pointer-events: none;
+}
+
+@keyframes hero-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Destaque cinematográfico: arte larga nítida, coluna de texto escurecida à esquerda e base que
+   derrete no fundo da página. Altura contida para a fila aparecer na primeira tela. */
+.home-hero .sn-hero {
+  min-height: clamp(340px, 38vw, 460px);
+  padding: clamp(24px, 4vw, 52px);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-soft);
+  background: var(--surface);
+}
+
+.home-hero .sn-hero__copy {
+  max-width: min(100%, 620px);
+}
+
+.home-hero .sn-hero__title {
+  --sn-hero-title-size: clamp(2.35rem, 4.6vw, 4rem);
+  max-width: 15ch;
+  font-stretch: 100%;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
+}
+
+.home-hero .sn-hero__meta {
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-md);
+  color: var(--text-dim);
+}
+
+.home-hero .sn-hero__backdrop > * {
+  filter: none;
+  opacity: 1;
+  transform: scale(1.01);
+  object-position: center 28%;
+}
+
+/* Dois degradês: o horizontal abre espaço para o texto e o vertical funde a arte na página. */
+.home-hero .sn-hero__shade {
+  background:
+    linear-gradient(0deg, var(--bg) 1%, color-mix(in srgb, var(--bg) 72%, transparent) 26%, transparent 62%),
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 38%, transparent 72%);
+}
+
+/* Sem backdrop, o pôster vertical esticado vira pixels: aí o desfoque continua, mais leve que o padrão. */
+.home-hero .is-poster-bg .sn-hero__backdrop > * {
+  filter: blur(14px) saturate(130%);
+  transform: scale(1.15);
+  opacity: 0.8;
+}
+
+/* Sem arte nenhuma: o fundo nasce do nome do título (matiz estável) e ganha grão, em vez de repetir
+   o mesmo degradê escuro em todo destaque vazio. */
+.home-hero .is-fallback .sn-hero__ambient {
+  background:
+    radial-gradient(62% 82% at 80% 10%, hsl(var(--home-hero-hue, 330) 72% 52% / 0.82), transparent 66%),
+    radial-gradient(52% 68% at 12% 94%, hsl(calc(var(--home-hero-hue, 330) + 58) 62% 42% / 0.68), transparent 72%),
+    linear-gradient(115deg, transparent 40%, hsl(var(--home-hero-hue, 330) 80% 60% / 0.14) 50%, transparent 60%),
+    linear-gradient(152deg, hsl(var(--home-hero-hue, 330) 34% 19%), #07070d 82%);
+}
+
+.home-hero .is-fallback .sn-hero__ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.18) 0.6px, transparent 0.6px);
+  background-size: 3px 3px;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+}
+
+/* A coluna da direita fica livre quando não há arte: um brasão discreto do título a preenche. */
+.home-hero .is-fallback .sn-hero__aside {
+  position: absolute;
+  inset: 4% 4% auto auto;
+  pointer-events: none;
+}
+
+.home-hero__monogram {
+  font: 800 clamp(96px, 13vw, 200px) / 0.9 var(--font-display);
+  letter-spacing: -0.06em;
+  color: hsl(var(--home-hero-hue, 330) 85% 78% / 0.1);
+  text-shadow: 0 8px 40px hsl(var(--home-hero-hue, 330) 70% 40% / 0.32);
+  user-select: none;
+}
+
+/* Iniciais no pseudo-elemento: marca d'água decorativa, fora da checagem de contraste e do texto lido. */
+.home-hero__monogram::after {
+  content: attr(data-initials);
+}
+
+.home-hero .sn-hero__actions {
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.home-hero .sn-hero__actions .sn-button {
+  min-height: 44px;
+  padding-inline: var(--space-5);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .home-hero .sn-hero {
+    min-height: 320px;
+    padding: var(--space-4) var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg);
+  }
+
+  .home-hero .sn-hero__title {
+    --sn-hero-title-size: clamp(1.9rem, 9vw, 2.6rem);
+    max-width: 18ch;
+  }
+
+  /* No celular as setas caem sobre o título; os pontos e o gesto trocam de slide. */
+  .home-hero__arrow {
+    display: none;
+  }
+
+  .home-hero .sn-hero__shade {
+    background: linear-gradient(
+      0deg,
+      var(--bg) 4%,
+      color-mix(in srgb, var(--bg) 84%, transparent) 46%,
+      color-mix(in srgb, var(--bg) 30%, transparent) 100%
+    );
+  }
+}
+
+
+/* Tema claro: a arte do destaque é a mesma, então o véu continua escuro e o texto vira branco.
+   Sem isso o degradê claro lava a imagem e o título escuro perde contraste. */
+:root[data-theme="light"] .home-hero .sn-hero__shade {
+  background:
+    linear-gradient(0deg, var(--bg) 1%, rgb(0 0 0 / 0.5) 30%, transparent 64%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.78) 0%, rgb(0 0 0 / 0.42) 42%, transparent 74%);
+}
+
+:root[data-theme="light"] .home-hero .sn-hero__title {
+  color: var(--sn-color-on-accent, #fff);
+}
+
+:root[data-theme="light"] .home-hero .sn-hero__meta {
+  color: rgb(255 255 255 / 0.86);
+}
+
+:root[data-theme="light"] .home-hero .sn-hero__new {
+  color: var(--sn-color-aqua, #3fe3d3);
+}

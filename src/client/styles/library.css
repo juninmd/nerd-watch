@@ -141,6 +141,24 @@
   gap: 12px;
 }
 
+/* Celular: as ações ficam numa linha só, do início à esquerda, e a barra de visões ocupa a linha inteira
+   para o botão "Salvar visão atual" não ficar solto no canto. */
+@media (max-width: 600px) {
+  .library-toolbar > .toolbar-spacer {
+    display: none;
+  }
+
+  .library-toolbar > .views-bar {
+    flex: 1 1 100%;
+  }
+}
+
+/* Abas de status: largura do próprio conteúdo, não da linha toda, para não parecer uma barra vazia. */
+.library-status > .sn-subtabs {
+  width: fit-content;
+  max-width: 100%;
+}
+
 /* Modo lista: o cartão deixou de ter a superfície do Card, então a linha ganha a sua própria caixa. */
 #lib-list .grid.as-list > .poster-card {
   border: 1px solid var(--border-soft);

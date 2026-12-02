@@ -1,0 +1,39 @@
+/* Ficha de título: o mesmo halo da arte do destaque, agora atrás do Hero da ficha. */
+.title-hero-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.title-hero-shell::before {
+  content: "";
+  position: absolute;
+  inset: 22px -16px -30px;
+  z-index: -1;
+  border-radius: var(--radius-xl);
+  background-image: var(--title-hero-art, none);
+  background-position: center 25%;
+  background-size: cover;
+  filter: blur(64px) saturate(160%);
+  opacity: 0.36;
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .title-hero-shell::before {
+  opacity: 0.18;
+}
+
+/* Fichas (TMDB, TVmaze, AniList, Archive, manual): com imagem larga ela aparece nítida, como no
+   destaque do início. Sem ela (`is-poster-bg`), vale o desfoque padrão do Sonido sobre o pôster. */
+.title-hero:not(.is-poster-bg) .sn-hero__backdrop > * {
+  filter: saturate(115%);
+  opacity: 0.95;
+  transform: none;
+  object-position: center 25%;
+}
+
+/* Título e sinopse ficam à esquerda e embaixo: o degradê escurece essas duas bordas, não a imagem toda. */
+.title-hero:not(.is-poster-bg) .sn-hero__shade {
+  background:
+    linear-gradient(0deg, var(--surface) 3%, color-mix(in srgb, var(--surface) 78%, transparent) 34%, transparent 82%),
+    linear-gradient(90deg, color-mix(in srgb, var(--surface) 84%, transparent) 0%, color-mix(in srgb, var(--surface) 40%, transparent) 45%, transparent 75%);
+}

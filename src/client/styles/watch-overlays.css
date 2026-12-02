@@ -1,0 +1,157 @@
+/* Sugestão do próximo canal por cima do vídeo quando acabam os vídeos do canal. */
+.watch-end {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 7, 12, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.watch-end-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+  text-align: center;
+}
+
+.watch-end-card small {
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+}
+
+.watch-end-card b {
+  font-size: var(--text-lg);
+}
+
+.watch-end-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+@media (max-width: 520px) {
+  .watch-end-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Player do app embutido em outras telas (Archive, torrent, Commons). */
+.inline-player .watch-stage {
+  max-height: 70vh;
+}
+
+.inline-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.inline-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 7, 12, 0.86);
+  text-align: center;
+}
+
+.inline-overlay-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.inline-overlay-card small {
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+}
+
+/* Painel P2P e busca de legendas na lateral do título: botões de largura cheia e linhas compactas. */
+.torrent-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.torrent-panel .hint {
+  margin: 0;
+}
+
+.torrent-start,
+.torrent-stop,
+.commons-link {
+  width: 100%;
+  justify-content: center;
+}
+
+.commons-link {
+  margin-bottom: 8px;
+}
+
+.subtitle-row {
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  align-items: center;
+}
+
+.subtitle-row .head {
+  margin-bottom: 0;
+}
+
+.subtitle-row .name {
+  font-size: var(--text-sm);
+}
+
+.subtitle-row .overview {
+  font-size: var(--text-sm);
+}
+
+/* Tela de carregamento do episódio (source-collector-card.tsx): por cima da capa, no centro do palco. */
+.source-collector {
+  position: absolute;
+  inset: auto 50% 50% auto;
+  transform: translate(50%, 50%);
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+  width: min(420px, calc(100% - 32px));
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--glass-strong);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+}
+
+.source-collector__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.source-collector__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-collector__list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}

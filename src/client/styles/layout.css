@@ -160,9 +160,6 @@ body.is-scrolled .topbar {
 }
 
 .view-title {
-  font-size: clamp(24px, 3.2vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.025em;
   margin: 0 0 4px;
 }
 

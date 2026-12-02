@@ -15,7 +15,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .ep-toolbar .sn-search {
@@ -25,6 +25,15 @@
 
 .ep-seg {
   margin-left: auto;
+}
+
+/* Interruptores com o mesmo passo de espaço e centralizados entre si, sem rótulo flutuando. */
+.ep-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-bottom: 16px;
 }
 
 .ep-grid {
@@ -326,8 +335,9 @@
   gap: 16px;
 }
 
+/* O anel tem 72px de diâmetro e traço de 6px: o miolo cabe ~60px, então a porcentagem fica em texto médio. */
 .prem-ring strong {
-  font: 700 var(--text-xl) var(--font-display);
+  font: 700 var(--text-md) var(--font-display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -611,4 +621,49 @@
 /* Sonido pill tabs are inline-flex: without a cap, 8 seasons stretch the page sideways. */
 section[aria-labelledby='ep-heading'] .sn-tabs {
   max-width: 100%;
+}
+
+/* Hero da ficha: o padrão do Sonido tem 420px de altura mínima e título até 128px. Aqui a altura segue o
+   conteúdo e o título usa a escala do destaque da home, senão a metade direita fica vazia e o nome domina. */
+.title-hero.sn-hero {
+  min-height: 0;
+  padding-block: clamp(20px, 3vw, 36px);
+}
+
+.title-hero .sn-hero__title {
+  --sn-hero-title-size: clamp(2.25rem, 4vw, 3.5rem);
+  max-width: 16ch;
+}
+
+.title-hero .sn-hero__copy {
+  max-width: min(100%, 680px);
+}
+
+/* Lista da lateral: ações fantasma recuam o próprio padding para o ícone alinhar com os rótulos da coluna. */
+.side-card .sn-button--ghost {
+  justify-content: flex-start;
+  margin-inline-start: calc(-1 * var(--sn-space-3));
+}
+
+.side-card .rating-row {
+  margin-top: 12px;
+}
+
+.side-card .tag-field {
+  margin-bottom: 12px;
+}
+
+.side-card .history-details {
+  margin-top: 12px;
+}
+
+/* Busca do acervo com a mesma largura do seletor de fonte acima, em vez de encolher ao texto. */
+.pd-search .grow {
+  flex: 1 1 320px;
+  max-width: 420px;
+}
+
+/* Link externo abaixo dos dados da pessoa: mesmo recuo de ícone das ações da lateral, para alinhar com o texto. */
+.tvm-portrait + div > .sn-button--ghost {
+  margin-inline-start: calc(-1 * var(--sn-space-3));
 }

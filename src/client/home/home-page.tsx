@@ -141,6 +141,7 @@ export function HomePage() {
       ),
       year: strip && <HomeYearStrip strip={strip} />,
       watching: (
+        <>
         <Carousel
           className="section"
           title="Continuar assistindo"
@@ -170,8 +171,11 @@ export function HomePage() {
               onClick={() => navigate(libraryItemPath(item))}
             />
           ))}
+        </Carousel>
+          {/* Fora do trilho: dentro dele o card herda a largura de um pôster (160 px) e o texto quebra em 4 linhas. */}
           {data.watching.length === 0 && resumeCount === 0 && (
             <EmptyState
+              className="section"
               title="Nada em andamento"
               description={
                 <>
@@ -180,7 +184,7 @@ export function HomePage() {
               }
             />
           )}
-        </Carousel>
+        </>
       ),
       // Sem série em andamento com episódio seguinte, a seção some em vez de mostrar um trilho vazio.
       upnext: upNextOnly.length > 0 && (
@@ -222,33 +226,38 @@ export function HomePage() {
           </Carousel>
       ),
       public: (
-        <Carousel
-          className="section"
-          title="Domínio público"
-          icon={<Icon name="film" size="sm" />}
-          action={<a href="#/public-domain">Ver tudo</a>}>
-          {archive === null ? (
-            <Skeleton label="Carregando o acervo…" media />
-          ) : archive.length === 0 ? (
+        <>
+          <Carousel
+            className="section"
+            title="Domínio público"
+            icon={<Icon name="film" size="sm" />}
+            action={<a href="#/public-domain">Ver tudo</a>}>
+            {archive === null ? (
+              <Skeleton label="Carregando o acervo…" media />
+            ) : (
+              archive
+                .slice(0, 10)
+                .map((m) => (
+                  <PosterCard
+                    key={m.identifier}
+                    title={m.title}
+                    posterUrl={m.thumbnailUrl}
+                    meta={m.year ?? undefined}
+                    isPublicDomain
+                    onClick={() => navigate(titlePath('archive', '_', m.identifier))}
+                  />
+                ))
+            )}
+          </Carousel>
+          {/* Fora do trilho, pelo mesmo motivo do "Continuar assistindo": o texto precisa de largura de bloco. */}
+          {archive?.length === 0 && (
             <EmptyState
+              className="section"
               title="Acervo do Internet Archive indisponível agora"
               description={<a href="#/public-domain">tentar na página do acervo</a>}
             />
-          ) : (
-            archive
-              .slice(0, 10)
-              .map((m) => (
-                <PosterCard
-                  key={m.identifier}
-                  title={m.title}
-                  posterUrl={m.thumbnailUrl}
-                  meta={m.year ?? undefined}
-                  isPublicDomain
-                  onClick={() => navigate(titlePath('archive', '_', m.identifier))}
-                />
-              ))
           )}
-        </Carousel>
+        </>
       ),
     };
     return (
