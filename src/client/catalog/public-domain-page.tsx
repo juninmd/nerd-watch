@@ -95,12 +95,18 @@ function Shelf({ source, query }: { source: string; query: string }) {
   const { data, error } = useLoad(() => loadItems(source, query), `${source}\n${query}`);
   if (error) return <EmptyState icon={<Icon name="alert" />} title={`${sourceName(source)} indisponível agora`} />;
   if (!data) {
+    // Um anúncio só: cada Skeleton do Sonido seria lido como "status" separado.
     return (
-      <div className="grid">
-        {Array.from({ length: 12 }, (_, i) => (
-          <Skeleton key={i} media rows={2} label="Carregando acervo…" />
-        ))}
-      </div>
+      <>
+        <p role="status" className="sn-visually-hidden">
+          Carregando acervo…
+        </p>
+        <div className="grid" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => (
+            <Skeleton key={i} media rows={2} label="Carregando acervo…" />
+          ))}
+        </div>
+      </>
     );
   }
   if (data.length === 0) return <EmptyState icon={<Icon name="search" />} title="Nada encontrado nesse acervo" />;
@@ -120,9 +126,14 @@ export function PublicDomainPage() {
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
   useEffect(() => {
+    // Sem cancelamento, a resposta de uma montagem já desfeita ainda chegaria ao estado.
+    let live = true;
     getArchiveCollections()
-      .then(setCollections)
+      .then((list) => live && setCollections(list))
       .catch(() => undefined);
+    return () => {
+      live = false;
+    };
   }, []);
   // Espera a pessoa parar de digitar antes de consultar a fonte.
   useEffect(() => {

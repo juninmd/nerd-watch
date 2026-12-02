@@ -101,13 +101,17 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
   const embed = now ? playerKindOf(now.item) === 'embed' : false;
 
   // Item de embed: o iframe ocupa o palco e o `<video>` some. Mantém a barra do navegador no vídeo atual.
+  // Sem dependências a cada render regravava o histórico; só troca quando o vídeo muda.
+  const nowId = now?.item.messageId;
+  const nowTitle = now?.item.title;
+  const hasDetail = detail !== undefined;
   useEffect(() => {
-    if (!now || !detail) return;
+    if (!nowId || !nowTitle || !hasDetail) return;
     const video = getVideo();
     if (video) video.hidden = embed;
-    document.title = `${now.item.title} · nerd-watch`;
-    history.replaceState(null, '', `#${watchPath(d.titleId, now.item.messageId)}`);
-  });
+    document.title = `${nowTitle} · nerd-watch`;
+    history.replaceState(null, '', `#${watchPath(d.titleId, nowId)}`);
+  }, [nowId, nowTitle, hasDetail, embed, d.titleId]);
 
   if (start < 0) {
     return (

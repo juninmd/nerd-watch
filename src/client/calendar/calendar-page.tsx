@@ -8,6 +8,7 @@ import {
   getCalendarDiscover,
 } from '../api/index.ts';
 import { isAbortError } from '../api/http.ts';
+import { hasHiddenGenre, readHideRules } from '../app/hide-rules.ts';
 import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { useAbortable } from '../app/use-abortable.ts';
@@ -19,7 +20,6 @@ import { CalendarCard, CalendarSpotlight } from './calendar-card.tsx';
 import { openCalendarDetail } from './calendar-detail.tsx';
 import { loadInfo, seedInfo } from './calendar-info.ts';
 import { type AgendaEntry, dayLabel, entryKey, groupByDay, originOf } from './calendar-model.ts';
-import { hasHiddenGenre, readHideRules } from '../app/hide-rules.ts';
 
 type Range = '7' | '14' | '30' | '60';
 const RANGES: Array<{ key: Range; label: string }> = (['7', '14', '30', '60'] as const).map((r) => ({

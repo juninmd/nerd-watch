@@ -164,9 +164,15 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
             />
           )}
         </div>
-        <a className="btn btn-ghost btn-sm watch-back" href={ctx.backHref}>
-          <Icon name="back" size="sm" /> {ctx.seriesTitle}
-        </a>
+        <Button
+          className="watch-back"
+          variant="ghost"
+          size="sm"
+          href={ctx.backHref}
+          iconStart={<Icon name="back" size="sm" />}
+        >
+          {ctx.seriesTitle}
+        </Button>
         <h1 className="watch-title">{ep.name}</h1>
         <p className="hint">
           {[episodeCode(ep), ep.runtime ? `${ep.runtime} min` : '', ep.airDate ? dateLabel(ep.airDate) : ''].filter(Boolean).join(' · ')}

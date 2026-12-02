@@ -124,6 +124,11 @@
   margin: 0;
 }
 
+/* O Sonido prende as abas em flow-start; sem isto o Grade/Lista fica no topo da linha, fora da base dos botões. */
+.library-toolbar > .sn-subtabs {
+  align-self: flex-end;
+}
+
 .tag-field {
   display: grid;
   gap: 8px;

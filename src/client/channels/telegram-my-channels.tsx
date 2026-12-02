@@ -18,6 +18,8 @@ function MyChannelsDialog({ onImported, onClose }: { onImported: () => void; onC
   const open = useRef(true);
 
   useEffect(() => {
+    // Religa a flag a cada montagem: sem isso, um remount (StrictMode) deixaria a lista parada.
+    open.current = true;
     listMyTelegramChannels()
       .then((res) => {
         if (open.current) setChannels(res.channels);
