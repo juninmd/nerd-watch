@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { DEFAULT_THEME, nextThemePref, parseThemePref, resolveTheme, SYSTEM_PREF, THEME_PREFS, themeColor } from '../../src/client/app/theme.ts';
 
 describe('tema', () => {
-  test('preferência inválida ou ausente cai no Hueco Mundo (padrão do app)', () => {
+  test('preferência inválida ou ausente cai na Sala escura (padrão do app)', () => {
     expect(parseThemePref(null)).toBe(DEFAULT_THEME);
     expect(parseThemePref('roxo')).toBe(DEFAULT_THEME);
     expect(parseThemePref('light')).toBe('light');
@@ -28,6 +28,7 @@ describe('tema', () => {
   });
 
   test('theme-color acompanha o fundo do tema escolhido', () => {
+    expect(themeColor(DEFAULT_THEME)).toBe('#100e15');
     expect(themeColor('hueco-mundo')).toBe('#050506');
     expect(themeColor('light')).toBe('#f3f3f8');
   });

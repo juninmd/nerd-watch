@@ -1,20 +1,24 @@
 import { SONIDO_THEMES, type ThemeOption } from '@juninmd/sonido';
 
-/** Tema do app: qualquer tema do Sonido (padrão Hueco Mundo) ou "sistema". A lógica pura fica separada do DOM para ser testável. */
+/** Tema do app: qualquer tema do Sonido (padrão Sala escura) ou "sistema". A lógica pura fica separada do DOM para ser testável. */
 export type Theme = string;
 export type ThemePref = string;
 
 export const THEME_KEY = 'nerd-watch:theme';
-export const DEFAULT_THEME = 'hueco-mundo';
+export const DEFAULT_THEME = 'sala-escura';
 export const LIGHT_THEME = 'light';
 export const SYSTEM_PREF = 'system';
 
-/** Opções da troca: "Sistema" primeiro, depois todos os temas do Sonido. */
-export const THEME_OPTIONS: ThemeOption[] = [{ id: SYSTEM_PREF, label: 'Sistema', swatch: ['#050506', '#ede9e0', '#f3f3f8'] }, ...SONIDO_THEMES];
+/** Sala escura é a paleta do Nerd Watch. Os outros temas vêm do Sonido. */
+export const THEME_OPTIONS: ThemeOption[] = [
+  { id: SYSTEM_PREF, label: 'Sistema', swatch: ['#100e15', '#ff907b', '#f3f3f8'] },
+  { id: DEFAULT_THEME, label: 'Sala escura', swatch: ['#100e15', '#ff907b', '#f8f3fa'] },
+  ...SONIDO_THEMES,
+];
 export const THEME_PREFS: readonly ThemePref[] = THEME_OPTIONS.map((t) => t.id);
 export const THEME_LABEL: Record<string, string> = Object.fromEntries(THEME_OPTIONS.map((t) => [t.id, t.label]));
 /** Cor da barra do navegador (PWA/mobile): o fundo de cada tema, primeira cor da amostra. */
-export const themeColor = (theme: Theme): string => SONIDO_THEMES.find((t) => t.id === theme)?.swatch[0] ?? '#050506';
+export const themeColor = (theme: Theme): string => THEME_OPTIONS.find((t) => t.id === theme)?.swatch[0] ?? '#100e15';
 
 export const parseThemePref = (raw: string | null | undefined): ThemePref => (raw && THEME_PREFS.includes(raw) ? raw : DEFAULT_THEME);
 

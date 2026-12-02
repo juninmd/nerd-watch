@@ -1,5 +1,5 @@
 import { Button, Carousel, EmptyState, Kbd, PageHeader, Skeleton, Stack } from '@juninmd/sonido';
-import { Fragment, type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { healthSources, type SourceProbeDto } from '../api/health.ts';
 import {
   type ArchiveSearchResponse,
@@ -254,12 +254,25 @@ export function HomePage() {
       ),
     };
     return (
-      <>
+      <div className="flex min-w-0 flex-col gap-8 pb-8 sm:gap-10">
         {slides.length > 0 && <HomeHeroCarousel slides={slides} />}
-        <Stack gap="lg">{homeSectionOrder(layout).map((key) => (
-          <Fragment key={key}>{sections[key]}</Fragment>
-        ))}</Stack>
-      </>
+        <Stack gap="lg" className="min-w-0">
+          {homeSectionOrder(layout).map((key) => (
+            <div
+              key={key}
+              className={
+                key === 'status'
+                  ? 'border-t border-[var(--sn-color-border-soft)] pt-6 opacity-95 sm:pt-8'
+                  : key === 'year'
+                    ? 'rounded-[var(--sn-radius-lg)]'
+                    : 'min-w-0'
+              }
+            >
+              {sections[key]}
+            </div>
+          ))}
+        </Stack>
+      </div>
     );
   })();
   const changeLayout = (p: typeof layout) => {
@@ -272,6 +285,7 @@ export function HomePage() {
   return (
     <>
       <PageHeader variant="plain"
+        className="mb-2"
         titleAs="h1"
         title={greeting}
         description={
@@ -280,7 +294,7 @@ export function HomePage() {
             : 'O que você está assistindo, o que sai hoje e amanhã, o que chegou nos seus canais e clássicos de domínio público.'
         }
         actions={
-          <Stack direction="row" gap="sm" wrap>
+          <Stack direction="row" gap="sm" wrap className="max-[560px]:w-full max-[560px]:[&>*]:flex-1">
             <Button variant="ghost" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
               O que assistir hoje
             </Button>

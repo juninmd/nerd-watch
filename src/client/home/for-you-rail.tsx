@@ -18,7 +18,7 @@ export function ForYouRail() {
   }, [alive]);
   if (items.length === 0) return null;
   return (
-    <Carousel title="Para você" icon={<Icon name="star" size="sm" />}>
+    <Carousel title="Para você" icon={<Icon name="star" size="sm" />} itemWidth={176} rail="auto">
       {items.map((it) => (
         <PosterCard
           key={`${it.mediaType}:${it.tmdbId}`}

@@ -1,4 +1,34 @@
-/* Cores e tokens vêm dos temas do Sonido (data-theme em <html>); o app só garante o fundo. */
+/* A paleta do Nerd Watch usa os tokens semânticos do Sonido em todas as telas. */
+:root[data-theme="sala-escura"] {
+  color-scheme: dark;
+  --sn-color-bg: #100e15;
+  --sn-color-surface: #191620;
+  --sn-color-surface-2: #211c2a;
+  --sn-color-surface-hover: #2d2638;
+  --sn-color-border: #3b3246;
+  --sn-color-border-soft: #30283a;
+  --sn-color-border-control: #766780;
+  --sn-color-text: #f8f3fa;
+  --sn-color-text-dim: #c5b8cd;
+  --sn-color-text-faint: #ab9cb5;
+  --sn-color-accent: #ff907b;
+  --sn-color-accent-2: #ffb6a5;
+  --sn-color-accent-solid: #ff907b;
+  --sn-color-on-accent: #211017;
+  --sn-gradient: linear-gradient(135deg, #ff907b, #ffbc9d);
+  --sn-gradient-soft: linear-gradient(135deg, #ff907b28, #7f689721);
+  --sn-color-btn-primary-bg: #ff907b;
+  --sn-color-btn-primary-fg: #211017;
+  --sn-color-btn-primary-border: #ff907b;
+  --sn-color-btn-primary-press: #e77560;
+  --sn-color-btn-secondary-bg: #211c2a;
+  --sn-color-btn-secondary-fg: #f8f3fa;
+  --sn-color-btn-secondary-border: #766780;
+  --sn-color-btn-secondary-hover: #30283a;
+  --sn-color-btn-ghost-fg: #c5b8cd;
+  --sn-color-btn-ghost-hover: #2d2638;
+}
+
 body {
   background: var(--sn-color-bg);
 }
