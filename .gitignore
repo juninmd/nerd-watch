@@ -15,3 +15,6 @@ data/
 .poc-out.log
 .poc-err.log
 scripts/.smoke-*.png
+
+# capturas do Playwright MCP
+.playwright-mcp/

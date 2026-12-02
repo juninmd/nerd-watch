@@ -1,4 +1,15 @@
 /* Diálogo (Sonido) para enviar vídeo à TV via Wi-Fi / rede local. */
+/* Coluna de grid sem mínimo fixo: o botão "Transmitir…" (nowrap) estourava o painel no celular. */
+.cast-dialog .sn-dialog__panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Rótulo longo ("…AirPlay / Chromecast") quebra linha em vez de cortar no celular. */
+.cast-dialog .sn-button {
+  white-space: normal;
+  text-align: center;
+}
+
 .cast-body {
   display: flex;
   flex-direction: column;
