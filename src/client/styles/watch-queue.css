@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 .watch-next-head h2 {
@@ -14,7 +14,7 @@
 .next-item {
   display: grid;
   grid-template-columns: 168px 1fr;
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
   padding: 6px;
   border-radius: var(--radius);
@@ -34,17 +34,6 @@
 .next-item:focus-visible {
   outline: 2px solid var(--accent-2);
   outline-offset: -2px;
-}
-
-.next-thumb {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--surface-2) center / cover;
-  color: var(--text-faint);
 }
 
 /* Miniatura da fila como <img> preguiçosa: só baixa quando entra na tela. */
@@ -71,7 +60,7 @@
 .next-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
 }
 

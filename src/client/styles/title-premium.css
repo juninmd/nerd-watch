@@ -6,12 +6,12 @@
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 /* "Ordenar episódios" tem rótulo em cima: alinhar pela base deixa os controles na mesma linha. */
 .ep-toolbar {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .ep-toolbar .sn-search {
@@ -28,8 +28,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 24px;
-  margin-bottom: 16px;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .ep-grid,
@@ -65,7 +65,7 @@
 
 .ep-card.is-current {
   border-color: var(--accent-2);
-  box-shadow: 0 0 0 1px rgba(124, 92, 255, 0.35);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-2) 35%, transparent);
 }
 
 .ep-still {
@@ -93,7 +93,7 @@
 .ep-play svg {
   width: 40px;
   height: 40px;
-  padding: 12px;
+  padding: var(--space-3);
   border-radius: 50%;
   background: var(--gradient);
   color: white;
@@ -113,9 +113,9 @@
 .ep-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
-  padding: 12px 16px;
+  padding: var(--space-3) var(--space-4);
 }
 
 .ep-list .ep-info {
@@ -138,7 +138,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: var(--space-1) var(--space-3);
   font-size: var(--text-sm);
   color: var(--text-dim);
 }
@@ -165,7 +165,7 @@
 
 .ep-info p {
   display: -webkit-box;
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   overflow: hidden;
   font-size: var(--text-sm);
   line-height: 1.5;
@@ -192,14 +192,14 @@
 
 .ep-seen {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: var(--space-2);
+  right: var(--space-2);
   z-index: 2;
 }
 
 .ep-list .ep-seen {
   top: 50%;
-  right: 16px;
+  right: var(--space-4);
   transform: translateY(-50%);
 }
 
@@ -244,31 +244,31 @@
 
 .ep-modal-tools {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: var(--space-3);
+  right: var(--space-3);
   z-index: 2;
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .ep-modal-title {
   position: absolute;
-  right: 24px;
-  bottom: 12px;
-  left: 24px;
+  right: var(--space-5);
+  bottom: var(--space-3);
+  left: var(--space-5);
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .ep-modal-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
   min-height: 0;
   overflow-y: auto;
-  padding: 8px 24px 24px;
+  padding: var(--space-2) var(--space-5) var(--space-5);
 }
 
 .ep-modal-overview {
@@ -279,12 +279,12 @@
 
 
 .ep-modal-body h3 {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   font-size: var(--text-lg);
 }
 
 .ep-stream-tools {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .ep-stream-tools .sn-chips {
@@ -297,11 +297,11 @@
 
 @media (max-width: 640px) {
   .ep-modal-body {
-    padding: 8px 16px 16px;
+    padding: var(--space-2) var(--space-4) var(--space-4);
   }
   .ep-modal-title {
-    right: 16px;
-    left: 16px;
+    right: var(--space-4);
+    left: var(--space-4);
   }
   .ep-keys {
     display: none;
@@ -317,26 +317,21 @@
 }
 
 .prem-next {
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   font-size: var(--text-sm);
   font-weight: 600;
 }
 
-.prem-credits {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 .prem-cast-list {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .prem-cast-list button {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
-  padding: 4px;
+  padding: var(--space-1);
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -367,9 +362,9 @@
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
-  padding: 4px 8px;
+  padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -395,36 +390,36 @@
 }
 
 .person-modal-head {
-  padding: 24px 24px 8px;
+  padding: var(--space-5) var(--space-5) var(--space-2);
 }
 
 .person-modal-id {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .person-modal-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
   min-height: 0;
   overflow-y: auto;
-  padding: 12px 24px 24px;
+  padding: var(--space-3) var(--space-5) var(--space-5);
 }
 
 .person-bio {
   max-width: 72ch;
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
   line-height: 1.6;
 }
 
 .person-modal-body h3 {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 12px;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
   font-size: var(--text-lg);
 }
 
@@ -436,14 +431,17 @@
 .prem-credits {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 16px 12px;
+  gap: var(--space-4) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .prem-credits a {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: 4px;
+  gap: var(--space-1);
   font-size: var(--text-sm);
   text-decoration: none;
   color: inherit;
@@ -468,12 +466,12 @@
 
 /* Peças das fichas em React: linhas extras do hero, links com cara de botão e o "+ biblioteca" da busca. */
 .hero-subtitle {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
 }
 
 .hero-note,
 .archive-note {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .link-button--block {
@@ -483,11 +481,11 @@
 
 /* O .side-card já é flex em coluna com gap 12px: margem extra aqui somava 24px entre os botões. */
 .side-card__row {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .tvm-ext-links {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .search-hit {
@@ -502,8 +500,8 @@
    em toque, onde não existe hover. O selo roxo fixo cobria a capa e competia com o conteúdo. */
 .search-hit .search-hit__add {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: var(--space-2);
+  right: var(--space-2);
   z-index: 2;
   width: 32px;
   height: 32px;
@@ -562,7 +560,7 @@
 
 .pd-select {
   max-width: 420px;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 /* Anti-spoiler (stream-goat): episódio depois do marcador fica com a cena desfocada até a pessoa pedir. */
@@ -614,15 +612,15 @@ section[aria-labelledby='ep-heading'] .sn-tabs {
 }
 
 .side-card .rating-row {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .side-card .tag-field {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .side-card .history-details {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 /* Busca do acervo com a mesma largura do seletor de fonte acima, em vez de encolher ao texto. */

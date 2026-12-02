@@ -3,43 +3,43 @@
 .views-bar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .views-form,
 .list-edit {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
 }
 
 .list-edit {
   flex-direction: column;
   align-items: stretch;
-  margin: 16px 0;
+  margin: var(--space-4) 0;
   max-width: 520px;
 }
 
 .lists-new {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: flex-end;
-  margin: 4px 0 16px;
+  margin: var(--space-1) 0 var(--space-4);
 }
 
 .list-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 @media (max-width: 480px) {
   .list-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
-    gap: 12px;
+    gap: var(--space-3);
   }
 }
 
@@ -84,7 +84,7 @@
 
 .list-name {
   display: block;
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -100,9 +100,9 @@
 
 .list-head-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .lists-smart-title {
@@ -112,18 +112,18 @@
 .list-items {
   list-style: none;
   padding: 0;
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .list-item {
   display: grid;
   grid-template-columns: 2.2em 44px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -196,20 +196,20 @@
 
 .list-item-actions {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .list-status {
   min-height: 1.4em;
   color: var(--text-dim);
   font-size: var(--text-sm);
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .add-to-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: flex-start;
 }
 
@@ -218,7 +218,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
+  padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -236,7 +236,7 @@
 .atl-options legend {
   color: var(--text-dim);
   font-size: var(--text-sm);
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 
 .atl-checks {

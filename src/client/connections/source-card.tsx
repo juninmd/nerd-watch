@@ -1,5 +1,5 @@
 import { Accordion, Button, ConfirmButton, TextField } from '@juninmd/sonido';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 import { disconnectSource, getSourceOAuthState, type SourceDto, saveSourceSettings, startSourceOAuth } from '../api/sources.ts';
 import { showToast } from '../app/state.ts';
 import { Icon } from '../ui/icon.tsx';
@@ -30,13 +30,15 @@ interface SourceCardProps {
   initial: SourceDto;
   /** Conexão ou configuração mudou (o Trakt reavalia suas ações). */
   onChange?: () => void;
+  /** Ações extras da fonte (ex.: importar/exportar do Trakt), no mesmo cartão para não virar um cartão vazio na grade. */
+  extra?: ReactNode;
 }
 
 /**
  * Cartão de uma fonte de vídeo na central de Conexões, desenhado a partir do descritor do servidor:
  * campos de configuração, passo a passo do cadastro e, quando há OAuth, conectar/desconectar.
  */
-export function SourceCard({ initial, onChange }: SourceCardProps) {
+export function SourceCard({ initial, onChange, extra }: SourceCardProps) {
   const [source, setSource] = useState(initial);
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(initial.fields.map((f) => [f.key, f.value])));
   const [saving, setSaving] = useState(false);
@@ -150,6 +152,7 @@ export function SourceCard({ initial, onChange }: SourceCardProps) {
           Pronto. Adicione em <a href="#/telegram">Canais</a> (opção "{source.add.label}").
         </p>
       )}
+      {extra}
       {source.guide && <SourceGuide guide={source.guide} />}
     </ConnCard>
   );

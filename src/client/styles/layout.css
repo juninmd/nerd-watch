@@ -3,7 +3,7 @@
   left: -999px;
   top: 8px;
   z-index: 100;
-  padding: 8px 14px;
+  padding: var(--space-2) 14px;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
@@ -68,11 +68,11 @@ kbd {
 .side-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .brand-name {
-  font: 800 18px var(--font-display);
+  font: 800 var(--text-lg) var(--font-display);
   white-space: nowrap;
   letter-spacing: -0.02em;
 }
@@ -92,7 +92,7 @@ kbd {
 .side-foot {
   display: grid;
   gap: 6px;
-  padding: 12px;
+  padding: var(--space-3);
   border-top: 1px solid var(--border-soft);
 }
 
@@ -111,7 +111,7 @@ kbd {
 
 .main {
   min-width: 0;
-  padding: 0 clamp(16px, 2.6vw, 36px) 64px;
+  padding: 0 var(--gutter) 64px;
 }
 
 .topbar {
@@ -121,9 +121,9 @@ kbd {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  margin: 0 calc(-1 * clamp(16px, 2.6vw, 36px)) 28px;
-  padding: 14px clamp(16px, 2.6vw, 36px);
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--gutter)) 28px;
+  padding: 14px var(--gutter);
   background: var(--topbar-bg);
   border-bottom: 1px solid var(--border-soft);
   transition:
@@ -156,7 +156,7 @@ body.is-scrolled .topbar {
 }
 
 .view-title {
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
 }
 
 /* Foco vai ao título/área principal ao trocar de tela: é programático, não precisa de contorno. */
@@ -170,18 +170,18 @@ body.is-scrolled .topbar {
   color: var(--text-dim);
   font-size: var(--text-md);
   line-height: 1.55;
-  margin: 0 0 24px;
+  margin: 0 0 var(--space-5);
 }
 
 .section {
-  margin-bottom: 40px;
+  margin-bottom: var(--space-6);
 }
 
 .section-head {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .section-head h2 {
@@ -203,7 +203,7 @@ body.is-scrolled .topbar {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 5px var(--space-3);
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
@@ -240,14 +240,14 @@ body.is-scrolled .topbar {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 @media (max-width: 480px) {
   .grid {
     /* Em 320 px duas colunas de 140 px não cabem: o mínimo cede ao espaço disponível. */
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
-    gap: 16px;
+    gap: var(--space-4);
   }
 }
 
@@ -292,7 +292,7 @@ body.is-scrolled .topbar {
   }
   .topbar {
     flex-wrap: nowrap;
-    gap: 8px;
+    gap: var(--space-2);
   }
   .cmd {
     flex: 1;

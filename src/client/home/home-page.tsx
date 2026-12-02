@@ -134,34 +134,39 @@ export function HomePage() {
       year: strip && <HomeYearStrip strip={strip} />,
       watching: (
         <>
-          <Carousel
-            className="section"
-            title="Continuar assistindo"
-            icon={<Icon name="play" size="sm" />}
-            action={
-              <>
-                {resumeCount > 0 && (
-                  <ClearContinueWatchingButton />
-                )}
-                <a href="#/library">Ver biblioteca</a>
-              </>
-            }
-          >
-            {/* Vídeos de canais começados vêm primeiro: é o que a pessoa largou por último. */}
-            <ContinueWatchingCards onCountChange={setResumeCount} />
-            {data.watching.map((item) => (
-              <PosterCard
-                key={item.titleId}
-                title={item.title.title}
-                posterUrl={item.title.posterUrl}
-                meta={progressLabel(item, nextByTitle.get(item.titleId))}
-                status={item.watchStatus}
-                score={item.title.voteAverage}
-                flag={posterFlag(item.watchStatus, newByTitle.get(item.titleId))}
-                onClick={() => navigate(libraryItemPath(item))}
-              />
-            ))}
-          </Carousel>
+          {/* Cards 16:9 e pôsteres 2:3 em um mesmo trilho esticam os cards baixos até a altura do pôster: ficam em trilhos separados. */}
+          <div hidden={resumeCount === 0}>
+            <Carousel
+              className="section"
+              title="Continuar assistindo"
+              itemWidth={300}
+              icon={<Icon name="play" size="sm" />}
+              action={<ClearContinueWatchingButton />}
+            >
+              <ContinueWatchingCards onCountChange={setResumeCount} />
+            </Carousel>
+          </div>
+          {data.watching.length > 0 && (
+            <Carousel
+              className="section"
+              title="Em andamento"
+              icon={<Icon name="play" size="sm" />}
+              action={<a href="#/library">Ver biblioteca</a>}
+            >
+              {data.watching.map((item) => (
+                <PosterCard
+                  key={item.titleId}
+                  title={item.title.title}
+                  posterUrl={item.title.posterUrl}
+                  meta={progressLabel(item, nextByTitle.get(item.titleId))}
+                  status={item.watchStatus}
+                  score={item.title.voteAverage}
+                  flag={posterFlag(item.watchStatus, newByTitle.get(item.titleId))}
+                  onClick={() => navigate(libraryItemPath(item))}
+                />
+              ))}
+            </Carousel>
+          )}
           {/* Fora do trilho: dentro dele o card herda a largura de um pôster (160 px) e o texto quebra em 4 linhas. */}
           {data.watching.length === 0 && resumeCount === 0 && (
             <EmptyState

@@ -4,16 +4,22 @@
 }
 
 .addon-list {
-  margin: 16px 0 0;
+  margin: var(--space-4) 0 0;
+}
+
+/* Cartões de addon, de stream e de atalho: mesma borda e raio em todas as listas de addons. */
+.addon-row,
+.stream-card,
+.addon-tile {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .addon-row {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
-  padding: 16px;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
-  border-radius: 14px;
+  padding: var(--space-4);
 }
 
 .addon-logo {
@@ -42,7 +48,7 @@
 }
 
 .addon-desc {
-  margin: 8px 0;
+  margin: var(--space-2) 0;
   overflow-wrap: anywhere;
 }
 
@@ -53,16 +59,16 @@
 }
 
 .back-btn {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 /* Streams dos addons no título: o vídeo fica na coluna principal, a lista por addon no cartão ou no episódio. */
 .addon-stream-player:not(:empty) {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .addon-stream-group h4 {
-  margin: 16px 0 8px;
+  margin: var(--space-4) 0 var(--space-2);
   font-size: var(--text-sm);
 }
 
@@ -72,10 +78,8 @@
 }
 
 .stream-card {
-  padding: 12px;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
-  border-radius: 14px;
-  background: var(--surface, rgba(255, 255, 255, 0.03));
+  padding: var(--space-3);
+  background: var(--surface);
 }
 
 .stream-card-head {
@@ -101,7 +105,7 @@
 .stream-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .stream-desc {
@@ -117,9 +121,9 @@
 .stream-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: var(--space-2) var(--space-3);
   font-size: var(--text-sm);
-  color: var(--text-faint, var(--text-dim));
+  color: var(--text-faint);
   overflow-wrap: anywhere;
 }
 
@@ -131,14 +135,14 @@
 }
 
 .addon-stream-group .hint {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   overflow-wrap: anywhere;
 }
 
 /* Lista longa (até 500 streams do addon): o botão abre o resto sob demanda. */
 .addon-stream-group .stream-more {
   width: 100%;
-  margin-top: 6px;
+  margin-top: var(--space-2);
   justify-content: center;
 }
 
@@ -154,11 +158,9 @@
   flex: 0 0 168px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
+  gap: var(--space-2);
+  padding: var(--space-3);
   text-align: left;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
-  border-radius: 14px;
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -167,7 +169,7 @@
 /* Só no ponteiro fino: no toque o hover fica "preso" depois do toque. */
 @media (hover: hover) and (pointer: fine) {
   .addon-tile:hover {
-    border-color: var(--accent, rgba(255, 255, 255, 0.35));
+    border-color: var(--accent);
   }
 }
 
@@ -191,6 +193,7 @@
   .addon-row {
     flex-wrap: wrap;
   }
+
   .addon-actions {
     flex-direction: row;
     width: 100%;
@@ -198,7 +201,7 @@
 }
 
 .addon-detail {
-  margin-top: 20px;
+  margin-top: var(--space-5);
 }
 
 /* O pôster do Hero é absoluto dentro do Artwork: sem largura fixa a coluna do Hero fica com 0px. */

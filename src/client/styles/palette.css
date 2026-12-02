@@ -3,15 +3,16 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
+/* Tecla numa coluna fixa e descrição logo ao lado (antes a descrição ia parar na borda direita). */
 .help-list div {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 4px;
+  justify-content: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-1);
   border-bottom: 1px solid var(--border-soft);
   font-size: var(--text-md);
 }
@@ -21,6 +22,11 @@
   margin: 0;
 }
 
+.help-list dt {
+  flex: 0 0 8rem;
+}
+
 .help-list dd {
+  flex: 1;
   color: var(--text-dim);
 }

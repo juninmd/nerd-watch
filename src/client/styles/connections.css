@@ -1,4 +1,4 @@
-/* Central de Conexões e login guiado do Telegram. */
+/* Grade de cartões das centrais (Conexões, Credenciais, Importar e backup): mesma altura por linha e ritmo vertical único. */
 .hint {
   margin: 0 0 var(--space-4);
   color: var(--text-dim);
@@ -27,7 +27,7 @@
 }
 
 .conn-version a {
-  margin-left: 8px;
+  margin-left: var(--space-2);
   font-weight: 600;
 }
 
@@ -45,15 +45,6 @@
   box-shadow: var(--shadow-card);
 }
 
-.conn-body {
-  margin-top: var(--space-4);
-}
-
-.conn-card:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 2px;
-}
-
 /* Selo ao lado do título, descrição na largura toda: o selo não espreme o texto em coluna estreita. */
 .conn-head {
   display: grid;
@@ -66,33 +57,28 @@
   display: contents;
 }
 
+
 .conn-head h2 {
   grid-column: 2;
   align-self: center;
-}
-
-.conn-head p {
-  grid-column: 2 / -1;
-}
-
-.conn-head > .sn-badge {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-}
-
-.conn-head h2 {
   margin: 0 0 var(--space-1);
   font-size: var(--text-lg);
 }
 
 /* Descrição com URL ou nome longo quebra dentro do cartão, sem estourar a coluna. */
 .conn-head p {
+  grid-column: 2 / -1;
   margin: 0;
   color: var(--text-dim);
   font-size: var(--text-sm);
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.conn-head > .sn-badge {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
 }
 
 /* 40 px (múltiplo de 8) em vez de 42: o selo do ícone segue a escala de espaçamento. */
@@ -119,6 +105,15 @@
   margin-top: var(--space-4);
 }
 
+/* O corpo do cartão já dá 16 px acima; ações logo no início não somam outro 16 px. */
+.conn-body {
+  margin-top: var(--space-4);
+}
+
+.conn-body > .conn-actions:first-child {
+  margin-top: 0;
+}
+
 /* Relatório de importação: resumo, nota e lista de linhas com erro (rolável se for grande). */
 .conn-report {
   margin-top: var(--space-4);
@@ -128,7 +123,7 @@
 }
 
 .conn-report p {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
 }
 
 /* Lista rolável precisa de foco visível para o teclado (o tabindex fica no componente que a renderiza). */
@@ -137,126 +132,6 @@
   padding-left: 20px;
   max-height: 240px;
   overflow: auto;
-}
-
-.conn-report-list:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 2px;
-}
-
-.conn-form {
-  display: grid;
-  gap: 12px;
-  max-width: 420px;
-  margin-bottom: var(--space-4);
-}
-
-/* Altura do rótulo do Sonido (line-height 1.2) + o gap de 6px do campo. */
-.pw-row > .sn-button {
-  margin-top: calc(var(--sn-text-sm) * 1.2 + var(--sn-space-1-5));
-}
-
-/* min-width: 0 deixa o campo encolher em 320 px em vez de empurrar o botão para fora do cartão. */
-.pw-row > .sn-field {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Olho do campo de senha: a linha flex o espremia para 18–20 px; 32 px no mouse e 44 px no toque. */
-.pw-row > .sn-button--icon {
-  flex: none;
-  width: 32px;
-  min-width: 32px;
-}
-
-@media (max-width: 520px) {
-  .pw-row > .sn-button--icon {
-    width: 44px;
-    min-width: 44px;
-  }
-}
-
-.qr-row img {
-  border-radius: 14px;
-  background: #fff;
-}
-
-.howto {
-  margin: 0 0 14px;
-  padding-left: 20px;
-  line-height: 1.8;
-  color: var(--text-dim);
-  font-size: var(--text-md);
-}
-
-.diag {
-  margin: 0 0 14px;
-  padding-left: 20px;
-  line-height: 1.7;
-  color: var(--text-dim);
-  font-size: var(--text-sm);
-}
-
-/* Conta do Telegram logada: inicial num círculo + nome e @usuário. */
-.tg-account {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: var(--space-1) 0 var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
-
-/* Nome e @usuário longos quebram na coluna do texto, ao lado do avatar. */
-.tg-account > div {
-  min-width: 0;
-}
-
-.tg-account a.tg-account-handle {
-  color: var(--text-dim);
-  text-decoration: none;
-}
-
-.tg-account a.tg-account-handle:hover,
-.tg-account a.tg-account-handle:focus-visible {
-  color: var(--text);
-  text-decoration: underline;
-}
-
-.tg-account strong {
-  display: block;
-  font-size: var(--text-md);
-  overflow-wrap: anywhere;
-}
-
-.tg-account-handle {
-  color: var(--text-dim);
-  font-size: var(--text-sm);
-}
-
-.cred-field {
-  margin-top: var(--space-4);
-  padding-top: 16px;
-  border-top: 1px solid var(--border-soft);
-}
-
-.cred-field .pw-row {
-  margin-top: 8px;
-}
-
-.cred-msg {
-  margin: 6px 0 0;
-  color: var(--danger);
-  font-size: var(--text-sm);
-}
-
-.cred-msg.is-ok {
-  color: var(--success);
-}
-
-.cred-msg:empty {
-  display: none;
 }
 
 /* Todos os cartões da grade (Conexões, Credenciais, Ajustes) partilham altura por linha, respiro e rodapé. */
@@ -268,40 +143,22 @@
 .conn-grid .sn-card__footer {
   justify-content: flex-start;
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: var(--space-4);
 }
 
 /* Ghost tem 16 px de respiro interno: recua esse valor para o ícone alinhar com a borda do conteúdo, como o botão primário. */
 .conn-grid .sn-card__footer > .sn-button--ghost {
-  margin-left: -16px;
-}
-
-/* O primeiro campo de Credenciais já está colado ao cabeçalho: sem divisor nem respiro dobrado. */
-.conn-body > .cred-field:first-child {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
-}
-
-/* Ações indisponíveis perdem a cor de ação (a vermelha de Remover inclusive) e ficam todas com o mesmo apagado. */
-.cred-field .conn-actions :is(button, a):disabled {
-  opacity: 0.45;
-  filter: grayscale(1);
-}
-
-/* Em tela estreita quatro rótulos lado a lado se sobrepõem: só o passo atual mostra o texto (os outros seguem para leitores de tela). */
-@media (max-width: 520px) {
-  .tg-steps .sn-stepper__step:not([data-state="current"]) .sn-stepper__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+  margin-left: calc(var(--space-4) * -1);
 }
 
 /* URL de redirect e similares não têm espaço: sem quebrar, estouram o cartão estreito do passo a passo. */
 .source-guide code {
   overflow-wrap: anywhere;
+}
+
+/* Foco visível no cartão e na lista rolável do relatório (o tabindex fica no componente que a renderiza). */
+.conn-card:focus-visible,
+.conn-report-list:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
 }

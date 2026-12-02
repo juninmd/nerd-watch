@@ -4,7 +4,7 @@
 .select,
 .textarea {
   width: 100%;
-  padding: 10px 12px;
+  padding: 10px var(--space-3);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -65,7 +65,7 @@
 
 .form-row {
   margin-bottom: 20px;
-  gap: 8px;
+  gap: var(--space-2);
   /* Campos têm rótulo em cima: o botão alinha com a caixa, não estica até a altura do rótulo. */
   align-items: flex-end;
 }
@@ -100,14 +100,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .toolbar-selection {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   margin-left: auto;
   font-size: var(--text-sm);
   color: var(--text-dim);
@@ -136,8 +136,8 @@ input[type="checkbox"] {
 .dialog[open] {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: var(--space-3);
+  padding: var(--space-4);
 }
 
 .dialog::backdrop {
@@ -155,7 +155,7 @@ input[type="checkbox"] {
 }
 
 .dialog-body > .hint {
-  padding: 16px;
+  padding: var(--space-4);
   margin: 0;
 }
 
@@ -169,7 +169,7 @@ input[type="checkbox"] {
 }
 
 .my-channels-section > :not(.my-channels-head) {
-  margin-inline: 12px;
+  margin-inline: var(--space-3);
 }
 
 .my-channels-section + .my-channels-section {
@@ -181,7 +181,7 @@ input[type="checkbox"] {
   top: 0;
   z-index: 1;
   margin: 0;
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   background: var(--surface-2);
   font-size: 0.8rem;
   letter-spacing: 0.04em;
@@ -190,7 +190,7 @@ input[type="checkbox"] {
 
 /* Listagem de #/telegram: um título por tipo, no mesmo tom do restante das seções. */
 .channel-section-head {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   font-size: 1.05rem;
 }
 
@@ -206,6 +206,6 @@ input[type="checkbox"] {
 
 .hide-types {
   display: grid;
-  gap: 8px;
-  margin-top: 12px;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }

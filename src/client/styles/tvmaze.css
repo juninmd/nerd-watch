@@ -4,13 +4,13 @@
 }
 
 .tvm-people {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 .tvm-person {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   text-decoration: none;
   color: var(--text);
   min-width: 0;
@@ -40,8 +40,8 @@
 .tvm-credit {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px 16px;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-soft);
   background: var(--surface);
@@ -84,8 +84,8 @@
 .tvm-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 12px;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -100,21 +100,21 @@ a.tvm-chip:focus-visible {
 }
 
 .title-hero .tvm-chips {
-  margin: 12px 0;
+  margin: var(--space-3) 0;
 }
 
 .tvm-crew {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 .tvm-crew-row h3 {
   font-size: var(--text-sm);
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   color: var(--text-dim);
 }
 
 .tvm-gallery {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 .tvm-shot img {
@@ -128,27 +128,13 @@ a.tvm-chip:focus-visible {
 }
 
 
-.tvm-fact {
-  font-size: var(--text-sm);
-}
-
-.tvm-fact dt {
-  color: var(--text-dim);
-}
-
-.tvm-fact dd {
-  margin: 0;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
 .tvm-akas {
   font-size: var(--text-sm);
 }
 
 .tvm-next {
   font-size: var(--text-sm);
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .tvm-next-label {
@@ -160,11 +146,11 @@ a.tvm-chip:focus-visible {
   display: flex;
   gap: 20px;
   align-items: flex-start;
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 .tvm-credits {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 @media (max-width: 600px) {

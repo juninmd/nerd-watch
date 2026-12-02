@@ -32,7 +32,7 @@
     align-content: center;
     gap: 3px;
     min-height: 50px;
-    padding: 4px 2px;
+    padding: var(--space-1) 2px;
     border: 0;
     border-radius: 12px;
     background: none;
@@ -73,7 +73,7 @@
 
   .side-brand {
     gap: 10px;
-    padding-inline: 4px;
+    padding-inline: var(--space-1);
   }
 
   .nav-collapse {
@@ -102,7 +102,7 @@
 /* Padding compensa a margem negativa: o anel de foco (4 px) das abas não é cortado pelo scroller. */
 .section-tabs {
   margin: -14px -4px 18px;
-  padding: 4px;
+  padding: var(--space-1);
   max-width: calc(100% + 8px);
   overflow-x: auto;
   scrollbar-width: none;

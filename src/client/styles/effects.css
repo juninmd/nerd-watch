@@ -163,7 +163,7 @@
 
 .section-head h2 {
   position: relative;
-  padding-left: 12px;
+  padding-left: var(--space-3);
 }
 
 .section-head h2::before {

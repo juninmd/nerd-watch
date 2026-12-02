@@ -1,6 +1,6 @@
 .hero-meta {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: center;
   color: var(--text-dim);
   font-size: var(--text-sm);
@@ -21,7 +21,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
   overflow: hidden;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 
 .hero-overview-more {
@@ -45,13 +45,13 @@
   background: var(--surface);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 16px;
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .side-card h3 {
   font-size: var(--text-sm);
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   color: var(--text-faint);
 }
 
@@ -71,8 +71,8 @@
 
 .episode-row {
   display: flex;
-  gap: 16px;
-  padding: 16px;
+  gap: var(--space-4);
+  padding: var(--space-4);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-soft);
   margin-bottom: 10px;
@@ -127,7 +127,7 @@
 
 .episode-row.current {
   border-color: var(--accent-2);
-  box-shadow: 0 0 0 1px rgba(124, 92, 255, 0.35);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-2) 35%, transparent);
 }
 
 /* Anteriores ao marcador: visíveis, mas sem competir com o episódio atual. */
@@ -136,7 +136,7 @@
 }
 
 .episode-row .seen {
-  margin-left: 8px;
+  margin-left: var(--space-2);
   padding: 1px 7px;
   border-radius: 999px;
   background: var(--surface-2);
@@ -155,12 +155,6 @@
   margin-bottom: 18px;
 }
 
-.trailer-frame iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-}
-
 .player-frame {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -171,6 +165,7 @@
   background: black;
 }
 
+.trailer-frame iframe,
 .player-frame iframe {
   width: 100%;
   height: 100%;
@@ -202,10 +197,15 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 14px;
+  padding: var(--space-3) 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-soft);
   background: var(--surface);
+}
+
+.calendar-item:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
 }
 
 .calendar-item .thumb {
@@ -285,8 +285,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
-  margin: 0 0 16px;
+  gap: var(--space-2) 14px;
+  margin: 0 0 var(--space-4);
 }
 
 .tg-search .input {
@@ -297,7 +297,7 @@
 .tg-more {
   display: flex;
   justify-content: center;
-  margin: 20px 0 8px;
+  margin: 20px 0 var(--space-2);
 }
 
 .tg-more:empty {
@@ -311,7 +311,7 @@
   align-items: center;
   gap: 14px 28px;
   margin: 0 0 28px;
-  padding: 16px 20px;
+  padding: var(--space-4) 20px;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
   background: var(--gradient-soft), var(--surface);
@@ -329,7 +329,7 @@
 .ys-title {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-weight: 700;
 }
 
@@ -370,7 +370,7 @@
 .ys-more {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-dim);

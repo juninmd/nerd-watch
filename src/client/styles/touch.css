@@ -7,12 +7,12 @@
   input[type="search"],
   select,
   summary {
-    min-height: 44px;
+    min-height: var(--sn-hit);
   }
 
   .section-head a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--sn-hit);
   }
 }
