@@ -1,4 +1,4 @@
-import { Button, Slider, Stack } from '@juninmd/sonido';
+import { Button, Slider, Stack, Text } from '@juninmd/sonido';
 import { navigate } from '../app/router.ts';
 import { Icon } from '../ui/icon.tsx';
 import { formatDuration } from '../ui/time-format.ts';
@@ -51,7 +51,9 @@ export function PlayerDock() {
           <Button className="dock-title" variant="link" onClick={expand}>
             {now?.item.title ?? ''}
           </Button>
-          <small className="dock-sub">{getDockSubtitle()}</small>
+          <Text as="small" tone="faint" truncate>
+            {getDockSubtitle()}
+          </Text>
         </div>
         <Stack direction="row" gap="xs" align="stretch" wrap={false} className="dock-controls">
           <Button
@@ -100,7 +102,6 @@ export function PlayerDock() {
             <Icon name="skipNext" />
           </Button>
           <Button
-            className="dock-speed"
             variant="ghost"
             size="sm"
             aria-label={`Velocidade de reprodução: ${rate}x. Alterar`}
@@ -124,9 +125,9 @@ export function PlayerDock() {
             if (video && d) video.currentTime = (v / SEEK_STEPS) * d;
           }}
         />
-        <span className="dock-time" aria-hidden="true">
+        <Text as="span" tone="dim" numeric truncate className="dock-time" aria-hidden="true">
           {video ? timeLabel(video, d) : ''}
-        </span>
+        </Text>
         <Stack direction="row" gap="xs" align="stretch" wrap={false} className="dock-end">
           <Button
             className={casting ? 'cast-active' : undefined}

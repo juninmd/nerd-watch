@@ -1,7 +1,8 @@
-import { Button, Card } from '@juninmd/sonido';
+import { Button, Stack, Text } from '@juninmd/sonido';
 import { type ChangeEvent, useRef, useState } from 'react';
 import { exportLibraryCsv, importLibraryCsv, importMalList } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
+import { ConnCard } from '../connections/conn-card.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { datedFileName } from '../ui/time-format.ts';
 import { csvReportLines, malReportLines, type ReportLines } from './library-io-report.ts';
@@ -18,13 +19,13 @@ function ReportView({ report }: { report: Report }) {
   return (
     <>
       <p>{summary}</p>
-      {note && <p className="hint">{note}</p>}
+      {note && <Text as="p" tone="faint">{note}</Text>}
       {problems.length > 0 && (
-        <ul className="conn-report-list">
+        <Stack as="ul" gap="xs">
           {problems.map((text, i) => (
             <li key={i}>{text}</li>
           ))}
-        </ul>
+        </Stack>
       )}
     </>
   );
@@ -81,20 +82,13 @@ export function LibraryIo() {
     };
 
   return (
-    <Card className="conn-card" id="conn-library-io" padding="lg">
-      <div className="conn-head">
-        <span className="conn-ic">
-          <Icon name="list" />
-        </span>
-        <div>
-          <h2>Biblioteca em planilha</h2>
-          <p>
-            Baixe sua lista como CSV para abrir no Excel, ou importe um CSV deste formato ou o XML exportado do
-            MyAnimeList.
-          </p>
-        </div>
-      </div>
-      <div className="conn-actions">
+    <ConnCard
+      id="conn-library-io"
+      icon="list"
+      title="Biblioteca em planilha"
+      description="Baixe sua lista como CSV para abrir no Excel, ou importe um CSV deste formato ou o XML exportado do MyAnimeList."
+    >
+      <Stack direction="row" gap="sm" wrap>
         <Button
           variant="ghost"
           iconStart={<Icon name="download" size="sm" />}
@@ -133,10 +127,10 @@ export function LibraryIo() {
           hidden
           onChange={importFile('mal', 'MyAnimeList', async (xml) => malReportLines(await importMalList(xml)))}
         />
-      </div>
-      <div className="conn-report" role="status" aria-live="polite">
+      </Stack>
+      <Stack gap="sm" role="status" aria-live="polite">
         <ReportView report={report} />
-      </div>
-    </Card>
+      </Stack>
+    </ConnCard>
   );
 }

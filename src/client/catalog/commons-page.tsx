@@ -1,4 +1,4 @@
-import { Card, EmptyState, Skeleton } from '@juninmd/sonido';
+import { Button, Card, EmptyState, Grid, PageHeader, Skeleton, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type CommonsVideoDto, getCommonsVideo } from '../api/index.ts';
 import { InlinePlayer } from '../player/inline-player.tsx';
@@ -10,14 +10,13 @@ function CommonsVideo({ v }: { v: CommonsVideoDto }) {
   const [note, setNote] = useState('');
   return (
     <>
-      <header className="view-head">
-        <BackButton fallback="/public-domain" />
-        <h1 className="view-title">{v.name}</h1>
-        <p className="view-subtitle">
-          {[v.license, 'Wikimedia Commons', v.author].filter(Boolean).join(' · ')}
-        </p>
-      </header>
-      <div className="detail-grid">
+      <PageHeader variant="plain"
+        titleAs="h1"
+        leading={<BackButton fallback="/public-domain" />}
+        title={v.name}
+        description={[v.license, 'Wikimedia Commons', v.author].filter(Boolean).join(' · ')}
+      />
+      <Grid min="320px" gap="xl">
         <div>
           <InlinePlayer
             item={{
@@ -37,11 +36,13 @@ function CommonsVideo({ v }: { v: CommonsVideoDto }) {
               setNote('O navegador não tocou este formato (comum em .ogv); use "Baixar o arquivo" ou abra no Commons.')
             }
           />
-          <p className="hint">{note}</p>
+          <Text as="p" tone="dim" size="sm">
+            {note}
+          </Text>
           <p>{v.description || 'Sem descrição disponível.'}</p>
         </div>
         <div>
-          <Card className="side-card">
+          <Card>
             <h3>Licença e origem</h3>
             <p>
               {v.licenseUrl ? (
@@ -52,21 +53,30 @@ function CommonsVideo({ v }: { v: CommonsVideoDto }) {
                 v.license
               )}
             </p>
-            <a className="btn btn-ghost btn-sm commons-link" href={v.pageUrl} target="_blank" rel="noopener noreferrer">
-              <Icon name="forward" size="sm" /> Página no Commons
-            </a>
-            <a
-              className="btn btn-ghost btn-sm commons-link"
+            <Button
+              variant="ghost"
+              size="sm"
+              href={v.pageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              iconStart={<Icon name="forward" size="sm" />}
+            >
+              Página no Commons
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               href={v.videoUrl}
               target="_blank"
               rel="noopener noreferrer"
               download
+              iconStart={<Icon name="download" size="sm" />}
             >
-              <Icon name="download" size="sm" /> Baixar o arquivo
-            </a>
+              Baixar o arquivo
+            </Button>
           </Card>
         </div>
-      </div>
+      </Grid>
     </>
   );
 }

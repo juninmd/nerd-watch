@@ -1,4 +1,4 @@
-import { EmptyState, PageHeader, Skeleton } from '@juninmd/sonido';
+import { EmptyState, Grid, PageHeader, Skeleton } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { listCredentials } from '../api/credentials.ts';
 import { ConnCard } from '../connections/conn-card.tsx';
@@ -38,7 +38,7 @@ export function CredentialsPage() {
 
   return (
     <>
-      <PageHeader titleAs="h1"
+      <PageHeader variant="plain" titleAs="h1"
         title="Credenciais"
         description={
           <>
@@ -49,7 +49,7 @@ export function CredentialsPage() {
       {sections === null ? (
         <Skeleton label="Carregando credenciais" rows={6} />
       ) : (
-        <div className="conn-grid">
+        <Grid min="340px" align="start">
           {sections.map((s) => (
             <ConnCard key={s.id} icon={SECTION_ICON[s.id]} title={s.label} description={null}>
               {s.fields.map((f) => (
@@ -58,7 +58,7 @@ export function CredentialsPage() {
               ))}
             </ConnCard>
           ))}
-        </div>
+        </Grid>
       )}
     </>
   );

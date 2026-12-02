@@ -1,4 +1,4 @@
-import { Alert, Button, Stack } from '@juninmd/sonido';
+import { Alert, Button, Stack, Text } from '@juninmd/sonido';
 import { StreamCard } from './stream-card.tsx';
 import type { AddonStreamGroup as Group, AddonStreamItem as Stream } from './stream-lookup.ts';
 import { atAddonCap, previewStreams, STREAM_PREVIEW } from './stream-preview.ts';
@@ -15,7 +15,7 @@ export interface StreamGroupProps {
 
 function GroupBody({ group, expanded, onToggle, onPlay, playingIndex }: StreamGroupProps) {
   if (group.error) return <Alert tone="danger">erro: {group.error}</Alert>;
-  if (group.streams.length === 0) return <p className="hint">Nenhum stream para este título.</p>;
+  if (group.streams.length === 0) return <Text as="p" tone="dim">Nenhum stream para este título.</Text>;
 
   const preview = previewStreams(group.streams, expanded);
   // Um botão só (troca o rótulo): o foco fica nele ao abrir e fechar a lista longa.
@@ -28,12 +28,12 @@ function GroupBody({ group, expanded, onToggle, onPlay, playingIndex }: StreamGr
         ))}
       </Stack>
       {toggle && (
-        <Button className="stream-more" variant="ghost" size="sm" aria-expanded={expanded} onClick={onToggle}>
+        <Button variant="ghost" size="sm" aria-expanded={expanded} onClick={onToggle}>
           {toggle}
         </Button>
       )}
       {/* Teto do addon: a lista "acaba" em 500 porque o addon para ali, não porque o catálogo acabou. */}
-      {atAddonCap(preview.total) && <p className="hint">O addon devolveu o limite dele de streams; refine a configuração do addon para ver menos.</p>}
+      {atAddonCap(preview.total) && <Text as="p" tone="dim">O addon devolveu o limite dele de streams; refine a configuração do addon para ver menos.</Text>}
     </>
   );
 }
@@ -42,12 +42,12 @@ function GroupBody({ group, expanded, onToggle, onPlay, playingIndex }: StreamGr
 export function StreamGroup(props: StreamGroupProps) {
   const { group } = props;
   return (
-    <div className="addon-stream-group">
-      <h4>
+    <Stack gap="sm">
+      <Text as="h4" weight="strong">
         {group.name} <small>{group.host}</small>
-        {group.matchedTitle && <small className="stream-via">via catálogo: {group.matchedTitle}</small>}
-      </h4>
+        {group.matchedTitle && <small>· via catálogo: {group.matchedTitle}</small>}
+      </Text>
       <GroupBody {...props} />
-    </div>
+    </Stack>
   );
 }

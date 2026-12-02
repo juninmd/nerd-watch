@@ -5,7 +5,7 @@ export type Theme = 'dark' | 'light';
 export const THEME_KEY = 'nerd-watch:theme';
 export const THEME_PREFS: readonly ThemePref[] = ['dark', 'light', 'system'];
 export const THEME_LABEL: Record<ThemePref, string> = { dark: 'Escuro', light: 'Claro', system: 'Sistema' };
-/** Cor da barra do navegador (PWA/mobile) em cada tema; bate com `--bg` de tokens.css. */
+/** Cor da barra do navegador (PWA/mobile) em cada tema; bate com `--sn-color-bg` de sonido-theme.css. */
 export const THEME_COLOR: Record<Theme, string> = { dark: '#000000', light: '#eeedf6' };
 
 export const parseThemePref = (raw: string | null | undefined): ThemePref => (THEME_PREFS.includes(raw as ThemePref) ? (raw as ThemePref) : 'dark');

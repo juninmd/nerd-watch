@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { nextThemePref, parseThemePref, resolveTheme, THEME_COLOR } from '../../src/client/app/theme.ts';
 
 describe('tema', () => {
@@ -22,8 +24,14 @@ describe('tema', () => {
     expect(nextThemePref('system')).toBe('dark');
   });
 
-  test('theme-color de cada tema é o fundo do tokens.css', () => {
-    expect(THEME_COLOR.dark).toBe('#000000');
-    expect(THEME_COLOR.light).toBe('#eeedf6');
+  test('theme-color de cada tema é o --sn-color-bg do sonido-theme.css (fundo que o usuário vê)', () => {
+    const css = readFileSync(join(import.meta.dir, '../../src/client/styles/sonido-theme.css'), 'utf8');
+    const bg = (selector: RegExp): string => {
+      const v = css.match(selector)?.[1]?.match(/--sn-color-bg:\s*(#[0-9a-fA-F]{3,6})\s*;/)?.[1];
+      if (!v) throw new Error('--sn-color-bg não encontrado em sonido-theme.css');
+      return v.length === 4 ? `#${[...v.slice(1)].map((c) => c + c).join('')}` : v.toLowerCase();
+    };
+    expect(THEME_COLOR.dark).toBe(bg(/:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/));
+    expect(THEME_COLOR.light).toBe(bg(/:root\[data-theme="light"\]\s*\{([^}]*)\}/));
   });
 });

@@ -1,6 +1,6 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
-import { Accordion, BarChart, Card, DataTable, Heatmap, StackedColumns } from '@juninmd/sonido';
-import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
+import { Accordion, BarChart, Card, DataTable, Grid, Heatmap, ScrollArea, Stack, StackedColumns, Text } from '@juninmd/sonido';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { heatLayout } from './insights.ts';
 import { formatCount, formatDateBr, formatHours, genreRows, monthRows, plural, ratingRows, WEEKDAY_SHORT, weekdayRows } from './model.ts';
 
@@ -9,7 +9,6 @@ export function NumbersTable({ caption, headers, rows }: { caption: string; head
   const columns = headers.map((h, i) => ({ key: String(i), label: h, render: (r: string[]) => r[i] ?? '' }));
   return (
     <Accordion
-      className="stat-data"
       items={[
         {
           key: 'numbers',
@@ -21,11 +20,13 @@ export function NumbersTable({ caption, headers, rows }: { caption: string; head
   );
 }
 
-function Figure({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
+function Figure({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card padding="md" className={className ? `stat-figure ${className}` : 'stat-figure'}>
+    <Card padding="md">
       <figure>
-        <figcaption>{title}</figcaption>
+        <Text as="figcaption" weight="strong">
+          {title}
+        </Text>
         {children}
       </figure>
     </Card>
@@ -43,7 +44,7 @@ const revealRecent = (scroller: HTMLElement, isCurrentYear: boolean): void => {
 };
 
 function ActivityFigure({ s, isCurrentYear }: { s: StatsSummary; isCurrentYear: boolean }) {
-  const scroller = useRef<HTMLElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (scroller.current) revealRecent(scroller.current, isCurrentYear);
   }, [isCurrentYear]);
@@ -56,38 +57,24 @@ function ActivityFigure({ s, isCurrentYear }: { s: StatsSummary; isCurrentYear: 
     (data[c.row] as number[])[c.col] = c.events;
     (tips[c.row] as string[])[c.col] = c.tip;
   }
-  const monthAt = new Map(layout.months.map((m) => [m.col, m.label]));
   const streak = p.longestStreak;
   const summary = streak
     ? `${formatCount(p.activeDays)} ${plural(p.activeDays, 'dia ativo', 'dias ativos')}. Maior sequência: ${formatCount(streak.days)} ${plural(streak.days, 'dia', 'dias')}, de ${formatDateBr(streak.start)} a ${formatDateBr(streak.end)}.`
     : 'Nenhum dia com atividade neste ano.';
   return (
-    <Figure title={`Atividade em ${s.year}`} className="stat-wide">
-      <p className="stat-hint">{summary}</p>
-      <section
-        className="heat-scroll"
-        ref={scroller}
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: região rolável precisa de foco para rolar pelo teclado
-        tabIndex={0}
-        aria-label="Mapa de atividade, rola na horizontal"
-      >
-        <div className="stat-heat" style={{ '--cols': layout.weeks } as CSSProperties}>
-          {/* Meses na coluna da semana em que começam; o Heatmap do Sonido só rotula a cada N colunas. */}
-          <div className="heat-months" aria-hidden="true">
-            <span />
-            {Array.from({ length: layout.weeks }, (_, col) => (
-              <span key={col}>{monthAt.get(col) ?? ''}</span>
-            ))}
-          </div>
-          <Heatmap
-            data={data}
-            rowLabels={WEEKDAY_SHORT}
-            colLabels={Array.from({ length: layout.weeks }, (_, c) => `sem. ${c + 1}`)}
-            label={`Eventos por dia em ${s.year}`}
-            format={(_v, r, c) => tips[r]?.[c] ?? ''}
-          />
-        </div>
-      </section>
+    <Figure title={`Atividade em ${s.year}`}>
+      <Text as="p" size="sm" tone="faint">
+        {summary}
+      </Text>
+      <ScrollArea ref={scroller} label="Mapa de atividade, rola na horizontal" orientation="horizontal">
+        <Heatmap
+          data={data}
+          rowLabels={WEEKDAY_SHORT}
+          colLabels={Array.from({ length: layout.weeks }, (_, c) => `sem. ${c + 1}`)}
+          label={`Eventos por dia em ${s.year}`}
+          format={(_v, r, c) => tips[r]?.[c] ?? ''}
+        />
+      </ScrollArea>
       <NumbersTable
         caption={`Dias com atividade em ${s.year}`}
         headers={['Dia', 'Eventos']}
@@ -103,43 +90,50 @@ export function StatsCharts({ s, isCurrentYear }: { s: StatsSummary; isCurrentYe
   const ratings = ratingRows(s);
   const genres = genreRows(s);
   return (
-    <div className="stat-charts">
+    <Stack gap="md">
       {/* key por ano: trocar de ano remonta o mapa e a posição de rolagem volta ao começo do novo ano. */}
       <ActivityFigure key={s.year} s={s} isCurrentYear={isCurrentYear} />
-      <Figure title="Por mês" className="stat-main">
-        <StackedColumns
-          label="Conclusões e revisões por mês"
-          series={[
-            { label: 'Conclusões', tone: 'info' },
-            { label: 'Revisões', tone: 'warning' },
-          ]}
-          format={formatCount}
-          data={months.map((m) => ({ label: m.label, values: [m.finished, m.rewatches] }))}
-        />
-        <NumbersTable
-          caption="Conclusões e revisões por mês"
-          headers={['Mês', 'Conclusões', 'Revisões', 'Marcações', 'Tempo']}
-          rows={months.map((m) => [m.label, String(m.finished), String(m.rewatches), String(m.progress), m.hours === null ? '–' : formatHours(m.hours)])}
-        />
-      </Figure>
-      <Figure title="Dia da semana">
-        <BarChart data={weekdays} label="Eventos por dia da semana" format={formatCount} />
-        <NumbersTable caption="Eventos por dia da semana" headers={['Dia', 'Eventos']} rows={weekdays.map((w) => [w.label, String(w.value)])} />
-      </Figure>
-      <Figure title="Distribuição de notas">
-        <BarChart data={ratings} label="Notas dos títulos concluídos" format={formatCount} />
-        <NumbersTable caption="Notas dos títulos concluídos" headers={['Nota', 'Títulos']} rows={ratings.map((r) => [r.label, String(r.value)])} />
-      </Figure>
-      <Figure title="Gêneros mais vistos">
-        {genres.length ? (
-          <>
-            <BarChart data={genres} label="Gêneros mais vistos no ano" orientation="bars" format={formatCount} />
-            <NumbersTable caption="Gêneros mais vistos no ano" headers={['Gênero', 'Títulos']} rows={genres.map((g) => [g.label, String(g.value)])} />
-          </>
-        ) : (
-          <p className="stat-hint">Nenhum gênero no catálogo ainda. Abrir o detalhe de um título preenche os gêneros.</p>
-        )}
-      </Figure>
-    </div>
+      {/* Cartões de alturas diferentes: cada um tem a altura do próprio conteúdo, sem área em branco. */}
+      <Grid min="20rem" gap="md" align="start">
+        <Figure title="Por mês">
+          <div>
+            <StackedColumns
+              label="Conclusões e revisões por mês"
+              series={[
+                { label: 'Conclusões', tone: 'info' },
+                { label: 'Revisões', tone: 'warning' },
+              ]}
+              format={formatCount}
+              data={months.map((m) => ({ label: m.label, values: [m.finished, m.rewatches] }))}
+            />
+          </div>
+          <NumbersTable
+            caption="Conclusões e revisões por mês"
+            headers={['Mês', 'Conclusões', 'Revisões', 'Marcações', 'Tempo']}
+            rows={months.map((m) => [m.label, String(m.finished), String(m.rewatches), String(m.progress), m.hours === null ? '–' : formatHours(m.hours)])}
+          />
+        </Figure>
+        <Figure title="Dia da semana">
+          <BarChart data={weekdays} label="Eventos por dia da semana" format={formatCount} />
+          <NumbersTable caption="Eventos por dia da semana" headers={['Dia', 'Eventos']} rows={weekdays.map((w) => [w.label, String(w.value)])} />
+        </Figure>
+        <Figure title="Distribuição de notas">
+          <BarChart data={ratings} label="Notas dos títulos concluídos" format={formatCount} />
+          <NumbersTable caption="Notas dos títulos concluídos" headers={['Nota', 'Títulos']} rows={ratings.map((r) => [r.label, String(r.value)])} />
+        </Figure>
+        <Figure title="Gêneros mais vistos">
+          {genres.length ? (
+            <>
+              <BarChart data={genres} label="Gêneros mais vistos no ano" orientation="bars" format={formatCount} />
+              <NumbersTable caption="Gêneros mais vistos no ano" headers={['Gênero', 'Títulos']} rows={genres.map((g) => [g.label, String(g.value)])} />
+            </>
+          ) : (
+            <Text as="p" size="sm" tone="faint">
+              Nenhum gênero no catálogo ainda. Abrir o detalhe de um título preenche os gêneros.
+            </Text>
+          )}
+        </Figure>
+      </Grid>
+    </Stack>
   );
 }

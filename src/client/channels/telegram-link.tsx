@@ -1,4 +1,4 @@
-import { Button, Dialog, RadioGroup, SearchField, TextField } from '@juninmd/sonido';
+import { Button, Dialog, RadioGroup, SearchField, Stack, Text, TextField } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type LibraryItemDto, linkTelegramItem, listLibrary, type TelegramItemLinkDto, unlinkTelegramItem } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
@@ -20,18 +20,18 @@ export function LinkBadge({ link }: { link: TelegramItemLinkDto | null }) {
   const src = safePoster(link.posterUrl);
   const pct = link.confidence === null ? '' : ` (${Math.round(link.confidence * 100)}%)`;
   return (
-    <div className="tg-link-line">
-      {src && <img className="tg-link-poster" src={src} alt="" loading="lazy" />}
+    <Stack direction="row" align="center" gap="sm" wrap>
+      {src && <img src={src} alt="" loading="lazy" width={36} height={54} />}
       {link.status === 'linked' ? (
-        <span className="tg-link-text is-linked">
+        <Text tone="success">
           Vinculado · {name} · {episodeLabel(link)}
-        </span>
+        </Text>
       ) : (
-        <span className="tg-link-text">
+        <Text tone="dim">
           Sugerido{pct}: {name} · {episodeLabel(link)}, confirme
-        </span>
+        </Text>
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -119,24 +119,24 @@ function LinkDialog({ opts, onClose }: { opts: LinkDialogOptions; onClose: () =>
   return (
     <Dialog open onClose={onClose} title="Vincular a um título" description="Escolha uma série da sua biblioteca e o episódio que este vídeo mostra." footer={footer}>
       <SearchField label="Buscar na biblioteca" value={q} onChange={setQ} autoFocus autoComplete="off" />
-      <div className="tg-link-list">
+      <Stack gap="sm">
         {loadFailed ? (
-          <p className="hint">Não foi possível carregar a biblioteca agora</p>
+          <Text as="p" tone="dim">Não foi possível carregar a biblioteca agora</Text>
         ) : series === null ? (
-          <p className="hint">carregando…</p>
+          <Text as="p" tone="dim">carregando…</Text>
         ) : matches.length ? (
           <RadioGroup label="Séries da biblioteca" value={selected} onChange={setSelected} options={matches.map((it) => ({ value: it.titleId, label: it.title.title }))} />
         ) : (
-          <p className="hint">{series.length === 0 ? 'Nenhuma série na sua biblioteca ainda. Adicione a série primeiro.' : 'Nenhuma série com esse nome na biblioteca.'}</p>
+          <Text as="p" tone="dim">{series.length === 0 ? 'Nenhuma série na sua biblioteca ainda. Adicione a série primeiro.' : 'Nenhuma série com esse nome na biblioteca.'}</Text>
         )}
-      </div>
-      <div className="tg-link-episode">
+      </Stack>
+      <Stack direction="row" align="start" gap="sm" wrap>
         <TextField label="Temporada" type="number" min={0} max={999} inputMode="numeric" value={season} onChange={(e) => setSeason(e.target.value)} />
         <TextField label="Episódio" type="number" min={1} max={9999} inputMode="numeric" value={episode} onChange={(e) => setEpisode(e.target.value)} />
-      </div>
-      <p className="hint tg-link-error" role="alert">
+      </Stack>
+      <Text as="p" tone="danger" role="alert">
         {error}
-      </p>
+      </Text>
     </Dialog>
   );
 }

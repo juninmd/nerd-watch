@@ -1,4 +1,4 @@
-import { Badge, Button, DataTable } from '@juninmd/sonido';
+import { Badge, Button, DataTable, Text } from '@juninmd/sonido';
 import { useState } from 'react';
 import { compareTmdbTv, type SourceCompareDto } from '../api/index.ts';
 
@@ -34,13 +34,17 @@ const COLUMNS = [
 /** Tabela TMDB x TVmaze. Divergências em destaque; sem correspondência segura, diz isso em vez de chutar. */
 function CompareTable({ d }: { d: SourceCompareDto }) {
   if (!d.match)
-    return <p className="sc-note">Não achei esta série na TVmaze com segurança (nome e ano precisam bater).</p>;
+    return (
+      <Text as="p" tone="dim" size="sm">
+        Não achei esta série na TVmaze com segurança (nome e ano precisam bater).
+      </Text>
+    );
   return (
     <>
       <DataTable label="Comparação TMDB e TVmaze" columns={COLUMNS} rows={d.rows} rowKey={(r) => r.field} />
-      <p className="sc-note">
+      <Text as="p" tone="dim" size="sm">
         {compareSummary(d.rows)} <a href={`#/title/tvmaze/tv/${encodeURIComponent(d.match.id)}`}>Abrir na TVmaze</a>
-      </p>
+      </Text>
     </>
   );
 }

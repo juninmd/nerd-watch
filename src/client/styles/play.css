@@ -1,15 +1,9 @@
-/* Player dedicado do episódio: reaproveita a grade da tela de canais (.watch) e acrescenta abas e destaque da fonte. */
-.play-frame {
-  position: relative;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-
+/* Player dedicado do episódio: o palco da tela de canais (.watch) e a fila da temporada. */
 .play-host {
   position: relative;
-  min-height: 120px;
-  background: #000;
-  border-radius: var(--radius-lg);
+  min-height: 7.5rem;
+  overflow: hidden;
+  background: rgb(0 0 0);
 }
 
 .play-poster {
@@ -25,52 +19,56 @@
   display: none;
 }
 
+/* Aviso sobre a capa: o texto precisa de sombra para ler sobre a imagem. */
 .play-status {
   position: absolute;
   inset: auto 0 0;
-  margin: 0;
-  padding: var(--space-4);
+  padding: var(--sn-space-4);
   text-align: center;
-  color: var(--text);
-  text-shadow: 0 1px 6px #000;
+  text-shadow: 0 1px 6px rgb(0 0 0);
+}
+
+/* Tela de carregamento do episódio: cartão no centro do palco, por cima da capa. */
+.source-collector {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(26rem, calc(100% - 2rem));
+}
+
+/* Painel P2P na lateral do título: botões e linhas empilhados. */
+.torrent-panel {
+  display: grid;
+  gap: var(--sn-space-2);
 }
 
 .play-side {
   position: sticky;
-  top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: calc(100vh - 32px);
+  top: var(--sn-space-4);
+  max-height: calc(100vh - 2rem);
 }
 
 .play-panel {
-  position: relative;
   overflow: auto;
   min-height: 0;
 }
 
+/* Episódio atual: marca de cor na borda, sem trocar o fundo. */
 .play-q[aria-current="true"] {
-  background: var(--surface-hover);
-  box-shadow: inset 3px 0 0 var(--accent);
+  box-shadow: inset 3px 0 0 var(--sn-color-accent);
 }
 
-.play-q.is-seen .next-thumb-img {
-  filter: saturate(0.35) brightness(0.7);
-}
-
-.play-side .stream-card.is-playing {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-@media (max-width: 1260px) {
-  .play-side {
+@media (max-width: 1260px) {.play-side {
     position: static;
     max-height: none;
   }
 
-  .play-panel {
-    max-height: 560px;
+.play-panel {
+    max-height: 35rem;
   }
+
+
 }
+
+

@@ -1,4 +1,4 @@
-import { Alert, Artwork, Button, Card, EmptyState, Hero, Skeleton } from '@juninmd/sonido';
+import { Alert, Artwork, Button, Card, EmptyState, Grid, Hero, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import { type AddonMetaDto, getAddonMeta, getTitleStreams, type TitleStreamsDto } from '../api/stremio.ts';
 import { stopIfOnPage } from '../player/player-dock.ts';
@@ -32,9 +32,9 @@ const jumpToTrailer = () => {
 
 function StreamsBody({ state, ...panel }: { state: StreamsState } & Omit<Parameters<typeof StreamsPanel>[0], 'dto'>) {
   if (state === 'loading') return <Skeleton label="Carregando streams…" rows={2} />;
-  if (state === 'pick-episode') return <p className="hint">Escolha um episódio abaixo para carregar os streams.</p>;
+  if (state === 'pick-episode') return <Text as="p" tone="dim">Escolha um episódio abaixo para carregar os streams.</Text>;
   if (state === 'error') return <Alert tone="danger">Não foi possível consultar os addons agora; tente de novo mais tarde.</Alert>;
-  if (state === 'empty') return <p className="hint">Nenhum stream para este título.</p>;
+  if (state === 'empty') return <Text as="p" tone="dim">Nenhum stream para este título.</Text>;
   return <StreamsPanel dto={state} {...panel} />;
 }
 
@@ -91,16 +91,14 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
       <Hero
         title={meta.name}
         backdrop={meta.background ?? undefined}
-        aside={
-          <div className="addon-hero-poster">
-            <Artwork title={meta.name} src={meta.poster ?? undefined} ratio="poster" />
-          </div>
-        }
+        poster={<Artwork title={meta.name} src={meta.poster ?? undefined} ratio="poster" />}
         meta={
           // Um bloco só: o meta do Hero é flex em linha, e sem o wrapper a sinopse fica ao lado da linha de fatos.
           <div>
             <span>{metaLine(meta)}</span>
-            <p className="hero-overview">{meta.description || 'Sem sinopse disponível.'}</p>
+            <Text as="p" tone="dim">
+              {meta.description || 'Sem sinopse disponível.'}
+            </Text>
           </div>
         }
         actions={
@@ -111,14 +109,14 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
           ) : undefined
         }
       />
-      <div className="detail-grid addon-detail">
-        <div>
+      <Grid min="min(100%, 360px)" align="start">
+        <Stack gap="md">
           <TrailerFrame trailerKey={meta.trailerKey} />
           <div ref={setPlayerHost} />
-        </div>
-        <div>
+        </Stack>
+        <Stack gap="md">
           <div ref={streamsCard}>
-            <Card className="side-card">
+            <Card>
               <h3>{ep ? `Streams: ${episodeLabel(ep)}` : 'Streams'}</h3>
               <div aria-busy={streams === 'loading' || undefined}>
                 <StreamsBody
@@ -138,12 +136,12 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
             </Card>
           </div>
           {episodes.length > 0 && <AddonEpisodes episodes={episodes} current={current} onPick={pickEpisode} />}
-          <Card className="side-card">
+          <Card>
             <h3>Legendas</h3>
             <SubtitlesPanel query={meta.name} />
           </Card>
-        </div>
-      </div>
+        </Stack>
+      </Grid>
     </>
   );
 }
@@ -165,7 +163,7 @@ export function AddonItemPage({ addonId, type, itemId }: ItemProps) {
   }, [addonId, type, itemId]);
 
   return (
-    <div className="addon-item">
+    <Stack gap="lg">
       <BackButton fallback={addonPath(addonId)} />
       {meta === 'loading' ? (
         <Skeleton label="Carregando item…" rows={5} media />
@@ -176,6 +174,6 @@ export function AddonItemPage({ addonId, type, itemId }: ItemProps) {
       ) : (
         <AddonItem addonId={addonId} type={type} itemId={itemId} meta={meta} />
       )}
-    </div>
+    </Stack>
   );
 }

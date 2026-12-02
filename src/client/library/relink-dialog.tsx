@@ -1,4 +1,4 @@
-import { Artwork, Button, Dialog, EmptyState, SearchField, Spinner } from '@juninmd/sonido';
+import { Artwork, Button, Dialog, EmptyState, SearchField, Spinner, Stack } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { relinkLibrary, type SearchResultDto, search } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
@@ -73,16 +73,16 @@ function RelinkDialog({ titleId, current, initialQuery, onClose }: RelinkProps &
       }
     >
       <SearchField value={query} onChange={setQuery} label="Buscar o título certo" placeholder="Nome e ano" autoFocus />
-      <div className="relink-results" aria-live="polite">
+      <Stack gap="sm" aria-live="polite">
         {results === 'loading' && <Spinner label="Buscando…" />}
         {results === 'error' && <EmptyState icon={<Icon name="alert" />} title="A busca falhou; tente de novo" />}
         {Array.isArray(results) && results.length === 0 && <EmptyState title="Nada encontrado com esse nome" />}
         {Array.isArray(results) &&
           results.map((r) => (
-            <button
+            <Button
               type="button"
               key={`${r.source}:${r.sourceId}`}
-              className="relink-hit"
+              variant="ghost"
               disabled={busy !== null}
               onClick={() => pick(r)}
             >
@@ -94,9 +94,9 @@ function RelinkDialog({ titleId, current, initialQuery, onClose }: RelinkProps &
                 </small>
               </span>
               {busy === `${r.source}:${r.sourceId}` && <Spinner size={16} />}
-            </button>
+            </Button>
           ))}
-      </div>
+      </Stack>
     </Dialog>
   );
 }

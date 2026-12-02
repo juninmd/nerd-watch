@@ -1,4 +1,4 @@
-import { TextField } from '@juninmd/sonido';
+import { Stack, Text, TextField } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { parseTagInput } from '../../shared/tags.ts';
 
@@ -20,7 +20,7 @@ export function TagField({ tags, busy, onSave }: TagFieldProps) {
     else setText(joined);
   };
   return (
-    <div className="tag-field">
+    <Stack gap="sm">
       <TextField
         label="Tags"
         hint="Separe por vírgula. Ex.: terror, com a família"
@@ -34,8 +34,10 @@ export function TagField({ tags, busy, onSave }: TagFieldProps) {
         }}
       />
       {tags.length > 0 && (
-        <p className="tag-field__list">{tags.map((t) => `#${t}`).join(' · ')}</p>
+        <Text as="p" size="sm" tone="dim">
+          {tags.map((t) => `#${t}`).join(' · ')}
+        </Text>
       )}
-    </div>
+    </Stack>
   );
 }

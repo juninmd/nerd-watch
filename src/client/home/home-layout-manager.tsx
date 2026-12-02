@@ -1,4 +1,4 @@
-import { Button, Dialog, Switch } from '@juninmd/sonido';
+import { Button, Dialog, Stack, Switch, Text } from '@juninmd/sonido';
 import { useState } from 'react';
 import { arrangeBoards, moveBoard, type OrderPrefs, toggleHidden } from '../addons/catalog-prefs.ts';
 import { openOverlay } from '../ui/overlay.tsx';
@@ -34,10 +34,10 @@ function HomeLayoutManager({ prefs: initial, onChange, onClose }: ManagerProps &
         </>
       }
     >
-      <ol className="catalog-manager">
+      <Stack as="ol" gap="sm">
         {list.map((s, i) => (
-          <li key={s.key} className="catalog-manager__row">
-            <span className="catalog-manager__name">{s.label}</span>
+          <Stack as="li" key={s.key} direction="row" align="center" justify="between" gap="sm" wrap>
+            <Text>{s.label}</Text>
             <Button
               variant="ghost"
               size="sm"
@@ -61,9 +61,9 @@ function HomeLayoutManager({ prefs: initial, onChange, onClose }: ManagerProps &
               onChange={(on) => update(toggleHidden(prefs, s.key, !on))}
               label="Visível"
             />
-          </li>
+          </Stack>
         ))}
-      </ol>
+      </Stack>
     </Dialog>
   );
 }

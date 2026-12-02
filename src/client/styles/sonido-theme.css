@@ -1,0 +1,28 @@
+/* Maps the app's black theme onto Sonido tokens so Sonido components need no per-screen overrides. */
+:root:not([data-theme="light"]) {
+  --sn-color-bg: #000;
+  --sn-color-surface: #07070b;
+  --sn-color-surface-2: #11121a;
+  --sn-color-surface-hover: #181a26;
+  --sn-color-border: #606687;
+  --sn-color-border-soft: #171925;
+  --sn-color-text-dim: #9aa0b8;
+  --sn-color-text-faint: #8a90aa;
+}
+
+:root[data-theme="light"] {
+  --sn-color-bg: #eeedf6;
+  --sn-color-surface: #fff;
+  --sn-color-surface-2: #e4e2f0;
+  --sn-color-surface-hover: #d9d6ea;
+  --sn-color-border: #76729c;
+  --sn-color-border-soft: #e0deee;
+  --sn-color-text: #14122b;
+  --sn-color-text-dim: #4a4770;
+  --sn-color-text-faint: #5c5980;
+  --sn-color-aqua: #08665e;
+}
+
+body {
+  background: var(--sn-color-bg);
+}

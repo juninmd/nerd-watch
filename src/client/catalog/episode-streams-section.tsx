@@ -1,4 +1,4 @@
-import { Button, Select, Skeleton, Stack, SubTabs } from '@juninmd/sonido';
+import { Button, Select, Skeleton, Stack, SubTabs, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import {
@@ -58,18 +58,23 @@ export function EpisodeStreams({ seriesTitle, ep, streams, playPath, onClose }: 
     };
   }, [request]);
 
-  if (unavailable) return <p className="hint">{unavailable}</p>;
+  if (unavailable)
+    return (
+      <Text as="p" tone="dim" size="sm">
+        {unavailable}
+      </Text>
+    );
   if (res.status === 'loading') return <Skeleton rows={2} label="Consultando os addons…" />;
   if (res.status === 'error') {
     return (
-      <p className="hint" role="alert">
+      <Text as="p" tone="dim" size="sm" role="alert">
         Não foi possível consultar os addons agora.
-      </p>
+      </Text>
     );
   }
   if (!res.dto.addons.length) {
     return (
-      <p className="hint">
+      <Text as="p" tone="dim" size="sm">
         Instale um addon de streams em{' '}
         <Button
           variant="link"
@@ -82,7 +87,7 @@ export function EpisodeStreams({ seriesTitle, ep, streams, playPath, onClose }: 
           Addons
         </Button>{' '}
         para ver links aqui.
-      </p>
+      </Text>
     );
   }
   const counts = countStreamKinds(res.dto);
@@ -90,7 +95,7 @@ export function EpisodeStreams({ seriesTitle, ep, streams, playPath, onClose }: 
   return (
     <>
       {counts.all > 0 && (
-        <Stack className="ep-stream-tools" direction="row" gap="md">
+        <Stack direction="row" gap="md" wrap>
           <SubTabs<StreamKind>
             label="Tipo de link"
             items={[{ key: 'all', label: 'Todos', badge: counts.all }, ...kinds.map((k) => ({ key: k, label: KIND_LABEL[k], badge: counts[k] }))]}

@@ -1,4 +1,7 @@
-import { Artwork, Card } from '@juninmd/sonido';
+import { Artwork, Card, Text } from '@juninmd/sonido';
+
+/** Link que envolve um Card: sem isto o `a` sai sublinhado e na cor do link. */
+export const CARD_LINK_STYLE = { display: 'block', color: 'inherit', textDecoration: 'none' } as const;
 
 export interface ListCardProps {
   href: string;
@@ -8,23 +11,21 @@ export interface ListCardProps {
   covers: Array<string | null>;
 }
 
-/** Cartão com as primeiras capas da lista (mosaico); sem capa, um bloco com o gradiente da marca. */
+/** Cartão com a capa do primeiro título da lista; sem capa, o placeholder da marca. Uma capa só mantém a altura igual entre cartões. */
 export function ListCard({ href, name, sub, label, covers }: ListCardProps) {
-  const shown = covers.slice(0, 4);
   return (
-    <a className="list-card" href={href} aria-label={label}>
+    // Link envolve o cartão: o Card do Sonido não aceita `a` como elemento.
+    <a href={href} aria-label={label} className="card-link" style={CARD_LINK_STYLE}>
       <Card interactive padding="sm">
-        <span className="list-mosaic" data-count={shown.length} aria-hidden="true">
-          {shown.length === 0 ? (
-            <span className="list-cover empty" />
-          ) : (
-            shown.map((src, i) => (
-              <Artwork key={i} className="list-cover" title={name} src={src ?? undefined} ratio="poster" />
-            ))
-          )}
-        </span>
-        <span className="list-name">{name}</span>
-        <span className="list-sub">{sub}</span>
+        <div aria-hidden="true">
+          <Artwork title={name} src={covers[0] ?? undefined} ratio="poster" />
+        </div>
+        <Text weight="strong" truncate>
+          {name}
+        </Text>
+        <Text size="sm" tone="dim">
+          {sub}
+        </Text>
       </Card>
     </a>
   );

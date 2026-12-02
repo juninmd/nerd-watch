@@ -1,4 +1,4 @@
-import { PageHeader } from '@juninmd/sonido';
+import { Grid, PageHeader, Stack, Text } from '@juninmd/sonido';
 
 import { useEffect, useState } from 'react';
 import { type HealthResponse, health } from '../api/index.ts';
@@ -73,14 +73,16 @@ function VersionInfo() {
   }, []);
   if (!status) return null;
   return (
-    <p className="hint conn-version">
-      {status.installed ? versionLabel(status.version) : `Versão: v${status.version}`}
+    <Stack direction="row" align="center" gap="sm" wrap>
+      <Text tone="dim" numeric>
+        {status.installed ? versionLabel(status.version) : `Versão: v${status.version}`}
+      </Text>
       {status.latest && (
         <a href={status.latest.url} target="_blank" rel="noopener noreferrer">
           Nova versão v{status.latest.version} disponível
         </a>
       )}
-    </p>
+    </Stack>
   );
 }
 
@@ -109,26 +111,30 @@ export function ConnectionsPage({ query }: { query: URLSearchParams }) {
 
   return (
     <>
-      <PageHeader titleAs="h1" title="Conexões" description="Tudo que o app usa de fora, num lugar só: o que está ligado, o que falta e como resolver." />
-      <div className="conn-grid">
+      <PageHeader variant="plain" titleAs="h1" title="Conexões" description="Tudo que o app usa de fora, num lugar só: o que está ligado, o que falta e como resolver." />
+      <Stack gap="lg">
         <TelegramLogin />
         <DriveConnect />
-        {sourcesFailed && <p className="hint">Não foi possível listar as fontes de vídeo</p>}
-        {/* Uma fonte de vídeo = um cartão desenhado a partir do descritor do servidor (campos, passo a passo, OAuth). */}
-        {sources?.map((s) =>
-          s.id === 'trakt' ? (
-            // Trakt tem ações além da conexão (importar/exportar): entram no próprio cartão, abaixo da conexão.
-            <SourceCard key={s.id} initial={s} onChange={() => setTraktVersion((v) => v + 1)} extra={<TraktActions version={traktVersion} />} />
-          ) : (
-            <SourceCard key={s.id} initial={s} />
-          ),
-        )}
-        {healthFailed && <p className="hint">Não foi possível consultar o estado do servidor</p>}
-        {healthInfo &&
-          integrations(healthInfo).map((i) => (
-            <ConnCard key={i.title} icon={i.icon} title={i.title} description={i.on ? i.onText : i.offText} status={{ ok: i.on, label: i.on ? 'Ativo' : 'Desligado' }} />
-          ))}
-      </div>
+        <Grid min="340px" align="start">
+          {sourcesFailed && <Text as="p" tone="dim">Não foi possível listar as fontes de vídeo</Text>}
+          {/* Uma fonte de vídeo = um cartão desenhado a partir do descritor do servidor (campos, passo a passo, OAuth). */}
+          {sources?.map((s) =>
+            s.id === 'trakt' ? (
+              // Trakt tem ações além da conexão (importar/exportar): entram no próprio cartão, abaixo da conexão.
+              <SourceCard key={s.id} initial={s} onChange={() => setTraktVersion((v) => v + 1)} extra={<TraktActions version={traktVersion} />} />
+            ) : (
+              <SourceCard key={s.id} initial={s} />
+            ),
+          )}
+        </Grid>
+        <Grid min="340px">
+          {healthFailed && <Text as="p" tone="dim">Não foi possível consultar o estado do servidor</Text>}
+          {healthInfo &&
+            integrations(healthInfo).map((i) => (
+              <ConnCard key={i.title} icon={i.icon} title={i.title} description={i.on ? i.onText : i.offText} status={{ ok: i.on, label: i.on ? 'Ativo' : 'Desligado' }} />
+            ))}
+        </Grid>
+      </Stack>
       <VersionInfo />
     </>
   );

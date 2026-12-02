@@ -1,4 +1,4 @@
-import { Artwork, Button, Dialog, EmptyState } from '@juninmd/sonido';
+import { Artwork, Button, Dialog, EmptyState, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import type { CalendarInfoDto } from '../api/index.ts';
 import { TrailerFrame } from '../player/trailer-embed.tsx';
@@ -9,10 +9,12 @@ import { type AgendaEntry, dayLabel, episodeLine } from './calendar-model.ts';
 
 function Providers({ info }: { info: CalendarInfoDto }) {
   return (
-    <div className="cal-prov">
-      <h3>Onde assistir</h3>
+    <Stack gap="sm">
+      <Text as="h3" size="sm" tone="dim" weight="medium">
+        Onde assistir
+      </Text>
       {info.providers.length ? (
-        <div className="cal-prov-list">
+        <Stack direction="row" gap="sm" align="center">
           {info.providers.map((p) =>
             p.url ? (
               <ExtLink key={p.name} href={p.url}>
@@ -22,13 +24,13 @@ function Providers({ info }: { info: CalendarInfoDto }) {
               <span key={p.name}>{p.name}</span>
             ),
           )}
-        </div>
+        </Stack>
       ) : (
-        <p className="cal-dim">
+        <Text as="p" tone="faint">
           {info.where === 'cinema' ? 'Em exibição nos cinemas.' : 'Ainda sem serviço confirmado para a sua região.'}
-        </p>
+        </Text>
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -83,21 +85,21 @@ function CalendarDetail({
       }
     >
       {info ? (
-        <div className="cal-dlg-body">
+        <Stack gap="lg">
           {info.backdropUrl && <Artwork title={entry.titleName} src={info.backdropUrl} ratio="wide" />}
           <CalendarBadges entry={entry} info={info}>
             {info.genres.slice(0, 4).map((g) => (
               <span key={g}>{g}</span>
             ))}
           </CalendarBadges>
-          <p className="cal-syn full">{info.synopsis || 'Sem sinopse disponível.'}</p>
+          <Text as="p">{info.synopsis || 'Sem sinopse disponível.'}</Text>
           <Providers info={info} />
           <Trailer info={info} />
-          <div className="cal-dlg-links">
+          <Stack direction="row" gap="sm" align="center">
             {info.pageUrl && <ExtLink href={info.pageUrl}>Página do título</ExtLink>}
             {info.officialUrl && <ExtLink href={info.officialUrl}>Site oficial</ExtLink>}
-          </div>
-        </div>
+          </Stack>
+        </Stack>
       ) : (
         <EmptyState title="Não foi possível carregar os detalhes agora" />
       )}

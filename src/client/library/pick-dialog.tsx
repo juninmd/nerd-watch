@@ -1,4 +1,4 @@
-import { Artwork, Button, Dialog, EmptyState, Select, Stack } from '@juninmd/sonido';
+import { Artwork, Button, Dialog, EmptyState, Select, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type LibraryItemDto, listLibrary } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
@@ -100,18 +100,15 @@ function PickDialog({ onClose }: { onClose: () => void }) {
       );
     }
     return (
-      <div className="pick-card">
-        <Artwork
-          className="thumb"
-          title={current.title.title}
-          src={current.title.posterUrl ?? undefined}
-          ratio="poster"
-        />
-        <div>
-          <span className="pick-name">{current.title.title}</span>
-          <span className="pick-meta">{metaLine(current)}</span>
-        </div>
-      </div>
+      <Stack direction="row" gap="md" align="center">
+        <Artwork title={current.title.title} src={current.title.posterUrl ?? undefined} ratio="poster" />
+        <Stack gap="xs">
+          <Text weight="strong">{current.title.title}</Text>
+          <Text size="sm" tone="dim">
+            {metaLine(current)}
+          </Text>
+        </Stack>
+      </Stack>
     );
   })();
 
@@ -150,9 +147,7 @@ function PickDialog({ onClose }: { onClose: () => void }) {
           onChange={(v) => changeFilters({ ...filters, minRating: v ? Number(v) : null })}
         />
       </Stack>
-      <div className="pick-result" aria-live="polite">
-        {result}
-      </div>
+      <Stack aria-live="polite">{result}</Stack>
     </Dialog>
   );
 }

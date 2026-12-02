@@ -1,6 +1,7 @@
-import { Artwork, Button, Card, EmptyState, Skeleton } from '@juninmd/sonido';
+import { Artwork, Button, Card, EmptyState, PageHeader, Section, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { getDiary } from '../api/library.ts';
 import type { CatalogSource } from '../api/index.ts';
+import { CARD_LINK_STYLE } from '../lists/list-card.tsx';
 import { hasMore, usePagedList } from '../library/use-paged-list.ts';
 import { Icon } from '../ui/icon.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
@@ -24,27 +25,32 @@ export function DiaryPage() {
     return (
       <>
         {groupByMonth(state.items).map((m) => (
-          <section key={m.key} className="section">
-            <h2 className="diary-month">{m.label}</h2>
-            <div className="calendar-list">
+          <Section key={m.key} title={m.label}>
+            <Stack gap="sm">
               {m.entries.map((e) => {
                 const path = titlePath(e.title.source as CatalogSource, e.title.source === 'archive' ? '_' : e.title.mediaType, e.title.sourceId);
                 // Link de verdade (teclado, Enter, menu de contexto); o cartão só enfeita. Mesmo padrão do ListCard.
                 return (
-                  <a key={e.id} className="list-card" href={`#${path}`}>
-                    <Card className="calendar-item diary-item" interactive padding="sm">
-                      <Artwork className="thumb" title={e.title.title} src={e.title.posterUrl ?? undefined} ratio="poster" decorative />
-                      <div className="info">
-                        <div className="t">{e.title.title}</div>
-                        <div className="s">{ratingLabel(e.rating)}</div>
-                      </div>
-                      <div className="s">{dayLabel(e.at)}</div>
+                  <a key={e.id} href={`#${path}`} className="card-link" style={CARD_LINK_STYLE}>
+                    <Card interactive padding="sm">
+                      <Stack direction="row" gap="md" align="center">
+                        <Artwork title={e.title.title} src={e.title.posterUrl ?? undefined} ratio="poster" decorative />
+                        <Stack gap="xs">
+                          <Text weight="strong">{e.title.title}</Text>
+                          <Text size="sm" tone="faint">
+                            {ratingLabel(e.rating)}
+                          </Text>
+                        </Stack>
+                        <Text size="sm" tone="faint">
+                          {dayLabel(e.at)}
+                        </Text>
+                      </Stack>
                     </Card>
                   </a>
                 );
               })}
-            </div>
-          </section>
+            </Stack>
+          </Section>
         ))}
         {hasMore(state) && (
           <Button variant="ghost" size="sm" loading={more} onClick={loadMore}>
@@ -57,10 +63,12 @@ export function DiaryPage() {
 
   return (
     <>
-      <header className="view-head">
-        <h1 className="view-title">Diário</h1>
-        <p className="view-subtitle">Tudo que você terminou, em ordem, com a nota que deu na hora.</p>
-      </header>
+      <PageHeader
+        title="Diário"
+        titleAs="h1"
+        variant="plain"
+        description="Tudo que você terminou, em ordem, com a nota que deu na hora."
+      />
       {body}
     </>
   );

@@ -1,4 +1,4 @@
-import { Button, EmptyState } from '@juninmd/sonido';
+import { Button, Card, EmptyState, Grid, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import { TitleStreams } from '../addons/title-streams-panel.tsx';
 import { getTmdbTitle, type TmdbDetailDto } from '../api/index.ts';
@@ -88,10 +88,10 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
         overview={d.overview}
         note={
           d.cached ? (
-            <p className="hint">
+            <Text as="p" tone="dim" size="sm">
               A TMDB não respondeu; esta ficha veio do que já está salvo neste computador. Configure a{' '}
               <a href="#/credentials">TMDB_API_KEY</a> para atualizar capa, trailer e onde assistir.
-            </p>
+            </Text>
           ) : null
         }
         actions={
@@ -114,7 +114,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
           </>
         }
       />
-      <div className="detail-grid">
+      <Grid min="320px" gap="xl">
         <div>
           <TrailerFrame trailerKey={d.trailerKey} />
           <div ref={setPlayerHost} />
@@ -145,8 +145,10 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
         </div>
         <div>
           {tv && <TmdbProgress d={d} marker={marker} />}
-          <div className="side-card" id="where-card" tabIndex={-1} ref={where}>
-            <WhereToWatch providers={d.watchProviders} />
+          <div id="where-card" tabIndex={-1} ref={where}>
+            <Card padding="md">
+              <WhereToWatch providers={d.watchProviders} />
+            </Card>
           </div>
           <SideCard title="Sua lista">
             <StatusActions
@@ -159,14 +161,14 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
               onChange={reload}
             />
             {d.library && (
-              <div className="side-card__row">
+              <div>
                 <RelinkButton titleId={d.titleId} current={{ source: 'tmdb', sourceId: id }} initialQuery={d.title} />
               </div>
             )}
-            <div className="side-card__row">
+            <div>
               <AddToList titleId={d.titleId} />
             </div>
-            <div className="side-card__row">
+            <div>
               <RefreshMetadata titleId={d.titleId} onDone={reload} />
             </div>
           </SideCard>
@@ -189,7 +191,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
             <SubtitlesPanel tmdbId={Number(id)} mediaType={mediaType} season={season} episode={episode} />
           </SideCard>
         </div>
-      </div>
+      </Grid>
     </div>
   );
 }

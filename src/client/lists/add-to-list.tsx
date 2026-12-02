@@ -1,4 +1,4 @@
-import { Button, Checkbox, Stack, TextField } from '@juninmd/sonido';
+import { Button, Checkbox, Stack, Text, TextField } from '@juninmd/sonido';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { addTitlesToList, createList, type ListSummaryDto, listLists, removeTitleFromList } from '../api/lists.ts';
 import { showToast } from '../app/state.ts';
@@ -88,7 +88,7 @@ export function AddToList({ titleId }: { titleId: string }) {
   };
 
   return (
-    <div className="add-to-list">
+    <Stack gap="sm">
       <Button
         variant="ghost"
         size="sm"
@@ -102,11 +102,19 @@ export function AddToList({ titleId }: { titleId: string }) {
       >
         Adicionar à lista
       </Button>
-      <div className="atl-panel" id={panelId} hidden={!open}>
-        <fieldset className="atl-options">
-          <legend>Listas</legend>
-          {lists?.length === 0 && <p className="atl-empty">Nenhuma lista ainda. Crie uma abaixo.</p>}
-          <div className="atl-checks">
+      <Stack id={panelId} hidden={!open} gap="sm">
+        <fieldset style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+          <legend>
+            <Text size="sm" tone="dim">
+              Listas
+            </Text>
+          </legend>
+          {lists?.length === 0 && (
+            <Text as="p" size="sm" tone="dim">
+              Nenhuma lista ainda. Crie uma abaixo.
+            </Text>
+          )}
+          <Stack gap="xs">
             {lists?.map((l) => (
               <Checkbox
                 key={l.id}
@@ -116,7 +124,7 @@ export function AddToList({ titleId }: { titleId: string }) {
                 onChange={(checked) => toggleList(l, checked)}
               />
             ))}
-          </div>
+          </Stack>
         </fieldset>
         <Stack as="form" direction="row" gap="sm" align="center" onSubmit={create}>
           <TextField
@@ -131,10 +139,10 @@ export function AddToList({ titleId }: { titleId: string }) {
             Criar e adicionar
           </Button>
         </Stack>
-        <p className="atl-status" role="status" aria-live="polite">
+        <Text as="p" size="sm" tone="dim" role="status" aria-live="polite">
           {status}
-        </p>
-      </div>
-    </div>
+        </Text>
+      </Stack>
+    </Stack>
   );
 }

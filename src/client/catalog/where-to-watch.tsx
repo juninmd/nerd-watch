@@ -1,3 +1,4 @@
+import { Badge, Stack, Text } from '@juninmd/sonido';
 import { LinkButton } from './side-card.tsx';
 
 export interface ProviderDto {
@@ -31,25 +32,29 @@ export function WhereToWatch({ providers }: { providers: WatchProviders }) {
   return (
     <>
       <h3>Onde assistir</h3>
-      {groups.length === 0 && <p className="hint">Nenhum streaming listado para a sua região.</p>}
+      {groups.length === 0 && (
+        <Text as="p" tone="dim" size="sm">
+          Nenhum streaming listado para a sua região.
+        </Text>
+      )}
       {groups.map((g) => (
-        <div className="provider-group" key={g.label}>
-          <div className="hint">{g.label}</div>
-          <div className="provider-row">
+        <Stack gap="xs" key={g.label}>
+          <Text tone="dim" size="sm">
+            {g.label}
+          </Text>
+          <Stack direction="row" gap="sm" align="center" wrap>
             {g.providers.map((p) =>
               p.logoUrl ? (
-                <div className="provider-logo" title={p.name} key={p.name}>
+                <span title={p.name} key={p.name}>
                   {/* Tamanho fixo e carga preguiçosa: sem salto de layout nem download fora da tela. */}
                   <img src={p.logoUrl} alt={p.name} width={40} height={40} loading="lazy" decoding="async" />
-                </div>
-              ) : (
-                <span className="provider-name" key={p.name}>
-                  {p.name}
                 </span>
+              ) : (
+                <Badge key={p.name}>{p.name}</Badge>
               ),
             )}
-          </div>
-        </div>
+          </Stack>
+        </Stack>
       ))}
       {providers.link && (
         <LinkButton href={providers.link} variant="primary">

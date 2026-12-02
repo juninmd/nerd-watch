@@ -1,4 +1,4 @@
-import { Button, EmptyState, Skeleton, SubTabs, WeekStrip } from '@juninmd/sonido';
+import { Button, EmptyState, Grid, PageHeader, Section, Skeleton, Stack, SubTabs, WeekStrip } from '@juninmd/sonido';
 import { useCallback, useEffect, useState } from 'react';
 import {
   type CalendarEntryDto,
@@ -105,44 +105,47 @@ export function CalendarPage() {
 
   const head = (
     <>
-      <header className="view-head">
-        <h1 className="view-title">Agenda</h1>
-        <p className="view-subtitle">
-          Próximos episódios e estreias dos títulos que você acompanha, mais as grandes estreias da semana para
-          descobrir.
-        </p>
-      </header>
-      {/* Sempre montada: durante o carregamento fica sem contagem e inerte, mas com a mesma altura, sem pulo. */}
-      <div className="week-strip" inert={data === 'loading'}>
-        <WeekStrip
-          label="Próximos 7 dias"
-          counts={typeof data === 'object' ? countByDay([...data.entries, ...data.discover]) : {}}
-          value={dayFilter}
-          onChange={setDayFilter}
-          dayLabel={(d) => `${d.isToday ? 'hoje, ' : ''}${dayLabel(d.iso)}: ${d.count} lançamento(s)`}
-        />
-      </div>
+      <PageHeader
+        title="Agenda"
+        titleAs="h1"
+        variant="plain"
+        description="Próximos episódios e estreias dos títulos que você acompanha, mais as grandes estreias da semana para descobrir."
+      />
+      <Stack gap="lg">
+        {/* Sempre montada: durante o carregamento fica sem contagem e inerte, mas com a mesma altura, sem pulo. */}
+        <div inert={data === 'loading'}>
+          <WeekStrip
+            label="Próximos 7 dias"
+            counts={typeof data === 'object' ? countByDay([...data.entries, ...data.discover]) : {}}
+            value={dayFilter}
+            onChange={setDayFilter}
+            dayLabel={(d) => `${d.isToday ? 'hoje, ' : ''}${dayLabel(d.iso)}: ${d.count} lançamento(s)`}
+          />
+        </div>
 
-      <div className="cal-filters">
-        {/* Escolha única entre poucas opções: controle segmentado, não uma fileira de botões soltos. */}
-        <SubTabs label="Janela de dias" items={RANGES} value={days} onChange={setDays} />
-        <SubTabs
-          label="Filtrar por tipo"
-          items={[{ key: 'all', label: 'Tudo' }, ...ORIGIN_CHIPS]}
-          value={origin ?? 'all'}
-          onChange={(k) => setOrigin(k === 'all' ? null : k)}
-        />
-        <SubTabs
-          label="Filtrar por onde assistir"
-          items={[{ key: 'all', label: 'Qualquer lugar' }, ...WHERE_CHIPS]}
-          value={where ?? 'all'}
-          onChange={(k) => setWhere(k === 'all' ? null : k)}
-        />
-        {/* Ação da tela, não filtro: fica na mesma linha dos controles, à direita no desktop. */}
-        <Button className="cal-subscribe" variant="ghost" size="sm" onClick={subscribe}>
-          Assinar no calendário
-        </Button>
-      </div>
+        <Stack direction="row" gap="md" align="center" justify="between">
+          <Stack direction="row" gap="md" align="center">
+            {/* Escolha única entre poucas opções: controle segmentado, não uma fileira de botões soltos. */}
+            <SubTabs label="Janela de dias" items={RANGES} value={days} onChange={setDays} />
+            <SubTabs
+              label="Filtrar por tipo"
+              items={[{ key: 'all', label: 'Tudo' }, ...ORIGIN_CHIPS]}
+              value={origin ?? 'all'}
+              onChange={(k) => setOrigin(k === 'all' ? null : k)}
+            />
+            <SubTabs
+              label="Filtrar por onde assistir"
+              items={[{ key: 'all', label: 'Qualquer lugar' }, ...WHERE_CHIPS]}
+              value={where ?? 'all'}
+              onChange={(k) => setWhere(k === 'all' ? null : k)}
+            />
+          </Stack>
+          {/* Ação da tela, não filtro: fica na mesma linha dos controles, à direita no desktop. */}
+          <Button variant="ghost" size="sm" onClick={subscribe}>
+            Assinar no calendário
+          </Button>
+        </Stack>
+      </Stack>
     </>
   );
 
@@ -206,11 +209,11 @@ export function CalendarPage() {
     );
   }
 
-  const groups = (list: AgendaEntry[]) =>
+  const groups = (list: AgendaEntry[], level: 2 | 3) =>
     Array.from(groupByDay(list).entries()).map(([date, items]) => (
-      <div key={date} className="calendar-day-group">
-        <h2 className="calendar-day-label">{dayLabel(date)}</h2>
-        <div className="calendar-list">
+      <Section key={date} title={dayLabel(date)} level={level}>
+        {/* Cartões com e sem sinopse dividem a linha: cada um tem a altura do próprio conteúdo, sem área em branco. */}
+        <Grid min="26rem" gap="md" align="start">
           {items.map((e) => (
             <CalendarCard
               key={`${entryKey(e)}:${e.date}:${e.seasonNumber}:${e.episodeNumber}`}
@@ -220,8 +223,8 @@ export function CalendarPage() {
               onOpen={openDetail}
             />
           ))}
-        </div>
-      </div>
+        </Grid>
+      </Section>
     ));
 
   const spot = [...shown, ...found].find((e) => infoOf(e)?.backdropUrl);
@@ -232,19 +235,18 @@ export function CalendarPage() {
     <>
       {head}
       {spot && spotInfo && <CalendarSpotlight entry={spot} info={spotInfo} onOpen={() => void openDetail(spot)} />}
-      {groups(shown)}
+      {groups(shown, 2)}
       {found.length > 0 && (
-        <>
-          <h2 className="view-subtitle cal-discover-title">Estreias para descobrir</h2>
-          {groups(discoverShown)}
+        <Section title="Estreias para descobrir">
+          {groups(discoverShown, 3)}
           {hiddenDiscover > 0 && (
-            <div className="cal-discover-more">
+            <Stack direction="row" justify="center">
               <Button variant="secondary" size="sm" onClick={() => setAllDiscover(true)}>
                 Mostrar mais {hiddenDiscover} estreia{hiddenDiscover === 1 ? '' : 's'}
               </Button>
-            </div>
+            </Stack>
           )}
-        </>
+        </Section>
       )}
       {warn}
     </>

@@ -1,5 +1,5 @@
 import type { TelegramItemDto } from '../api/index.ts';
-import { Artwork, Card, Skeleton, Stack } from '@juninmd/sonido';
+import { Artwork, Card, Skeleton, Stack, Text } from '@juninmd/sonido';
 import type { KeyboardEvent } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { formatDuration } from '../ui/time-format.ts';
@@ -9,12 +9,12 @@ interface VideoCardProps {
   item: TelegramItemDto;
   resumeAt: number | null;
   watched: boolean;
-  /** Modo lista: miniatura à esquerda e descrição por extenso. */
+  /** Modo lista: a descrição por extenso aparece sob o título. */
   row: boolean;
   onPlay: () => void;
 }
 
-/** Card de vídeo do canal (grade e lista): miniatura com selos + título, descrição, nome do arquivo e data de upload. */
+/** Card de vídeo do canal (grade e lista): miniatura + título, duração/retomada, nome do arquivo e data de upload. */
 export function VideoCard({ item, resumeAt, watched, row, onPlay }: VideoCardProps) {
   const title = itemTitle(item);
   const description = itemDescription(item);
@@ -25,19 +25,10 @@ export function VideoCard({ item, resumeAt, watched, row, onPlay }: VideoCardPro
       onPlay();
     }
   };
-  // Duração, retomada e assistido como texto sob o título: a miniatura fica limpa.
-  const state = (
-    <p className="inline-facts tg-card-state">
-      {item.durationSeconds ? <span>{formatDuration(item.durationSeconds)}</span> : null}
-      {resumeAt !== null && <span className="is-resume">Continuar de {formatDuration(resumeAt)}</span>}
-      {watched && <span className="is-done">Assistido</span>}
-    </p>
-  );
   return (
     <Card
-      className={`tg-card${row ? ' tg-card--row' : ''}`}
       interactive
-      padding="none"
+      padding="sm"
       tabIndex={0}
       role="button"
       aria-label={`Reproduzir: ${title}${resumeAt !== null ? ` (continuar de ${formatDuration(resumeAt)})` : ''}`}
@@ -45,37 +36,41 @@ export function VideoCard({ item, resumeAt, watched, row, onPlay }: VideoCardPro
       onKeyDown={onKeyDown}
     >
       <Artwork title={title} src={item.thumbnailUrl ?? undefined} ratio="wide" />
-      <Stack gap="sm" className="tg-card-meta">
-        <div className="tg-card-title">{title}</div>
-        {(item.durationSeconds || resumeAt !== null || watched) && state}
-        {description && <p className="tg-card-desc">{description}</p>}
-        {facts.length > 0 && (
-          <Stack as="dl" gap="xs" className="tg-facts">
-            {facts.map((f) =>
-              f.kind === 'file' ? (
-                <Stack key="file" as="div" direction="row" align="center" gap="sm" wrap={false} className="tg-fact tg-file" title={f.label}>
-                  <Icon name="film" size="sm" />
-                  <dt className="sr-only">Arquivo</dt>
-                  <dd>{f.label}</dd>
-                </Stack>
-              ) : (
-                <Stack key="posted" as="div" direction="row" align="center" gap="sm" wrap={false} className="tg-fact">
-                  <Icon name="calendar" size="sm" />
-                  <dt className="sr-only">Enviado em</dt>
-                  <dd>
-                    <time dateTime={f.iso}>{f.label}</time>
-                  </dd>
-                </Stack>
-              ),
-            )}
-          </Stack>
-        )}
-      </Stack>
+      <Text weight="strong">{title}</Text>
+      {(item.durationSeconds || resumeAt !== null || watched) && (
+        <Stack direction="row" gap="sm" wrap>
+          {item.durationSeconds ? <Text size="xs" tone="dim">{formatDuration(item.durationSeconds)}</Text> : null}
+          {resumeAt !== null && <Text size="xs" tone="accent">Continuar de {formatDuration(resumeAt)}</Text>}
+          {watched && <Text size="xs" tone="success">Assistido</Text>}
+        </Stack>
+      )}
+      {row && description && <Text size="xs" tone="dim">{description}</Text>}
+      {facts.length > 0 && (
+        <Stack as="ul" gap="xs">
+          {facts.map((f) =>
+            f.kind === 'file' ? (
+              <Stack as="li" key="file" direction="row" align="center" gap="sm" wrap title={f.label}>
+                <Icon name="film" size="sm" />
+                <span className="sn-visually-hidden">Arquivo: </span>
+                <Text size="xs" tone="faint" truncate>{f.label}</Text>
+              </Stack>
+            ) : (
+              <Stack as="li" key="posted" direction="row" align="center" gap="sm" wrap>
+                <Icon name="calendar" size="sm" />
+                <span className="sn-visually-hidden">Enviado em: </span>
+                <Text size="xs" tone="faint">
+                  <time dateTime={f.iso}>{f.label}</time>
+                </Text>
+              </Stack>
+            ),
+          )}
+        </Stack>
+      )}
     </Card>
   );
 }
 
 /** Esqueleto do canal enquanto carrega. */
 export function ChannelSkeleton() {
-  return <Skeleton className="tg-skel" label="Carregando vídeos" rows={8} media />;
+  return <Skeleton label="Carregando vídeos" rows={8} media />;
 }

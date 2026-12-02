@@ -71,7 +71,8 @@ const store = createShellStore({
  */
 const setDrawer = (open: boolean): void => {
   store.set({ drawerOpen: open });
-  document.body.classList.toggle('drawer-open', open);
+  // Gaveta aberta trava a rolagem da tela de trás.
+  document.body.style.overflow = open ? 'hidden' : '';
 };
 
 mountShell(app, {

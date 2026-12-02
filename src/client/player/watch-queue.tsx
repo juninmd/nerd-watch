@@ -1,6 +1,6 @@
+import { Artwork, Stack, Text } from '@juninmd/sonido';
 import type { TelegramChannelDto } from '../api/index.ts';
 import { mediaUrl } from '../platform/tauri.ts';
-import { Icon } from '../ui/icon.tsx';
 import { formatDuration } from '../ui/time-format.ts';
 import type { DockItem } from './dock-item.ts';
 import { resumePoint } from './playback-store.ts';
@@ -16,21 +16,22 @@ function NextRow({ item, onPlay }: { item: DockItem; onPlay(): void }) {
   const status = saved?.done ? ' · assistido' : resumeAt !== null ? ` · parou em ${formatDuration(resumeAt)}` : '';
   return (
     <button type="button" className="next-item" onClick={onPlay}>
-      <span className="next-thumb">
-        {item.poster ? (
-          <img className="next-thumb-img" src={mediaUrl(item.poster)} alt="" loading="lazy" decoding="async" />
-        ) : (
-          <Icon name="film" />
-        )}
-        {length && <small>{length}</small>}
-      </span>
-      <span className="next-text">
-        <b>{item.title}</b>
-        <small>
+      <Artwork
+        ratio="wide"
+        src={item.poster ? mediaUrl(item.poster) : undefined}
+        title={item.title}
+        badge={length || undefined}
+        decorative
+      />
+      <Stack as="span" gap="xs">
+        <Text as="span" weight="strong" size="sm">
+          {item.title}
+        </Text>
+        <Text as="span" size="sm" tone="faint">
           {item.subtitle}
           {status}
-        </small>
-      </span>
+        </Text>
+      </Stack>
     </button>
   );
 }
@@ -52,45 +53,44 @@ export function WatchQueue({ queue, index, order, nextChannel, onPlay, onNextCha
   const upcoming = queue.slice(index + 1);
   const earlier = queue.slice(0, index);
   return (
-    <div>
+    <Stack gap="xs">
       {upcoming.map((it, k) => (
         <NextRow key={it.key} item={it} onPlay={() => onPlay(index + 1 + k)} />
       ))}
       {earlier.length > 0 && (
         <>
-          <h3 className="watch-more">{earlierHeading(order)}</h3>
+          <Text as="h3" size="sm" weight="strong" tone="faint">
+            {earlierHeading(order)}
+          </Text>
           {earlier.map((it, k) => (
             <NextRow key={it.key} item={it} onPlay={() => onPlay(k)} />
           ))}
         </>
       )}
-      {upcoming.length + earlier.length === 0 && <p className="hint">Este canal só tem este vídeo por enquanto.</p>}
+      {upcoming.length + earlier.length === 0 && <Text as="p" tone="dim">Este canal só tem este vídeo por enquanto.</Text>}
       {nextChannel && (
         <>
-          <h3 className="watch-more">Próximo canal</h3>
+          <Text as="h3" size="sm" weight="strong" tone="faint">
+            Próximo canal
+          </Text>
           <button type="button" className="next-item next-channel" onClick={onNextChannel}>
-            <span className="next-thumb">
-              {nextChannel.posterUrl ? (
-                <img
-                  className="next-thumb-img"
-                  src={mediaUrl(nextChannel.posterUrl)}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <Icon name="send" />
-              )}
-            </span>
-            <span className="next-text">
-              <b>{nextChannel.title}</b>
-              <small>
+            <Artwork
+              ratio="square"
+              src={nextChannel.posterUrl ? mediaUrl(nextChannel.posterUrl) : undefined}
+              title={nextChannel.title}
+              decorative
+            />
+            <Stack as="span" gap="xs">
+              <Text as="span" weight="strong" size="sm">
+                {nextChannel.title}
+              </Text>
+              <Text as="span" size="sm" tone="faint">
                 {nextChannel.itemCount} vídeo{nextChannel.itemCount === 1 ? '' : 's'}
-              </small>
-            </span>
+              </Text>
+            </Stack>
           </button>
         </>
       )}
-    </div>
+    </Stack>
   );
 }

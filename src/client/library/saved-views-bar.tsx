@@ -33,7 +33,7 @@ function NameForm({
   onCancel: () => void;
 }) {
   const [name, setName] = useState(initial);
-  const ref = useRef<HTMLFormElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const input = ref.current?.querySelector('input');
     input?.focus();
@@ -47,22 +47,24 @@ function NameForm({
     if (e.key === 'Escape') onCancel();
   };
   return (
-    <form ref={ref} className="views-form" onSubmit={submit} onKeyDown={onKeyDown}>
-      <TextField
-        label={label}
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        maxLength={40}
-        required
-        autoComplete="off"
-      />
-      <Button type="submit" variant="primary" size="sm">
-        {submitLabel}
-      </Button>
-      <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-        Cancelar
-      </Button>
-    </form>
+    <div ref={ref}>
+      <Stack as="form" direction="row" gap="sm" align="end" onSubmit={submit} onKeyDown={onKeyDown}>
+        <TextField
+          label={label}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={40}
+          required
+          autoComplete="off"
+        />
+        <Button type="submit" variant="primary" size="sm">
+          {submitLabel}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+          Cancelar
+        </Button>
+      </Stack>
+    </div>
   );
 }
 
@@ -132,10 +134,9 @@ export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViews
   ]);
 
   return (
-    <section className="views-bar" aria-label="Visões salvas">
+    <Stack as="section" direction="row" gap="sm" align="center" aria-label="Visões salvas">
       {views.length > 0 && (
         <Select
-          className="views-select"
           label="Visão salva"
           options={[{ value: '', label: 'Nenhuma' }, ...views.map((v) => ({ value: v.id, label: v.name }))]}
           value={active ?? ''}
@@ -173,6 +174,6 @@ export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViews
           </>
         )}
       </Stack>
-    </section>
+    </Stack>
   );
 }

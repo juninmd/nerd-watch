@@ -1,4 +1,4 @@
-import { Accordion, Alert, Avatar, Button, ConfirmButton, Stack, TextField } from '@juninmd/sonido';
+import { Accordion, Alert, Avatar, Button, Card, ConfirmButton, Stack, Text, TextField } from '@juninmd/sonido';
 import { type FormEvent, useEffect, useState } from 'react';
 import { saveTelegramSettings, submitTelegramLoginPassword, type TelegramPersonalAccount } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
@@ -30,7 +30,7 @@ function BotTokenForm({ onSaved }: { onSaved: () => void }) {
       .finally(() => setBusy(false));
   };
   return (
-    <form className="conn-form" noValidate onSubmit={submit}>
+    <Stack as="form" gap="md" onSubmit={submit}>
       <TextField
         label="Token do bot (@BotFather)"
         type="password"
@@ -43,7 +43,7 @@ function BotTokenForm({ onSaved }: { onSaved: () => void }) {
       <Button variant="ghost" size="sm" type="submit" loading={busy}>
         Salvar token
       </Button>
-    </form>
+    </Stack>
   );
 }
 
@@ -68,14 +68,14 @@ export function CredentialsStep({ onSaved }: { onSaved: () => void }) {
   };
   return (
     <>
-      <p className="hint">
+      <Text as="p" tone="dim">
         O Telegram exige um <b>api_id</b> e um <b>api_hash</b> para qualquer app que entre numa conta. Gere os seus (grátis) em{' '}
         <a href="https://my.telegram.org/apps" target="_blank" rel="noopener noreferrer">
           my.telegram.org/apps
         </a>
         ; eles ficam só no seu computador.
-      </p>
-      <form className="conn-form" noValidate onSubmit={submit}>
+      </Text>
+      <Stack as="form" gap="md" onSubmit={submit}>
         <TextField label="api_id" inputMode="numeric" placeholder="12345678" autoComplete="off" value={apiId} error={errors.id} onChange={(e) => setApiId(e.currentTarget.value)} />
         <TextField
           label="api_hash"
@@ -90,7 +90,7 @@ export function CredentialsStep({ onSaved }: { onSaved: () => void }) {
         <Button variant="primary" type="submit" loading={busy}>
           Salvar e continuar
         </Button>
-      </form>
+      </Stack>
       <Accordion items={[{ key: 'bot', title: 'Modo bot (opcional)', content: <BotTokenForm onSaved={onSaved} /> }]} />
     </>
   );
@@ -105,10 +105,10 @@ export function QrStep({ dataUrl, expiresAt, onCancel }: { dataUrl: string; expi
   }, []);
   const left = qrSecondsLeft(expiresAt, now);
   return (
-    <Stack direction="row" wrap align="start" gap="xl" className="qr-row">
+    <Stack direction="row" wrap align="start" gap="xl">
       <img src={dataUrl} alt="QR code de login do Telegram" width={232} height={232} />
-      <div>
-        <ol className="howto">
+      <Stack gap="sm">
+        <Stack as="ol" gap="sm">
           <li>Abra o Telegram no celular</li>
           <li>
             Vá em <b>Ajustes → Dispositivos</b>
@@ -116,12 +116,12 @@ export function QrStep({ dataUrl, expiresAt, onCancel }: { dataUrl: string; expi
           <li>
             Toque em <b>Conectar dispositivo</b> e aponte para o QR
           </li>
-        </ol>
-        <p className="hint" role="status">
+        </Stack>
+        <Text as="p" tone="dim" role="status">
           {left === null ? '' : left > 0 ? `Expira em ${left}s` : 'Renovando o QR…'}
-        </p>
+        </Text>
         <CancelButton onCancel={onCancel} />
-      </div>
+      </Stack>
     </Stack>
   );
 }
@@ -157,9 +157,9 @@ export function PasswordStep({ hint, onCancel }: { hint: string; onCancel: () =>
   };
   return (
     <>
-      <p className="hint">QR lido. Sua conta tem verificação em duas etapas{hint ? ` (dica: ${hint})` : ''}: digite a senha para concluir.</p>
-      <form className="conn-form" noValidate onSubmit={submit}>
-        <Stack direction="row" align="start" gap="sm" wrap={false} className="pw-row">
+      <Text as="p" tone="dim">QR lido. Sua conta tem verificação em duas etapas{hint ? ` (dica: ${hint})` : ''}: digite a senha para concluir.</Text>
+      <Stack as="form" gap="md" onSubmit={submit}>
+        <Stack direction="row" align="end" gap="sm" wrap={false}>
           <TextField label="Senha" type={show ? 'text' : 'password'} autoComplete="off" autoFocus value={password} error={error || undefined} onChange={(e) => setPassword(e.currentTarget.value)} />
           <Button variant="ghost" size="sm" aria-pressed={show} onClick={() => setShow((s) => !s)}>
             {show ? 'Ocultar' : 'Mostrar'}
@@ -168,18 +168,18 @@ export function PasswordStep({ hint, onCancel }: { hint: string; onCancel: () =>
         <Button variant="primary" type="submit" loading={busy}>
           Concluir
         </Button>
-      </form>
+      </Stack>
       <CancelButton onCancel={onCancel} />
     </>
   );
 }
 
 const DIAGNOSTICS = (
-  <ul className="diag">
+  <Stack as="ul" gap="sm">
     <li>Confira se a internet funciona e se nada bloqueia conexões de saída para o Telegram (porta 443 / proxy / VPN).</li>
     <li>Confira o relógio do computador: hora muito errada faz o Telegram recusar a conexão.</li>
     <li>Tente de novo; se persistir, reinicie o app.</li>
-  </ul>
+  </Stack>
 );
 
 export function ErrorStep({ message, onRetry, onFix }: { message: string; onRetry: () => void; onFix: () => void }) {
@@ -190,11 +190,11 @@ export function ErrorStep({ message, onRetry, onFix }: { message: string; onRetr
       {message.includes('conectar') ? (
         DIAGNOSTICS
       ) : badCredentials ? (
-        <p className="hint">O Telegram recusou o api_id/api_hash. Confira os valores em my.telegram.org/apps.</p>
+        <Text as="p" tone="dim">O Telegram recusou o api_id/api_hash. Confira os valores em my.telegram.org/apps.</Text>
       ) : (
-        <p className="hint">Se a senha estava errada, escaneie o QR de novo e digite com calma.</p>
+        <Text as="p" tone="dim">Se a senha estava errada, escaneie o QR de novo e digite com calma.</Text>
       )}
-      <div className="conn-actions">
+      <Stack direction="row" gap="sm" wrap>
         <Button variant="primary" onClick={onRetry}>
           Tentar de novo
         </Button>
@@ -203,7 +203,7 @@ export function ErrorStep({ message, onRetry, onFix }: { message: string; onRetr
             Corrigir credenciais
           </Button>
         )}
-      </div>
+      </Stack>
     </>
   );
 }
@@ -211,20 +211,22 @@ export function ErrorStep({ message, onRetry, onFix }: { message: string; onRetr
 /** Quem está logado: foto (ou inicial, se não houver ou não carregar) + nome e @usuário, que leva ao perfil. */
 function AccountCard({ account }: { account: TelegramPersonalAccount }) {
   return (
-    <div className="tg-account">
-      <Avatar name={account.name} src={account.avatarUrl ?? undefined} size={48} />
-      <div>
-        <strong>
-          <span className="sr-only">Conta conectada: </span>
-          {account.name}
-        </strong>
-        {account.username && (
-          <a className="tg-account-handle" href={`https://t.me/${encodeURIComponent(account.username)}`} target="_blank" rel="noopener noreferrer">
-            @{account.username}
-          </a>
-        )}
-      </div>
-    </div>
+    <Card padding="sm">
+      <Stack direction="row" align="center" gap="md">
+        <Avatar name={account.name} src={account.avatarUrl ?? undefined} size={48} />
+        <Stack gap="xs">
+          <Text as="strong" weight="strong">
+            <span className="sn-visually-hidden">Conta conectada: </span>
+            {account.name}
+          </Text>
+          {account.username && (
+            <a href={`https://t.me/${encodeURIComponent(account.username)}`} target="_blank" rel="noopener noreferrer">
+              @{account.username}
+            </a>
+          )}
+        </Stack>
+      </Stack>
+    </Card>
   );
 }
 
@@ -237,8 +239,8 @@ export function ConnectedStep({ account, onImport, onLogout }: { account: Telegr
   return (
     <>
       {account && <AccountCard account={account} />}
-      <p className="hint">Conta pessoal conectada: o modo "conta pessoal" já funciona, sem limite de tamanho de arquivo.</p>
-      <div className="conn-actions">
+      <Text as="p" tone="dim">Conta pessoal conectada: o modo "conta pessoal" já funciona, sem limite de tamanho de arquivo.</Text>
+      <Stack direction="row" gap="sm" wrap>
         <Button variant="primary" iconStart={<Icon name="download" size="sm" />} onClick={onImport}>
           Importar meus canais
         </Button>
@@ -251,7 +253,7 @@ export function ConnectedStep({ account, onImport, onLogout }: { account: Telegr
         >
           Encerrar sessão
         </ConfirmButton>
-      </div>
+      </Stack>
     </>
   );
 }

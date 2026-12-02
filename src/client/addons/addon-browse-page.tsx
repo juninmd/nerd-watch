@@ -1,4 +1,4 @@
-import { Button, EmptyState, Hero, SearchField, Select, Skeleton } from '@juninmd/sonido';
+import { Button, EmptyState, Grid, Hero, SearchField, Select, Skeleton, Stack } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import { type AddonDto, type AddonItemDto, getAddonCatalog, listAddons } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
@@ -32,7 +32,7 @@ function CatalogGrid({ addon, grid }: { addon: AddonDto; grid: GridState }) {
   }
   if (grid.items.length === 0) return <EmptyState icon={<Icon name="search" />} title="Nada encontrado neste catálogo" />;
   return (
-    <div className="grid">
+    <Grid min="156px" gap="md">
       {grid.items.map((item) => (
         <PosterCard
           key={`${item.type}:${item.id}`}
@@ -42,7 +42,7 @@ function CatalogGrid({ addon, grid }: { addon: AddonDto; grid: GridState }) {
           onClick={() => navigate(addonItemPath(addon.id, item.type, item.id))}
         />
       ))}
-    </div>
+    </Grid>
   );
 }
 
@@ -101,7 +101,7 @@ function AddonBrowser({ addon }: { addon: AddonDto }) {
   return (
     <>
       <Hero title={addon.name} meta={addon.host} backdrop={addon.background ?? undefined} />
-      <div className="chip-row form-row">
+      <Stack gap="sm">
         <Select
           label="Catálogo"
           value={String(catalogIndex)}
@@ -109,7 +109,6 @@ function AddonBrowser({ addon }: { addon: AddonDto }) {
           onChange={changeCatalog}
         />
         <SearchField
-          className="grow"
           label="Buscar neste catálogo"
           placeholder={cat?.searchable ? 'buscar neste catálogo' : 'este catálogo não aceita busca'}
           disabled={!cat?.searchable}
@@ -117,10 +116,9 @@ function AddonBrowser({ addon }: { addon: AddonDto }) {
           value={query}
           onChange={setQuery}
         />
-      </div>
+      </Stack>
       {genres.length > 0 && (
         <Select
-          className="addon-genre"
           label="Filtrar por gênero"
           options={[{ value: '', label: 'Todos' }, ...genres.map((g) => ({ value: g, label: g }))]}
           value={genre ?? ''}
@@ -129,11 +127,11 @@ function AddonBrowser({ addon }: { addon: AddonDto }) {
       )}
       <CatalogGrid addon={addon} grid={grid} />
       {items?.more && (
-        <div className="chip-row">
+        <Stack direction="row" wrap gap="sm">
           <Button variant="ghost" size="sm" loading={loadingMore} onClick={() => load(items.items.length, items.items)}>
             Carregar mais
           </Button>
-        </div>
+        </Stack>
       )}
     </>
   );
@@ -158,7 +156,7 @@ export function AddonBrowsePage({ addonId }: { addonId: string }) {
   }, [addonId]);
 
   return (
-    <div className="addon-browse">
+    <div>
       {back}
       {addon === 'loading' ? (
         <Skeleton label="Carregando addon…" rows={3} />

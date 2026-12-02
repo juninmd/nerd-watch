@@ -1,4 +1,4 @@
-import { Card } from '@juninmd/sonido';
+import { Card, Stack } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getTitleStreams, type TitleStreamsDto, type TitleStreamsQuery } from '../api/stremio.ts';
@@ -155,7 +155,7 @@ export function StreamsPanel({ dto, playerHost, onPick, autoPlay, resetKey, ...v
     });
 
   const slotEl = (
-    <section ref={slotRef} className="addon-stream-player" tabIndex={-1} aria-label="Player do stream">
+    <section ref={slotRef} tabIndex={-1} aria-label="Player do stream">
       {play && (
         <StreamPlayer
           key={play.id}
@@ -172,7 +172,7 @@ export function StreamsPanel({ dto, playerHost, onPick, autoPlay, resetKey, ...v
   );
 
   return (
-    <div className="addon-streams">
+    <Stack gap="md">
       {playerHost ? createPortal(slotEl, playerHost) : slotEl}
       {dto.addons.map((g) => (
         <StreamGroup
@@ -184,7 +184,7 @@ export function StreamsPanel({ dto, playerHost, onPick, autoPlay, resetKey, ...v
           playingIndex={playing?.addonId === g.addonId ? playing.index : null}
         />
       ))}
-    </div>
+    </Stack>
   );
 }
 
@@ -219,7 +219,7 @@ export function TitleStreams({ query, title, posterUrl, playerHost }: TitleStrea
 
   if (!dto || dto.addons.length === 0) return null;
   return (
-    <Card className="side-card">
+    <Card>
       <h3>Streams dos addons</h3>
       <StreamsPanel
         dto={dto}

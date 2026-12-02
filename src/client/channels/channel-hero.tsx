@@ -1,4 +1,4 @@
-import { Avatar, Button, Hero } from '@juninmd/sonido';
+import { Avatar, Button, Hero, Stack, Text } from '@juninmd/sonido';
 import type { TelegramChannelDetailDto } from '../api/index.ts';
 import { canShareAppLink, copyAppLink } from '../app/share-link.ts';
 import { MODE_INFO } from '../connections/source-modes.ts';
@@ -17,7 +17,7 @@ export function ChannelHero({ d, topicCount, onPlayAll }: ChannelHeroProps) {
   const share = canShareAppLink();
   const meta = (
     <>
-      <span className="hero-meta">
+      <Stack direction="row" align="center" gap="sm" wrap>
         <span>{MODE_INFO[d.mode].badge}</span>
         <span>
           {d.itemCount} vídeo{d.itemCount === 1 ? '' : 's'}
@@ -28,12 +28,12 @@ export function ChannelHero({ d, topicCount, onPlayAll }: ChannelHeroProps) {
           </span>
         )}
         {d.link && (
-          <a className="tg-link" href={d.link} target="_blank" rel="noopener noreferrer">
+          <a href={d.link} target="_blank" rel="noopener noreferrer">
             {d.link.replace('https://', '')}
           </a>
         )}
-      </span>
-      {d.description && <span className="hero-overview tg-description">{d.description}</span>}
+      </Stack>
+      {d.description && <Text as="span" tone="dim">{d.description}</Text>}
     </>
   );
   const actions =
@@ -56,5 +56,5 @@ export function ChannelHero({ d, topicCount, onPlayAll }: ChannelHeroProps) {
         )}
       </>
     ) : undefined;
-  return <Hero className="tg-hero" title={d.title} backdrop={poster} meta={meta} actions={actions} aside={poster ? <Avatar name={d.title} src={poster} size={112} ring /> : undefined} />;
+  return <Hero title={d.title} backdrop={poster} meta={meta} actions={actions} aside={poster ? <Avatar name={d.title} src={poster} size={112} ring /> : undefined} />;
 }

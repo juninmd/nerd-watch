@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, Select, Slider, Stack } from '@juninmd/sonido';
+import { Alert, Button, Card, Dialog, Select, Slider, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import type { CastSessionDto } from '../api/cast.ts';
 import { Icon } from '../ui/icon.tsx';
@@ -29,67 +29,68 @@ function RemoteControl({ cast, s, active }: { cast: CastController; s: CastState
     }, SEEK_SETTLE_MS);
   };
   return (
-    <Stack direction="column" gap="md" className="cast-remote">
-      <Stack direction="row" justify="between" gap="sm" wrap={false} className="cast-remote-head">
-        <div>
-          <b>{active.device?.name ?? 'TV na rede local'}</b>
-          <div className="cast-remote-status">{view.statusLabel}</div>
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={s.busy}
-          iconStart={<Icon name="stop" size="sm" />}
-          onClick={() => void cast.stop()}
-        >
-          Parar
-        </Button>
+    <Card padding="md">
+      <Stack direction="column" gap="md">
+        <Stack direction="row" justify="between" gap="sm" wrap={false}>
+          <Stack gap="xs">
+            <Text as="b" weight="strong">{active.device?.name ?? 'TV na rede local'}</Text>
+            <Text tone="dim">{view.statusLabel}</Text>
+          </Stack>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={s.busy}
+            iconStart={<Icon name="stop" size="sm" />}
+            onClick={() => void cast.stop()}
+          >
+            Parar
+          </Button>
+        </Stack>
+        {view.hasDuration ? (
+          <Slider
+            label="Posição na TV"
+            min={0}
+            max={1000}
+            value={draft ?? view.sliderValue}
+            format={() => view.timeLabel}
+            onChange={onSeek}
+          />
+        ) : (
+          <Text tone="dim" numeric>{view.timeLabel}</Text>
+        )}
+        <Stack direction="row" justify="center" gap="sm">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`Voltar ${CAST_SEEK_STEP_S} segundos`}
+            disabled={s.busy}
+            iconStart={<Icon name="replay10" size="sm" />}
+            onClick={() => cast.seekBy(-CAST_SEEK_STEP_S)}
+          >
+            -10s
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={s.busy}
+            iconStart={<Icon name={view.playing ? 'pause' : 'play'} size="sm" />}
+            onClick={view.playing ? cast.pause : cast.play}
+          >
+            {view.playing ? 'Pausar' : 'Reproduzir'}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`Avançar ${CAST_SEEK_STEP_S} segundos`}
+            disabled={s.busy}
+            iconStart={<Icon name="forward10" size="sm" />}
+            onClick={() => cast.seekBy(CAST_SEEK_STEP_S)}
+          >
+            +10s
+          </Button>
+        </Stack>
       </Stack>
-      {view.hasDuration ? (
-        <Slider
-          className="cast-remote-seek"
-          label="Posição na TV"
-          min={0}
-          max={1000}
-          value={draft ?? view.sliderValue}
-          format={() => view.timeLabel}
-          onChange={onSeek}
-        />
-      ) : (
-        <div className="cast-remote-time">{view.timeLabel}</div>
-      )}
-      <Stack direction="row" justify="center" gap="sm" className="cast-remote-actions">
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label={`Voltar ${CAST_SEEK_STEP_S} segundos`}
-          disabled={s.busy}
-          iconStart={<Icon name="replay10" size="sm" />}
-          onClick={() => cast.seekBy(-CAST_SEEK_STEP_S)}
-        >
-          -10s
-        </Button>
-        <Button
-          variant="primary"
-          size="sm"
-          disabled={s.busy}
-          iconStart={<Icon name={view.playing ? 'pause' : 'play'} size="sm" />}
-          onClick={view.playing ? cast.pause : cast.play}
-        >
-          {view.playing ? 'Pausar' : 'Reproduzir'}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label={`Avançar ${CAST_SEEK_STEP_S} segundos`}
-          disabled={s.busy}
-          iconStart={<Icon name="forward10" size="sm" />}
-          onClick={() => cast.seekBy(CAST_SEEK_STEP_S)}
-        >
-          +10s
-        </Button>
-      </Stack>
-    </Stack>
+    </Card>
   );
 }
 
@@ -97,13 +98,11 @@ function QrSection({ cast, s }: { cast: CastController; s: CastState }) {
   const active = s.session;
   if (!active) {
     return (
-      <Stack gap="sm" className="cast-section">
-        <Stack direction="row" justify="between" gap="sm" wrap={false} className="cast-section-head">
-          <h3>Navegador da TV ou QR Code</h3>
-        </Stack>
-        <p className="hint">
+      <Stack gap="sm">
+        <Text as="h3" weight="strong" tone="dim">Navegador da TV ou QR Code</Text>
+        <Text as="p" tone="dim">
           Funciona em qualquer Smart TV (mesmo sem DLNA), Apple TV, Fire TV ou celular no mesmo Wi-Fi.
-        </p>
+        </Text>
         <Button
           variant="ghost"
           size="sm"
@@ -117,61 +116,65 @@ function QrSection({ cast, s }: { cast: CastController; s: CastState }) {
     );
   }
   return (
-    <Stack gap="sm" className="cast-section">
-      <Stack direction="row" justify="between" gap="sm" wrap={false} className="cast-section-head">
-        <h3>Link e QR Code na rede local</h3>
+    <Stack gap="sm">
+      <Stack direction="row" justify="between" gap="sm" wrap={false}>
+        <Text as="h3" weight="strong" tone="dim">Link e QR Code na rede local</Text>
         {!active.device && (
           <Button variant="ghost" size="sm" disabled={s.busy} onClick={() => void cast.stop()}>
             Encerrar link
           </Button>
         )}
       </Stack>
-      <div className="cast-qr-box">
-        <img className="cast-qr-img" src={active.qrDataUrl} alt="QR Code para abrir o vídeo na TV" />
-        <Stack gap="sm" className="cast-qr-info">
-          <p className="cast-url">{active.watchUrl}</p>
-          <Stack direction="row" gap="sm" align="stretch" className="cast-url-actions">
-            <Button variant="primary" size="sm" onClick={() => cast.copy('watch')}>
-              Copiar link da TV
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => cast.copy('media')}>
-              Link direto (VLC/Kodi)
-            </Button>
+      <Card padding="md">
+        <Stack direction="row" gap="md" align="center" wrap>
+          <img className="cast-qr-img" src={active.qrDataUrl} alt="QR Code para abrir o vídeo na TV" />
+          <Stack gap="sm">
+            <Text as="p" tone="dim" size="sm" className="cast-url">{active.watchUrl}</Text>
+            <Stack direction="row" gap="sm" align="stretch">
+              <Button variant="primary" size="sm" onClick={() => cast.copy('watch')}>
+                Copiar link da TV
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => cast.copy('media')}>
+                Link direto (VLC/Kodi)
+              </Button>
+            </Stack>
           </Stack>
         </Stack>
-      </div>
+      </Card>
     </Stack>
   );
 }
 
 function DeviceList({ cast, s }: { cast: CastController; s: CastState }) {
-  if (s.scanning) return <p className="hint">Procurando TVs na sua rede Wi-Fi…</p>;
+  if (s.scanning) return <Text as="p" tone="dim">Procurando TVs na sua rede Wi-Fi…</Text>;
   if (s.devices.length === 0) {
     return (
-      <p className="hint">
+      <Text as="p" tone="dim">
         Nenhuma TV DLNA encontrada automaticamente. Confirme se o computador e a TV estão no mesmo Wi-Fi ou use o QR
         Code abaixo.
-      </p>
+      </Text>
     );
   }
   return (
-    <Stack as="ul" gap="sm" className="cast-devices">
+    <Stack as="ul" gap="sm">
       {s.devices.map((dev) => (
-        <li key={dev.id} className="cast-device">
-          <span className="cast-device-meta">
-            <b>{dev.name}</b>
-            <small>{formatDeviceSubtitle(dev)}</small>
-          </span>
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={s.busy}
-            aria-label={`Enviar para ${dev.name}`}
-            onClick={() => void cast.launch(dev.id)}
-          >
-            Enviar
-          </Button>
-        </li>
+        <Card as="li" key={dev.id} padding="sm">
+          <Stack direction="row" justify="between" align="center" gap="md">
+            <Stack gap="xs">
+              <Text weight="strong">{dev.name}</Text>
+              <Text as="small" tone="dim">{formatDeviceSubtitle(dev)}</Text>
+            </Stack>
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={s.busy}
+              aria-label={`Enviar para ${dev.name}`}
+              onClick={() => void cast.launch(dev.id)}
+            >
+              Enviar
+            </Button>
+          </Stack>
+        </Card>
       ))}
     </Stack>
   );
@@ -182,12 +185,11 @@ function CastDialog({ cast, onClose }: { cast: CastController; onClose(): void }
   const s = cast.state();
   return (
     <Dialog open onClose={onClose} title="Enviar para a TV" className="cast-dialog">
-      <Stack gap="lg" className="cast-body">
-        {s.item && <p className="cast-video-title">{s.item.title}</p>}
+      <Stack gap="lg">
+        {s.item && <Text as="p" tone="dim">{s.item.title}</Text>}
         {s.errorMsg && <Alert tone="danger">{s.errorMsg}</Alert>}
         {s.interfaces.length > 1 && (
           <Select
-            className="cast-iface-row"
             label="Rede local"
             value={s.selectedHost}
             onChange={cast.setHost}
@@ -195,9 +197,9 @@ function CastDialog({ cast, onClose }: { cast: CastController; onClose(): void }
           />
         )}
         {s.session?.device && <RemoteControl cast={cast} s={s} active={s.session} />}
-        <Stack gap="sm" className="cast-section">
-          <Stack direction="row" justify="between" gap="sm" wrap={false} className="cast-section-head">
-            <h3>TVs encontradas no Wi-Fi</h3>
+        <Stack gap="sm">
+          <Stack direction="row" justify="between" gap="sm" wrap={false}>
+            <Text as="h3" weight="strong" tone="dim">TVs encontradas no Wi-Fi</Text>
             <Button
               variant="ghost"
               size="sm"
@@ -212,7 +214,7 @@ function CastDialog({ cast, onClose }: { cast: CastController; onClose(): void }
         </Stack>
         <QrSection cast={cast} s={s} />
         {s.hasNative && (
-          <Stack gap="sm" className="cast-section">
+          <Stack gap="sm">
             <Button variant="ghost" size="sm" iconStart={<Icon name="cast" size="sm" />} onClick={cast.native}>
               Transmitir pelo navegador (AirPlay / Chromecast)
             </Button>

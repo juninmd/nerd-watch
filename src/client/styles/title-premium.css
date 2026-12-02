@@ -1,477 +1,62 @@
-/* Ficha premium: episódios em grade/lista, modal do episódio e lateral (progresso, elenco, temporadas). Só tokens do tema. */
-
-/* Episódios */
-.ep-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-/* "Ordenar episódios" tem rótulo em cima: alinhar pela base deixa os controles na mesma linha. */
-.ep-toolbar {
-  margin-bottom: var(--space-3);
-}
-
-.ep-toolbar .sn-search {
-  flex: 1 1 180px;
-  min-width: 0;
-}
-
-.ep-seg {
-  margin-left: auto;
-}
-
-/* Interruptores com o mesmo passo de espaço e centralizados entre si, sem rótulo flutuando. */
-.ep-toggles {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-5);
-  margin-bottom: var(--space-4);
-}
-
-.ep-grid,
-.ep-list {
-  margin-bottom: 32px;
-}
-
-.ep-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius);
-  background: var(--surface);
-  transition: border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
-}
-
-.ep-list .ep-card {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-}
-
-@media (hover: hover) {
-  .ep-card:hover {
-    border-color: var(--border);
-  }
-  .ep-card:hover .ep-play {
-    opacity: 1;
-  }
+/* Ficha: episódios, modal do episódio, pessoa e coluna lateral. Só o que o Sonido não cobre. */
+.ep-season-select,
+.pd-select {
+  max-width: 320px;
 }
 
 .ep-card.is-current {
-  border-color: var(--accent-2);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-2) 35%, transparent);
+  border-color: var(--sn-color-accent-2);
 }
 
-.ep-still {
-  position: relative;
-}
-
-.ep-list .ep-still .sn-artwork {
-  height: 100%;
-  min-height: 112px;
-}
-
-.ep-card.is-watched .ep-still {
-  filter: saturate(0.4) brightness(0.7);
-}
-
-.ep-play {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease);
-}
-
-.ep-play svg {
-  width: 40px;
-  height: 40px;
-  padding: var(--space-3);
-  border-radius: 50%;
-  background: var(--gradient);
-  color: white;
-}
-
-.ep-card:focus-within .ep-play {
-  opacity: 1;
-}
-
-/* Em toque não há hover: sem isto o indicador de play nunca aparece no cartão. */
-@media (hover: none) {
-  .ep-play {
-    opacity: 1;
-  }
+.ep-card.is-spoiler .ep-still {
+  filter: blur(10px) brightness(0.6);
 }
 
 .ep-info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--sn-space-3) var(--sn-space-4);
 }
 
-.ep-list .ep-info {
-  padding-right: 56px;
-}
-
-.ep-code {
-  font: 600 var(--text-sm) var(--font);
-  font-variant-numeric: tabular-nums;
-  color: var(--link);
-}
-
-.ep-info h3 {
-  margin: 0;
-  font-size: var(--text-md);
-  line-height: 1.3;
-}
-
-.ep-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--text-dim);
-}
-
-.ep-rate {
-  color: var(--gold);
-  font-weight: 600;
-}
-
-/* Marcas de texto no lugar de selos: cor com função (novidade em ciano, onde parou em verde), sem cápsula. */
-.ep-tag {
-  color: var(--signal);
-  font-weight: 700;
-}
-
-.ep-here {
-  color: var(--success);
-  font-weight: 700;
-}
-
-.tvm-chip-text {
-  color: var(--text-dim);
-}
-
-.ep-info p {
-  display: -webkit-box;
-  margin: var(--space-1) 0 0;
-  overflow: hidden;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--text-dim);
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-/* Botão invisível cobrindo o cartão: o cartão inteiro abre o modal, um só alvo para teclado e leitor de tela. */
+/* Botão invisível cobrindo o cartão: um só alvo para teclado e leitor de tela. */
 .ep-open {
   position: absolute;
   inset: 0;
   z-index: 1;
   border: 0;
-  border-radius: var(--radius);
   background: transparent;
   cursor: pointer;
 }
 
 .ep-open:focus-visible {
-  outline: 2px solid var(--accent-2);
+  outline: 2px solid var(--sn-color-accent-2);
   outline-offset: -2px;
 }
 
 .ep-seen {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
+  inset: var(--sn-space-2) var(--sn-space-2) auto auto;
   z-index: 2;
 }
 
-.ep-list .ep-seen {
-  top: 50%;
-  right: var(--space-4);
-  transform: translateY(-50%);
+.ep-list .ep-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 }
 
-@media (max-width: 640px) {
-  .ep-list .ep-card {
-    grid-template-columns: 120px minmax(0, 1fr);
-  }
-  .ep-list .ep-info p {
-    display: none;
-  }
-  .ep-seg {
-    margin-left: 0;
-  }
-}
-
-/* Modal do episódio */
-.ep-modal {
-  width: min(920px, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
-}
-
-.ep-modal-head {
-  position: relative;
-  flex: none;
+.ep-modal,
+.person-modal {
+  width: min(var(--sn-container-md), calc(100vw - 2 * var(--sn-space-3)));
 }
 
 .ep-modal-still {
+  position: relative;
   aspect-ratio: 21 / 8;
-  min-height: 170px;
-  background: var(--gradient-soft);
   background-size: cover;
   background-position: center 30%;
 }
 
-.ep-modal-head::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 25%, var(--surface));
-  pointer-events: none;
-}
-
 .ep-modal-tools {
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  z-index: 2;
-  display: flex;
-  gap: var(--space-2);
-}
-
-.ep-modal-title {
-  position: absolute;
-  right: var(--space-5);
-  bottom: var(--space-3);
-  left: var(--space-5);
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.ep-modal-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-2) var(--space-5) var(--space-5);
-}
-
-.ep-modal-overview {
-  max-width: 72ch;
-  margin: 0;
-  line-height: 1.6;
-}
-
-
-.ep-modal-body h3 {
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-lg);
-}
-
-.ep-stream-tools {
-  margin-bottom: var(--space-3);
-}
-
-.ep-stream-tools .sn-chips {
-  flex: 1 1 auto;
-}
-
-.mono {
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 640px) {
-  .ep-modal-body {
-    padding: var(--space-2) var(--space-4) var(--space-4);
-  }
-  .ep-modal-title {
-    right: var(--space-4);
-    left: var(--space-4);
-  }
-  .ep-keys {
-    display: none;
-  }
-}
-
-/* Lateral */
-
-/* O anel tem 72px de diâmetro e traço de 6px: o miolo cabe ~60px, então a porcentagem fica em texto médio. */
-.prem-ring strong {
-  font: 700 var(--text-md) var(--font-display);
-  font-variant-numeric: tabular-nums;
-}
-
-.prem-next {
-  margin: var(--space-3) 0 0;
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.prem-cast-list {
-  margin-bottom: var(--space-3);
-}
-
-.prem-cast-list button {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-1);
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-}
-
-.prem-cast-list button:hover {
-  background: var(--surface-hover);
-}
-
-.prem-cast-list button > span {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  font-size: var(--text-sm);
-  line-height: 1.3;
-}
-
-.prem-cast-list strong {
-  font-size: var(--text-sm);
-}
-
-
-/* biome-ignore lint/style/noDescendingSpecificity: `.prem-cast-list button:hover` e `.prem-seasons button` têm pais diferentes; a regra não se aplica. */
-.prem-seasons button {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-1) var(--space-2);
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  font-size: var(--text-sm);
-}
-
-.prem-seasons button:hover {
-  background: var(--surface-hover);
-}
-
-/* Linhas de elenco e temporadas são botões crus: o anel de foco precisa aparecer no teclado. */
-.prem-cast-list button:focus-visible,
-.prem-seasons button:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: -2px;
-}
-
-/* Modal da pessoa */
-.person-modal {
-  width: min(760px, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
-}
-
-.person-modal-head {
-  padding: var(--space-5) var(--space-5) var(--space-2);
-}
-
-.person-modal-id {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.person-modal-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-3) var(--space-5) var(--space-5);
-}
-
-.person-bio {
-  max-width: 72ch;
-  margin: 0 0 var(--space-1);
-  line-height: 1.6;
-}
-
-.person-modal-body h3 {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-lg);
-}
-
-.person-modal-body h3 .dim {
-  font: 500 var(--text-sm) var(--font);
-  font-variant-numeric: tabular-nums;
-}
-
-.prem-credits {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: var(--space-4) var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.prem-credits a {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: var(--space-1);
-  font-size: var(--text-sm);
-  text-decoration: none;
-  color: inherit;
-}
-
-.prem-credits strong {
-  font-size: var(--text-sm);
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 560px) {
-  .person-modal-head {
-    flex-wrap: wrap;
-  }
-}
-
-/* Grid items default to min-width:auto; let the season tabs scroll instead of widening the page. */
-.detail-grid > * {
-  min-width: 0;
-}
-
-/* Peças das fichas em React: linhas extras do hero, links com cara de botão e o "+ biblioteca" da busca. */
-.hero-subtitle {
-  margin: 0 0 var(--space-2);
-}
-
-.hero-note,
-.archive-note {
-  margin-top: var(--space-3);
+  inset: var(--sn-space-3) var(--sn-space-3) auto auto;
 }
 
 .link-button--block {
@@ -479,157 +64,32 @@
   justify-content: center;
 }
 
-/* O .side-card já é flex em coluna com gap 12px: margem extra aqui somava 24px entre os botões. */
-.side-card__row {
-  margin-top: var(--space-3);
+.side-person {
+  width: 100%;
+  justify-content: flex-start;
 }
 
-.tvm-ext-links {
-  margin-bottom: var(--space-3);
+.side-season-bar {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .search-hit {
   position: relative;
-  /* O cartão é um <button> (inline-block por padrão): sem isto a coluna encolhe até o texto mais longo e a
-     fileira fica com pôsteres de larguras diferentes. Como item de grade, ele passa a ocupar a coluna inteira. */
-  display: grid;
-  align-content: start;
 }
 
-/* Ação "adicionar" discreta sobre a arte: vidro no canto, aparece no hover/foco do cartão e fica sempre visível
-   em toque, onde não existe hover. O selo roxo fixo cobria a capa e competia com o conteúdo. */
-.search-hit .search-hit__add {
+.search-hit__add {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
+  inset: var(--sn-space-2) var(--sn-space-2) auto auto;
   z-index: 2;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  background: rgba(12, 13, 20, 0.66);
-  color: #fff;
-  opacity: 0;
-  transform: translateY(-2px);
-  backdrop-filter: blur(10px);
-  transition:
-    opacity var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease);
 }
 
-.search-hit:hover .search-hit__add,
-.search-hit:focus-within .search-hit__add,
-.search-hit .search-hit__add:focus-visible {
-  opacity: 1;
-  transform: none;
-}
-
-.search-hit .search-hit__add:hover {
-  background: rgba(30, 32, 46, 0.9);
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
-.search-hit .search-hit__add.is-added,
-.search-hit:hover .search-hit__add.is-added {
-  opacity: 1;
-  border-color: color-mix(in srgb, var(--success) 55%, transparent);
-  background: color-mix(in srgb, var(--success) 18%, rgba(12, 13, 20, 0.8));
-  color: var(--success);
-}
-
-@media (hover: none) {
-  .search-hit .search-hit__add {
-    opacity: 1;
-    transform: none;
+@media (max-width: 640px) {.ep-list .ep-overview,
+.ep-keys {
+    display: none;
   }
+
+
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .search-hit .search-hit__add {
-    transform: none;
-    transition: opacity var(--dur-fast) var(--ease);
-  }
-}
 
-.pd-search {
-  margin-bottom: 20px;
-}
-
-.pd-select {
-  max-width: 420px;
-  margin-bottom: var(--space-3);
-}
-
-/* Anti-spoiler (stream-goat): episódio depois do marcador fica com a cena desfocada até a pessoa pedir. */
-.ep-card.is-spoiler .ep-still {
-  filter: blur(10px) brightness(0.6);
-}
-
-.ep-reveal {
-  position: relative;
-  z-index: 2;
-  justify-self: start;
-}
-
-.ep-season-select {
-  max-width: 320px;
-}
-
-.title-genres {
-  margin: 0;
-  font-size: var(--text-md);
-  color: var(--text-dim);
-}
-
-/* Sonido pill tabs are inline-flex: without a cap, 8 seasons stretch the page sideways. */
-section[aria-labelledby='ep-heading'] .sn-tabs {
-  max-width: 100%;
-}
-
-/* Hero da ficha: o padrão do Sonido tem 420px de altura mínima e título até 128px. Aqui a altura segue o
-   conteúdo e o título usa a escala do destaque da home, senão a metade direita fica vazia e o nome domina. */
-.title-hero.sn-hero {
-  min-height: 0;
-  padding-block: clamp(20px, 3vw, 36px);
-}
-
-.title-hero .sn-hero__title {
-  --sn-hero-title-size: clamp(2.25rem, 4vw, 3.5rem);
-  max-width: 16ch;
-}
-
-.title-hero .sn-hero__copy {
-  max-width: min(100%, 680px);
-}
-
-/* Lista da lateral: ações fantasma recuam o próprio padding para o ícone alinhar com os rótulos da coluna. */
-.side-card .sn-button--ghost {
-  justify-content: flex-start;
-  margin-inline-start: calc(-1 * var(--sn-space-3));
-}
-
-.side-card .rating-row {
-  margin-top: var(--space-3);
-}
-
-.side-card .tag-field {
-  margin-bottom: var(--space-3);
-}
-
-.side-card .history-details {
-  margin-top: var(--space-3);
-}
-
-/* Busca do acervo com a mesma largura do seletor de fonte acima, em vez de encolher ao texto. */
-.pd-search .grow {
-  flex: 1 1 320px;
-  max-width: 420px;
-}
-
-/* Link externo abaixo dos dados da pessoa: mesmo recuo de ícone das ações da lateral, para alinhar com o texto. */
-.tvm-portrait + div > .sn-button--ghost {
-  margin-inline-start: calc(-1 * var(--sn-space-3));
-}

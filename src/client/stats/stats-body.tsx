@@ -1,5 +1,5 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
-import { Accordion, Alert, CountUp, EmptyState, StatTile } from '@juninmd/sonido';
+import { Accordion, Alert, CountUp, EmptyState, Grid, StatTile } from '@juninmd/sonido';
 import { Icon } from '../ui/icon.tsx';
 import type { IconName } from '../ui/icons.ts';
 import { GoalCard } from './goal-card.tsx';
@@ -21,7 +21,7 @@ const countable = (n: number | undefined): n is number => n !== undefined && Num
 
 function Kpis({ s }: { s: StatsSummary }) {
   return (
-    <div className="stat-kpis">
+    <Grid min="8rem" gap="md">
       {kpiCards(s).map((k) => (
         <StatTile
           key={k.id}
@@ -31,14 +31,13 @@ function Kpis({ s }: { s: StatsSummary }) {
           icon={<Icon name={KPI_ICON[k.id] ?? 'chart'} size="sm" />}
         />
       ))}
-    </div>
+    </Grid>
   );
 }
 
 function Notes({ timezone }: { timezone: string }) {
   return (
     <Accordion
-      className="stat-notes"
       items={[
         {
           key: 'how',
@@ -68,7 +67,6 @@ export function StatsBody({ s, isCurrentYear }: { s: StatsSummary; isCurrentYear
   if (!s.hasData) {
     return (
       <EmptyState
-        className="stat-empty-all"
         icon={<Icon name="chart" />}
         title="Ainda não há dados para estatísticas."
         description={
@@ -82,15 +80,15 @@ export function StatsBody({ s, isCurrentYear }: { s: StatsSummary; isCurrentYear
   return (
     <>
       {s.period.activeDays === 0 && (
-        <Alert tone="info" className="stat-empty">
+        <Alert tone="info">
           Nenhuma atividade registrada em {s.year}. Os números abaixo ficam zerados até você concluir ou revisar um título nesse ano.
         </Alert>
       )}
       <Kpis s={s} />
-      <section className="stats-wide" aria-label="Meta, biblioteca e fila">
+      <Grid as="section" min="16rem" gap="md" align="start" aria-label="Meta, biblioteca e fila">
         <GoalCard s={s} />
         <LibraryCards s={s} />
-      </section>
+      </Grid>
       <StatsCharts s={s} isCurrentYear={isCurrentYear} />
       <Notes timezone={s.timezone} />
     </>

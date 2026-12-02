@@ -11,12 +11,23 @@ export interface LibraryBodyProps {
   selecting: boolean;
   picked: ReadonlySet<string>;
   onToggle: (id: string) => void;
+  onPickedChange: (ids: Set<string>) => void;
   onRetry: () => void;
   onClearFilters: () => void;
 }
 
 /** Conteúdo da biblioteca: carregando, erro, vazio (sem títulos ou sem resultado no filtro) ou a grade. */
-export function LibraryBody({ items, shown, layout, selecting, picked, onToggle, onRetry, onClearFilters }: LibraryBodyProps) {
+export function LibraryBody({
+  items,
+  shown,
+  layout,
+  selecting,
+  picked,
+  onToggle,
+  onPickedChange,
+  onRetry,
+  onClearFilters,
+}: LibraryBodyProps) {
   if (items === 'loading') return <Skeleton label="Carregando biblioteca…" rows={6} media />;
   if (items === 'error') return <RetryState title="Não foi possível carregar sua biblioteca" onRetry={onRetry} />;
   if (shown.length === 0) {
@@ -42,5 +53,14 @@ export function LibraryBody({ items, shown, layout, selecting, picked, onToggle,
       />
     );
   }
-  return <LibraryGrid items={shown} layout={layout} selecting={selecting} picked={picked} onToggle={onToggle} />;
+  return (
+    <LibraryGrid
+      items={shown}
+      layout={layout}
+      selecting={selecting}
+      picked={picked}
+      onToggle={onToggle}
+      onPickedChange={onPickedChange}
+    />
+  );
 }

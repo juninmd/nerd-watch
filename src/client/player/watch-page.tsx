@@ -1,4 +1,4 @@
-import { Button, EmptyState, Select, Skeleton, Switch } from '@juninmd/sonido';
+import { Button, EmptyState, Select, Skeleton, Stack, Switch, Text } from '@juninmd/sonido';
 import { useEffect, useMemo, useState } from 'react';
 import {
   getTelegramChannel,
@@ -173,11 +173,11 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
           )}
         </PlayerStage>
         {embed && now && now.index + 1 < now.queue.length && (
-          <div className="watch-embed-bar">
+          <Stack direction="row" justify="end">
             <Button variant="primary" size="sm" onClick={() => playIndex(now.index + 1)}>
               Próximo vídeo
             </Button>
-          </div>
+          </Stack>
         )}
         {now && detail && (
           <WatchInfo
@@ -194,8 +194,10 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
         )}
       </div>
       <aside className="watch-next" aria-label="Próximos vídeos">
-        <div className="watch-next-head">
-          <h2>Próximos vídeos</h2>
+        <Stack direction="row" justify="between" align="center" gap="md">
+          <Text as="h2" weight="strong">
+            Próximos vídeos
+          </Text>
           <Switch
             label="Reprodução automática"
             checked={autoplay}
@@ -204,9 +206,8 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
               setAutoplayState(on);
             }}
           />
-        </div>
+        </Stack>
         <Select
-          className="watch-order"
           label="Ordem"
           aria-label="Ordem da fila de vídeos"
           options={ORDER_OPTIONS}

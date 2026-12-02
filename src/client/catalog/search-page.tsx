@@ -1,4 +1,4 @@
-import { EmptyState, Grid, Kbd, OmniSearch, Skeleton, SubTabs } from '@juninmd/sonido';
+import { EmptyState, Grid, Kbd, OmniSearch, PageHeader, Section, Skeleton, SubTabs, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { SEARCH_SOURCES, searchSource, suggestTitles } from '../api/catalog.ts';
 import { isAbortError } from '../api/http.ts';
@@ -46,16 +46,13 @@ function People({ query }: { query: string }) {
   }, [query, signal]);
   if (people.length === 0) return null;
   return (
-    <section className="section search-people">
-      <div className="section-head">
-        <h2>Pessoas</h2>
-      </div>
-      <Grid className="tvm-people" min="104px" gap="lg">
+    <Section title="Pessoas">
+      <Grid min="104px" gap="lg">
         {people.map((p) => (
           <PersonCard key={p.id} person={p} line1={p.country} line2={p.birthday ? p.birthday.slice(0, 4) : null} />
         ))}
       </Grid>
-    </section>
+    </Section>
   );
 }
 
@@ -76,11 +73,11 @@ function Results({ query }: { query: string }) {
         <p role="status" className="sn-visually-hidden">
           Buscando…
         </p>
-        <div className="grid" aria-hidden="true">
+        <Grid min="160px" gap="lg" aria-hidden="true">
           {Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} media rows={2} label="Buscando…" />
           ))}
-        </div>
+        </Grid>
       </>
     );
   }
@@ -88,17 +85,19 @@ function Results({ query }: { query: string }) {
   // Sem chave da TMDB, filmes e séries do catálogo geral não entram na busca; dizer isso evita
   // a impressão de que "a busca não acha nada" quando só falta configurar a credencial.
   const tmdbOff = data.tmdbEnabled === false && (
-    <p className="hint" id="tmdb-off-hint">
+    <Text as="p" tone="dim" size="sm" id="tmdb-off-hint">
       TMDB sem chave: filmes e séries do catálogo geral não aparecem na busca.{' '}
       <a href="#/credentials">Configure a TMDB_API_KEY</a> para pôsteres, trailers e streams por IMDb.
-    </p>
+    </Text>
   );
   const status = waiting ? (
-    <p className="hint search-pending" aria-live="polite">
+    <Text as="p" tone="dim" size="sm" aria-live="polite">
       Ainda buscando em {progress.pending.map((x) => SOURCE_LABEL[x]).join(', ')}…
-    </p>
+    </Text>
   ) : progress.failed.length > 0 ? (
-    <p className="hint">Sem resposta de {progress.failed.map((x) => SOURCE_LABEL[x]).join(', ')}.</p>
+    <Text as="p" tone="dim" size="sm">
+      Sem resposta de {progress.failed.map((x) => SOURCE_LABEL[x]).join(', ')}.
+    </Text>
   ) : null;
   if (empty) {
     return (
@@ -129,14 +128,14 @@ function Results({ query }: { query: string }) {
         value={kind}
         onChange={setKind}
       />
-      <div className="grid">
+      <Grid min="160px" gap="lg">
         {shown.map((r) => (
           <ResultCard key={`${r.source}:${r.sourceId}`} r={r} />
         ))}
         {addonShown.map((r) => (
           <AddonHitCard key={`${r.addonId}:${r.type}:${r.id}`} r={r} />
         ))}
-      </div>
+      </Grid>
     </>
   );
 }
@@ -176,13 +175,12 @@ export function SearchPage({ query }: { query: string }) {
   const showRecent = typed.length === 0;
   return (
     <div>
-      <h1 className="view-title">Buscar</h1>
-      <p className="view-subtitle">
-        Filmes, séries e novelas na TMDB, séries na TVmaze, anime no AniList, o acervo de domínio público do Internet
-        Archive e os catálogos dos seus addons Stremio.
-      </p>
+      <PageHeader variant="plain"
+        titleAs="h1"
+        title="Buscar"
+        description="Filmes, séries e novelas na TMDB, séries na TVmaze, anime no AniList, o acervo de domínio público do Internet Archive e os catálogos dos seus addons Stremio."
+      />
       <OmniSearch
-        className="search-omni"
         value={text}
         onChange={setText}
         label="Buscar no catálogo"

@@ -1,4 +1,4 @@
-import { Button } from '@juninmd/sonido';
+import { Button, Stack } from '@juninmd/sonido';
 import type { TelegramItemDto } from '../api/index.ts';
 import { canShareAppLink, copyAppLink } from '../app/share-link.ts';
 import { resumePoint } from '../player/playback-store.ts';
@@ -24,10 +24,10 @@ export function VideoItem({ channelId, item, row, onPlay, onLinked }: VideoItemP
   const share = canShareAppLink();
   const bind = needsTitleLink(item);
   return (
-    <div className="tg-item">
+    <Stack gap="sm">
       <VideoCard item={item} resumeAt={resumeAt} watched={saved?.done === true} row={row} onPlay={onPlay} />
       {(item.link || share || bind) && (
-        <div className="tg-item-link">
+        <Stack direction="row" align="center" gap="sm" wrap>
           <LinkBadge link={item.link ?? null} />
           {share && (
             <Button
@@ -50,8 +50,8 @@ export function VideoItem({ channelId, item, row, onPlay, onLinked }: VideoItemP
               {item.link ? 'alterar vínculo' : 'Vincular a um título'}
             </Button>
           )}
-        </div>
+        </Stack>
       )}
-    </div>
+    </Stack>
   );
 }

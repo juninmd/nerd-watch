@@ -1,4 +1,4 @@
-import { Button, Stack } from '@juninmd/sonido';
+import { Button, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import type { DockItem } from './dock-item.ts';
@@ -56,9 +56,11 @@ export function InlinePlayer({ item, minimizable, onUnsupported, startAt }: Inli
     <div className="inline-player">
       <PlayerStage onStage={setStage}>
         {!onStage && (
-          <div className="inline-overlay">
-            <Stack direction="column" align="center" gap="sm" className="inline-overlay-card">
-              <small>{mine ? 'Minimizado na barra do player.' : 'Outro vídeo está tocando.'}</small>
+          <div className="player-overlay">
+            <Stack direction="column" align="center" gap="sm">
+              <Text as="small" size="sm" tone="faint">
+                {mine ? 'Minimizado na barra do player.' : 'Outro vídeo está tocando.'}
+              </Text>
               <Button variant="primary" size="sm" iconStart={<Icon name="play" size="sm" />} onClick={claim}>
                 {mine ? 'Trazer de volta' : 'Reproduzir este'}
               </Button>
@@ -67,7 +69,7 @@ export function InlinePlayer({ item, minimizable, onUnsupported, startAt }: Inli
         )}
       </PlayerStage>
       {minimizable && (
-        <Stack direction="row" gap="sm" className="inline-actions">
+        <Stack direction="row" gap="sm">
           <Button variant="ghost" size="sm" iconStart={<Icon name="minimize" size="sm" />} onClick={minimizePlayer}>
             Minimizar
           </Button>

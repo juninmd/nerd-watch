@@ -1,4 +1,4 @@
-import { Button, RadioGroup, Rating, Stack } from '@juninmd/sonido';
+import { Button, RadioGroup, Rating, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import type { WatchStatus } from '../../server/types.ts';
 import {
@@ -100,7 +100,7 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
 
   return (
     <div aria-busy={busy !== null}>
-      <div className="status-select">
+      <Stack>
         {/* Rádios, não botões: é uma escolha única; sem status ainda, nenhum vem marcado. */}
         <RadioGroup<WatchStatus | ''>
           label="Status na biblioteca"
@@ -108,9 +108,9 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
           value={watchStatus ?? ''}
           onChange={(v) => v && setStatus(v)}
         />
-      </div>
+      </Stack>
       {(watchStatus === 'watched' || rewatchCount > 0) && (
-        <div className="rewatch-row">
+        <Stack direction="row" gap="sm" align="center">
           {watchStatus === 'watched' && (
             <Button
               variant="ghost"
@@ -131,16 +131,16 @@ export function StatusActions({ titleId, entryId, watchStatus, rating, rewatchCo
             </Button>
           )}
           {rewatchCount > 0 && (
-            <span className="rewatch-count">
+            <Text size="sm" weight="medium" tone="dim">
               {/* rewatch_count conta as revisões; a primeira exibição conta como uma a mais. */}
               <Icon name="eye" size="sm" /> Visto {rewatchCount + 1} vezes
-            </span>
+            </Text>
           )}
-        </div>
+        </Stack>
       )}
       {watchStatus && (
         <>
-          <Stack className="rating-row" direction="row" gap="xs" align="stretch" wrap={false}>
+          <Stack direction="row" gap="xs" align="stretch" wrap={false}>
             {/* Clicar na nota atual remove a nota. */}
             <Rating
               label="Sua nota (clique na atual para remover)"

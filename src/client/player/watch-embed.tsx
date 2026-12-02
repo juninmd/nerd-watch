@@ -6,6 +6,7 @@ export function EmbedFrame({ url, title }: { url: string; title: string }) {
     <iframe
       src={url}
       title={title}
+      className="size-full border-0"
       sandbox={EMBED_SANDBOX}
       allow={EMBED_ALLOW}
       referrerPolicy="strict-origin-when-cross-origin"

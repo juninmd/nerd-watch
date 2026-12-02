@@ -1,4 +1,4 @@
-import { Button, Stack } from '@juninmd/sonido';
+import { Button, Stack, Text } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** Cartão de fim por cima do vídeo (fim do canal ou do episódio), com contagem opcional até seguir sozinho. */
@@ -48,15 +48,21 @@ export function WatchEndCard({ caption, title, countText, onGo, onStay }: WatchE
   const go = useRef<HTMLButtonElement>(null);
   useEffect(() => go.current?.focus(), []);
   return (
-    <div className="watch-end">
-      <Stack direction="column" align="center" gap="sm" className="watch-end-card">
+    <div className="player-overlay">
+      <Stack direction="column" align="center" gap="sm">
         {/* O alerta anuncia só o título, uma vez; a contagem muda a cada segundo e não pode falar a cada tique. */}
         <Stack direction="column" align="center" gap="sm" role="alert">
-          <small>{caption}</small>
-          <b>{title}</b>
+          <Text as="small" size="sm" tone="faint">
+            {caption}
+          </Text>
+          <Text as="b" size="lg" weight="strong">
+            {title}
+          </Text>
         </Stack>
-        <span>{countText}</span>
-        <Stack direction="row" justify="center" gap="sm" wrap className="watch-end-actions">
+        <Text size="sm" tone="faint">
+          {countText}
+        </Text>
+        <Stack direction="row" justify="center" gap="sm" wrap>
           <Button ref={go} variant="primary" size="sm" onClick={onGo}>
             Assistir agora
           </Button>

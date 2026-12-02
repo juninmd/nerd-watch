@@ -1,4 +1,4 @@
-import { Tabs } from '@juninmd/sonido';
+import { Tabs, Text } from '@juninmd/sonido';
 import { useState } from 'react';
 import type { AddonStreamGroup, AddonStreamItem } from '../addons/stream-lookup.ts';
 import { StreamsPanel } from '../addons/title-streams-panel.tsx';
@@ -53,16 +53,16 @@ export function EpisodePlaySide({ ctx, list, ep, marker, streams, hd, host, onPi
         className="play-panel"
         hidden={tab !== 's'}
       >
-        {streams.kind === 'loading' && <p className="hint">Procurando fontes…</p>}
+        {streams.kind === 'loading' && <Text as="p" tone="dim">Procurando fontes…</Text>}
         {streams.kind === 'none' &&
           (streams.message === NO_ADDON ? (
-            <p className="hint">
+            <Text as="p" tone="dim">
               Instale um addon de streams em <a href="#/addons">Addons</a> para assistir aqui.
-            </p>
+            </Text>
           ) : (
-            <p className="hint" role={streams.alert ? 'alert' : undefined}>
+            <Text as="p" tone="dim" role={streams.alert ? 'alert' : undefined}>
               {streams.message}
-            </p>
+            </Text>
           ))}
         {streams.kind === 'ready' && !('unavailable' in query) && (
           <StreamsPanel

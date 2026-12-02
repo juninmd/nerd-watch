@@ -1,4 +1,4 @@
-import { Button } from '@juninmd/sonido';
+import { Button, Grid } from '@juninmd/sonido';
 import { getManualTitle } from '../api/manual-titles.ts';
 import { openManualTitleDialog } from '../library/manual-title-dialog.tsx';
 import { StatusActions } from '../library/status-actions.tsx';
@@ -45,7 +45,7 @@ export function ManualTitle({ id }: { id: string }) {
           </Button>
         }
       />
-      <div className="detail-grid">
+      <Grid min="320px" gap="xl">
         <div />
         <div>
           <SideCard title="Sua lista">
@@ -60,7 +60,7 @@ export function ManualTitle({ id }: { id: string }) {
             />
           </SideCard>
         </div>
-      </div>
+      </Grid>
     </div>
   );
 }

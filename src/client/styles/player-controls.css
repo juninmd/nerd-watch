@@ -1,4 +1,4 @@
-/* Barra de controles da tela de reprodução (substitui a nativa do navegador). */
+/* Barra de controles da tela de reprodução, por cima do palco (substitui a nativa do navegador). */
 .pc {
   position: absolute;
   inset: 0;
@@ -9,7 +9,6 @@
   pointer-events: none;
 }
 
-/* Sem <video> visível (embed por iframe) não há o que controlar. */
 .watch-stage video[hidden] ~ .pc {
   display: none;
 }
@@ -18,15 +17,14 @@
   cursor: none;
 }
 
+/* Degradê escuro atrás da barra: sem ele os ícones brancos somem sobre cenas claras. */
 .pc-bar {
-  width: 100%;
-  padding: 36px var(--space-4) var(--space-2);
-  background: linear-gradient(to top, rgba(6, 7, 12, 0.88), rgba(6, 7, 12, 0));
+  padding: 2.25rem var(--sn-space-4) var(--sn-space-2);
+  background: linear-gradient(to top, rgb(6 7 12 / 0.88), rgb(6 7 12 / 0));
   pointer-events: auto;
-  transition: opacity var(--dur) var(--ease);
 }
 
-/* Ocioso some a barra, não o "Pular" (que fica fora dela); o foco de teclado traz a barra de volta. */
+/* Ocioso some a barra; o foco de teclado traz a barra de volta. */
 .pc.pc-idle .pc-bar {
   opacity: 0;
 }
@@ -35,213 +33,79 @@
   opacity: 1;
 }
 
-.pc-row {
-  color: #fff;
+.pc-row,
+.pc-row .sn-button,
+.pc-row .sn-text {
+  color: white;
 }
 
-.pc-row .sn-button {
-  min-width: 40px;
-  border-radius: 50%;
-  color: inherit;
-}
-
-/* Grupos que só existem para a barra quebrar em duas linhas em tela estreita; no desktop `contents` mantém a fileira única. */
+/* Grupos que só existem para a barra quebrar em tela estreita; `contents` mantém a fileira única no desktop. */
 .pc-main,
 .pc-extra {
   display: contents;
-}
-
-.pc-row .sn-button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.pc-row .i {
-  width: 22px;
-  height: 22px;
-}
-
-.pc-time {
-  margin-inline: var(--space-2);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .pc-spacer {
   flex: 1;
 }
 
-/* Velocidade: gatilho do Menu como pílula de texto ("1.25x"). */
+/* Velocidade e fonte: gatilho do Menu como texto sobre a barra escura. */
 .pc-speedwrap .sn-menu__trigger,
 .pc-sourcewrap .sn-menu__trigger {
-  min-width: 40px;
-  height: 40px;
-  padding: 0 var(--space-3);
   border: 0;
-  border-radius: 999px;
   background: transparent;
   color: inherit;
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
 }
 
-.pc-sourcewrap .sn-menu__trigger {
-  white-space: nowrap;
-}
-
-.pc-speedwrap .sn-menu__trigger:hover,
-.pc-sourcewrap .sn-menu__trigger:hover {
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.pc-speedwrap .sn-menu__trigger:focus-visible,
-.pc-sourcewrap .sn-menu__trigger:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 2px;
-}
-
-.pc-seek,
-.pc-vol {
-  gap: 0;
+/* A lista abre para cima, porque a barra está no rodapé do palco. */
+:is(.pc-speedwrap, .pc-sourcewrap) .sn-menu__list {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 
 /* Trilha da posição: parte tocada (gradiente do Sonido), a já carregada (`--buffered`) e o resto. */
 .pc-seekwrap .sn-slider__input::-webkit-slider-runnable-track {
   background:
     linear-gradient(90deg, var(--sn-sig-1), var(--sn-sig-2) 60%, var(--sn-sig-3)) 0 0 / var(--sn-pct) 100% no-repeat,
-    linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)) 0 0 / var(--buffered, 0%) 100% no-repeat,
-    rgba(255, 255, 255, 0.22);
+    linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.55)) 0 0 / var(--buffered, 0%) 100% no-repeat,
+    rgb(255 255 255 / 0.22);
 }
 
-/* Âncora da barra de volume: ela abre por cima, sem empurrar os vizinhos. */
 .pc-volume {
-  position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
 }
 
 .pc-vol {
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  z-index: 1;
-  width: 0;
-  transform: translateY(-50%);
-  overflow: hidden;
-  border-radius: 999px;
-  opacity: 0;
-  transition: width var(--dur) var(--ease), padding var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  width: 5rem;
 }
 
-.pc-volume:hover .pc-vol,
-.pc-volume:focus-within .pc-vol {
-  width: 80px;
-  padding-inline: var(--space-2);
-  opacity: 1;
-  background: rgba(6, 7, 12, 0.96);
-}
-
-/* Tela cheia no palco inteiro: a barra e os overlays vão junto. */
 .watch-stage:fullscreen {
-  width: 100%;
   height: 100%;
   max-height: none;
-  border-radius: 0;
   aspect-ratio: auto;
 }
 
-/* Janela média: a barra quebra em duas linhas (transporte à esquerda, fonte/velocidade/TV/tela cheia à direita)
-   quando o palco encolhe por causa da coluna de próximos vídeos. Em telas largas continua uma fileira só. */
-@media (max-width: 1500px) {
-  .pc-row {
-    flex-wrap: wrap;
-    row-gap: 2px;
-  }
-
-  .pc-spacer {
-    display: none;
-  }
-
-  .pc-main,
-  .pc-extra {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-  }
-
-  .pc-main {
-    min-width: 0;
-  }
-
-  .pc-extra {
-    margin-left: auto;
-  }
-}
-
-/* Celular: o volume é do aparelho e os saltos de 10 s são o duplo toque. */
-@media (pointer: coarse), (max-width: 640px) {
-  .pc-volume,
-  .pc-seekbtn,
-  .pc-pip {
-    display: none;
-  }
-
-  /* Alvo de toque de 44 px (o padrão de 40 px é pequeno demais para o dedo). */
-  .pc-row .sn-button,
-  .pc-speedwrap .sn-menu__trigger,
-  .pc-sourcewrap .sn-menu__trigger {
-    width: 44px;
-    min-width: 44px;
-  }
-
-  .pc-bar {
-    padding: 20px var(--space-3) var(--space-2);
-  }
-
-  .pc-time {
-    margin-inline: var(--space-1);
-    font-size: var(--text-sm);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pc-bar,
-  .pc-vol {
-    transition: none;
-  }
-}
-
-/* "Toque para reproduzir" (autoplay bloqueado) no palco: pílula no centro, não um botão do tamanho do vídeo. */
-.watch-stage .player-overlay.player-tap {
-  inset: 50% auto auto 50%;
-  transform: translate(-50%, -50%);
-  flex-wrap: nowrap;
-  padding: 14px 26px;
-  gap: 10px;
-  white-space: nowrap;
-  box-shadow: var(--shadow-pop);
-}
-
-/* Hora atual e de término (stream-goat): some em tela estreita, onde a barra já está cheia. */
+/* Celular: o volume é do aparelho e os saltos de 10 s são o duplo toque; alvos de 44 px. */
+@media (pointer: coarse), (max-width: 640px) {.pc-volume,
+.pc-seekbtn,
+.pc-pip,
 .pc-clock {
-  font-size: var(--text-sm);
-  color: rgba(255, 255, 255, 0.72);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-@media (max-width: 640px) {
-  .pc-clock {
     display: none;
   }
+
+.pc-row .sn-button,
+.pc-speedwrap .sn-menu__trigger,
+.pc-sourcewrap .sn-menu__trigger {
+    min-width: var(--sn-hit);
+    min-height: var(--sn-hit);
+  }
+
+.pc-bar {
+    padding: 1.25rem var(--sn-space-3) var(--sn-space-2);
+  }
+
+
 }
 
-/* Na barra do player os menus abrem para cima: abaixo dela o palco corta a lista. */
-:is(.pc-speedwrap, .pc-sourcewrap) .sn-menu__list {
-  top: auto;
-  bottom: calc(100% + 6px);
-  transform-origin: 100% 100%;
-}
+

@@ -1,7 +1,7 @@
+import { Artwork, Stack, Text } from '@juninmd/sonido';
 import { useLayoutEffect, useRef } from 'react';
 import { episodeCode, type EpisodeView } from '../catalog/episode-browser-model.ts';
 import { isEpisodeWatched } from '../library/episode-progress.ts';
-import { Icon } from '../ui/icon.tsx';
 import { playPath } from './episode-play-model.ts';
 import type { PlayContext } from './play-context.ts';
 
@@ -41,18 +41,18 @@ export function EpisodeQueue({ ctx, list, current, marker, hidden }: EpisodeQueu
             href={`#${playPath(ctx.source, ctx.id, ep.season, ep.number)}`}
             aria-current={now ? 'true' : undefined}
           >
-            <span className="next-thumb">
-              {ep.stillUrl ? (
-                <img className="next-thumb-img" src={ep.stillUrl} alt="" loading="lazy" decoding="async" />
-              ) : (
-                <Icon name="film" />
-              )}
-            </span>
-            <span className="next-text">
-              <small className="mono">{episodeCode(ep)}</small>
-              <b>{ep.name}</b>
-              <small>{status}</small>
-            </span>
+            <Artwork ratio="wide" src={ep.stillUrl ?? undefined} title={ep.name} decorative />
+            <Stack as="span" gap="xs">
+              <Text as="span" size="sm" tone="faint" numeric>
+                {episodeCode(ep)}
+              </Text>
+              <Text as="span" weight="strong" size="sm">
+                {ep.name}
+              </Text>
+              <Text as="span" size="sm" tone="faint">
+                {status}
+              </Text>
+            </Stack>
           </a>
         );
       })}

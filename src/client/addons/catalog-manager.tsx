@@ -1,4 +1,4 @@
-import { Button, Dialog, Switch } from '@juninmd/sonido';
+import { Button, Dialog, Stack, Switch, Text } from '@juninmd/sonido';
 import { useState } from 'react';
 import type { AddonBoardDto } from '../api/stremio.ts';
 import { openOverlay } from '../ui/overlay.tsx';
@@ -36,12 +36,12 @@ function CatalogManager({ boards, prefs: initial, onChange, onClose }: ManagerPr
         label="Meu feed"
         description="Um trilho no topo que mistura os catálogos visíveis."
       />
-      <ol className="catalog-manager">
+      <Stack as="ol" gap="sm">
         {list.map((b, i) => {
           const name = `${b.addonName} · ${b.name}`;
           return (
-            <li key={b.key} className="catalog-manager__row">
-              <span className="catalog-manager__name">{name}</span>
+            <Stack as="li" key={b.key} direction="row" align="center" gap="sm" wrap>
+              <Text as="span">{name}</Text>
               <Button variant="ghost" size="sm" aria-label={`Subir ${name}`} disabled={i === 0} onClick={() => update(moveBoard(boards, prefs, b.key, -1))}>
                 ↑
               </Button>
@@ -55,10 +55,10 @@ function CatalogManager({ boards, prefs: initial, onChange, onClose }: ManagerPr
                 ↓
               </Button>
               <Switch checked={!prefs.hidden.includes(b.key)} onChange={(on) => update(toggleHidden(prefs, b.key, !on))} label="Visível" />
-            </li>
+            </Stack>
           );
         })}
-      </ol>
+      </Stack>
     </Dialog>
   );
 }

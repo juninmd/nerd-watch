@@ -1,7 +1,6 @@
-/** Cartão de título (pôster + nome + meta) com os componentes do Sonido. Substitui `renderCard`. */
-import { Artwork } from '@juninmd/sonido';
+/** Cartão de título sobre o PosterCard do Sonido. Modo seleção: a caixa de marcação nativa envolve o cartão. */
+import { PosterCard as SonidoPosterCard, Text } from '@juninmd/sonido';
 import type { WatchStatus } from '../../server/types.ts';
-import { Icon } from './icon.tsx';
 import { type PosterFlag, posterFacts } from './poster-badges.ts';
 
 export { STATUS_LABEL } from './poster-badges.ts';
@@ -16,7 +15,7 @@ export interface PosterCardProps {
   score?: number | null;
   /** Episódios novos: destacados antes dos fatos. */
   flag?: PosterFlag | null;
-  /** Posição no Top 10: numeral grande sobre a arte (decorativo, o rank já vem no título da faixa). */
+  /** Posição no Top 10: selo sobre a arte. */
   rank?: number;
   /** Modo seleção: o clique alterna a marca em vez de abrir o item. */
   selection?: { selected: boolean; onToggle: () => void };
@@ -35,59 +34,35 @@ export function PosterCard({
   selection,
   onClick,
 }: PosterCardProps) {
-  const activate = onClick;
   const facts = posterFacts({ meta, status, isPublicDomain, score });
-  const content = (
+  const line = flag ? (
     <>
-      <span className={`poster-card__art${status === 'watched' && posterUrl ? ' is-watched' : ''}`}>
-        <Artwork title={title} src={posterUrl ?? undefined} ratio="poster" decorative />
-        {/* Prévia no hover (desktop): a arte continua sendo o palco, o texto sobe do rodapé como numa capa. */}
-        <span className="poster-card__hover" aria-hidden>
-          <span className="poster-card__hover-title">{title}</span>
-          {meta && <span className="poster-card__hover-facts">{meta}</span>}
-        </span>
-        {!selection && (
-          <span className="poster-card__cue" aria-hidden>
-            <Icon name="forward" size="sm" />
-          </span>
-        )}
-        {rank !== undefined && (
-          <span className="poster-card__rank" aria-hidden>
-            {rank}
-          </span>
-        )}
-        {selection && (
-          <span className="poster-card__check" aria-hidden>
-            {selection.selected ? '✓' : ''}
-          </span>
-        )}
-      </span>
-      <span className="poster-card__meta">
-        <span className="poster-card__title">{title}</span>
-        {flag && <span className="poster-card__flag">{flag.label}</span>}
-        {facts && <span className="poster-card__sub">{facts}</span>}
-      </span>
+      <Text as="span" tone="accent" weight="strong">
+        {flag.label}
+      </Text>
+      {facts && ` · ${facts}`}
     </>
+  ) : (
+    facts || undefined
   );
-  const className = 'poster-card';
+  const card = {
+    className: 'poster-card',
+    title,
+    src: posterUrl ?? undefined,
+    ratio: 'poster' as const,
+    meta: line,
+    watched: status === 'watched',
+    badge: rank !== undefined ? `#${rank}` : undefined,
+  };
 
-  // Em modo seleção o cartão é uma etiqueta de caixa de marcação; fora dele, um botão que abre o título.
+  // Em modo seleção o cartão é um rótulo de caixa de marcação; fora dele, um botão que abre o título.
   if (selection) {
     return (
-      <label className={className}>
-        <input
-          type="checkbox"
-          className="poster-card__input"
-          checked={selection.selected}
-          onChange={selection.onToggle}
-        />
-        {content}
+      <label className="poster-select">
+        <input type="checkbox" checked={selection.selected} onChange={selection.onToggle} />
+        <SonidoPosterCard {...card} />
       </label>
     );
   }
-  return (
-    <button type="button" className={className} onClick={activate}>
-      {content}
-    </button>
-  );
+  return <SonidoPosterCard {...card} onOpen={onClick} />;
 }

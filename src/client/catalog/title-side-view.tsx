@@ -1,4 +1,4 @@
-import { Avatar, Button, ProgressBar, ProgressRing, Stack } from '@juninmd/sonido';
+import { Avatar, Button, ProgressBar, ProgressRing, Stack, Text } from '@juninmd/sonido';
 import { useState } from 'react';
 import type { TvmazeCastMember, TvmazeMoreDto } from '../api/index.ts';
 import { pluralize } from '../ui/pluralize.ts';
@@ -16,19 +16,21 @@ export function ProgressCard({ watched, total, next }: { watched: number; total:
   const pct = progressPct(watched, total);
   if (pct === null) return null;
   return (
-    <SideCard title="Seu progresso" className="prem-progress">
-      <Stack className="prem-ring" direction="row" gap="lg">
+    <SideCard title="Seu progresso">
+      <Stack direction="row" gap="lg" align="center">
         <ProgressRing value={pct / 100} size={72} label={`${pct}% visto`}>
-          <strong>{pct}%</strong>
+          <Text weight="strong" numeric>
+            {pct}%
+          </Text>
         </ProgressRing>
-        <span className="dim">
+        <Text tone="dim">
           {watched} de {pluralize(total, 'episódio', 'episódios')}
-        </span>
+        </Text>
       </Stack>
       {next && (
-        <p className="prem-next">
+        <Text size="sm">
           <strong>Próximo:</strong> {next}
-        </p>
+        </Text>
       )}
     </SideCard>
   );
@@ -44,34 +46,37 @@ export function CastCard({ cast, onPerson }: { cast: TvmazeCastMember[]; onPerso
   const shown = open ? cast : cast.slice(0, CAST_PREVIEW);
   return (
     <SideCard
-      className="prem-cast"
       title={
         <>
-          Elenco <span className="dim">{cast.length}</span>
+          Elenco <Text as="span" tone="dim" numeric>{cast.length}</Text>
         </>
       }
     >
-      <Stack as="ul" className="prem-cast-list" gap="xs" id="prem-cast-list">
+      <Stack as="ul" gap="xs" id="prem-cast-list">
         {shown.map((c) => {
           const role = roleOf(c);
           return (
             <li key={`${c.person.id}:${role}`}>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="sm"
+                className="side-person"
                 aria-label={`${c.person.name}${role ? `, ${role}` : ''}: biografia e outros trabalhos`}
                 onClick={() => onPerson(c)}
+                iconStart={<Avatar name={c.person.name} src={c.person.imageUrl ?? undefined} size={32} />}
               >
-                <Avatar name={c.person.name} src={c.person.imageUrl ?? undefined} size={42} />
-                <span>
-                  <strong>{c.person.name}</strong>
+                <Stack as="span" gap="xs" align="start">
+                  <Text weight="strong" size="sm">
+                    {c.person.name}
+                  </Text>
                   {role && (
-                    <span className="dim">
+                    <Text tone="dim" size="sm">
                       {role}
                       {c.voice ? ' (voz)' : ''}
-                    </span>
+                    </Text>
                   )}
-                </span>
-              </button>
+                </Stack>
+              </Button>
             </li>
           );
         })}
@@ -117,17 +122,25 @@ export const seasonRows = (m: Pick<TvmazeMoreDto, 'seasons'>, counts: Map<number
 export function SeasonsCard({ rows, onJump }: { rows: SeasonRow[]; onJump: (season: number) => void }) {
   if (rows.length === 0) return null;
   return (
-    <SideCard title="Temporadas" className="prem-seasons">
+    <SideCard title="Temporadas">
       <Stack as="ol" gap="xs">
         {rows.map((s) => (
           <li key={s.number}>
-            <button type="button" aria-label={`Ir para a temporada ${s.number}`} onClick={() => onJump(s.number)}>
-              <span className="mono">T{s.number}</span>
-              <ProgressBar value={s.share} label={`${s.count} episódios`} size="sm" />
-              <span className="dim mono">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="side-person"
+              aria-label={`Ir para a temporada ${s.number}`}
+              onClick={() => onJump(s.number)}
+            >
+              <Text numeric weight="strong">
+                T{s.number}
+              </Text>
+              <ProgressBar className="side-season-bar" value={s.share} label={`${s.count} episódios`} size="sm" />
+              <Text tone="dim" size="sm" numeric>
                 {s.count} ep{s.years ? ` · ${s.years}` : ''}
-              </span>
-            </button>
+              </Text>
+            </Button>
           </li>
         ))}
       </Stack>

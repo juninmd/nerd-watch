@@ -1,4 +1,4 @@
-import { Button } from '@juninmd/sonido';
+import { Button, Grid, Text } from '@juninmd/sonido';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getTvmazeMore, getTvmazeTitle, type TvmazeDetailDto, type TvmazeMoreDto } from '../api/index.ts';
 import type { EpisodeMarker } from '../library/episode-progress.ts';
@@ -105,7 +105,7 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
           </>
         }
       />
-      <div className="detail-grid">
+      <Grid min="320px" gap="xl">
         <div>
           <EpisodeBrowser
             sectionRef={episodes}
@@ -163,7 +163,7 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
               onChange={reload}
             />
             {d.library && (
-              <div className="side-card__row">
+              <div>
                 <RelinkButton titleId={d.titleId} current={{ source: 'tvmaze', sourceId: id }} initialQuery={d.title} />
               </div>
             )}
@@ -196,7 +196,7 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
               <Akas more={more} />
             </>
           )}
-          <SideCard title="Fonte" className="side-card--stack">
+          <SideCard title="Fonte">
             {more && <ExternalLinks more={more} />}
             <LinkButton href={d.pageUrl ?? d.attribution.url} block>
               Ver na TVmaze
@@ -206,16 +206,16 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
                 Site oficial da série
               </LinkButton>
             )}
-            <p className="hint">
+            <Text as="p" tone="dim" size="sm">
               Dados:{' '}
               <a href={d.attribution.url} target="_blank" rel="noopener noreferrer">
                 TVmaze
               </a>
               , licença {d.attribution.license ?? 'CC BY-SA'}.
-            </p>
+            </Text>
           </SideCard>
         </div>
-      </div>
+      </Grid>
     </div>
   );
 }
