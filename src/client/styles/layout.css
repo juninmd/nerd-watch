@@ -1,5 +1,5 @@
 #view {
-  padding-inline: clamp(var(--sn-space-4), 2.6vw, 2.25rem);
+  padding-inline: var(--sn-space-4);
   padding-block-end: var(--sn-space-7);
 }
 

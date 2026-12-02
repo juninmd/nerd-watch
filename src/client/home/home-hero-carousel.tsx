@@ -64,6 +64,7 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
           key={item.titleId}
           title={item.title.title}
           titleAs="h2"
+          className="min-h-72"
           slides={count}
           slideIndex={index}
           onSlideChange={setIndex}

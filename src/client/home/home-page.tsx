@@ -222,7 +222,11 @@ export function HomePage() {
           <Carousel
             title="Domínio público"
             icon={<Icon name="film" size="sm" />}
-            action={<a href="#/public-domain">Ver tudo</a>}
+            action={
+              <Button variant="link" size="sm" href="#/public-domain">
+                Ver tudo
+              </Button>
+            }
           >
             {archive === null ? (
               <Skeleton label="Carregando o acervo…" media />

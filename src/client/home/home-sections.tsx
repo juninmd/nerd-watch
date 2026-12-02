@@ -90,7 +90,8 @@ export function HomeYearStrip({ strip }: { strip: YearStrip }) {
       onClick={go}
       onKeyDown={enterKey(go)}
     >
-      <Stack gap="sm">
+      <Stack direction="row" gap="lg" align="center" justify="between" wrap>
+        <Stack gap="sm">
         <Text weight="strong">
           <Icon name="chart" size="sm" /> Seu ano em {strip.year}
         </Text>
@@ -106,10 +107,13 @@ export function HomeYearStrip({ strip }: { strip: YearStrip }) {
             </Stack>
           ))}
         </Stack>
-        <Sparkline data={strip.months} area />
         <Text tone="accent" size="sm">
           Ver estatísticas <Icon name="forward" size="sm" />
         </Text>
+        </Stack>
+        <div className="w-full max-w-sm min-w-48 flex-1">
+          <Sparkline data={strip.months} area fluid />
+        </div>
       </Stack>
     </Card>
   );
