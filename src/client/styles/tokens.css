@@ -129,6 +129,8 @@ html,
 body {
   margin: 0;
   padding: 0;
+  /* Balões de tooltip invisíveis (largura do texto) não podem criar rolagem horizontal perto da borda. `clip`, não `hidden`, para não quebrar o `position: sticky`. */
+  overflow-x: clip;
 }
 
 body {
