@@ -1,10 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { LibraryItemDto } from '../../src/client/api/index.ts';
 import type { SavedViewDto } from '../../src/client/api/saved-views.ts';
 import { describeQuery, smartLists } from '../../src/client/lists/smart-lists.ts';
 
-const item = (name: string, watchStatus: LibraryItemDto['watchStatus'], source: LibraryItemDto['title']['source'], rating: number | null, posterUrl: string | null = null): LibraryItemDto =>
-  ({ id: name, titleId: name, watchStatus, rating, notes: null, currentSeason: null, currentEpisode: null, rewatchCount: 0, addedAt: '', updatedAt: '', title: { id: name, sourceId: name, source, mediaType: 'tv', title: name, posterUrl, releaseDate: null, voteAverage: null } }) as LibraryItemDto;
 const view = (id: string, name: string, query: Partial<SavedViewDto['query']>): SavedViewDto => ({ id, name, createdAt: '', updatedAt: '', query: { status: 'all', source: 'all', layout: 'grid', sort: 'recent', ...query } });
 
 describe('describeQuery', () => {
@@ -15,14 +12,13 @@ describe('describeQuery', () => {
 });
 
 describe('smartLists', () => {
-  const items = [item('b', 'watching', 'tmdb', 7, 'p/b'), item('a', 'watching', 'tmdb', 9, 'p/a'), item('c', 'watched', 'archive', null)];
-  test('conta e ordena pela regra da visão', () => {
-    const [l] = smartLists([view('1', 'Em andamento', { status: 'watching', sort: 'rating' })], items);
-    expect(l?.count).toBe(2);
-    expect(l?.covers).toEqual(['p/a', 'p/b']);
+  const counts = [{ id: '1', count: 2, covers: ['p/a', 'p/b'] }];
+  test('junta a regra em palavras com a contagem e as capas do servidor', () => {
+    const [l] = smartLists([view('1', 'Em andamento', { status: 'watching', sort: 'rating' })], counts);
+    expect(l).toEqual({ id: '1', name: 'Em andamento', rule: 'Assistindo · melhor nota', count: 2, covers: ['p/a', 'p/b'] });
   });
-  test('reavalia sobre a biblioteca atual: lista vazia quando nada casa', () => {
-    expect(smartLists([view('1', 'Abandonados', { status: 'dropped' })], items)[0]?.count).toBe(0);
-    expect(smartLists([], items)).toEqual([]);
+  test('visão sem contagem vale 0 e sem visões a lista é vazia', () => {
+    expect(smartLists([view('2', 'Nova', {})], counts)[0]).toMatchObject({ count: 0, covers: [] });
+    expect(smartLists([], counts)).toEqual([]);
   });
 });
