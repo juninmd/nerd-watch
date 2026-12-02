@@ -1,4 +1,4 @@
-import { Button, Menu, Select, TextField } from '@juninmd/sonido';
+import { Button, ConfirmButton, Menu, Select, TextField } from '@juninmd/sonido';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { type LibraryViewQuery, serializeViewQuery } from '../../server/saved-views/schema.ts';
 import { createSavedView, deleteSavedView, type SavedViewDto, updateSavedView } from '../api/saved-views.ts';
@@ -14,7 +14,7 @@ export interface SavedViewsBarProps {
   onRefresh: () => Promise<unknown>;
 }
 
-type Editing = { mode: 'save' } | { mode: 'rename'; view: SavedViewDto } | null;
+type Editing = { mode: 'save' } | { mode: 'rename'; view: SavedViewDto } | { mode: 'delete'; view: SavedViewDto } | null;
 
 const errorText = (err: unknown, fallback: string): string => (err instanceof Error ? err.message : fallback);
 
@@ -66,6 +66,26 @@ function NameForm({
   );
 }
 
+/** Exclusão em dois passos pelo próprio botão do Sonido; a pergunta diz que os títulos ficam. */
+function DeleteForm({ view, onConfirm, onCancel }: { view: SavedViewDto; onConfirm: () => void; onCancel: () => void }) {
+  return (
+    <div className="views-form">
+      <ConfirmButton
+        variant="danger"
+        size="sm"
+        ask={`Excluir a visão "${view.name}"? As listas e os títulos não mudam.`}
+        confirmLabel="Excluir"
+        onConfirm={onConfirm}
+      >
+        Excluir "{view.name}"
+      </ConfirmButton>
+      <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+        Cancelar
+      </Button>
+    </div>
+  );
+}
+
 /** Visões salvas acima da biblioteca: aplicar pelos chips; salvar, renomear e excluir, todos por teclado. */
 export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViewsBarProps) {
   const [editing, setEditing] = useState<Editing>(null);
@@ -92,7 +112,7 @@ export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViews
       .catch((err: unknown) => showToast(errorText(err, 'não foi possível renomear')));
 
   const remove = (view: SavedViewDto) => {
-    if (!confirm(`Excluir a visão "${view.name}"? As listas e os títulos não mudam.`)) return;
+    setEditing(null);
     deleteSavedView(view.id)
       .then(() => {
         showToast(`Visão "${view.name}" excluída`);
@@ -108,7 +128,7 @@ export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViews
       separator: i > 0,
       onSelect: () => setEditing({ mode: 'rename', view: v }),
     },
-    { key: `delete-${v.id}`, label: `Excluir "${v.name}"`, danger: true, onSelect: () => remove(v) },
+    { key: `delete-${v.id}`, label: `Excluir "${v.name}"`, danger: true, onSelect: () => setEditing({ mode: 'delete', view: v }) },
   ]);
 
   return (
@@ -142,6 +162,8 @@ export function SavedViewsBar({ views, current, onApply, onRefresh }: SavedViews
             onSubmit={(name) => rename(editing.view, name)}
             onCancel={() => setEditing(null)}
           />
+        ) : editing?.mode === 'delete' ? (
+          <DeleteForm view={editing.view} onConfirm={() => remove(editing.view)} onCancel={() => setEditing(null)} />
         ) : (
           <>
             <Button variant="ghost" size="sm" onClick={() => setEditing({ mode: 'save' })}>

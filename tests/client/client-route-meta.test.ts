@@ -29,6 +29,12 @@ describe('routeTitle (aba e leitor de tela)', () => {
     expect(routeLabel('/watch/abc/1', q())).toBe('Assistir');
   });
 
+  test('toda rota real tem rótulo: lista, descobrir e NASA não caem em "não encontrada"', () => {
+    expect(routeLabel('/lists/b458b168', q())).toBe('Lista');
+    expect(routeLabel('/descobrir', q())).toBe('Descobrir');
+    expect(routeLabel('/nasa/apod', q())).toBe('NASA');
+  });
+
   test('rota desconhecida e nomes do prototype não viram rótulo', () => {
     expect(routeLabel('/nao-existe', q())).toBe('Página não encontrada');
     expect(routeLabel('__proto__', q())).toBe('Página não encontrada');

@@ -47,7 +47,7 @@ export function PaletteDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       commands={commands}
       filter={keepAll}
-      placeholder="Buscar títulos, canais e ações…"
+      placeholder="Buscar títulos e ações…"
       emptyText="Nada encontrado. Tente outro termo."
     />
   );

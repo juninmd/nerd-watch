@@ -16,6 +16,7 @@ const EXACT_LABELS: Record<string, string> = {
   '/public-domain': 'Domínio público',
   '/addons': 'Addons do Stremio',
   '/search': 'Busca',
+  '/descobrir': 'Descobrir',
 };
 
 const MAX_QUERY_IN_TITLE = 60;
@@ -29,6 +30,8 @@ export const routeLabel = (path: string, query: URLSearchParams): string => {
   if (path.startsWith('/telegram/')) return 'Canal do Telegram';
   if (path.startsWith('/watch/') || path.startsWith('/play/')) return 'Assistir';
   if (path.startsWith('/title/')) return 'Título';
+  if (path.startsWith('/lists/')) return 'Lista';
+  if (path.startsWith('/nasa/')) return 'NASA';
   if (path.startsWith('/person/')) return 'Pessoa';
   if (path.startsWith('/addons/')) return 'Addon do Stremio';
   if (path.startsWith('/commons/')) return 'Wikimedia Commons';
