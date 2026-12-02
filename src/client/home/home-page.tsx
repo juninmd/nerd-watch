@@ -149,7 +149,7 @@ export function HomePage() {
             <Carousel
               title="Em andamento"
               icon={<Icon name="play" size="sm" />}
-              action={<a href="#/library">Ver biblioteca</a>}
+              action={<Button variant="link" size="sm" href="#/library">Ver biblioteca</Button>}
             >
               {data.watching.map((item) => (
                 <PosterCard

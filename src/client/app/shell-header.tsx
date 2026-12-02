@@ -1,6 +1,7 @@
 /** Barra superior da casca: marca, links no modo "topo", busca, menu do celular e ações. */
 import { AppHeader, Button, Kbd } from '@juninmd/sonido';
 import { Icon } from '../ui/icon.tsx';
+import { ThemeButton } from './theme-button.tsx';
 import { isNavActive, NAV_ITEMS } from './nav-model.ts';
 import type { ShellLayout } from './shell-layout.ts';
 
@@ -41,12 +42,13 @@ export function TopHeader({
       search={
         <Button
           variant="secondary"
+          className="w-full justify-start"
           aria-haspopup="dialog"
           iconStart={<Icon name="search" />}
           iconEnd={<Kbd>{paletteKey}</Kbd>}
           onClick={onOpenPalette}
         >
-          Buscar títulos, canais e ações…
+          Buscar…
         </Button>
       }
       searchCompact={
@@ -56,6 +58,7 @@ export function TopHeader({
       }
       actions={
         <>
+          <ThemeButton />
           {layout.sidebarToggles && (
             <Button
               variant="ghost"
