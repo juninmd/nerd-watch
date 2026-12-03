@@ -75,18 +75,21 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
       });
   }, [year, hpd, signal]);
 
+  const summary = load.kind === 'ok' && load.s.year === year ? load.s : null;
+  const loading = load.kind === 'loading' || (load.kind === 'ok' && !summary);
   const years = latest ? yearOptions(latest.firstYear, currentYear) : [year];
   if (!years.includes(year)) years.unshift(year);
 
   return (
-    <div>
+    <Stack gap="lg">
       <PageHeader
         title="Estatísticas"
         titleAs="h1"
+        className="[&_h1]:text-3xl [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
         variant="plain"
         description="Seu ano na lista: conclusões, tempo, gêneros e notas. Calculado no seu aparelho a partir do histórico."
       />
-      <Stack direction="row" gap="md" align="end" role="group" aria-label="Filtros das estatísticas">
+      <Stack direction="row" gap="md" align="end" className="flex-wrap" role="group" aria-label="Filtros das estatísticas">
         <Select
           label="Ano"
           options={years.map((y) => ({ value: String(y), label: String(y) }))}
@@ -107,20 +110,21 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
           variant="ghost"
           size="sm"
           iconStart={<Icon name="download" size="sm" />}
+          disabled={summary === null}
           onClick={() => {
-            if (latest) openDialog((close) => <ShareDialog s={latest} onClose={close} />);
+            if (summary) openDialog((close) => <ShareDialog s={summary} onClose={close} />);
           }}
         >
           Compartilhar ano
         </Button>
       </Stack>
-      <div aria-live="polite" aria-busy={busy}>
-        {load.kind === 'loading' && <Skeleton label="Carregando estatísticas" rows={6} />}
+      <Stack gap="md" aria-live="polite" aria-busy={busy || loading}>
+        {loading && <Skeleton label="Carregando estatísticas" rows={6} />}
         {load.kind === 'error' && (
           <RetryState title={`Não foi possível carregar as estatísticas (${load.message}).`} onRetry={reload} />
         )}
-        {load.kind === 'ok' && <StatsBody s={load.s} isCurrentYear={year === currentYear} />}
-      </div>
-    </div>
+        {summary && <StatsBody s={summary} isCurrentYear={year === currentYear} />}
+      </Stack>
+    </Stack>
   );
 }
