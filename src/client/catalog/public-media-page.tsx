@@ -97,7 +97,12 @@ export function PublicMediaPage({ id, provider, loadMedia }: {
       .then((detail) => !signal.aborted && setMedia(detail))
       .catch(() => !signal.aborted && setMedia('error'));
   }, [id, signal, loadMedia]);
-  if (media === 'loading') return <Skeleton media label="Carregando o vídeo" />;
+  if (media === 'loading') return (
+    <>
+      <BackButton label="Voltar" fallback="/public-domain" />
+      <Skeleton media label="Carregando o vídeo" />
+    </>
+  );
   if (media === 'error') return (
     <>
       <BackButton label="Voltar" fallback="/public-domain" />
