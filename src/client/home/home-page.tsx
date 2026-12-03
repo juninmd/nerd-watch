@@ -1,24 +1,7 @@
 import { Button, Carousel, EmptyState, Kbd, PageHeader, Skeleton, Stack } from '@juninmd/sonido';
-import { type ReactNode, useEffect, useState } from 'react';
-import { healthSources, type SourceProbeDto } from '../api/health.ts';
-import {
-  type ArchiveSearchResponse,
-  type CalendarEntryDto,
-  getCalendar,
-  getStats,
-  type HealthResponse,
-  health,
-  type LibraryItemDto,
-  listLibrary,
-  listUpNext,
-  searchArchive,
-  type UpNextItemDto,
-} from '../api/index.ts';
-import { type AddonDto, listAddons } from '../api/stremio.ts';
+import { type ReactNode, useState } from 'react';
 import { navigate } from '../app/router.ts';
 import { paletteKeyLabel } from '../app/shortcut-keys.ts';
-import { useAbortable } from '../app/use-abortable.ts';
-import type { StatsResponse } from '../api/stats.ts';
 import { TelegramFeed } from '../channels/telegram-feed.tsx';
 import { openPickDialog } from '../library/pick-dialog.tsx';
 import { ClearContinueWatchingButton, ContinueWatchingCards } from '../player/continue-watching.tsx';
@@ -27,7 +10,7 @@ import { Icon } from '../ui/icon.tsx';
 import { posterFlag } from '../ui/poster-badges.ts';
 import { PosterCard } from '../ui/poster-card.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
-import { addDays, browserTimeZone, localIsoDate } from '../ui/time-format.ts';
+import { addDays, localIsoDate } from '../ui/time-format.ts';
 import { libraryItemPath, titlePath } from '../ui/title-link.ts';
 import { heroSlides, progressLabel, upNextIndex } from './home-hero.ts';
 import { upNextPath } from './up-next-path.ts';
@@ -40,95 +23,37 @@ import { openHomeLayoutManager } from './home-layout-manager.tsx';
 import { AddonTile, HomeStatus, HomeUpcoming, HomeYearStrip, SectionHead } from './home-sections.tsx';
 import { homeKpis, sourceRows } from './home-status.ts';
 
-/** Health é só flags para a casca: se ele falhar, o conteúdo local ainda deve aparecer. */
-const OFFLINE_HEALTH: HealthResponse = {
-  ok: false,
-  tmdbEnabled: false,
-  openSubtitlesEnabled: false,
-  torrentEnabled: false,
-  telegramBotEnabled: false,
-  notifyEnabled: false,
-  notifyLeadDays: 0,
-  accessEnabled: false,
-};
-
-interface HomeData {
-  h: HealthResponse;
-  watching: LibraryItemDto[];
-  entries: CalendarEntryDto[];
-  upNext: UpNextItemDto[];
-  stats: StatsResponse | null;
-  probes: SourceProbeDto[];
-}
+import { useHomeData } from './use-home-data.ts';
 
 export function HomePage() {
-  const [data, setData] = useState<HomeData | 'loading' | 'error'>('loading');
-  const [archive, setArchive] = useState<ArchiveSearchResponse['results'] | null>(null);
-  const [addons, setAddons] = useState<AddonDto[]>([]);
   const [resumeCount, setResumeCount] = useState(0);
   const [layout, setLayout] = useState(readHomeLayout);
   // Saudação e data ficam fixas na montagem: o h1 não pode mudar quando os dados chegam (o foco está nele).
   const [greeting] = useState(() => greetingFor(new Date().getHours()));
   const now = new Date();
   const todayText = todayLabel(now);
-  const { signal, reload } = useAbortable();
+  const data = useHomeData(now.getFullYear());
+  const { archive, addons } = data;
   const todayIso = localIsoDate(now);
   const tomorrowIso = localIsoDate(addDays(now, 1));
 
-  useEffect(() => {
-    // O acervo do Internet Archive depende de rede externa: sai do caminho da primeira pintura. A tela aparece
-    // assim que os dados locais chegam e o trilho de domínio público se preenche quando o Archive responder.
-    void searchArchive('', 'all', signal)
-      .catch(() => ({ results: [] }))
-      .then((res) => !signal.aborted && setArchive(res.results));
-    // Addon é extra: sem resposta, o resto da tela continua.
-    void listAddons(signal)
-      .then((list) => !signal.aborted && setAddons(list))
-      .catch(() => undefined);
-    setData('loading');
-    Promise.all([
-      health(signal).catch(() => OFFLINE_HEALTH),
-      listLibrary('watching', signal).catch(() => ({ items: [] as LibraryItemDto[] })),
-      getCalendar(2, signal).catch(() => ({ entries: [] as CalendarEntryDto[] })),
-      listUpNext(12, signal).catch(() => ({ items: [] as UpNextItemDto[] })),
-      getStats({ year: now.getFullYear(), tz: browserTimeZone(), hpd: 1 }, signal).catch(() => null),
-      healthSources(signal).catch(() => ({ sources: [] as SourceProbeDto[] })),
-    ])
-      .then(([h, watching, calendar, upNext, stats, probes]) => {
-        if (!signal.aborted)
-          setData({
-            h,
-            watching: watching.items,
-            entries: calendar.entries,
-            upNext: upNext.items,
-            stats,
-            probes: probes.sources,
-          });
-      })
-      .catch(() => !signal.aborted && setData('error'));
-  }, [signal]);
-
+  const watching = Array.isArray(data.watching) ? data.watching : [];
+  const upNext = Array.isArray(data.upNext) ? data.upNext : [];
   const body = (() => {
-    if (data === 'loading') return <Skeleton label="Carregando o início…" rows={6} media />;
-    if (data === 'error')
-      return <RetryState title="Não foi possível carregar o início agora" onRetry={reload} />;
-    const { fresh: newByTitle, next: nextByTitle } = upNextIndex(data.upNext);
-    const slides = heroSlides(data.watching, newByTitle, nextByTitle);
+    const { fresh: newByTitle, next: nextByTitle } = upNextIndex(upNext);
+    const slides = heroSlides(watching, newByTitle, nextByTitle);
     // Quem já está em "Continuar assistindo" não se repete em "Próximos episódios".
-    const watchingIds = new Set(data.watching.map((w) => w.titleId));
-    const upNextOnly = data.upNext.filter((u) => !watchingIds.has(u.titleId));
+    const watchingIds = new Set(watching.map((w) => w.titleId));
+    const upNextOnly = upNext.filter((u) => !watchingIds.has(u.titleId));
     const soon = data.entries.filter((e) => e.date === todayIso || e.date === tomorrowIso);
     const strip = data.stats ? yearStrip(data.stats, now.getMonth()) : null;
     const sections: Record<HomeSectionKey, ReactNode> = {
-      status: (
+      status: data.healthInfo && (
         <HomeStatus
-          kpis={homeKpis({
-            watching: data.watching.length,
-            queued: data.upNext.length,
-            entries: data.entries,
-            todayIso,
-          })}
-          rows={sourceRows(data.h, data.probes)}
+          kpis={Array.isArray(data.watching) && Array.isArray(data.upNext)
+            ? homeKpis({ watching: watching.length, queued: upNext.length, entries: data.entries, todayIso })
+            : []}
+          rows={sourceRows(data.healthInfo, data.probes)}
         />
       ),
       year: strip && <HomeYearStrip strip={strip} />,
@@ -145,13 +70,13 @@ export function HomePage() {
               <ContinueWatchingCards onCountChange={setResumeCount} />
             </Carousel>
           </div>
-          {data.watching.length > 0 && (
+          {watching.length > 0 && (
             <Carousel
               title="Em andamento"
               icon={<Icon name="play" size="sm" />}
               action={<Button variant="link" size="sm" href="#/library">Ver biblioteca</Button>}
             >
-              {data.watching.map((item) => (
+              {watching.map((item) => (
                 <PosterCard
                   key={item.titleId}
                   title={item.title.title}
@@ -166,7 +91,11 @@ export function HomePage() {
             </Carousel>
           )}
           {/* Fora do trilho: dentro dele o card herda a largura de um pôster (160 px) e o texto quebra em 4 linhas. */}
-          {data.watching.length === 0 && resumeCount === 0 && (
+          {data.watching === 'loading' && <Skeleton label="Carregando títulos em andamento…" media />}
+          {data.watching === 'error' && (
+            <RetryState titleAs="h2" title="Não foi possível carregar os títulos em andamento" onRetry={data.reloadWatching} />
+          )}
+          {Array.isArray(data.watching) && watching.length === 0 && resumeCount === 0 && (
             <EmptyState
               title="Nada em andamento"
               description={
@@ -179,7 +108,9 @@ export function HomePage() {
         </>
       ),
       // Sem série em andamento com episódio seguinte, a seção some em vez de mostrar um trilho vazio.
-      upnext: upNextOnly.length > 0 && (
+      upnext: data.upNext === 'error' ? (
+        <RetryState titleAs="h2" title="Não foi possível carregar os próximos episódios" onRetry={data.reloadQueue} />
+      ) : upNextOnly.length > 0 && (
         <Carousel title="Próximos episódios" icon={<Icon name="play" size="sm" />}>
           {upNextOnly.map((item) => (
             <PosterCard
@@ -217,47 +148,34 @@ export function HomePage() {
           ))}
         </Carousel>
       ),
-      public: (
-        <>
-          <Carousel
-            title="Domínio público"
-            icon={<Icon name="film" size="sm" />}
-            action={
-              <Button variant="link" size="sm" href="#/public-domain">
-                Ver tudo
-              </Button>
-            }
-          >
-            {archive === null ? (
-              <Skeleton label="Carregando o acervo…" media />
-            ) : (
-              archive.slice(0, 10).map((m) => (
-                <PosterCard
-                  key={m.identifier}
-                  title={m.title}
-                  posterUrl={m.thumbnailUrl}
-                  meta={m.year ?? undefined}
-                  isPublicDomain
-                  onClick={() => navigate(titlePath('archive', '_', m.identifier))}
-                />
-              ))
-            )}
-          </Carousel>
-          {/* Fora do trilho, pelo mesmo motivo do "Continuar assistindo": o texto precisa de largura de bloco. */}
-          {archive?.length === 0 && (
-            <EmptyState
-              title="Acervo do Internet Archive indisponível agora"
-              description={<a href="#/public-domain">tentar na página do acervo</a>}
+      public: archive === 'loading' ? (
+        <Skeleton label="Carregando o acervo…" media />
+      ) : archive === 'error' ? (
+        <RetryState titleAs="h2" title="Acervo do Internet Archive indisponível agora" onRetry={data.reloadArchive} />
+      ) : archive.length > 0 ? (
+        <Carousel
+          title="Domínio público"
+          icon={<Icon name="film" size="sm" />}
+          action={<Button variant="link" size="sm" href="#/public-domain">Ver tudo</Button>}
+        >
+          {archive.slice(0, 10).map((m) => (
+            <PosterCard
+              key={m.identifier}
+              title={m.title}
+              posterUrl={m.thumbnailUrl}
+              meta={m.year ?? undefined}
+              isPublicDomain
+              onClick={() => navigate(titlePath('archive', '_', m.identifier))}
             />
-          )}
-        </>
-      ),
+          ))}
+        </Carousel>
+      ) : null,
     };
     return (
       <div className="flex min-w-0 flex-col gap-8 pb-8 sm:gap-10">
         {slides.length > 0 && <HomeHeroCarousel slides={slides} />}
         <Stack gap="lg" className="min-w-0">
-          {homeSectionOrder(layout).map((key) => (
+          {homeSectionOrder(layout).filter((key) => sections[key]).map((key) => (
             <div
               key={key}
               className={
@@ -289,9 +207,9 @@ export function HomePage() {
         titleAs="h1"
         title={greeting}
         description={
-          data !== 'loading' && data !== 'error'
-            ? `${todayText} · ${homeDigest(data.watching.length, data.upNext.length)}`
-            : 'O que você está assistindo, o que sai hoje e amanhã, o que chegou nos seus canais e clássicos de domínio público.'
+          Array.isArray(data.watching) && Array.isArray(data.upNext)
+            ? `${todayText} · ${homeDigest(watching.length, upNext.length)}`
+            : todayText
         }
         actions={
           <Stack direction="row" gap="sm" wrap className="max-[560px]:w-full max-[560px]:[&>*]:flex-1">
