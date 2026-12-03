@@ -20,7 +20,7 @@ type SearchSource = (typeof SEARCH_SOURCES)[number];
 
 const tmdbPart = async (query: string): Promise<SearchResult[]> => {
   if (!tmdbEnabled()) return [];
-  const rows = await tmdbSearchMulti(query).catch(() => []);
+  const rows = await tmdbSearchMulti(query);
   return rows.map((r) => ({
     source: 'tmdb',
     sourceId: String(r.id),
@@ -34,7 +34,7 @@ const tmdbPart = async (query: string): Promise<SearchResult[]> => {
 };
 
 const archivePart = async (query: string): Promise<SearchResult[]> =>
-  (await archiveSearchPublicDomain(query, 12).catch(() => [])).map((m) => ({
+  (await archiveSearchPublicDomain(query, 12)).map((m) => ({
     source: 'archive',
     sourceId: m.identifier,
     mediaType: 'movie',
@@ -46,7 +46,7 @@ const archivePart = async (query: string): Promise<SearchResult[]> =>
   }));
 
 const tvmazePart = async (query: string): Promise<SearchResult[]> =>
-  (await tvmazeSearchShows(query).catch(() => [])).map((s) => ({
+  (await tvmazeSearchShows(query)).map((s) => ({
     source: 'tvmaze',
     sourceId: String(s.id),
     mediaType: 'tv',
@@ -58,7 +58,7 @@ const tvmazePart = async (query: string): Promise<SearchResult[]> =>
   }));
 
 const anilistPart = async (query: string): Promise<SearchResult[]> =>
-  (await anilistSearch(query, 12).catch(() => [])).map((m) => ({
+  (await anilistSearch(query, 12)).map((m) => ({
     source: 'anilist',
     sourceId: String(m.id),
     mediaType: m.format === 'MOVIE' ? 'movie' : 'tv',
@@ -70,9 +70,7 @@ const anilistPart = async (query: string): Promise<SearchResult[]> =>
   }));
 
 const addonsPart = (query: string) =>
-  getDb()
-    .then((db) => searchAddons(listEnabledAddons(db), query))
-    .catch(() => [] as Awaited<ReturnType<typeof searchAddons>>);
+  getDb().then((db) => searchAddons(listEnabledAddons(db), query));
 
 const TITLE_PARTS: Record<Exclude<SearchSource, 'addons'>, (q: string) => Promise<SearchResult[]>> = {
   tmdb: tmdbPart,
@@ -102,12 +100,22 @@ searchRoutes.get('/', async (c) => {
   const source = c.req.query('source');
   if (source !== undefined && !(SEARCH_SOURCES as readonly string[]).includes(source))
     return c.json({ error: `source deve ser um de: ${SEARCH_SOURCES.join(', ')}` }, 400);
-  const wants = (s: SearchSource) => source === undefined || source === s;
+  if (source !== undefined) {
+    const selected = source as SearchSource;
+    try {
+      const [results, addonResults] = selected === 'addons'
+        ? [[], await addonsPart(query)]
+        : [await TITLE_PARTS[selected](query), []];
+      return c.json({ results, addonResults, tmdbEnabled: tmdbEnabled() });
+    } catch {
+      return c.json({ error: 'fonte de busca indisponível' }, 502);
+    }
+  }
 
-  // Cada fonte falha sozinha: a queda de uma API não esvazia a busca inteira.
+  // A busca agregada mantém os resultados das fontes que responderam.
   const [titleParts, addonResults] = await Promise.all([
-    Promise.all((Object.keys(TITLE_PARTS) as Array<keyof typeof TITLE_PARTS>).map((s) => (wants(s) ? TITLE_PARTS[s](query) : []))),
-    wants('addons') ? addonsPart(query) : [],
+    Promise.all(Object.values(TITLE_PARTS).map((part) => part(query).catch(() => []))),
+    addonsPart(query).catch(() => []),
   ]);
   return c.json({ results: titleParts.flat(), addonResults, tmdbEnabled: tmdbEnabled() });
 });

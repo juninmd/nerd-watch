@@ -54,6 +54,7 @@ export function ResultCard({ r }: { r: SearchResultDto }) {
   return (
     <div className="relative">
       <PosterCard
+        className="w-full"
         title={r.title}
         posterUrl={r.posterUrl}
         meta={resultMeta(r)}
