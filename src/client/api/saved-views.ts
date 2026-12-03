@@ -1,4 +1,4 @@
-import { json } from './index.ts';
+import { getJson, json } from './index.ts';
 import type { LibraryViewQuery } from '../../server/saved-views/schema.ts';
 
 /** Visões salvas da biblioteca (nome + filtro, ordem e layout). Espelha `routes/saved-views.ts`. */
@@ -19,9 +19,11 @@ export interface SmartCountDto {
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
-export const listSmartCounts = (): Promise<{ items: SmartCountDto[] }> => fetch('/api/views/smart').then((r) => json<{ items: SmartCountDto[] }>(r));
+export const listSmartCounts = (signal?: AbortSignal): Promise<{ items: SmartCountDto[] }> =>
+  getJson('/api/views/smart', signal);
 
-export const listSavedViews = (): Promise<{ items: SavedViewDto[] }> => fetch('/api/views').then((r) => json<{ items: SavedViewDto[] }>(r));
+export const listSavedViews = (signal?: AbortSignal): Promise<{ items: SavedViewDto[] }> =>
+  getJson('/api/views', signal);
 
 export const createSavedView = (name: string, query: LibraryViewQuery): Promise<SavedViewDto> =>
   fetch('/api/views', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ name, query }) }).then((r) => json<SavedViewDto>(r));
