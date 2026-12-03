@@ -1,7 +1,7 @@
 import { Button, ConfirmButton, EmptyState, Grid, PageHeader, Section, Skeleton, Stack } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { bulkDeleteTelegramChannels, listTelegramChannels, refreshTelegramChannelInfo, type TelegramChannelDto } from '../api/index.ts';
-import { navigate } from '../app/router.ts';
+import { navigate, replaceRoute } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { originLabel } from '../connections/source-modes.ts';
 import { Icon } from '../ui/icon.tsx';
@@ -60,7 +60,7 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
     load();
     // Atalho da paleta de comandos ("Importar meus canais"): abre o diálogo e limpa o parâmetro para não reabrir ao recarregar.
     if (query.get('import') === '1') {
-      history.replaceState(null, '', '#/telegram');
+      replaceRoute('/telegram');
       openMyChannelsDialog(load);
     }
     return () => {

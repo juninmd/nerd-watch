@@ -13,6 +13,11 @@ export const navigate = (path: string): void => {
   location.hash = path;
 };
 
+/** Atualiza o link da tela atual sem perder a origem da entrada nem disparar nova navegação. */
+export const replaceRoute = (path: string): void => {
+  history.replaceState({ ...history.state, nwKey: path }, '', `#${path}`);
+};
+
 export const currentRoute = (): Route => parse();
 
 export const onRouteChange = (fn: (route: Route) => void): void => {

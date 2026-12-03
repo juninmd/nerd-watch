@@ -26,9 +26,17 @@ export const writeScroll = (key: string, y: number): void => {
 /** Verdadeiro quando a entrada atual foi marcada para esta rota, ou seja, o usuário voltou/avançou para ela. */
 export const isRevisit = (state: unknown, key: string): boolean => (state as { nwKey?: unknown } | null)?.nwKey === key;
 
-export const stampRoute = (key: string): void => {
+/** Só um destino já visitado neste histórico do Nerd Watch conta para o botão Voltar. */
+export const hasAppBack = (state: unknown): boolean => (state as { nwBack?: unknown } | null)?.nwBack === true;
+
+export const routeHistoryState = (state: unknown, key: string, hasPreviousRoute: boolean) => ({
+  nwKey: key,
+  nwBack: isRevisit(state, key) ? hasAppBack(state) : hasPreviousRoute,
+});
+
+export const stampRoute = (key: string, hasPreviousRoute: boolean): void => {
   try {
-    history.replaceState({ nwKey: key }, '');
+    history.replaceState(routeHistoryState(history.state, key, hasPreviousRoute), '');
   } catch {
     // history bloqueado: a volta cai no comportamento de topo
   }
