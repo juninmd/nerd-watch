@@ -165,8 +165,8 @@ onRouteChange((route) => {
   const key = location.hash.replace(/^#/, "") || "/";
   const revisit = isRevisit(history.state, key);
   if (currentKey !== null) writeScroll(currentKey, window.scrollY);
+  stampRoute(key, currentKey !== null);
   currentKey = key;
-  stampRoute(key);
   stopRestore?.();
   stopRestore = null;
   void dispatch(route, key, revisit).then(() => {

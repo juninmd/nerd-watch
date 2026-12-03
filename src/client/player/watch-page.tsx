@@ -7,7 +7,7 @@ import {
   type TelegramChannelDto,
 } from '../api/index.ts';
 import { parseStartTime, startSecond } from '../app/deep-link.ts';
-import { navigate } from '../app/router.ts';
+import { navigate, replaceRoute } from '../app/router.ts';
 import { copyAppLink } from '../app/share-link.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { orderItems, pickNextChannel, toDockItem, watchPath } from '../channels/telegram-items.ts';
@@ -110,7 +110,7 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
     const video = getVideo();
     if (video) video.hidden = embed;
     document.title = `${nowTitle} · nerd-watch`;
-    history.replaceState(null, '', `#${watchPath(d.titleId, nowId)}`);
+    replaceRoute(watchPath(d.titleId, nowId));
   }, [nowId, nowTitle, hasDetail, embed, d.titleId]);
 
   if (start < 0) {
