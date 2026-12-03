@@ -1,5 +1,5 @@
 import { Button, EmptyState, Skeleton } from '@juninmd/sonido';
-import { navigate } from '../app/router.ts';
+import { BackButton } from '../ui/back.tsx';
 import { Icon } from '../ui/icon.tsx';
 
 /**
@@ -8,10 +8,6 @@ import { Icon } from '../ui/icon.tsx';
  * A mensagem é fixa: o texto do servidor (ex.: "parâmetros inválidos") não é para o usuário.
  */
 export function TitleError({ onRetry }: { onRetry: () => void }) {
-  const back = () => {
-    if (history.length > 1) history.back();
-    else navigate('/');
-  };
   return (
     <div role="alert">
       <EmptyState
@@ -20,9 +16,7 @@ export function TitleError({ onRetry }: { onRetry: () => void }) {
         title="Não foi possível carregar este título"
         action={
           <>
-            <Button variant="ghost" size="sm" onClick={back}>
-              Voltar
-            </Button>
+            <BackButton label="Voltar" />
             <Button size="sm" onClick={onRetry}>
               Tentar de novo
             </Button>
