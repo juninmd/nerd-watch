@@ -72,4 +72,19 @@ describe('casca e player em tela estreita', () => {
     expect(source('player/continue-watching.tsx')).toMatch(/pointer-coarse:\[&_\.sn-button\]:min-h-\[var\(--sn-hit\)\]/);
     expect(source('player/continue-watching.tsx')).toMatch(/pointer-coarse:\[&_\.sn-button\]:min-w-\[var\(--sn-hit\)\]/);
   });
+
+  test('esqueletos e trilhos do carrossel contêm spans visually-hidden sem criar rolagem horizontal', () => {
+    const css = source('styles/screens.css');
+    expect(css).toMatch(/\.sn-carousel__rail,\s*\.sn-skeleton\s*\{\s*position:\s*relative;/);
+  });
+
+  test('URLs em accordions e identificadores longos em pôsteres quebram linha sem cortar', () => {
+    const css = source('styles/screens.css');
+    expect(css).toMatch(/\.sn-accordion__inner\s*\{\s*overflow-wrap:\s*anywhere;/);
+    expect(css).toMatch(/\.sn-poster-card__title\s*\{\s*overflow-wrap:\s*anywhere;/);
+  });
+
+  test('cartão de addon no Início estica o título para truncar dentro do padding', () => {
+    expect(source('home/home-sections.tsx')).toMatch(/<Stack gap="xs" align="stretch">/);
+  });
 });

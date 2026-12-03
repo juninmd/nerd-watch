@@ -160,7 +160,7 @@ export function AddonTile({ addon }: { addon: AddonDto }) {
       padding="sm"
       href={`#${addonPath(addon.id)}`}
     >
-      <Stack gap="xs" align="start">
+      <Stack gap="xs" align="stretch">
         <span aria-hidden="true">
           {/* O logo vem do servidor do addon: não envia o referrer. */}
           {addon.logo ? (

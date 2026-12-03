@@ -148,3 +148,19 @@ input[type="checkbox"] {
     linear-gradient(90deg, var(--sn-color-surface) 8%, transparent 95%),
     linear-gradient(0deg, var(--sn-color-surface) 9%, transparent 86%);
 }
+
+/* Contém spans .sn-visually-hidden (position: absolute) dentro do esqueleto e do trilho rolável, evitando rolagem horizontal no celular. */
+.sn-carousel__rail,
+.sn-skeleton {
+  position: relative;
+}
+
+/* URLs longas sem espaço dentro de accordions quebram linha em vez de serem cortadas. */
+.sn-accordion__inner {
+  overflow-wrap: anywhere;
+}
+
+/* Identificadores longos sem espaço (ex.: arquivos da NASA com "_") quebram dentro do cartão. */
+.sn-poster-card__title {
+  overflow-wrap: anywhere;
+}
