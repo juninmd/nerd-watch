@@ -150,6 +150,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
     setStatus('all');
     setSource('all');
     setNameQuery('');
+    setTag('');
     resetSelection();
   };
 
@@ -165,7 +166,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl border border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-3">
           <SubTabs
-            className="max-w-full"
+            className="max-w-full flex-wrap"
             label="Filtrar por status"
             items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_CHIPS.map((c) => ({ ...c, badge: counts[c.key] }))]}
             value={status}
@@ -210,42 +211,42 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
           )}
           <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
           <div className="ml-auto flex flex-wrap items-center gap-2">
-          {/* Grade ou lista é uma escolha entre dois modos: controle segmentado, não botão que liga e desliga. */}
-          <SubTabs
-            label="Exibição"
-            items={[
-              { key: 'grid', label: 'Grade' },
-              { key: 'list', label: 'Lista' },
-            ]}
-            value={layout}
-            onChange={(next) => {
-              setLayout(next);
-              saveLayout(next);
-            }}
-          />
-          <Menu
-            align="end"
-            trigger="Ações"
-            items={[
-              { key: 'add', label: 'Adicionar à mão', icon: <Icon name="plus" size="sm" />, onSelect: () => openManualTitleDialog() },
-              { key: 'pick', label: 'O que assistir hoje', icon: <Icon name="dice" size="sm" />, onSelect: openPickDialog },
-              {
-                key: 'select',
-                label: selecting ? 'Cancelar seleção' : 'Selecionar',
-                icon: <Icon name={selecting ? 'x' : 'select'} size="sm" />,
-                onSelect: () => {
-                  setSelecting(!selecting);
-                  resetSelection();
+            {/* Grade ou lista é uma escolha entre dois modos: controle segmentado, não botão que liga e desliga. */}
+            <SubTabs
+              label="Exibição"
+              items={[
+                { key: 'grid', label: 'Grade' },
+                { key: 'list', label: 'Lista' },
+              ]}
+              value={layout}
+              onChange={(next) => {
+                setLayout(next);
+                saveLayout(next);
+              }}
+            />
+            <Menu
+              align="end"
+              trigger="Ações"
+              items={[
+                { key: 'add', label: 'Adicionar à mão', icon: <Icon name="plus" size="sm" />, onSelect: () => openManualTitleDialog() },
+                { key: 'pick', label: 'O que assistir hoje', icon: <Icon name="dice" size="sm" />, onSelect: openPickDialog },
+                {
+                  key: 'select',
+                  label: selecting ? 'Cancelar seleção' : 'Selecionar',
+                  icon: <Icon name={selecting ? 'x' : 'select'} size="sm" />,
+                  onSelect: () => {
+                    setSelecting(!selecting);
+                    resetSelection();
+                  },
                 },
-              },
-            ]}
-          />
-          <SavedViewsBar
-            views={views}
-            current={{ status, source, layout, sort }}
-            onApply={applyView}
-            onRefresh={refreshViews}
-          />
+              ]}
+            />
+            <SavedViewsBar
+              views={views}
+              current={{ status, source, layout, sort }}
+              onApply={applyView}
+              onRefresh={refreshViews}
+            />
           </div>
         </div>
       </div>
