@@ -29,9 +29,18 @@
   pointer-events: none;
 }
 
-/* Diálogo para enviar o vídeo à TV: uma coluna, e rótulos longos quebram linha em vez de estourar. */
-.cast-dialog .sn-dialog__panel {
+/* O tamanho intrínseco das ações não deve alargar o painel em telas estreitas. */
+.sn-dialog__panel {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.sn-dialog__footer {
+  flex-wrap: wrap;
+}
+
+.sn-dialog__footer .sn-button {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .cast-dialog .sn-button {
