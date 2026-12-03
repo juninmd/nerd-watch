@@ -65,14 +65,8 @@ const store = createShellStore({
   routeKey: '',
 });
 
-/**
- * Gaveta no celular: o mesmo menu vertical desliza da esquerda. No desktop o botão some e a gaveta nunca "abre".
- * `compact` é a preferência de desktop (só ícones), guardada em nav-model.ts.
- */
 const setDrawer = (open: boolean): void => {
   store.set({ drawerOpen: open });
-  // Gaveta aberta trava a rolagem da tela de trás.
-  document.body.style.overflow = open ? 'hidden' : '';
 };
 
 mountShell(app, {
@@ -103,10 +97,6 @@ mountShell(app, {
 });
 
 const viewEl = document.getElementById('view') as HTMLElement;
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && store.get().drawerOpen) setDrawer(false);
-});
 
 onThemeChange(() => store.set({ theme: getThemePref() }));
 

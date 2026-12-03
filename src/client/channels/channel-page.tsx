@@ -81,7 +81,7 @@ export function ChannelPage({ titleId }: { titleId: string }) {
   const pinned = useMemo(() => pinnedVideos(d?.items ?? [], pins), [d, pins]);
   const playlists = useMemo(() => topicPlaylists(d?.items ?? [], tabs), [d, tabs]);
 
-  if (failed && !d) return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar esse canal" />;
+  if (failed && !d) return <EmptyState icon={<Icon name="alert" />} titleAs="h1" title="Não foi possível carregar esse canal" />;
   if (!d) return <ChannelSkeleton />;
 
   // O vídeo abre na tela de reprodução, com os próximos do canal ao lado; o player fixo só vem de "Minimizar".

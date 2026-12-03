@@ -20,7 +20,9 @@ export function VideoCard({ item, resumeAt, watched, row, onPlay }: VideoCardPro
   const description = itemDescription(item);
   const facts = videoFacts(item);
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
+    // Um teclado segurado dispara vários keydown de espaço; um cartão acionável
+    // deve se comportar como um botão e abrir apenas uma vez por pressionamento.
+    if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       onPlay();
     }

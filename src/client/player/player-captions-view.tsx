@@ -68,7 +68,7 @@ export function CaptionsControl({ className }: { className?: string }) {
         size="sm"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`Legendas: ${vm.currentLabel}`}
+        aria-label={`CC — Legendas: ${vm.currentLabel}`}
         data-active={String(vm.current !== OFF)}
         onClick={() => captions.setOpen(!open)}
       >

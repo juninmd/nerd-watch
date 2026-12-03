@@ -19,11 +19,12 @@ describe('casca responsiva sem CSS', () => {
     expect(l.topLinks).toBe(false);
   });
 
-  test('celular: o menu fica fechado até o botão abrir a gaveta, com véu por cima', () => {
-    expect(shellLayout({ ...base, narrow: true }).sidebar).toBe(false);
+  test('celular: o menu fica fechado até o botão abrir a gaveta, como painel modal', () => {
+    expect(shellLayout({ ...base, narrow: true }).drawer).toBe(false);
     const open = shellLayout({ ...base, narrow: true, drawerOpen: true });
-    expect(open.sidebar).toBe(true);
-    expect(open.scrim).toBe(true);
+    expect(open.sidebar).toBe(false);
+    expect(open.drawer).toBe(true);
+    expect(shellLayout({ ...base, drawerOpen: true }).drawer).toBe(false);
     expect(open.sidebarCompact).toBe(false);
   });
 

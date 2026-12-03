@@ -67,6 +67,8 @@ const readCapped = async (req: Request, max: number): Promise<string | undefined
 
 const pageResponse = (c: Context, message: string | undefined, status: 200 | 401 | 413 | 429) => {
   c.header('Cache-Control', 'no-store');
+  // O formulário POST precisa enviar sua origem local; no-referrer a transforma em null no navegador.
+  c.header('Referrer-Policy', 'same-origin');
   c.header('Content-Security-Policy', PAGE_CSP);
   return c.html(loginPage(message), status);
 };

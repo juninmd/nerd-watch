@@ -162,9 +162,10 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         className="[&_h1]:text-3xl [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
         description={Array.isArray(items) ? `${items.length} ${items.length === 1 ? 'título salvo' : 'títulos salvos'}` : undefined}
       />
-      <div className="grid gap-4 rounded-2xl border border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] p-3 sm:p-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl border border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-3">
           <SubTabs
+            className="max-w-full"
             label="Filtrar por status"
             items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_CHIPS.map((c) => ({ ...c, badge: counts[c.key] }))]}
             value={status}
@@ -173,7 +174,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
               resetSelection();
             }}
           />
-          <div className="min-w-56 flex-1">
+          <div className="min-w-0 flex-[1_1_14rem]">
             <SearchField
               label="Filtrar por nome"
               placeholder="Filtrar por nome"

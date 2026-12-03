@@ -74,7 +74,7 @@ export function TopHeader({
               variant="secondary"
               size="sm"
               iconStart={<Icon name="menu" size="sm" />}
-              aria-label={layout.topLinks ? 'Usar menu lateral' : 'Usar menu no topo'}
+              aria-label={layout.topLinks ? 'Mais telas: usar menu lateral' : 'Topo: usar menu no topo'}
               title={layout.topLinks ? 'Usar menu lateral' : 'Usar menu no topo'}
               aria-pressed={layout.topLinks}
               onClick={onToggleNavTop}

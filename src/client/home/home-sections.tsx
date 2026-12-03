@@ -1,19 +1,13 @@
 import { Accordion, Artwork, Badge, Button, Card, Grid, Sparkline, Stack, StatTile, Text } from '@juninmd/sonido';
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { addonPath } from '../addons/addon-links.ts';
 import type { CalendarEntryDto, CatalogSource } from '../api/index.ts';
 import type { AddonDto } from '../api/stremio.ts';
-import { navigate } from '../app/router.ts';
 import type { YearStrip } from '../stats/insights.ts';
 import { Icon } from '../ui/icon.tsx';
 import type { IconName } from '../ui/icons.ts';
 import { titlePath } from '../ui/title-link.ts';
 import type { HomeKpi, SourceRow } from './home-status.ts';
-
-/** Enter ativa um cartão com role="link" (o clique já vem do Card). */
-const enterKey = (go: () => void) => (e: KeyboardEvent) => {
-  if (e.key === 'Enter') go();
-};
 
 export function SectionHead({
   icon,
@@ -80,15 +74,11 @@ export function HomeStatus({ kpis, rows }: { kpis: HomeKpi[]; rows: SourceRow[] 
 
 /** Faixa "Seu ano": três números e as conclusões por mês, levando às estatísticas. */
 export function HomeYearStrip({ strip }: { strip: YearStrip }) {
-  const go = () => navigate('/stats');
   return (
     <Card
       interactive
       padding="md"
-      role="link"
-      tabIndex={0}
-      onClick={go}
-      onKeyDown={enterKey(go)}
+      href="#/stats"
     >
       <Stack direction="row" gap="lg" align="center" justify="between" wrap>
         <Stack gap="sm">
@@ -129,19 +119,17 @@ export function HomeUpcoming({ entries, todayIso }: { entries: CalendarEntryDto[
   return (
     <Stack gap="sm">
       {entries.map((e) => {
-        const go = () =>
-          navigate(
-            titlePath(e.titleSource as CatalogSource, e.titleSource === 'archive' ? '_' : e.mediaType, e.titleSourceId),
-          );
+        const href = titlePath(
+          e.titleSource as CatalogSource,
+          e.titleSource === 'archive' ? '_' : e.mediaType,
+          e.titleSourceId,
+        );
         return (
           <Card
             key={`${e.titleSource}:${e.titleSourceId}:${e.date}:${e.seasonNumber}:${e.episodeNumber}`}
             interactive
             padding="sm"
-            role="link"
-            tabIndex={0}
-            onClick={go}
-            onKeyDown={enterKey(go)}
+            href={`#${href}`}
           >
             <Stack direction="row" align="center" gap="md">
               <Artwork title={e.titleName} src={e.posterUrl ?? undefined} ratio="poster" />
@@ -166,16 +154,11 @@ export function HomeUpcoming({ entries, todayIso }: { entries: CalendarEntryDto[
 
 /** Addon instalado: atalho para o catálogo/streams dele. */
 export function AddonTile({ addon }: { addon: AddonDto }) {
-  const go = () => navigate(addonPath(addon.id));
   return (
     <Card
       interactive
       padding="sm"
-      role="link"
-      tabIndex={0}
-      aria-label={addon.name}
-      onClick={go}
-      onKeyDown={enterKey(go)}
+      href={`#${addonPath(addon.id)}`}
     >
       <Stack gap="xs" align="start">
         <span aria-hidden="true">

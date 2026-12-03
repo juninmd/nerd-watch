@@ -69,7 +69,9 @@ describe('sem credencial', () => {
   test('/api/health, o login e o front continuam públicos', async () => {
     const app = buildApp();
     expect((await get(app, '/api/health')).status).toBe(200);
-    expect((await get(app, '/login')).status).toBe(200);
+    const login = await get(app, '/login');
+    expect(login.status).toBe(200);
+    expect(login.headers.get('Referrer-Policy')).toBe('same-origin');
     expect((await get(app, '/')).status).toBe(200);
   });
 

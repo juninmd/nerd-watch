@@ -17,7 +17,7 @@ export function TopicsSection({ lists, onOpen }: { lists: readonly Playlist[]; o
       {lists.map(({ tab, cover, latestAt }) => (
         <li key={tab.id}>
           <Card interactive padding="sm" role="button" tabIndex={0} aria-label={`Abrir tópico ${tab.title}, ${tab.count} vídeos`} onClick={() => onOpen(tab.id)} onKeyDown={(e) => {
-              if (e.key !== 'Enter' && e.key !== ' ') return;
+              if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
               e.preventDefault();
               onOpen(tab.id);
             }}>

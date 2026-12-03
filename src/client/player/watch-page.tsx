@@ -263,6 +263,7 @@ export function WatchPage({
   if (load.kind === 'error')
     return (
       <RetryState
+        titleAs="h1"
         title="Não foi possível carregar este vídeo"
         onRetry={() => {
           setLoad({ kind: 'loading' });

@@ -92,7 +92,7 @@ const FAMILY: Readonly<Record<string, readonly string[]>> = {
   '/': [],
   '/library': ['/library', '/title', '/lists', '/diary', '/stats'],
   '/agenda': ['/agenda'],
-  '/search': ['/search', '/descobrir', '/public-domain', '/commons', '/person'],
+  '/search': ['/search', '/descobrir', '/public-domain', '/commons', '/nasa', '/person'],
   '/telegram': ['/telegram', '/watch', '/play'],
   '/settings': ['/settings', '/connections', '/credentials', '/data'],
 };

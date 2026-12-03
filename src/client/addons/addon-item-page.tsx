@@ -169,7 +169,7 @@ export function AddonItemPage({ addonId, type, itemId }: ItemProps) {
         <Skeleton label="Carregando item…" rows={5} media />
       ) : meta === 'error' ? (
         <div role="alert">
-          <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar este item do addon" />
+          <EmptyState icon={<Icon name="alert" />} titleAs="h1" title="Não foi possível carregar este item do addon" />
         </div>
       ) : (
         <AddonItem addonId={addonId} type={type} itemId={itemId} meta={meta} />

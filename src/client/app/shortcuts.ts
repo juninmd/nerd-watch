@@ -29,19 +29,27 @@ export const installShortcuts = (): void => {
   let gPending = false;
   let gTimer: ReturnType<typeof setTimeout> | undefined;
 
+  const resetPrefix = (): void => {
+    gPending = false;
+    clearTimeout(gTimer);
+  };
+  document.addEventListener('focusin', () => {
+    if (typingTarget(document.activeElement)) resetPrefix();
+  });
+  window.addEventListener('blur', resetPrefix);
   document.addEventListener('keydown', (e) => {
     const mod = e.ctrlKey || e.metaKey;
-    if (e.altKey || (e.shiftKey && e.key !== '?' && !mod)) return;
+    if (e.defaultPrevented || e.isComposing || e.repeat || e.altKey || (e.shiftKey && e.key !== '?' && !mod)) return;
+    const typing = typingTarget(document.activeElement);
+    if (typing) resetPrefix();
+    if (typing && !mod) return;
     const out = resolveKey(e.key, gPending, mod);
+    resetPrefix();
     if (out.kind === 'palette') {
       e.preventDefault();
       openCommandPalette();
       return;
     }
-    if (typingTarget(document.activeElement) || mod) return;
-
-    gPending = false;
-    clearTimeout(gTimer);
     if (out.kind === 'help') {
       e.preventDefault();
       openShortcutHelp();
