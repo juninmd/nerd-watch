@@ -23,5 +23,5 @@ export const searchCommonsPublicDomain = (q = '', scope: CommonsPublicDomainScop
     .then((r) => json<{ results: CommonsVideoDto[] }>(r))
     .then((d) => d.results);
 
-export const getCommonsVideo = (title: string): Promise<CommonsVideoDto> =>
-  fetch(`/api/commons/file?title=${encodeURIComponent(title)}`).then((r) => json<CommonsVideoDto>(r));
+export const getCommonsVideo = (title: string, signal?: AbortSignal): Promise<CommonsVideoDto> =>
+  fetch(`/api/commons/file?title=${encodeURIComponent(title)}`, { signal }).then((r) => json<CommonsVideoDto>(r));
