@@ -15,7 +15,7 @@ import { MobileTabs } from './mobile-tabs.tsx';
 import { isNavActive, NAV_GROUPS } from './nav-model.ts';
 import { OfflineBanner } from './route-fallback.tsx';
 import { SectionTabs } from './section-tabs.tsx';
-import { shellLayout, NARROW_QUERY, ASIDE_DESKTOP, MAIN_COLUMN, SR_ONLY } from './shell-layout.ts';
+import { shellLayout, NARROW_QUERY, MAIN_COLUMN, SR_ONLY } from './shell-layout.ts';
 import { TopHeader } from './shell-header.tsx';
 import type { ShellStore } from './shell-store.ts';
 import { useMediaQuery } from './use-media-query.ts';
@@ -64,6 +64,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
   const rail = (
     <NavRail
       label="Principal"
+      className="w-full border-0"
       compact={layout.sidebarCompact}
       groups={GROUPS}
       value={activeKey(s.activePath)}
@@ -93,41 +94,47 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
       >
         pular para o conteúdo
       </a>
-      <Stack direction="row" gap="none" align="start">
+      <Stack direction="row" gap="none" align="stretch" className="min-h-dvh">
         {layout.sidebar && (
-          <aside aria-label="Menu lateral" style={ASIDE_DESKTOP}>
-            {rail}
-            <Stack gap="sm" style={{ padding: 'var(--sn-space-3)' }}>
-              {layout.sidebarToggles && (
-                <Stack direction="row" gap="xs" justify="between">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-pressed={s.compact}
-                    aria-label={compactLabel}
-                    title={compactLabel}
-                    onClick={actions.toggleCompact}
-                  >
-                    <Icon name="panel" size="sm" />
+          <aside
+            className="shell-sidebar shrink-0 border-e border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)]"
+            data-compact={layout.sidebarCompact}
+            aria-label="Menu lateral"
+          >
+            <div className="sticky top-0 flex h-dvh flex-col overflow-y-auto">
+              {rail}
+              <Stack gap="sm" className="mt-auto border-t border-[var(--sn-color-border-soft)] p-3">
+                {layout.sidebarToggles && (
+                  <Stack direction="row" gap="xs" justify="between">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-pressed={s.compact}
+                      aria-label={compactLabel}
+                      title={compactLabel}
+                      onClick={actions.toggleCompact}
+                    >
+                      <Icon name="panel" size="sm" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-pressed={s.navTop}
+                      aria-label={navModeLabel}
+                      title={navModeLabel}
+                      onClick={actions.toggleNavTop}
+                    >
+                      <Icon name="menu" size="sm" />
+                    </Button>
+                  </Stack>
+                )}
+                {s.showLogout && (
+                  <Button variant="secondary" size="sm" aria-label="Sair" iconStart={<Icon name="logout" size="sm" />} onClick={actions.logout}>
+                    {s.compact ? null : 'Sair'}
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-pressed={s.navTop}
-                    aria-label={navModeLabel}
-                    title={navModeLabel}
-                    onClick={actions.toggleNavTop}
-                  >
-                    <Icon name="menu" size="sm" />
-                  </Button>
-                </Stack>
-              )}
-              {s.showLogout && (
-                <Button variant="secondary" size="sm" aria-label="Sair" iconStart={<Icon name="logout" size="sm" />} onClick={actions.logout}>
-                  {s.compact ? null : 'Sair'}
-                </Button>
-              )}
-            </Stack>
+                )}
+              </Stack>
+            </div>
           </aside>
         )}
         <div style={MAIN_COLUMN}>

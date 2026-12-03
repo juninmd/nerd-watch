@@ -36,7 +36,6 @@ export const shellLayout = ({ narrow, navTop, drawerOpen, compact, immersive }: 
   tabs: narrow && !immersive,
 });
 
-export const ASIDE_DESKTOP: CSSProperties = { position: 'sticky', top: 0, height: '100dvh', alignSelf: 'flex-start', overflowY: 'auto' };
 /** Texto só para leitor de tela: fica fora da tela sem depender de folha de estilo. */
 export const SR_ONLY: CSSProperties = {
   position: 'absolute',

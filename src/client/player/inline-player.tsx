@@ -1,9 +1,8 @@
-import { Button, Stack, Text } from '@juninmd/sonido';
+import { Button, Card, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import type { DockItem } from './dock-item.ts';
-import { getNowPlaying, getVideo, minimizePlayer, showInPage } from './player-dock.ts';
-import { OVERLAY_CLASS } from './player-overlays.tsx';
+import { getNowPlaying, getPageStage, getVideo, minimizePlayer, showInPage } from './player-dock.ts';
 import { PlayerStage } from './player-stage.tsx';
 import { usePlayerUi } from './player-ui-store.ts';
 
@@ -21,7 +20,7 @@ const MEDIA_ERR_DECODE = 3;
 const MEDIA_ERR_SRC_NOT_SUPPORTED = 4;
 
 /**
- * O player global (o mesmo da tela de reprodução dos canais) embutido numa página qualquer: palco 16:9, posição salva e,
+ * O player global (o mesmo da tela de reprodução dos canais) embutido numa página qualquer: palco adaptado à proporção do vídeo, posição salva e,
  * se permitido, "Minimizar". Só existe um `<video>` no app: se outro vídeo assumir o palco, este mostra um aviso com o
  * botão para retomar.
  */
@@ -52,29 +51,32 @@ export function InlinePlayer({ item, minimizable, onUnsupported, startAt }: Inli
 
   const now = getNowPlaying();
   const mine = now?.item.key === item.key;
-  const onStage = mine && now?.mode === 'page';
+  const onStage = mine && stage !== null && getPageStage() === stage;
+  const restore = useRef<HTMLButtonElement>(null);
+  const minimize = () => {
+    minimizePlayer();
+    requestAnimationFrame(() => restore.current?.focus());
+  };
   return (
-    <div className="[&_.watch-stage]:max-h-[70vh]">
-      <PlayerStage onStage={setStage}>
-        {!onStage && (
-          <div className={OVERLAY_CLASS}>
-            <Stack direction="column" align="center" gap="sm">
-              <Text as="small" size="sm" tone="faint">
-                {mine ? 'Minimizado na barra do player.' : 'Outro vídeo está tocando.'}
-              </Text>
-              <Button variant="primary" size="sm" iconStart={<Icon name="play" size="sm" />} onClick={claim}>
-                {mine ? 'Trazer de volta' : 'Reproduzir este'}
-              </Button>
-            </Stack>
-          </div>
-        )}
-      </PlayerStage>
-      {minimizable && (
-        <Stack direction="row" gap="sm">
-          <Button variant="ghost" size="sm" iconStart={<Icon name="minimize" size="sm" />} onClick={minimizePlayer}>
+    <div className="[--nw-stage-max:70dvh]">
+      <PlayerStage onStage={setStage} className={onStage ? undefined : 'hidden'} />
+      {onStage ? (
+        minimizable && (
+          <Button variant="ghost" size="sm" iconStart={<Icon name="minimize" size="sm" />} onClick={minimize}>
             Minimizar
           </Button>
-        </Stack>
+        )
+      ) : (
+        <Card padding="sm" surface="solid">
+          <Stack direction="row" gap="sm" align="center" justify="between" wrap>
+            <Text size="sm" tone="dim">
+              {mine ? 'Vídeo no miniplayer.' : now ? 'Outro vídeo está tocando.' : 'Vídeo fora do palco.'}
+            </Text>
+            <Button ref={restore} variant="primary" size="sm" iconStart={<Icon name="play" size="sm" />} onClick={claim}>
+              {mine ? 'Trazer de volta' : 'Reproduzir este'}
+            </Button>
+          </Stack>
+        </Card>
       )}
     </div>
   );

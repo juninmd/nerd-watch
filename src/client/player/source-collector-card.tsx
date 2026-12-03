@@ -7,7 +7,6 @@ export function SourceCollectorCard({ collected, onPlayNow }: { collected: Colle
   const done = collected.addons.filter((a) => a.status !== 'pending').length;
   return (
     <Card
-      className="source-collector absolute top-1/2 left-1/2 w-[min(26rem,calc(100%_-_2rem))] -translate-x-1/2 -translate-y-1/2"
       padding="md"
       surface="solid"
       role="status"

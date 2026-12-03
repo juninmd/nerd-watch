@@ -9,7 +9,7 @@ import { TAB_ITEM, TABBAR } from './shell-layout.ts';
 export function MobileTabs({ activePath, drawerOpen, onMore }: { activePath: string; drawerOpen: boolean; onMore: () => void }) {
   const hasActiveTab = MOBILE_TABS.some((tab) => isNavActive(tab, activePath));
   return (
-    <nav aria-label="Navegação rápida" style={TABBAR}>
+    <nav className="shell-quick-nav" aria-label="Navegação rápida" style={TABBAR}>
       {MOBILE_TABS.map((tab) => {
         const active = isNavActive(tab, activePath);
         return (

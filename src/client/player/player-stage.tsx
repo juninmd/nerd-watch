@@ -2,7 +2,7 @@ import { type CSSProperties, type ReactNode, useCallback, useLayoutEffect, useSt
 import { getMediaBadge } from './media-fallback.ts';
 import { PlayerOverlays } from './player-overlays.tsx';
 import { CaptionsControl } from './player-captions-view.tsx';
-import { getPageStage, releaseStage } from './player-dock.ts';
+import { getPageStage, getVideo, releaseStage } from './player-dock.ts';
 import { PageControls } from './player-page-controls.tsx';
 import { usePlayerUi } from './player-ui-store.ts';
 
@@ -19,7 +19,8 @@ export function MediaBadge() {
 
 export interface PlayerStageProps {
   className?: string;
-  style?: CSSProperties;
+  /** Embeds usam uma proporção conhecida, sem ler as dimensões do vídeo global. */
+  embedded?: boolean;
   /** Entrega o nó do palco quando monta (null ao desmontar): quem chama passa a `showInPage`. */
   onStage?(stage: HTMLElement | null): void;
   /** Camadas próprias da tela (iframe de embed, cartão de fim) por cima do vídeo. */
@@ -27,14 +28,14 @@ export interface PlayerStageProps {
 }
 
 /**
- * Palco 16:9 onde o `<video>` global aparece grande. O elemento é movido para cá por `showInPage`; se outro palco
+ * Palco ajustado à proporção da mídia, onde o `<video>` global aparece grande. O elemento é movido para cá por `showInPage`; se outro palco
  * assumir o vídeo, este fica só com as próprias camadas. Ao desmontar, o vídeo volta para a barra antes de o nó sair.
  */
 /* `watch-stage` fica como gancho: o teclado (tela cheia) e a barra (cursor) o procuram pela classe. */
 const STAGE_CLASS =
-  'watch-stage media-host relative aspect-[16/9] max-h-[78vh] overflow-hidden bg-black [&_video]:block [&_video]:size-full [&_video]:border-0 [&_video]:object-contain [&_video]:touch-manipulation [&_video[hidden]]:hidden fullscreen:h-full fullscreen:max-h-none fullscreen:aspect-auto [&.pc-hide-cursor]:cursor-none';
+  'watch-stage media-host relative mx-auto aspect-(--nw-video-ratio) w-[min(100%,calc(var(--nw-stage-max,78dvh)*var(--nw-video-ratio)))] overflow-hidden bg-black [&_video]:block [&_video]:size-full [&_video]:border-0 [&_video]:object-contain [&_video]:touch-manipulation [&_video[hidden]]:hidden fullscreen:size-full fullscreen:aspect-auto [&.pc-hide-cursor]:cursor-none';
 
-export function PlayerStage({ className, style, onStage, children }: PlayerStageProps) {
+export function PlayerStage({ className, embedded, onStage, children }: PlayerStageProps) {
   usePlayerUi();
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const ref = useCallback(
@@ -51,6 +52,9 @@ export function PlayerStage({ className, style, onStage, children }: PlayerStage
     [el],
   );
   const owns = el !== null && getPageStage() === el;
+  const video = owns && !embedded ? getVideo() : null;
+  const ratio = video?.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 16 / 9;
+  const style = { '--nw-video-ratio': ratio } as CSSProperties;
   return (
     <div ref={ref} className={className ? `${STAGE_CLASS} ${className}` : STAGE_CLASS} style={style}>
       {children}

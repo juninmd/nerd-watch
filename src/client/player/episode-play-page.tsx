@@ -127,40 +127,34 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
       : streams.kind === 'none'
         ? streams.message
         : pick
-          ? ''
-          : 'Nenhuma fonte tocável aqui; veja os links externos em “Onde assistir”.';
+          ? 'Preparando reprodução…'
+          : 'Escolha uma opção em “Onde assistir”.';
   const left = end.end?.left ?? null;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_24rem] gap-[var(--sn-space-6)] max-[1260px]:grid-cols-[1fr]">
       <div className="watch-main">
-        <div className="play-frame">
+        <div className="play-frame relative">
           <section
-            className="play-host relative min-h-[7.5rem] overflow-hidden bg-black"
+            className="play-host"
             ref={setHost}
             tabIndex={-1}
             aria-label="Player do stream"
           >
-            {hd && <img className="play-poster aspect-[16/9] w-full object-cover opacity-[0.45]" src={hd} alt="" />}
-            {streams.kind === 'loading' && collect && (
-              <SourceCollectorCard collected={collect} onPlayNow={playNow} />
-            )}
-            {status && !(streams.kind === 'loading' && collect) && (
-              <p
-                className="play-status absolute inset-x-0 bottom-0 p-[var(--sn-space-4)] text-center [text-shadow:0_1px_6px_rgb(0_0_0)]"
-                role="status"
-              >
-                {status}
-                {/* No celular o painel lateral fica lá embaixo: o atalho para resolver vai junto do aviso. */}
-                {streams.kind === 'none' && streams.message === NO_ADDON && (
-                  <>
-                    {' '}
-                    <Button size="sm" variant="primary" href="#/addons">
-                      Instalar um addon
-                    </Button>
-                  </>
+            <div className="play-placeholder flex-wrap items-center gap-4 rounded-xl border border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] p-4">
+              {hd && <img className="aspect-video w-24 shrink-0 rounded-md object-cover sm:w-32" src={hd} alt="" />}
+              <div className="min-w-0 flex-[1_1_12rem]">
+                {streams.kind === 'loading' && collect ? (
+                  <SourceCollectorCard collected={collect} onPlayNow={playNow} />
+                ) : (
+                  <Stack gap="sm" align="start">
+                    <Text as="p" role="status">{status}</Text>
+                    {streams.kind === 'none' && streams.message === NO_ADDON && (
+                      <Button size="sm" variant="primary" href="#/addons">Instalar um addon</Button>
+                    )}
+                  </Stack>
                 )}
-              </p>
-            )}
+              </div>
+            </div>
           </section>
           {end.end && next && (
             <WatchEndCard

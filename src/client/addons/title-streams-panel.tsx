@@ -155,7 +155,7 @@ export function StreamsPanel({ dto, playerHost, onPick, autoPlay, resetKey, ...v
     });
 
   const slotEl = (
-    <section ref={slotRef} tabIndex={-1} aria-label="Player do stream">
+    <section className="stream-slot" ref={slotRef} tabIndex={-1} aria-label="Player do stream">
       {play && (
         <StreamPlayer
           key={play.id}

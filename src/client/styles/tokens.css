@@ -1,7 +1,8 @@
 /* Cores, tipo, espaço e movimento vêm do Sonido (tokens --sn-*); sonido-theme.css mapeia o tema preto e o claro. */
 :root {
-  /* Largura do menu lateral: dock.css e o palco do player dependem dela. */
-  --sidebar-w: 248px;
+  /* Menu e miniplayer compartilham a largura da coluna lateral. */
+  --nw-sidebar-width: 248px;
+  --nw-sidebar-compact-width: 88px;
 }
 
 * {

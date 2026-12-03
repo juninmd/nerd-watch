@@ -45,14 +45,6 @@ const ORDER_OPTIONS = [
   { value: 'name-desc', label: 'Nome (Z–A)' },
 ];
 
-/** Vídeo retrato (9:16 etc.) ganha um palco com a proporção dele em vez de faixas pretas enormes. */
-const stageShape = (embed: boolean): { portrait: boolean; ratio: string | undefined } => {
-  const v = getVideo();
-  if (embed || !v?.videoWidth || !v.videoHeight) return { portrait: false, ratio: undefined };
-  const portrait = v.videoHeight > v.videoWidth;
-  return { portrait, ratio: portrait ? `${v.videoWidth} / ${v.videoHeight}` : undefined };
-};
-
 interface WatchViewProps {
   d: TelegramChannelDetailDto;
   channels: TelegramChannelDto[];
@@ -65,7 +57,6 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
   const [order, setOrder] = useState<QueueOrder>(getQueueOrder);
   const [autoplay, setAutoplayState] = useState(getAutoplay);
   const [stage, setStage] = useState<HTMLElement | null>(null);
-  const [, setMetaTick] = useState(0);
   const queue = useMemo(() => orderItems(d.items, order).map((item) => toDockItem(d, item)), [d, order]);
   const nextChannel = useMemo(() => pickNextChannel(channels, d.titleId), [channels, d.titleId]);
   // "start" = o primeiro vídeo na ordem escolhida (usado ao pular para outro canal).
@@ -82,14 +73,11 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
 
   useEffect(() => {
     const video = getVideo();
-    const onMeta = () => setMetaTick((n) => n + 1);
-    video?.addEventListener('loadedmetadata', onMeta);
     video?.addEventListener('play', end.stop);
     // Acabaram os vídeos do canal: sugere o próximo (com contagem, se a reprodução automática estiver ligada).
     const unsubscribe = subscribeEnded(() => nextChannel && end.start(NEXT_CHANNEL_COUNTDOWN, getAutoplay()));
     return () => {
       unsubscribe();
-      video?.removeEventListener('loadedmetadata', onMeta);
       video?.removeEventListener('play', end.stop);
       // Um iframe escondeu o vídeo: o próximo palco (outra tela) precisa dele visível.
       if (video) video.hidden = false;
@@ -147,16 +135,11 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
     copyAppLink(watchPath(d.titleId, now.item.messageId), { at, label: 'Link do vídeo' });
   };
 
-  const shape = stageShape(embed);
   const left = end.end?.left ?? null;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_24rem] gap-[var(--sn-space-6)] max-[1260px]:grid-cols-[1fr]">
       <div className="watch-main">
-        <PlayerStage
-          onStage={setStage}
-          className={shape.portrait ? 'h-[min(66vh,44rem)]' : undefined}
-          style={shape.ratio ? { aspectRatio: shape.ratio } : undefined}
-        >
+        <PlayerStage onStage={setStage} embedded={embed}>
           {embed && now?.item.embedUrl && (
             <div className="absolute inset-0 [&_iframe]:block [&_iframe]:size-full [&_iframe]:border-0 [&_iframe]:object-contain [&_iframe]:touch-manipulation">
               <EmbedFrame key={now.item.embedUrl} url={now.item.embedUrl} title={now.item.title} />
