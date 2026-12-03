@@ -9,7 +9,7 @@ import { openReportIssue } from './report-issue.ts';
 import { SectionHead } from './section-head.tsx';
 import { matchSettings, notifySummary } from './settings-model.ts';
 import { openShortcutHelp } from './shortcuts.ts';
-import { getThemePref, onThemeChange, setThemePref, THEME_OPTIONS, type ThemePref } from './theme.ts';
+import { DEFAULT_THEME, getThemePref, onThemeChange, setThemePref, THEME_LABEL, THEME_OPTIONS, type ThemePref } from './theme.ts';
 
 function ThemeCard() {
   const [pref, setPref] = useState<ThemePref>(getThemePref);
@@ -17,7 +17,7 @@ function ThemeCard() {
   useEffect(() => onThemeChange(setPref), []);
   return (
     <Card padding="md">
-      <SectionHead icon="moon" title="Tema" text='Hueco Mundo é o padrão. "Sistema" acompanha o seu aparelho.' />
+      <SectionHead icon="moon" title="Tema" text={`${THEME_LABEL[DEFAULT_THEME]} é o padrão. “Sistema” acompanha o seu aparelho.`} />
       <RadioGroup label="Tema" options={THEME_OPTIONS.map((t) => ({ value: t.id, label: t.label }))} value={pref} onChange={setThemePref} />
     </Card>
   );

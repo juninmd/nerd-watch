@@ -20,7 +20,7 @@ export function BackButton({ label = 'voltar', fallback = '/' }: { label?: strin
 /** Link de retorno no topo. `href` é o destino de reserva; com `useHistory` volta à tela de origem quando houver. */
 export function BackLink({ href, label, useHistory = false }: { href: string; label: string; useHistory?: boolean }) {
   const onClick = (e: MouseEvent) => {
-    if (!useHistory || history.length <= 1) return;
+    if (!useHistory || history.length <= 1 || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     history.back();
   };

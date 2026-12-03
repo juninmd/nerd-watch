@@ -1,9 +1,9 @@
 /**
  * Casca do app em React com os componentes do Sonido: menu lateral (NavRail), barra superior e rodapé do menu.
  * A tela atual vem do store (`page`); `main.ts` resolve a rota e faz a troca dentro da transição de tela.
- * Sem CSS da casca: o que some em cada largura vem de `shellLayout` (app/shell-layout.ts).
+ * A lógica responsiva vem de `shellLayout` (app/shell-layout.ts).
  */
-import { Button, NavRail, Stack, Text, ToastProvider } from '@juninmd/sonido';
+import { Button, NavRail, Sheet, Stack, Text, ToastProvider } from '@juninmd/sonido';
 import { Fragment, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -15,7 +15,7 @@ import { MobileTabs } from './mobile-tabs.tsx';
 import { isNavActive, NAV_GROUPS } from './nav-model.ts';
 import { OfflineBanner } from './route-fallback.tsx';
 import { SectionTabs } from './section-tabs.tsx';
-import { shellLayout, NARROW_QUERY, ASIDE_DESKTOP, ASIDE_DRAWER, MAIN_COLUMN, SCRIM, SR_ONLY } from './shell-layout.ts';
+import { shellLayout, NARROW_QUERY, ASIDE_DESKTOP, MAIN_COLUMN, SR_ONLY } from './shell-layout.ts';
 import { TopHeader } from './shell-header.tsx';
 import type { ShellStore } from './shell-store.ts';
 import { useMediaQuery } from './use-media-query.ts';
@@ -61,6 +61,23 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
   });
   const compactLabel = s.compact ? 'Expandir menu' : 'Recolher menu';
   const navModeLabel = s.navTop ? 'Usar menu lateral' : 'Usar menu no topo';
+  const rail = (
+    <NavRail
+      label="Principal"
+      compact={layout.sidebarCompact}
+      groups={GROUPS}
+      value={activeKey(s.activePath)}
+      onChange={actions.navigate}
+      brand={
+        layout.sidebar && (
+          <Stack direction="row" gap="sm" align="center">
+            <Icon name="film" />
+            <Text as="span" weight="strong">Nerd Watch</Text>
+          </Stack>
+        )
+      }
+    />
+  );
   return (
     <ToastProvider>
       <ToastBridge />
@@ -78,22 +95,8 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
       </a>
       <Stack direction="row" gap="none" align="start">
         {layout.sidebar && (
-          <aside id="sidebar" aria-label="Menu lateral" style={narrow ? ASIDE_DRAWER : ASIDE_DESKTOP}>
-            <NavRail
-              label="Principal"
-              compact={layout.sidebarCompact}
-              groups={GROUPS}
-              value={activeKey(s.activePath)}
-              onChange={actions.navigate}
-              brand={
-                <Stack direction="row" gap="sm" align="center">
-                  <Icon name="film" />
-                  <Text as="span" weight="strong">
-                    nerd-watch
-                  </Text>
-                </Stack>
-              }
-            />
+          <aside aria-label="Menu lateral" style={ASIDE_DESKTOP}>
+            {rail}
             <Stack gap="sm" style={{ padding: 'var(--sn-space-3)' }}>
               {layout.sidebarToggles && (
                 <Stack direction="row" gap="xs" justify="between">
@@ -120,19 +123,18 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
                 </Stack>
               )}
               {s.showLogout && (
-                <Button variant="secondary" size="sm" iconStart={<Icon name="logout" size="sm" />} onClick={actions.logout}>
+                <Button variant="secondary" size="sm" aria-label="Sair" iconStart={<Icon name="logout" size="sm" />} onClick={actions.logout}>
                   {s.compact ? null : 'Sair'}
                 </Button>
               )}
             </Stack>
           </aside>
         )}
-        {layout.scrim && <div style={SCRIM} onClick={() => actions.setDrawer(false)} aria-hidden="true" />}
         <div style={MAIN_COLUMN}>
           <TopHeader
             activePath={s.activePath}
             layout={layout}
-            drawerOpen={s.drawerOpen}
+            drawerOpen={layout.drawer}
             paletteKey={paletteKey}
             canShare={canShare}
             onMenu={() => actions.setDrawer(!s.drawerOpen)}
@@ -149,7 +151,17 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
           <div id="route-announcer" aria-live="polite" style={SR_ONLY} />
         </div>
       </Stack>
-      {layout.tabs && <MobileTabs activePath={s.activePath} drawerOpen={s.drawerOpen} onMore={() => actions.setDrawer(!s.drawerOpen)} />}
+      {layout.tabs && <MobileTabs activePath={s.activePath} drawerOpen={layout.drawer} onMore={() => actions.setDrawer(!s.drawerOpen)} />}
+      {narrow && (
+        <Sheet open={layout.drawer} onOpenChange={actions.setDrawer} portal>
+          <Sheet.Content id="sidebar">
+            <Sheet.Header>
+              <Sheet.Title>Menu de navegação</Sheet.Title>
+            </Sheet.Header>
+            {rail}
+          </Sheet.Content>
+        </Sheet>
+      )}
       <PlayerDock />
       <OverlayHost />
     </ToastProvider>

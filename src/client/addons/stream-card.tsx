@@ -21,6 +21,9 @@ function StreamAction({ stream, onPlay, playing }: StreamCardProps) {
     );
   }
   if (stream.kind === 'external') {
+    if (!stream.url) {
+      return <Text as="span" tone="warning">Link externo indisponível</Text>;
+    }
     return (
       <Button
         variant="ghost"
@@ -73,8 +76,8 @@ export function StreamCard(props: StreamCardProps) {
       )}
       {details.lines.length > 0 && (
         <Stack gap="xs">
-          {details.lines.map((line, i) => (
-            <Text key={i} as="div" tone="dim" size="sm">
+          {details.lines.map((line) => (
+            <Text key={line} as="div" tone="dim" size="sm">
               {line}
             </Text>
           ))}

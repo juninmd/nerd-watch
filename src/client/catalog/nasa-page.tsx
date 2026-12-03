@@ -111,7 +111,7 @@ export function NasaPage({ nasaId }: { nasaId: string }) {
         <Skeleton media label="Carregando o vídeo" />
       ) : (
         <div role="alert">
-          <EmptyState icon={<Icon name="alert" />} title="Vídeo indisponível na NASA agora" />
+          <EmptyState icon={<Icon name="alert" />} titleAs="h1" title="Vídeo indisponível na NASA agora" />
         </div>
       )}
     </>

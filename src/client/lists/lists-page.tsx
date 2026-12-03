@@ -7,6 +7,7 @@ import { showToast } from '../app/state.ts';
 import { useAlive } from '../library/use-alive.ts';
 import { hasMore, usePagedList } from '../library/use-paged-list.ts';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { ListCard } from './list-card.tsx';
 import { type SmartList, smartLists } from './smart-lists.ts';
 
@@ -16,7 +17,7 @@ const plural = (n: number): string => `${n} título${n === 1 ? '' : 's'}`;
 
 /** Listas próprias: grade de cartões com capas, criação rápida e "carregar mais" (sem lista de tamanho ilimitado na tela). */
 export function ListsPage() {
-  const { state: page, more: loadingMore, loadMore } = usePagedList(
+  const { state: page, more: loadingMore, loadMore, retry } = usePagedList(
     (offset) => listLists({ limit: PAGE, offset }),
     'Não foi possível carregar mais listas',
   );
@@ -51,7 +52,7 @@ export function ListsPage() {
   const grid = (() => {
     if (page === 'loading') return <Skeleton label="Carregando listas…" />;
     if (page === 'error')
-      return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar as listas" />;
+      return <RetryState title="Não foi possível carregar as listas" onRetry={retry} />;
     if (page.items.length === 0) {
       return (
         <EmptyState

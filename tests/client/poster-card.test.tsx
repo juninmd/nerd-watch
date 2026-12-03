@@ -50,9 +50,8 @@ describe('semântica do cartão', () => {
 
   test('no modo seleção é uma caixa de marcação de verdade', () => {
     const html = card({ selection: { selected: true, onToggle: () => undefined } });
-    // A marca fica no canto da arte: o rótulo é o ancestral posicionado e a caixa tem alvo de 24 px.
-    expect(html).toMatch(/<label class="relative">/);
-    expect(html).toMatch(/<input type="checkbox" class="[^"]*absolute[^"]*--sn-hit-min[^"]*"/);
+    expect(html).toMatch(/<label [^>]*data-slot="poster-card"/);
+    expect(html).toMatch(/<input [^>]*type="checkbox"[^>]*aria-label="Duas Luas"/);
     expect(html).toContain('checked=""');
   });
 });

@@ -1,4 +1,4 @@
-/** Cartão de título sobre o PosterCard do Sonido. Modo seleção: a caixa de marcação nativa envolve o cartão. */
+/** Cartão de título sobre o PosterCard do Sonido. A seleção usa a caixa de marcação nativa do Sonido. */
 import { PosterCard as SonidoPosterCard, Text } from '@juninmd/sonido';
 import type { ReactNode } from 'react';
 import type { WatchStatus } from '../../server/types.ts';
@@ -72,20 +72,8 @@ export function PosterCard({
     actions,
   };
 
-  // Em modo seleção o cartão é um rótulo de caixa de marcação; fora dele, um botão que abre o título.
   if (selection) {
-    return (
-      <label className="relative">
-        {/* Marca nativa no canto da arte, com alvo de 24 px. */}
-        <input
-          type="checkbox"
-          className="absolute top-[var(--sn-space-2)] right-[var(--sn-space-2)] z-4 m-0 h-[var(--sn-hit-min)] w-[var(--sn-hit-min)]"
-          checked={selection.selected}
-          onChange={selection.onToggle}
-        />
-        <SonidoPosterCard {...card} />
-      </label>
-    );
+    return <SonidoPosterCard {...card} selectable selected={selection.selected} onSelectedChange={selection.onToggle} />;
   }
   return <SonidoPosterCard {...card} onOpen={onClick} />;
 }

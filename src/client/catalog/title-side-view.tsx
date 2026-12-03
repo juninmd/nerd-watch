@@ -64,7 +64,6 @@ export function CastCard({ cast, onPerson }: { cast: TvmazeCastMember[]; onPerso
                 variant="ghost"
                 size="sm"
                 className={SIDE_PERSON}
-                aria-label={`${c.person.name}${role ? `, ${role}` : ''}: biografia e outros trabalhos`}
                 onClick={() => onPerson(c)}
                 iconStart={<Avatar name={c.person.name} src={c.person.imageUrl ?? undefined} size={32} />}
               >
@@ -133,7 +132,6 @@ export function SeasonsCard({ rows, onJump }: { rows: SeasonRow[]; onJump: (seas
               variant="ghost"
               size="sm"
               className={SIDE_PERSON}
-              aria-label={`Ir para a temporada ${s.number}`}
               onClick={() => onJump(s.number)}
             >
               <Text numeric weight="strong">

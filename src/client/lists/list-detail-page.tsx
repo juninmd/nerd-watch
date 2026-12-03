@@ -97,7 +97,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
     return (
       <EmptyState
         icon={<Icon name="alert" />}
-        title="Lista não encontrada ou indisponível"
+        titleAs="h1" title="Lista não encontrada ou indisponível"
         description={<a href="#/lists">voltar às listas</a>}
       />
     );

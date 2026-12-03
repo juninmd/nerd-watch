@@ -35,7 +35,7 @@ export function PersonCard({
   line2: string | null;
 }) {
   return (
-    <a href={personHref(person.id)} aria-label={person.name}>
+    <a href={personHref(person.id)}>
       <Stack gap="xs">
         <Artwork title={person.name} src={person.imageUrl ?? undefined} ratio="poster" decorative />
         <Text weight="strong" size="sm">

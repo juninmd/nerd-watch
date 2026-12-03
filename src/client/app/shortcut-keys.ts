@@ -10,7 +10,7 @@ export const paletteKeyLabel = (platform: string): string => (/mac|iphone|ipad|i
 export const shortcutHelpRows = (platform: string): Array<[string, string]> => [
   [`${paletteKeyLabel(platform)}  ou  /`, 'paleta de comandos'],
   ...GO_TARGETS.map((t): [string, string] => [`g  ${t.key}`, t.label]),
-  ['v', 'tema: escuro, claro, sistema'],
+  ['v', 'alternar tema'],
   ['espaço  k', 'player: reproduzir / pausar'],
   ['j  l', 'player: voltar / avançar 10 s'],
   ['←  →', 'player: voltar / avançar 5 s'],

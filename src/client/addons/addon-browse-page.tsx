@@ -162,7 +162,7 @@ export function AddonBrowsePage({ addonId }: { addonId: string }) {
         <Skeleton label="Carregando addon…" rows={3} />
       ) : addon === 'error' ? (
         <div role="alert">
-          <EmptyState icon={<Icon name="alert" />} title="Addon não encontrado ou sem catálogo" />
+          <EmptyState icon={<Icon name="alert" />} titleAs="h1" title="Addon não encontrado ou sem catálogo" />
         </div>
       ) : (
         <AddonBrowser addon={addon} />

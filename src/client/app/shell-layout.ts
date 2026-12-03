@@ -20,25 +20,23 @@ export interface ShellLayout {
   sidebar: boolean;
   sidebarCompact: boolean;
   sidebarToggles: boolean;
-  scrim: boolean;
+  drawer: boolean;
   topLinks: boolean;
   menuButton: boolean;
   tabs: boolean;
 }
 
 export const shellLayout = ({ narrow, navTop, drawerOpen, compact, immersive }: ShellLayoutInput): ShellLayout => ({
-  sidebar: narrow ? drawerOpen : !navTop,
+  sidebar: !narrow && !navTop,
   sidebarCompact: !narrow && compact,
   sidebarToggles: !narrow,
-  scrim: narrow && drawerOpen,
+  drawer: narrow && drawerOpen,
   topLinks: !narrow && navTop,
   menuButton: narrow,
   tabs: narrow && !immersive,
 });
 
 export const ASIDE_DESKTOP: CSSProperties = { position: 'sticky', top: 0, height: '100dvh', alignSelf: 'flex-start', overflowY: 'auto' };
-export const ASIDE_DRAWER: CSSProperties = { position: 'fixed', insetBlock: 0, insetInlineStart: 0, zIndex: 40, overflowY: 'auto' };
-export const SCRIM: CSSProperties = { position: 'fixed', inset: 0, zIndex: 30, background: 'rgb(0 0 0 / 0.45)' };
 /** Texto só para leitor de tela: fica fora da tela sem depender de folha de estilo. */
 export const SR_ONLY: CSSProperties = {
   position: 'absolute',

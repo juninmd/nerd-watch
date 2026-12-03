@@ -7,7 +7,7 @@ export const notifySummary = (enabled: boolean, leadDays: number): string => {
 
 /** Cartões da tela Ajustes com as palavras que a busca reconhece (inclui sinônimos comuns). */
 export const SETTINGS_SECTIONS = [
-  { id: 'theme', words: 'tema aparência escuro claro sistema cores modo noturno' },
+  { id: 'theme', words: 'tema aparência escuro claro sistema cores modo noturno sala escura' },
   { id: 'shortcuts', words: 'atalhos teclado paleta ctrl k comandos' },
   { id: 'hide', words: 'esconder ocultar gêneros tipos filtro descobrir agenda estreias reality' },
   { id: 'notify', words: 'avisos lançamento notificações webhook ntfy discord telegram alerta' },
