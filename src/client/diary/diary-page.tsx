@@ -33,18 +33,25 @@ export function DiaryPage() {
                 return (
                   <a key={e.id} href={`#${path}`} className={CARD_LINK_CLASS} style={CARD_LINK_STYLE}>
                     <Card interactive padding="sm">
-                      <Stack direction="row" gap="md" align="center">
-                        <Artwork title={e.title.title} src={e.title.posterUrl ?? undefined} ratio="poster" decorative />
-                        <Stack gap="xs">
-                          <Text weight="strong">{e.title.title}</Text>
-                          <Text size="sm" tone="faint">
+                      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+                        <Artwork
+                          title={e.title.title}
+                          src={e.title.posterUrl ?? undefined}
+                          ratio="poster"
+                          width={44}
+                          className="row-span-2 sm:row-span-1"
+                          decorative
+                        />
+                        <Stack gap="xs" className="min-w-0">
+                          <Text weight="strong" className="[overflow-wrap:anywhere]">{e.title.title}</Text>
+                          <Text size="sm" tone="dim">
                             {ratingLabel(e.rating)}
                           </Text>
                         </Stack>
-                        <Text size="sm" tone="faint">
-                          {dayLabel(e.at)}
+                        <Text size="sm" tone="dim" className="col-start-2 sm:col-start-3">
+                          <time dateTime={e.at}>{dayLabel(e.at)}</time>
                         </Text>
-                      </Stack>
+                      </div>
                     </Card>
                   </a>
                 );
