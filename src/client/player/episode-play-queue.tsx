@@ -34,7 +34,7 @@ export function EpisodeQueue({ ctx, list, current, marker, hidden }: EpisodeQueu
       {list.map((ep) => {
         const now = ep.season === current.season && ep.number === current.number;
         const seen = isEpisodeWatched(marker, ep.season, ep.number);
-        const status = now ? 'Tocando agora' : seen ? 'Visto' : ep.runtime ? `${ep.runtime} min` : '';
+        const status = now ? 'Episódio atual' : seen ? 'Visto' : ep.runtime ? `${ep.runtime} min` : '';
         return (
           <a
             key={`${ep.season}x${ep.number}`}

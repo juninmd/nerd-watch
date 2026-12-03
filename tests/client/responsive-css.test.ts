@@ -55,8 +55,14 @@ describe('casca e player em tela estreita', () => {
     expect(dock).toMatch(/max-\[1120px\]:order-1/);
   });
 
-  test('dock acompanha a largura do menu em vez de cobrir o rodapé dele', () => {
-    expect(source('player/player-dock-bar.tsx')).toMatch(/\bleft-\[var\(--sidebar-w\)\]/);
+  test('dock usa o espaço ocupado pelo menu e pelas abas móveis apenas quando aparecem', () => {
+    const dock = source('player/player-dock-bar.tsx');
+    const layout = source('styles/layout.css');
+    expect(dock).toContain('left-[var(--nw-dock-start)]');
+    expect(dock).toContain('bottom-[var(--nw-tabs-inset)]');
+    expect(layout).toContain('--nw-dock-start: 0px');
+    expect(layout).toContain('#app:has(.shell-sidebar[data-compact="true"])');
+    expect(layout).toContain('#app:has(.shell-quick-nav)');
   });
 
   test('controles do player quebram em vez de sair do palco (a fileira da barra não é nowrap)', () => {

@@ -107,7 +107,6 @@ const setMode = (next: Mode, stage?: HTMLElement): void => {
   mode = next;
   pageStage = next === 'page' && stage ? stage : null;
   placeVideo(video, pageStage ?? dockSlot);
-  document.body.classList.toggle('has-dock', next === 'dock');
   bumpPlayerUi();
 };
 

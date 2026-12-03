@@ -1,4 +1,5 @@
 import { Button, Slider, Stack, Text } from '@juninmd/sonido';
+import { useLayoutEffect, useRef } from 'react';
 import { navigate } from '../app/router.ts';
 import { Icon } from '../ui/icon.tsx';
 import { formatDuration } from '../ui/time-format.ts';
@@ -34,6 +35,20 @@ export function PlayerDock() {
   const now = getNowPlaying();
   const video = getVideo();
   const docked = now?.mode === 'dock';
+  const dockRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    const app = dock?.closest<HTMLElement>('#app');
+    if (!docked || !dock || !app) return;
+    const measure = () => app.style.setProperty('--nw-dock-height', `${dock.offsetHeight}px`);
+    const observer = new ResizeObserver(measure);
+    measure();
+    observer.observe(dock);
+    return () => {
+      observer.disconnect();
+      app.style.removeProperty('--nw-dock-height');
+    };
+  }, [docked]);
   const playing = !!video && !video.paused && !video.ended;
   const d = video && Number.isFinite(video.duration) ? video.duration : 0;
   const rate = video?.playbackRate ?? 1;
@@ -44,7 +59,8 @@ export function PlayerDock() {
     // `#dock` fica fora da transição de tela (effects.css): o vídeo não pisca nem congela ao navegar.
     <div id="dock">
       <section
-        className="dock fixed right-0 bottom-0 left-[var(--sidebar-w)] z-30 grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,2fr)_auto_auto] items-center gap-[var(--sn-space-3)] border-t border-solid border-t-[color:var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] px-[var(--sn-space-4)] py-[var(--sn-space-2)] [&[hidden]]:hidden [body:has(.shell.nav-compact)_&]:min-[881px]:left-[5.5rem] max-[1120px]:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-[880px]:bottom-[calc(3.875rem+env(safe-area-inset-bottom,0px))] max-[880px]:left-0 max-[880px]:grid-cols-[auto_minmax(0,1fr)_auto] pointer-coarse:[&_.sn-button]:min-h-[var(--sn-hit)] pointer-coarse:[&_.sn-button]:min-w-[var(--sn-hit)]"
+        className="dock fixed right-0 bottom-[var(--nw-tabs-inset)] left-[var(--nw-dock-start)] z-30 grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,2fr)_auto_auto] items-center gap-[var(--sn-space-3)] border-t border-solid border-t-[color:var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] px-[var(--sn-space-4)] py-[var(--sn-space-2)] [&[hidden]]:hidden max-[1120px]:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-[880px]:grid-cols-[auto_minmax(0,1fr)_auto] pointer-coarse:[&_.sn-button]:min-h-[var(--sn-hit)] pointer-coarse:[&_.sn-button]:min-w-[var(--sn-hit)]"
+        ref={dockRef}
         aria-label="Player de vídeo"
         hidden={!docked}
       >
@@ -55,7 +71,7 @@ export function PlayerDock() {
           {docked && <MediaBadge />}
         </div>
         <div className="grid min-w-0" aria-live="polite">
-          <Button className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap" variant="link" onClick={expand}>
+          <Button className="min-w-0 justify-start overflow-hidden text-ellipsis whitespace-nowrap" variant="link" onClick={expand}>
             {now?.item.title ?? ''}
           </Button>
           <Text as="small" tone="faint" truncate>

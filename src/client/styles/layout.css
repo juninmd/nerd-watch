@@ -1,17 +1,31 @@
+#app {
+  --nw-dock-start: 0px;
+  --nw-tabs-inset: 0px;
+}
+
+#app:has(.shell-sidebar) {
+  --nw-dock-start: var(--nw-sidebar-width);
+}
+
+#app:has(.shell-quick-nav) {
+  --nw-tabs-inset: calc(57px + env(safe-area-inset-bottom, 0px));
+}
+
+#app:has(.shell-sidebar[data-compact="true"]) {
+  --nw-dock-start: var(--nw-sidebar-compact-width);
+}
+
+.shell-sidebar {
+  inline-size: var(--nw-dock-start);
+}
+
 #view {
   padding-inline: clamp(1rem, 3.6vw, 4rem);
-  padding-block: clamp(1rem, 2vw, 2rem) var(--sn-space-7);
+  padding-block: clamp(1rem, 2vw, 2rem) calc(var(--sn-space-7) + var(--nw-tabs-inset) + var(--nw-dock-height, 0px));
   /* Ritmo vertical único: toda tela empilha seções com o mesmo respiro. */
   display: flex;
   flex-direction: column;
   gap: var(--sn-space-5);
-}
-
-/* A barra fixa não deve esconder a última ação da página em telas de toque. */
-@media (max-width: 860px) {
-  #view {
-    padding-bottom: calc(var(--sn-space-7) + 4.5rem + env(safe-area-inset-bottom));
-  }
 }
 
 #view > * {
