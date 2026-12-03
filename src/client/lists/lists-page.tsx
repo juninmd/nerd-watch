@@ -70,7 +70,6 @@ export function ListsPage() {
             href={`#/lists/${encodeURIComponent(l.id)}`}
             name={l.name}
             sub={plural(l.itemCount)}
-            label={`${l.name}, ${plural(l.itemCount)}`}
             covers={l.covers.map((c) => c.posterUrl)}
           />
         ))}
@@ -127,7 +126,6 @@ export function ListsPage() {
                   href={`#/library?view=${encodeURIComponent(l.id)}`}
                   name={l.name}
                   sub={`${plural(l.count)} · ${l.rule}`}
-                  label={`${l.name}, ${plural(l.count)}, lista inteligente`}
                   covers={l.covers}
                 />
               ))}
