@@ -32,7 +32,7 @@ export type SourceOAuthStateDto = { configured: boolean; connected: boolean } & 
 const post = (path: string, body: unknown = {}): Promise<Response> =>
   fetch(`/api/sources${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-export const listSources = (): Promise<SourceDto[]> => fetch('/api/sources').then((r) => json<{ sources: SourceDto[] }>(r)).then((d) => d.sources);
+export const listSources = (signal?: AbortSignal): Promise<SourceDto[]> => fetch('/api/sources', { signal }).then((r) => json<{ sources: SourceDto[] }>(r)).then((d) => d.sources);
 
 export const saveSourceSettings = (id: string, values: Record<string, string>): Promise<SourceDto> => post(`/${id}/settings`, { values }).then((r) => json<SourceDto>(r));
 

@@ -1,13 +1,15 @@
-import { Grid, PageHeader, Stack, Text } from '@juninmd/sonido';
+import { EmptyState, Grid, PageHeader, Skeleton, Stack, Text } from '@juninmd/sonido';
 
 import { useEffect, useState } from 'react';
 import { type HealthResponse, health } from '../api/index.ts';
 import { listSources, type SourceDto } from '../api/sources.ts';
 import { navigate } from '../app/router.ts';
+import { useAbortable } from '../app/use-abortable.ts';
 import { TelegramLogin } from '../channels/telegram-login.tsx';
 import { resolveVersionStatus, type VersionStatus } from '../platform/version-info.ts';
 import { versionLabel } from '../platform/version.ts';
 import type { IconName } from '../ui/icons.ts';
+import { RetryState } from '../ui/retry-state.tsx';
 import { ConnCard } from './conn-card.tsx';
 import { DriveConnect } from './drive-connect.tsx';
 import { SourceCard } from './source-card.tsx';
@@ -88,52 +90,91 @@ function VersionInfo() {
 
 /** Central de conexões: status de cada integração, login guiado do Telegram, fontes de vídeo e Trakt. */
 export function ConnectionsPage({ query }: { query: URLSearchParams }) {
-  const [sources, setSources] = useState<SourceDto[] | null>(null);
-  const [sourcesFailed, setSourcesFailed] = useState(false);
-  const [healthInfo, setHealthInfo] = useState<HealthResponse | null>(null);
-  const [healthFailed, setHealthFailed] = useState(false);
+  const [sources, setSources] = useState<SourceDto[] | 'loading' | 'error'>('loading');
+  const [healthInfo, setHealthInfo] = useState<HealthResponse | 'loading' | 'error'>('loading');
   const [traktVersion, setTraktVersion] = useState(0);
+  const { signal: sourcesSignal, reload: retrySources } = useAbortable();
+  const { signal: healthSignal, reload: retryHealth } = useAbortable();
+  const redirectBackup = query.get('focus') === 'backup';
 
   useEffect(() => {
-    // Link antigo ("/connections?focus=backup"): backup e importação agora moram em "Importar e backup".
-    if (query.get('focus') === 'backup') return navigate('/data');
-    let alive = true;
-    listSources()
-      .then((list) => alive && setSources(list.filter((s) => !s.ownCard)))
-      .catch(() => alive && setSourcesFailed(true));
-    health()
-      .then((h) => alive && setHealthInfo(h))
-      .catch(() => alive && setHealthFailed(true));
-    return () => {
-      alive = false;
-    };
-  }, [query]);
+    if (redirectBackup) navigate('/data');
+  }, [redirectBackup]);
+
+  useEffect(() => {
+    if (redirectBackup) return;
+    setSources('loading');
+    void listSources(sourcesSignal)
+      .then((list) => !sourcesSignal.aborted && setSources(list.filter((source) => !source.ownCard)))
+      .catch(() => !sourcesSignal.aborted && setSources('error'));
+  }, [redirectBackup, sourcesSignal]);
+
+  useEffect(() => {
+    if (redirectBackup) return;
+    setHealthInfo('loading');
+    void health(healthSignal)
+      .then((result) => !healthSignal.aborted && setHealthInfo(result))
+      .catch(() => !healthSignal.aborted && setHealthInfo('error'));
+  }, [redirectBackup, healthSignal]);
 
   return (
     <>
       <PageHeader variant="plain" titleAs="h1" title="Conexões" description="Tudo que o app usa de fora, num lugar só: o que está ligado, o que falta e como resolver." />
-      <Stack gap="lg">
-        <TelegramLogin />
-        <DriveConnect />
-        <Grid min="340px" align="start">
-          {sourcesFailed && <Text as="p" tone="dim">Não foi possível listar as fontes de vídeo</Text>}
-          {/* Uma fonte de vídeo = um cartão desenhado a partir do descritor do servidor (campos, passo a passo, OAuth). */}
-          {sources?.map((s) =>
-            s.id === 'trakt' ? (
-              // Trakt tem ações além da conexão (importar/exportar): entram no próprio cartão, abaixo da conexão.
-              <SourceCard key={s.id} initial={s} onChange={() => setTraktVersion((v) => v + 1)} extra={<TraktActions version={traktVersion} />} />
+      <Stack gap="xl">
+        <section aria-labelledby="account-connections">
+          <Stack gap="md">
+            <Text as="h2" id="account-connections" size="lg" weight="strong">Contas e armazenamento</Text>
+            <Grid min="28rem" max={2} align="start">
+              <TelegramLogin />
+              <DriveConnect />
+            </Grid>
+          </Stack>
+        </section>
+        <section aria-labelledby="video-connections">
+          <Stack gap="md">
+            <Text as="h2" id="video-connections" size="lg" weight="strong">Fontes de vídeo</Text>
+            {sources === 'loading' ? (
+              <Skeleton label="Carregando fontes de vídeo" rows={3} />
+            ) : sources === 'error' ? (
+              <RetryState title="Não foi possível listar as fontes de vídeo" onRetry={retrySources} />
+            ) : sources.length === 0 ? (
+              <EmptyState title="Nenhuma fonte adicional disponível" />
             ) : (
-              <SourceCard key={s.id} initial={s} />
-            ),
-          )}
-        </Grid>
-        <Grid min="340px">
-          {healthFailed && <Text as="p" tone="dim">Não foi possível consultar o estado do servidor</Text>}
-          {healthInfo &&
-            integrations(healthInfo).map((i) => (
-              <ConnCard key={i.title} icon={i.icon} title={i.title} description={i.on ? i.onText : i.offText} status={{ ok: i.on, label: i.on ? 'Ativo' : 'Desligado' }} />
-            ))}
-        </Grid>
+              <Grid min="22rem" max={3} align="start">
+                {sources.map((source) => (
+                  <SourceCard
+                    key={source.id}
+                    initial={source}
+                    onChange={source.id === 'trakt' ? () => setTraktVersion((version) => version + 1) : undefined}
+                    extra={source.id === 'trakt' ? <TraktActions version={traktVersion} /> : undefined}
+                  />
+                ))}
+              </Grid>
+            )}
+          </Stack>
+        </section>
+        <section aria-labelledby="server-connections">
+          <Stack gap="md">
+            <Text as="h2" id="server-connections" size="lg" weight="strong">Recursos do servidor</Text>
+            {healthInfo === 'loading' ? (
+              <Skeleton label="Consultando os recursos do servidor" rows={3} />
+            ) : healthInfo === 'error' ? (
+              <RetryState title="Não foi possível consultar o estado do servidor" onRetry={retryHealth} />
+            ) : (
+              <Grid min="20rem" max={3} align="start">
+                {integrations(healthInfo).map((integration) => (
+                  <ConnCard
+                    key={integration.title}
+                    icon={integration.icon}
+                    title={integration.title}
+                    description={integration.on ? integration.onText : integration.offText}
+                    status={{ ok: integration.on, label: integration.on ? 'Ativo' : 'Desligado' }}
+                  />
+                ))}
+              </Grid>
+            )}
+          </Stack>
+        </section>
       </Stack>
       <VersionInfo />
     </>

@@ -1,9 +1,10 @@
-import { EmptyState, Grid, PageHeader, Skeleton } from '@juninmd/sonido';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Grid, PageHeader, Skeleton } from '@juninmd/sonido';
+import { useEffect, useState } from 'react';
 import { listCredentials } from '../api/credentials.ts';
+import { useAbortable } from '../app/use-abortable.ts';
 import { ConnCard } from '../connections/conn-card.tsx';
-import { Icon } from '../ui/icon.tsx';
 import type { IconName } from '../ui/icons.ts';
+import { RetryState } from '../ui/retry-state.tsx';
 import { CredentialField } from './credential-field.tsx';
 import { type CredentialSection, groupCredentials } from './credentials-model.ts';
 
@@ -13,28 +14,13 @@ const SECTION_ICON: Record<CredentialSection['id'], IconName> = { catalog: 'film
 export function CredentialsPage() {
   const [sections, setSections] = useState<CredentialSection[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const loadSeq = useRef(0);
-
-  const load = useCallback(() => {
-    const seq = ++loadSeq.current;
-    listCredentials()
-      .then(({ groups, fields }) => {
-        if (seq === loadSeq.current) setSections(groupCredentials(fields, groups));
-      })
-      .catch(() => {
-        if (seq === loadSeq.current) setFailed(true);
-      });
-  }, []);
-
+  const { signal, reload } = useAbortable();
   useEffect(() => {
-    load();
-    // Invalida respostas em voo ao sair da tela.
-    return () => {
-      loadSeq.current++;
-    };
-  }, [load]);
-
-  if (failed && !sections) return <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar as credenciais" />;
+    setFailed(false);
+    void listCredentials(signal)
+      .then(({ groups, fields }) => !signal.aborted && setSections(groupCredentials(fields, groups)))
+      .catch(() => !signal.aborted && setFailed(true));
+  }, [signal]);
 
   return (
     <>
@@ -46,15 +32,17 @@ export function CredentialsPage() {
           </>
         }
       />
-      {sections === null ? (
+      {failed && <RetryState title="Não foi possível carregar as credenciais" onRetry={reload} />}
+      {!failed && sections === null && (
         <Skeleton label="Carregando credenciais" rows={6} />
-      ) : (
-        <Grid min="340px" align="start">
+      )}
+      {sections && (
+        <Grid min="340px" max={2} align="start">
           {sections.map((s) => (
             <ConnCard key={s.id} icon={SECTION_ICON[s.id]} title={s.label} description={null}>
               {s.fields.map((f) => (
                 // Muda o estado salvo = campo novo: o valor exibido e os botões voltam ao que o servidor diz.
-                <CredentialField key={`${f.key}:${f.configured}:${f.value ?? ''}:${f.hint ?? ''}`} field={f} onChanged={load} />
+                <CredentialField key={`${f.key}:${f.configured}:${f.value ?? ''}:${f.hint ?? ''}`} field={f} onChanged={reload} />
               ))}
             </ConnCard>
           ))}
