@@ -87,6 +87,7 @@ export function StreamPlayer({ state, view, onUnsupported, onRelease }: StreamPl
       }}
       startAt={state.startAt ?? null}
       minimizable
+      replaceMiniplayer
       onUnsupported={() => {
         stopIfOnPage();
         onUnsupported();

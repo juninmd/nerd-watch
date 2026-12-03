@@ -38,6 +38,7 @@ const store = playbackSync.store;
 /** Vaga do `<video>` na barra fixa (montada pela casca) e palco da tela que o mostra grande agora. */
 let dockSlot: HTMLElement | null = null;
 let pageStage: HTMLElement | null = null;
+let minimizedFrom: HTMLElement | null = null;
 let video: HTMLVideoElement | null = null;
 let captions: Captions | null = null;
 let cast: CastController | null = null;
@@ -105,6 +106,7 @@ const placeVideo = (el: HTMLVideoElement, host: HTMLElement | null): void => {
 const setMode = (next: Mode, stage?: HTMLElement): void => {
   if (!video) return;
   mode = next;
+  if (next !== 'dock') minimizedFrom = null;
   pageStage = next === 'page' && stage ? stage : null;
   placeVideo(video, pageStage ?? dockSlot);
   bumpPlayerUi();
@@ -180,6 +182,7 @@ export const stopPlayer = (): void => {
 
 /** Antes de trocar a tela: tira o `<video>` da view que vai ser descartada (um nó fora do documento pausaria). */
 export const parkPlayer = (): void => {
+  minimizedFrom = null;
   pageStage = null;
   if (mode === 'page' && video) placeVideo(video, dockSlot);
   bumpPlayerUi();
@@ -187,6 +190,7 @@ export const parkPlayer = (): void => {
 
 /** O palco saiu da tela (React desmontou): o vídeo volta para a vaga da barra antes de o nó sumir (fora do documento pausaria). */
 export const releaseStage = (stage: HTMLElement): void => {
+  if (minimizedFrom === stage) minimizedFrom = null;
   if (pageStage === stage) parkPlayer();
 };
 
@@ -236,8 +240,23 @@ export const showInPage = (
 
 /** Botão "minimizar": o vídeo continua tocando, agora na barra fixa. */
 export const minimizePlayer = (): void => {
-  if (mode === 'page' && current()) setMode('dock');
+  if (mode === 'page' && current()) {
+    minimizedFrom = pageStage;
+    setMode('dock');
+  }
   emitPlayer();
+};
+
+/** Recoloca o mesmo vídeo no palco ainda montado, sem buscar novamente a posição salva. */
+export const restoreMinimizedPlayer = (expectedStage?: HTMLElement): boolean => {
+  const stage = minimizedFrom;
+  if (mode !== 'dock' || !stage?.isConnected || (expectedStage && stage !== expectedStage)) return false;
+  setMode('page', stage);
+  emitPlayer();
+  requestAnimationFrame(() => {
+    if (getPageStage() === stage) stage.focus({ preventScroll: true });
+  });
+  return true;
 };
 
 export const playIndex = (i: number): void => {
