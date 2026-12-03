@@ -33,11 +33,12 @@ export function VideoCard({ item, resumeAt, watched, row, onPlay }: VideoCardPro
       padding="sm"
       tabIndex={0}
       role="button"
-      aria-label={`Reproduzir: ${title}${resumeAt !== null ? ` (continuar de ${formatDuration(resumeAt)})` : ''}`}
       onClick={onPlay}
       onKeyDown={onKeyDown}
     >
-      <Artwork title={title} src={item.thumbnailUrl ?? undefined} ratio="wide" />
+      <div aria-hidden="true">
+        <Artwork title={title} src={item.thumbnailUrl ?? undefined} ratio="wide" />
+      </div>
       <Text weight="strong">{title}</Text>
       {(item.durationSeconds || resumeAt !== null || watched) && (
         <Stack direction="row" gap="sm" wrap>
