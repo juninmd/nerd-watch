@@ -22,8 +22,8 @@ describe('viewport', () => {
 });
 
 describe('grades que cedem em tela estreita', () => {
-  test('conexões e importar: a grade usa o Grid do Sonido com trilho de 340 px, que cede em tela estreita', () => {
-    expect(source('connections/connections-page.tsx')).toMatch(/<Grid min="340px"/);
+  test('conexões e importar: as grades do Sonido cedem em tela estreita', () => {
+    expect(source('connections/connections-page.tsx')).toMatch(/<Grid min="28rem" max=\{2\}/);
     expect(source('connections/data-page.tsx')).toMatch(/<Grid min="340px"/);
   });
 

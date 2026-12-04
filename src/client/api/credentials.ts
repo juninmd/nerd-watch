@@ -31,7 +31,7 @@ export interface CredentialTestResult {
 
 const path = (key: string): string => `/api/credentials/${encodeURIComponent(key)}`;
 
-export const listCredentials = (): Promise<CredentialsResponse> => fetch('/api/credentials').then((r) => json<CredentialsResponse>(r));
+export const listCredentials = (signal?: AbortSignal): Promise<CredentialsResponse> => fetch('/api/credentials', { signal }).then((r) => json<CredentialsResponse>(r));
 
 export const saveCredentialValue = (key: string, value: string): Promise<CredentialDto> =>
   fetch(path(key), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value }) }).then((r) => json<CredentialDto>(r));

@@ -1,4 +1,4 @@
-import { Badge, Button, ConfirmButton, Stack, Text, TextField } from '@juninmd/sonido';
+import { Badge, Button, ConfirmButton, Field, InputGroup, Stack, Text } from '@juninmd/sonido';
 import { useState } from 'react';
 import { type CredentialDto, removeCredential, saveCredentialValue, testCredentialValue } from '../api/credentials.ts';
 import { showToast } from '../app/state.ts';
@@ -65,24 +65,30 @@ export function CredentialField({ field: f, onChanged }: { field: CredentialDto;
           {credentialStatus(f)}
         </Badge>
       </Stack>
-      <Stack direction="row" align="end" gap="sm" wrap={false}>
-        <TextField
-          id={`cred-${f.key}`}
-          label={f.label}
-          hint={`${f.help}${f.restart ? ' Vale depois de reiniciar o app.' : ''}`}
-          type={f.secret && !reveal ? 'password' : 'text'}
-          autoComplete="off"
-          spellCheck={false}
-          value={value}
-          placeholder={f.configured && f.secret ? 'deixe em branco para manter' : f.placeholder}
-          onChange={(e) => setValue(e.currentTarget.value)}
-        />
-        {f.secret && (
-          <Button variant="ghost" size="icon" aria-label="Mostrar ou ocultar o que você digitou" aria-pressed={reveal} onClick={() => setReveal((r) => !r)}>
-            <Icon name="eye" size="sm" />
-          </Button>
-        )}
-      </Stack>
+      <Field className="min-w-0">
+        <Field.Label htmlFor={`cred-${f.key}`}>{f.label}</Field.Label>
+        <InputGroup className="w-full min-w-0">
+          <InputGroup.Input
+            className="w-0 flex-1"
+            id={`cred-${f.key}`}
+            aria-describedby={`cred-${f.key}-help`}
+            type={f.secret && !reveal ? 'password' : 'text'}
+            autoComplete="off"
+            spellCheck={false}
+            value={value}
+            placeholder={f.configured && f.secret ? 'deixe em branco para manter' : f.placeholder}
+            onChange={(e) => setValue(e.currentTarget.value)}
+          />
+          {f.secret && (
+            <InputGroup.Addon align="inline-end" aria-hidden={false} className="shrink-0 px-1">
+              <InputGroup.Button aria-label="Mostrar ou ocultar o que você digitou" aria-pressed={reveal} onClick={() => setReveal((r) => !r)}>
+                <Icon name="eye" size="sm" />
+              </InputGroup.Button>
+            </InputGroup.Addon>
+          )}
+        </InputGroup>
+        <Field.Description id={`cred-${f.key}-help`}>{f.help}{f.restart ? ' Vale depois de reiniciar o app.' : ''}</Field.Description>
+      </Field>
       <Text as="p" tone={msg?.ok ? 'success' : 'danger'} role="status">
         {msg?.text}
       </Text>
