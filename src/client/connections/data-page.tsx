@@ -12,7 +12,7 @@ export function DataPage({ query }: { query: URLSearchParams }) {
   return (
     <>
       <PageHeader variant="plain" titleAs="h1" title="Importar e backup" description="Leve sua lista para outro lugar ou traga de volta: backup completo em JSON, planilha CSV e lista do MyAnimeList. Nada sai deste computador." />
-      <Grid min="340px" align="start">
+      <Grid min="340px" max={2} align="start">
         <BackupCard />
         <LibraryIo />
       </Grid>

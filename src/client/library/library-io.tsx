@@ -93,6 +93,7 @@ export function LibraryIo() {
           variant="ghost"
           iconStart={<Icon name="download" size="sm" />}
           loading={busy === 'export'}
+          disabled={busy !== null}
           onClick={download}
         >
           Baixar CSV
@@ -101,6 +102,7 @@ export function LibraryIo() {
           variant="ghost"
           iconStart={<Icon name="upload" size="sm" />}
           loading={busy === 'csv'}
+          disabled={busy !== null}
           onClick={() => csvInput.current?.click()}
         >
           Importar CSV
@@ -109,6 +111,7 @@ export function LibraryIo() {
           variant="ghost"
           iconStart={<Icon name="upload" size="sm" />}
           loading={busy === 'mal'}
+          disabled={busy !== null}
           onClick={() => malInput.current?.click()}
         >
           Importar MAL (XML)
