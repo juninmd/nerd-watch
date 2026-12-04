@@ -4,6 +4,7 @@ import { createList, listLists } from '../api/lists.ts';
 import { listSavedViews, listSmartCounts } from '../api/saved-views.ts';
 import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
+import { useAbortable } from '../app/use-abortable.ts';
 import { useAlive } from '../library/use-alive.ts';
 import { hasMore, usePagedList } from '../library/use-paged-list.ts';
 import { Icon } from '../ui/icon.tsx';
@@ -21,17 +22,23 @@ export function ListsPage() {
     (offset) => listLists({ limit: PAGE, offset }),
     'Não foi possível carregar mais listas',
   );
-  const [smart, setSmart] = useState<SmartList[] | 'error'>([]);
+  const [smart, setSmart] = useState<SmartList[] | 'loading' | 'error'>('loading');
   const [name, setName] = useState('');
   const [creating, setCreating] = useState(false);
   const alive = useAlive();
 
+  const { signal, reload } = useAbortable();
+
   useEffect(() => {
-    // Falha aqui não derruba as listas comuns, mas a seção avisa em vez de sumir sem explicação.
-    void Promise.all([listSavedViews(), listSmartCounts()])
-      .then(([views, counts]) => alive.current && setSmart(smartLists(views.items, counts.items)))
-      .catch(() => alive.current && setSmart('error'));
-  }, []);
+    setSmart('loading');
+    void Promise.all([listSavedViews(signal), listSmartCounts(signal)])
+      .then(([views, counts]) => {
+        if (!signal.aborted) setSmart(smartLists(views.items, counts.items));
+      })
+      .catch(() => {
+        if (!signal.aborted) setSmart('error');
+      });
+  }, [signal]);
 
   const create = (e: FormEvent) => {
     e.preventDefault();
@@ -85,10 +92,10 @@ export function ListsPage() {
         variant="plain"
         description="Coleções suas, só neste computador. Um título pode estar em várias listas."
       />
-      <Stack as="form" direction="row" gap="sm" align="end" onSubmit={create}>
+      <Stack as="form" gap="sm" className="items-start sm:flex-row sm:items-end" onSubmit={create}>
         <TextField
           label="Nome da nova lista"
-          placeholder="nome da nova lista"
+          className="w-full sm:max-w-sm"
           maxLength={80}
           required
           autoComplete="off"
@@ -105,7 +112,7 @@ export function ListsPage() {
           Carregar mais ({page.total - page.items.length})
         </Button>
       )}
-      {(smart === 'error' || smart.length > 0) && (
+      {(typeof smart === 'string' || smart.length > 0) && (
         <Section
           title="Listas inteligentes"
           description={
@@ -116,7 +123,9 @@ export function ListsPage() {
           }
         >
           {smart === 'error' ? (
-            <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar as listas inteligentes agora" />
+            <RetryState title="Não foi possível carregar as listas inteligentes" onRetry={reload} />
+          ) : smart === 'loading' ? (
+            <Skeleton label="Carregando listas inteligentes…" />
           ) : (
             <Grid min="9.5rem" gap="md" align="start">
               {smart.map((l) => (
