@@ -1,32 +1,33 @@
-/* A paleta do Nerd Watch usa os tokens semânticos do Sonido em todas as telas. */
+/* A paleta do Nerd Watch usa os tokens semânticos do Sonido em todas as telas.
+   "Nebula Violet": base quase preta com veio violeta e um único acento lavanda (protótipo no Stitch). */
 :root[data-theme="sala-escura"] {
   color-scheme: dark;
-  --sn-color-bg: #100e15;
-  --sn-color-surface: #191620;
-  --sn-color-surface-2: #211c2a;
-  --sn-color-surface-hover: #2d2638;
-  --sn-color-border: #3b3246;
-  --sn-color-border-soft: #30283a;
-  --sn-color-border-control: #766780;
-  --sn-color-text: #f8f3fa;
-  --sn-color-text-dim: #c5b8cd;
-  --sn-color-text-faint: #ab9cb5;
-  --sn-color-accent: #ff907b;
-  --sn-color-accent-2: #ffb6a5;
-  --sn-color-accent-solid: #ff907b;
-  --sn-color-on-accent: #211017;
-  --sn-gradient: linear-gradient(135deg, #ff907b, #ffbc9d);
-  --sn-gradient-soft: linear-gradient(135deg, #ff907b28, #7f689721);
-  --sn-color-btn-primary-bg: #ff907b;
-  --sn-color-btn-primary-fg: #211017;
-  --sn-color-btn-primary-border: #ff907b;
-  --sn-color-btn-primary-press: #e77560;
-  --sn-color-btn-secondary-bg: #211c2a;
-  --sn-color-btn-secondary-fg: #f8f3fa;
-  --sn-color-btn-secondary-border: #766780;
-  --sn-color-btn-secondary-hover: #30283a;
-  --sn-color-btn-ghost-fg: #c5b8cd;
-  --sn-color-btn-ghost-hover: #2d2638;
+  --sn-color-bg: #0e0b14;
+  --sn-color-surface: #171223;
+  --sn-color-surface-2: #221a30;
+  --sn-color-surface-hover: #2a2038;
+  --sn-color-border: #3b2f4f;
+  --sn-color-border-soft: #2b2138;
+  --sn-color-border-control: #6b5a80;
+  --sn-color-text: #f6f1fb;
+  --sn-color-text-dim: #c3b4d8;
+  --sn-color-text-faint: #9d8fb0;
+  --sn-color-accent: #a78bfa;
+  --sn-color-accent-2: #c9b8ff;
+  --sn-color-accent-solid: #a78bfa;
+  --sn-color-on-accent: #190f2b;
+  --sn-gradient: linear-gradient(135deg, #a78bfa, #c9b8ff);
+  --sn-gradient-soft: linear-gradient(135deg, #a78bfa28, #5b4b7a21);
+  --sn-color-btn-primary-bg: #a78bfa;
+  --sn-color-btn-primary-fg: #190f2b;
+  --sn-color-btn-primary-border: #a78bfa;
+  --sn-color-btn-primary-press: #8f74e0;
+  --sn-color-btn-secondary-bg: #221a30;
+  --sn-color-btn-secondary-fg: #f6f1fb;
+  --sn-color-btn-secondary-border: #6b5a80;
+  --sn-color-btn-secondary-hover: #2a2038;
+  --sn-color-btn-ghost-fg: #c3b4d8;
+  --sn-color-btn-ghost-hover: #2a2038;
 }
 
 body {
