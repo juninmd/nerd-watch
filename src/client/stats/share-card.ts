@@ -9,13 +9,13 @@ export const CARD_W = 1080;
 export const CARD_H = 1350;
 
 const COLORS = {
-  bg: '#0a0b12',
-  panel: '#12141f',
-  text: '#f1f2f8',
-  dim: '#9aa0b8',
-  finished: '#3987e5',
-  rewatch: '#d95926',
-  grid: '#262a3d',
+  bg: '#0e0b14',
+  panel: '#171223',
+  text: '#f6f1fb',
+  dim: '#c3b4d8',
+  finished: '#a78bfa',
+  rewatch: '#c9b8ff',
+  grid: '#3b2f4f',
 };
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';

@@ -13,8 +13,8 @@ export const loginPage = (message?: string): string => `<!doctype html>
 <title>nerd-watch · entrar</title>
 <style>
 :root { color-scheme: light dark; --bg: #f6f6f4; --fg: #1d1d1b; --card: #ffffff; --line: #c9c9c4; --accent: #9e3548; --on-accent: #ffffff; --err: #b3261e; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #100e15; --fg: #f8f3fa; --card: #191620; --line: #766780; --accent: #ff907b; --on-accent: #211017; --err: #ff8a80; } }
-:root[data-theme="dark"] { --bg: #100e15; --fg: #f8f3fa; --card: #191620; --line: #766780; --accent: #ff907b; --on-accent: #211017; --err: #ff8a80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e0b14; --fg: #f6f1fb; --card: #171223; --line: #6b5a80; --accent: #a78bfa; --on-accent: #190f2b; --err: #ff8a80; } }
+:root[data-theme="dark"] { --bg: #0e0b14; --fg: #f6f1fb; --card: #171223; --line: #6b5a80; --accent: #a78bfa; --on-accent: #190f2b; --err: #ff8a80; }
 body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, sans-serif; }
 main { width: 100%; max-width: 360px; box-sizing: border-box; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 h1 { margin: 0 0 8px; font-size: 20px; }

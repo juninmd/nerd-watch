@@ -26,7 +26,7 @@ const appTheme = read('src/client/styles/sonido-theme.css');
 const block = (css: string, selector: RegExp): string => css.match(selector)?.[1] ?? '';
 
 const DARK = [
-  block(appTheme, /:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/),
+  block(appTheme, /:root\[data-theme="sala-escura"\]\s*\{([^}]*)\}/),
   block(sonido, /:root\s*\{([^}]*)\}/),
 ];
 const LIGHT = [
@@ -70,11 +70,12 @@ describe('contraste dos cabeçalhos de dia da agenda', () => {
   });
 });
 
-describe('contraste do texto branco sobre o gradiente primário', () => {
-  test('botões e chips ativos: branco em cada parada do gradiente tem 4.5:1', () => {
+describe('contraste do rótulo sobre o gradiente primário', () => {
+  test('botões e chips ativos: o texto sobre acento tem 4.5:1 em cada parada do gradiente', () => {
     const stops = gradientStops(DARK);
     expect(stops.length).toBeGreaterThanOrEqual(2);
-    for (const stop of stops) expect(contrastRatio('#ffffff', stop)).toBeGreaterThanOrEqual(AA_NORMAL);
+    const onAccent = hex(DARK, 'color-on-accent');
+    for (const stop of stops) expect(contrastRatio(onAccent, stop)).toBeGreaterThanOrEqual(AA_NORMAL);
   });
 });
 
