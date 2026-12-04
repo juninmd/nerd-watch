@@ -1,19 +1,29 @@
-import { SubTabs } from '@juninmd/sonido';
+import { Button } from '@juninmd/sonido';
 import { sectionFor } from './nav-model.ts';
-import { navigate } from './router.ts';
 
-/** Abas do destino atual (Biblioteca: Títulos, Listas, Diário, Estatísticas). Somem em telas sem irmãs. */
+/** Links entre telas da mesma seção, preservando o menu de contexto e a abertura em outra aba. */
 export function SectionTabs({ activePath }: { activePath: string }) {
   const section = sectionFor(activePath);
   if (!section) return null;
   return (
-    <nav aria-label={`Seções de ${section.label}`}>
-      <SubTabs
-        label={section.label}
-        items={section.tabs.map((t) => ({ key: t.path, label: t.label }))}
-        value={section.active}
-        onChange={navigate}
-      />
+    <nav aria-label={`Seções de ${section.label}`} className="section-links max-w-full">
+      <ul className="m-0 flex list-none flex-wrap gap-1 p-1">
+        {section.tabs.map((tab) => {
+          const active = section.active === tab.path;
+          return (
+            <li key={tab.path}>
+              <Button
+                href={`#${tab.path}`}
+                variant={active ? 'secondary' : 'ghost'}
+                size="sm"
+                aria-current={active ? 'page' : undefined}
+              >
+                {tab.label}
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }

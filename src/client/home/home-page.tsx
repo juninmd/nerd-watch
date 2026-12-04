@@ -203,7 +203,7 @@ export function HomePage() {
   return (
     <>
       <PageHeader variant="plain"
-        className="mb-2"
+        className="mb-2 [&_h1]:text-lg"
         titleAs="h1"
         title={greeting}
         description={

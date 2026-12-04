@@ -10,6 +10,14 @@ export const isScrolled = (scrollY: number): boolean => scrollY >= SCROLL_CHROME
 export const installScrollChrome = (): (() => void) => {
   if (typeof window === 'undefined') return () => {};
   let frame = 0;
+  const header = document.querySelector<HTMLElement>('.topbar');
+  const root = document.documentElement;
+  const syncHeader = () => {
+    if (header) root.style.setProperty('--nw-header-height', `${header.offsetHeight}px`);
+  };
+  const observer = new ResizeObserver(syncHeader);
+  if (header) observer.observe(header);
+  syncHeader();
 
   const apply = (): void => {
     frame = 0;
@@ -25,6 +33,8 @@ export const installScrollChrome = (): (() => void) => {
   return () => {
     window.removeEventListener('scroll', onScroll);
     if (frame) cancelAnimationFrame(frame);
+    observer.disconnect();
+    root.style.removeProperty('--nw-header-height');
     delete document.body.dataset.scrolled;
   };
 };

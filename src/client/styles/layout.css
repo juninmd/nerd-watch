@@ -1,3 +1,7 @@
+html {
+  scroll-padding-block-start: calc(var(--nw-header-height, 0px) + var(--sn-space-2));
+}
+
 #app {
   --nw-dock-start: 0px;
   --nw-tabs-inset: 0px;
@@ -43,4 +47,25 @@
   .topbar .sn-appheader__bar {
     padding-inline: clamp(1rem, 3.6vw, 4rem);
   }
+}
+
+
+/* As seções são links de navegação. Quebram em várias linhas quando os nomes não cabem. */
+.section-links {
+  border: 1px solid var(--sn-color-border-soft);
+  border-radius: var(--sn-radius-lg);
+  background: var(--sn-color-surface);
+}
+
+#view h1.sn-pagehead__title {
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  overflow-wrap: anywhere;
+}
+
+#view :where(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-block-end: calc(var(--nw-tabs-inset) + var(--nw-dock-height, 0px) + var(--sn-space-2));
+}
+
+body[data-scrolled="true"] .topbar {
+  box-shadow: var(--sn-shadow-card);
 }
