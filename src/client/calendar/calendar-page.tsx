@@ -40,7 +40,7 @@ const WHERE_CHIPS: Array<{ key: WhereFilter; label: string }> = [
   { key: 'cinema', label: 'Cinema' },
 ];
 
-type Data = { entries: CalendarEntryDto[]; discover: AgendaEntry[]; failed: string[] } | 'loading' | 'error';
+type Discovery = { entries: AgendaEntry[]; failed: string[] };
 
 /** Copia o feed .ics (sempre o padrão de 60 dias, para a assinatura não mudar com o filtro da tela). */
 const subscribe = async () => {
@@ -57,34 +57,43 @@ const subscribe = async () => {
 export function CalendarPage() {
   const [days, setDays] = useState<Range>('30');
   const [dayFilter, setDayFilter] = useState<string | null>(null);
-  const [data, setData] = useState<Data>('loading');
+  const [local, setLocal] = useState<CalendarEntryDto[] | 'loading' | 'error'>('loading');
+  const [discovery, setDiscovery] = useState<Discovery | 'loading' | 'error'>('loading');
   const [origin, setOrigin] = useState<OriginFilter | null>(null);
   const [where, setWhere] = useState<WhereFilter | null>(null);
   const [infos, setInfos] = useState<ReadonlyMap<string, CalendarInfoDto>>(new Map());
   const [allDiscover, setAllDiscover] = useState(false);
-  const { signal, reload } = useAbortable();
+  const { signal, reload } = useAbortable(days);
+  const { signal: discoverySignal, reload: reloadDiscovery } = useAbortable(days);
 
   useEffect(() => {
-    setData('loading');
-    // A faixa da semana precisa de pelo menos 7 dias, mesmo que o intervalo escolhido seja menor.
-    const span = Math.max(Number(days), 7);
-    const discoverP = getCalendarDiscover(span, signal).catch(() => ({
-      entries: [] as AgendaEntry[],
-      failed: ['serviço de lançamentos'],
-    }));
-    getCalendar(span, signal)
-      .then(async (res) => {
-        const d = await discoverP;
-        if (signal.aborted) return;
-        for (const e of d.entries) if (e.info) seedInfo(e, e.info);
-        // Estreias para descobrir respeitam os gêneros escondidos em Ajustes; a sua lista nunca some.
-        const rules = readHideRules();
-        setData({ entries: res.entries, discover: d.entries.filter((e) => !hasHiddenGenre(e.info?.genres, rules)), failed: d.failed });
+    setLocal('loading');
+    getCalendar(Number(days), signal)
+      .then(({ entries }) => {
+        if (!signal.aborted) setLocal(entries);
       })
       .catch((err: unknown) => {
-        if (!isAbortError(err) && !signal.aborted) setData('error');
+        if (!isAbortError(err) && !signal.aborted) setLocal('error');
       });
   }, [days, signal]);
+
+  useEffect(() => {
+    setDiscovery('loading');
+    getCalendarDiscover(Number(days), discoverySignal)
+      .then(({ entries, failed }) => {
+        if (discoverySignal.aborted) return;
+        for (const entry of entries) if (entry.info) seedInfo(entry, entry.info);
+        // Ocultar um gênero afeta as sugestões, preservando os títulos acompanhados.
+        const rules = readHideRules();
+        setDiscovery({ entries: entries.filter((entry) => !hasHiddenGenre(entry.info?.genres, rules)), failed });
+      })
+      .catch((err: unknown) => {
+        if (!isAbortError(err) && !discoverySignal.aborted) setDiscovery('error');
+      });
+  }, [days, discoverySignal]);
+
+  const entries = typeof local === 'object' ? local : [];
+  const suggestions = typeof discovery === 'object' ? discovery.entries : [];
 
   const infoOf = (e: AgendaEntry): CalendarInfoDto | null => e.info ?? infos.get(entryKey(e)) ?? null;
   const onInfo = useCallback(
@@ -110,59 +119,44 @@ export function CalendarPage() {
         titleAs="h1"
         variant="plain"
         description="Próximos episódios e estreias dos títulos que você acompanha, mais as grandes estreias da semana para descobrir."
+        actions={
+          <Button variant="ghost" size="sm" onClick={subscribe}>
+            Assinar no calendário
+          </Button>
+        }
       />
       <Stack gap="lg">
-        {/* Sempre montada: durante o carregamento fica sem contagem e inerte, mas com a mesma altura, sem pulo. */}
-        <div inert={data === 'loading'}>
+        <div inert={local === 'loading' && discovery === 'loading'}>
           <WeekStrip
             label="Próximos 7 dias"
-            counts={typeof data === 'object' ? countByDay([...data.entries, ...data.discover]) : {}}
+            counts={countByDay([...entries, ...suggestions])}
             value={dayFilter}
             onChange={setDayFilter}
             dayLabel={(d) => `${d.isToday ? 'hoje, ' : ''}${dayLabel(d.iso)}: ${d.count} lançamento(s)`}
           />
         </div>
 
-        <Stack direction="row" gap="md" align="center" justify="between">
-          <Stack direction="row" gap="md" align="center">
-            {/* Escolha única entre poucas opções: controle segmentado, não uma fileira de botões soltos. */}
-            <SubTabs label="Janela de dias" items={RANGES} value={days} onChange={setDays} />
-            <SubTabs
-              label="Filtrar por tipo"
-              items={[{ key: 'all', label: 'Tudo' }, ...ORIGIN_CHIPS]}
-              value={origin ?? 'all'}
-              onChange={(k) => setOrigin(k === 'all' ? null : k)}
-            />
-            <SubTabs
-              label="Filtrar por onde assistir"
-              items={[{ key: 'all', label: 'Qualquer lugar' }, ...WHERE_CHIPS]}
-              value={where ?? 'all'}
-              onChange={(k) => setWhere(k === 'all' ? null : k)}
-            />
-          </Stack>
-          {/* Ação da tela, não filtro: fica na mesma linha dos controles, à direita no desktop. */}
-          <Button variant="ghost" size="sm" onClick={subscribe}>
-            Assinar no calendário
-          </Button>
-        </Stack>
+        <Grid min="16rem" max={3} gap="md" align="start">
+          <SubTabs label="Janela de dias" items={RANGES} value={days} onChange={(range) => {
+            setDays(range);
+            setAllDiscover(false);
+          }} />
+          <SubTabs
+            label="Filtrar por tipo"
+            items={[{ key: 'all', label: 'Tudo' }, ...ORIGIN_CHIPS]}
+            value={origin ?? 'all'}
+            onChange={(k) => setOrigin(k === 'all' ? null : k)}
+          />
+          <SubTabs
+            label="Filtrar por onde assistir"
+            items={[{ key: 'all', label: 'Qualquer lugar' }, ...WHERE_CHIPS]}
+            value={where ?? 'all'}
+            onChange={(k) => setWhere(k === 'all' ? null : k)}
+          />
+        </Grid>
       </Stack>
     </>
   );
-
-  if (data === 'loading')
-    return (
-      <>
-        {head}
-        <Skeleton label="Carregando agenda…" rows={4} media />
-      </>
-    );
-  if (data === 'error')
-    return (
-      <>
-        {head}
-        <RetryState title="Não foi possível carregar a agenda" onRetry={reload} />
-      </>
-    );
 
   const horizon = localIsoDate(addDays(new Date(), Number(days)));
   const passes = (e: AgendaEntry): boolean => {
@@ -171,43 +165,29 @@ export function CalendarPage() {
     return !where || info?.where === where;
   };
   const inWindow = (e: AgendaEntry) => (dayFilter ? e.date === dayFilter : e.date <= horizon);
-  const shown = data.entries.filter((e) => inWindow(e) && passes(e));
-  const found = data.discover.filter(
+  const shown = entries.filter((e) => inWindow(e) && passes(e));
+  const found = suggestions.filter(
     (e) =>
       inWindow(e) &&
       passes(e) &&
       !shown.some((s) => s.titleSource === e.titleSource && s.titleSourceId === e.titleSourceId && s.date === e.date),
   );
-  const warn = data.failed.length > 0 && <EmptyState title={`Fontes indisponíveis agora: ${data.failed.join(', ')}`} />;
-
-  if (shown.length === 0 && found.length === 0) {
-    return (
-      <>
-        {head}
-        {dayFilter ? (
-          <EmptyState
-            title={`Nada previsto para ${dayLabel(dayFilter)}`}
-            action={
-              <Button variant="ghost" size="sm" onClick={() => setDayFilter(null)}>
-                Ver todos os dias
-              </Button>
-            }
-          />
-        ) : (
-          <EmptyState
-            icon={<Icon name="inbox" />}
-            title={`Nada previsto nos próximos ${days} dias`}
-            description={
-              <>
-                Acompanhe algo em <a href="#/library">Biblioteca</a>
-              </>
-            }
-          />
-        )}
-        {warn}
-      </>
+  const unavailable = typeof discovery === 'object' ? discovery.failed : [];
+  const isFiltered = dayFilter !== null || origin !== null || where !== null;
+  const clearFilters = () => {
+    setDayFilter(null);
+    setOrigin(null);
+    setWhere(null);
+  };
+  const empty = typeof local === 'object' && typeof discovery === 'object' && !unavailable.length &&
+    !shown.length && !found.length && (
+      <EmptyState
+        icon={<Icon name="inbox" />}
+        title={isFiltered ? 'Nenhum lançamento corresponde aos filtros' : `Nada previsto nos próximos ${days} dias`}
+        description={isFiltered ? undefined : <>Acompanhe algo em <a href="#/library">Biblioteca</a></>}
+        action={isFiltered && <Button variant="ghost" size="sm" onClick={clearFilters}>Limpar filtros</Button>}
+      />
     );
-  }
 
   const groups = (list: AgendaEntry[], level: 2 | 3) =>
     Array.from(groupByDay(list).entries()).map(([date, items]) => (
@@ -234,6 +214,9 @@ export function CalendarPage() {
   return (
     <>
       {head}
+      {local === 'loading' && <Skeleton label="Carregando seus lançamentos…" rows={4} media />}
+      {local === 'error' && <RetryState title="Não foi possível carregar seus lançamentos" onRetry={reload} />}
+      {empty}
       {spot && spotInfo && <CalendarSpotlight entry={spot} info={spotInfo} onOpen={() => void openDetail(spot)} />}
       {groups(shown, 2)}
       {found.length > 0 && (
@@ -248,7 +231,13 @@ export function CalendarPage() {
           )}
         </Section>
       )}
-      {warn}
+      {discovery === 'loading' && <Skeleton label="Carregando estreias para descobrir…" rows={2} />}
+      {(discovery === 'error' || unavailable.length > 0) && (
+        <RetryState
+          title={unavailable.length ? `Fontes indisponíveis agora: ${unavailable.join(', ')}` : 'Não foi possível carregar as estreias'}
+          onRetry={reloadDiscovery}
+        />
+      )}
     </>
   );
 }
