@@ -232,6 +232,7 @@ export function TorrentPanel(opts: TorrentPanelOptions) {
           )}
           {/* O mesmo player dos canais, sem "Minimizar": o torrent é fechado ao sair da tela, então o vídeo não sobrevive a ela. */}
           <InlinePlayer
+            replaceMiniplayer
             item={{
               key: `torrent:${view.result.infoHash}:${view.result.selected.index}`,
               src: view.result.streamUrl,

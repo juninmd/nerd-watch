@@ -11,6 +11,7 @@ import {
   getDockSubtitle,
   getNowPlaying,
   getVideo,
+  restoreMinimizedPlayer,
   stepPlayer,
   stopPlayer,
   togglePlay,
@@ -53,13 +54,15 @@ export function PlayerDock() {
   const d = video && Number.isFinite(video.duration) ? video.duration : 0;
   const rate = video?.playbackRate ?? 1;
   const casting = getCast()?.isActive() ?? false;
-  const expand = () => now && navigate(now.item.route);
+  const expand = () => {
+    if (now && !restoreMinimizedPlayer()) navigate(now.item.route);
+  };
 
   return (
     // `#dock` fica fora da transição de tela (effects.css): o vídeo não pisca nem congela ao navegar.
     <div id="dock">
       <section
-        className="dock fixed right-0 bottom-[var(--nw-tabs-inset)] left-[var(--nw-dock-start)] z-30 grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,2fr)_auto_auto] items-center gap-[var(--sn-space-3)] border-t border-solid border-t-[color:var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] px-[var(--sn-space-4)] py-[var(--sn-space-2)] [&[hidden]]:hidden max-[1120px]:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-[880px]:grid-cols-[auto_minmax(0,1fr)_auto] pointer-coarse:[&_.sn-button]:min-h-[var(--sn-hit)] pointer-coarse:[&_.sn-button]:min-w-[var(--sn-hit)]"
+        className="dock fixed right-0 bottom-[var(--nw-tabs-inset)] left-[var(--nw-dock-start)] z-30 grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,2fr)_auto_auto] items-center gap-[var(--sn-space-3)] border-t border-t-[color:var(--sn-color-border-soft)] [border-top-style:solid] bg-[var(--sn-color-surface)] px-[var(--sn-space-4)] py-[var(--sn-space-2)] [&[hidden]]:hidden max-[1120px]:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-[880px]:grid-cols-[auto_minmax(0,1fr)_auto] pointer-coarse:[&_.sn-button]:min-h-[var(--sn-hit)] pointer-coarse:[&_.sn-button]:min-w-[var(--sn-hit)]"
         ref={dockRef}
         aria-label="Player de vídeo"
         hidden={!docked}
@@ -167,7 +170,7 @@ export function PlayerDock() {
           >
             <Icon name="cast" />
           </Button>
-          <Button variant="ghost" size="icon" aria-label="Abrir em tela cheia" onClick={expand}>
+          <Button variant="ghost" size="icon" aria-label="Expandir player" onClick={expand}>
             <Icon name="expand" />
           </Button>
           <Button variant="ghost" size="icon" aria-label="Fechar player" onClick={stopPlayer}>

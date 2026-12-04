@@ -56,7 +56,7 @@ export function PlayerStage({ className, embedded, onStage, children }: PlayerSt
   const ratio = video?.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 16 / 9;
   const style = { '--nw-video-ratio': ratio } as CSSProperties;
   return (
-    <div ref={ref} className={className ? `${STAGE_CLASS} ${className}` : STAGE_CLASS} style={style}>
+    <div ref={ref} tabIndex={-1} className={className ? `${STAGE_CLASS} ${className}` : STAGE_CLASS} style={style}>
       {children}
       {owns && (
         <>
