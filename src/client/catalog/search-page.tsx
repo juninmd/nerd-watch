@@ -1,6 +1,6 @@
-import { EmptyState, Grid, Kbd, OmniSearch, PageHeader, Section, Skeleton, SubTabs, Text } from '@juninmd/sonido';
-import { useEffect, useState } from 'react';
-import { SEARCH_SOURCES, searchSource, suggestTitles } from '../api/catalog.ts';
+import { Alert, Button, EmptyState, Grid, Kbd, OmniSearch, PageHeader, Section, Skeleton, Stack, SubTabs, Text } from '@juninmd/sonido';
+import { useCallback, useEffect, useState } from 'react';
+import { SEARCH_SOURCES, searchSource, type SearchSource, suggestTitles } from '../api/catalog.ts';
 import { isAbortError } from '../api/http.ts';
 import { searchTvmazePeople, type TvmazePerson } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
@@ -18,19 +18,29 @@ const SUGGEST_DEBOUNCE_MS = 250;
 
 /** Cada fonte responde no seu tempo: a grade cresce conforme chegam, sem esperar a mais lenta. */
 function useProgressiveSearch(query: string): { progress: SearchProgress; retry: () => void } {
-  const { signal, reload } = useAbortable(query);
+  const { signal } = useAbortable(query);
   const [p, setP] = useState(startProgress);
-  useEffect(() => {
-    setP(startProgress());
-    for (const source of SEARCH_SOURCES) {
+  const load = useCallback((sources: readonly SearchSource[]) => {
+    for (const source of sources) {
       searchSource(query, source, signal)
         .then((res) => !signal.aborted && setP((cur) => addPart(cur, source, res)))
         .catch((err: unknown) => {
-          if (!isAbortError(err)) setP((cur) => addPart(cur, source, null));
+          if (!signal.aborted && !isAbortError(err)) setP((cur) => addPart(cur, source, null));
         });
     }
   }, [query, signal]);
-  return { progress: p, retry: reload };
+
+  useEffect(() => {
+    setP(startProgress());
+    load(SEARCH_SOURCES);
+  }, [load]);
+
+  const retry = () => {
+    if (p.pending.length > 0) return;
+    setP({ ...p, pending: p.failed, failed: [] });
+    load(p.failed);
+  };
+  return { progress: p, retry };
 }
 
 /** Pessoas (elenco e equipe) da TVmaze: busca paralela e opcional, falha não atrapalha os títulos. */
@@ -73,7 +83,7 @@ function Results({ query }: { query: string }) {
         <p role="status" className="sn-visually-hidden">
           Buscando…
         </p>
-        <Grid min="160px" gap="lg" aria-hidden="true">
+        <Grid min="clamp(8rem, 27vw, 10rem)" gap="lg" aria-hidden="true">
           {Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} media rows={2} label="Buscando…" />
           ))}
@@ -95,19 +105,25 @@ function Results({ query }: { query: string }) {
       Ainda buscando em {progress.pending.map((x) => SOURCE_LABEL[x]).join(', ')}…
     </Text>
   ) : progress.failed.length > 0 ? (
-    <Text as="p" tone="dim" size="sm">
-      Sem resposta de {progress.failed.map((x) => SOURCE_LABEL[x]).join(', ')}.
-    </Text>
+    <Alert
+      tone="warning"
+      title="Algumas fontes não responderam"
+      action={<Button variant="ghost" size="sm" onClick={retry}>Tentar de novo</Button>}
+    >
+      {progress.failed.map((x) => SOURCE_LABEL[x]).join(', ')}
+    </Alert>
   ) : null;
   if (empty) {
     return (
       <>
         {tmdbOff}
-        <EmptyState
-          icon={<Icon name="search" />}
-          title={`Nada encontrado para "${query}"`}
-          description="Confira a grafia ou tente o nome original do título"
-        />
+        {status ?? (
+          <EmptyState
+            icon={<Icon name="search" />}
+            title={`Nada encontrado para "${query}"`}
+            description="Confira a grafia ou tente o nome original do título"
+          />
+        )}
       </>
     );
   }
@@ -119,6 +135,7 @@ function Results({ query }: { query: string }) {
       {tmdbOff}
       {status}
       <SubTabs
+        className="flex-wrap"
         label="Tipo de resultado"
         items={SEARCH_KINDS.filter((k) => k.id === 'all' || counts[k.id] > 0).map((k) => ({
           key: k.id,
@@ -128,7 +145,7 @@ function Results({ query }: { query: string }) {
         value={kind}
         onChange={setKind}
       />
-      <Grid min="160px" gap="lg">
+      <Grid min="clamp(8rem, 27vw, 10rem)" gap="lg">
         {shown.map((r) => (
           <ResultCard key={`${r.source}:${r.sourceId}`} r={r} />
         ))}
@@ -174,8 +191,9 @@ export function SearchPage({ query }: { query: string }) {
   };
   const showRecent = typed.length === 0;
   return (
-    <div>
+    <Stack gap="lg">
       <PageHeader variant="plain"
+        className="[&_h1]:text-3xl [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
         titleAs="h1"
         title="Buscar"
         description="Filmes, séries e novelas na TMDB, séries na TVmaze, anime no AniList, o acervo de domínio público do Internet Archive e os catálogos dos seus addons Stremio."
@@ -209,6 +227,6 @@ export function SearchPage({ query }: { query: string }) {
           }
         />
       )}
-    </div>
+    </Stack>
   );
 }

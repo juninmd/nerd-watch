@@ -58,6 +58,21 @@ describe('busca por fonte e sugestões', () => {
     expect(asked.every((u) => u.includes('archive.org'))).toBe(true);
   });
 
+  test('falha da fonte explícita retorna 502; a busca agregada preserva as outras fontes', async () => {
+    globalThis.fetch = (async (url: string | URL) =>
+      String(url).includes('archive.org')
+        ? new Response(null, { status: 503 })
+        : new Response('[]', { status: 200 })) as unknown as typeof fetch;
+
+    const single = await searchRoutes.request('/?q=fonte-indisponivel&source=archive');
+    expect(single.status).toBe(502);
+    expect(await single.json()).toEqual({ error: 'fonte de busca indisponível' });
+
+    const aggregate = await searchRoutes.request('/?q=fonte-indisponivel');
+    expect(aggregate.status).toBe(200);
+    expect((await aggregate.json()).results).toEqual([]);
+  });
+
   test('`source` desconhecida é 400', async () => {
     expect((await searchRoutes.request('/?q=x&source=netflix')).status).toBe(400);
   });
