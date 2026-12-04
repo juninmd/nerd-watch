@@ -113,6 +113,14 @@ describe('GET /api/subtitles com addon (sem chave nenhuma)', () => {
     expect(body.unavailable.length).toBeGreaterThan(0);
   });
 
+  test('tmdbId que não é inteiro positivo é 400, sem chegar à TMDB como /movie/1.5/external_ids', async () => {
+    stubAddon([raw()]);
+    for (const bad of ['1.5', '-3', '0']) {
+      const res = await subtitlesRoutes.request(`/?query=filme&tmdbId=${bad}&mediaType=movie`);
+      expect(res.status).toBe(400);
+    }
+  });
+
   test('400 quando não vem tmdbId, imdbId nem query', async () => {
     const res = await subtitlesRoutes.request('/');
     expect(res.status).toBe(400);
