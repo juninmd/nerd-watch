@@ -30,7 +30,10 @@ const parseNumber = (raw: string | undefined): number | undefined => {
  */
 subtitlesRoutes.get('/', async (c) => {
   const query = c.req.query('query')?.trim() || undefined;
-  const tmdbId = parseNumber(c.req.query('tmdbId'));
+  const tmdbRaw = c.req.query('tmdbId');
+  // Id da TMDB é inteiro positivo; qualquer outra coisa iria literal para /movie/<id>/external_ids.
+  const tmdbId = tmdbRaw === undefined ? undefined : parseNumber(tmdbRaw);
+  if (tmdbRaw !== undefined && !(Number.isInteger(tmdbId) && (tmdbId as number) > 0)) return c.json({ error: 'tmdbId inválido' }, 400);
   const mediaType = parseMediaType(c.req.query('mediaType'));
   const imdbIdRaw = c.req.query('imdbId')?.trim() || undefined;
   const imdbId = imdbIdRaw && IMDB_ID_RE.test(imdbIdRaw) ? imdbIdRaw : undefined;
