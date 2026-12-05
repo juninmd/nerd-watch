@@ -9,12 +9,19 @@ export const mapLimit = async <T, R>(items: readonly T[], limit: number, fn: (it
   const size = Number.isFinite(limit) ? Math.max(1, Math.floor(limit)) : Math.max(1, items.length);
   const out = new Array<R>(items.length);
   let cursor = 0;
+  let failed = false;
 
+  // Depois do primeiro erro o resultado já é rejeitado: não vale gastar requisições nos itens restantes.
   const worker = async (): Promise<void> => {
     for (;;) {
       const index = cursor++;
-      if (index >= items.length) return;
-      out[index] = await fn(items[index] as T, index);
+      if (failed || index >= items.length) return;
+      try {
+        out[index] = await fn(items[index] as T, index);
+      } catch (err) {
+        failed = true;
+        throw err;
+      }
     }
   };
 

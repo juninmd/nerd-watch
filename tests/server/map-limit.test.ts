@@ -38,4 +38,18 @@ describe('mapLimit', () => {
       }),
     ).rejects.toThrow('falhou');
   });
+
+  test('depois de um erro, não inicia novas chamadas (quota de addon/TMDB não é gasta à toa)', async () => {
+    let started = 0;
+    await expect(
+      mapLimit(Array.from({ length: 10 }, (_, i) => i), 2, async (n) => {
+        started++;
+        if (n === 0) throw new Error('falhou');
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        return n;
+      }),
+    ).rejects.toThrow('falhou');
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(started).toBeLessThanOrEqual(2);
+  });
 });
