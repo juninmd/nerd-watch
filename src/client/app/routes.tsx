@@ -294,5 +294,5 @@ export const preloadPages = async (): Promise<void> => {
   // dados; fora isso, aquecemos só as telas mais prováveis (a ordem de PAGES começa pelo Início).
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (connection?.saveData) return;
-  for (const load of Object.values(PAGES).slice(0, PRELOAD_LIMIT)) await load().catch(() => undefined);
+  for (const load of [...Object.values(PAGES).slice(0, PRELOAD_LIMIT), PAGES.library]) await load().catch(() => undefined);
 };

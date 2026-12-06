@@ -21,7 +21,13 @@ export function DiaryPage() {
     if (state === 'loading') return <Skeleton label="Carregando o diário…" rows={6} />;
     if (state === 'error') return <RetryState title="Não foi possível carregar o diário agora" onRetry={retry} />;
     if (state.items.length === 0)
-      return <EmptyState icon={<Icon name="clock" />} title="Nada no diário ainda" description="Ele se preenche sozinho quando você marca um título como assistido" />;
+      return <EmptyState icon={<Icon name="clock" />} title="Nada no diário ainda" description="Ele se preenche sozinho quando você marca um título como assistido"
+        action={
+          <Button size="sm" href="#/library">
+            Ver biblioteca
+          </Button>
+        }
+      />;
     return (
       <>
         {groupByMonth(state.items).map((m) => (

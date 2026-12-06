@@ -3,6 +3,7 @@ import { type HTMLAttributes, type Ref, useEffect, useRef, useState } from 'reac
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import type { EpisodeMarker } from '../library/episode-progress.ts';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { EpisodeCard } from './episode-card.tsx';
 import {
   type EpisodeLayout,
@@ -75,10 +76,11 @@ const saveReveal = (v: boolean): void => {
 type SeasonLoad = { status: 'loading' } | { status: 'error' } | { status: 'ok'; episodes: EpisodeView[] };
 
 /** A temporada aberta, com descarte de resposta antiga (trocou de aba antes de chegar). */
-const useSeason = (load: EpisodeBrowserProps['load'], season: number, loadKey: string): SeasonLoad => {
+const useSeason = (load: EpisodeBrowserProps['load'], season: number, loadKey: string): [SeasonLoad, () => void] => {
   const [res, setRes] = useState<SeasonLoad>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   const loaded = useRef(season);
-  const request = `${season}#${loadKey}`;
+  const request = `${season}#${loadKey}#${attempt}`;
   useEffect(() => {
     let live = true;
     // Outra temporada volta ao esqueleto; recarga da mesma (chegaram notas) mantém a lista na tela.
@@ -93,7 +95,10 @@ const useSeason = (load: EpisodeBrowserProps['load'], season: number, loadKey: s
       live = false;
     };
   }, [request]);
-  return res;
+  return [res, () => {
+    setRes({ status: 'loading' });
+    setAttempt((n) => n + 1);
+  }];
 };
 
 /** Episódios com abas de temporada, busca, ordem, "só não vistos" e grade/lista. Clique abre o modal do episódio. */
@@ -119,7 +124,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
   const [onlyUnseen, setOnlyUnseen] = useState(false);
   const [reveal, setReveal] = useState(loadReveal);
   const current = real.some((s) => s.number === season) ? season : (real[0]?.number ?? 1);
-  const res = useSeason(props.load, current, props.loadKey ?? '');
+  const [res, retrySeason] = useSeason(props.load, current, props.loadKey ?? '');
   // O modal vive fora desta árvore: lê o marcador mais novo por aqui ao repintar depois de marcar.
   const markerRef = useRef(marker);
   markerRef.current = marker;
@@ -216,9 +221,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
         {res.status === 'loading' &&
           Array.from({ length: 6 }, (_, i) => <Skeleton key={i} media rows={2} label="Carregando episódios…" />)}
         {res.status === 'error' && (
-          <div role="alert">
-            <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar os episódios" />
-          </div>
+          <RetryState title="Não foi possível carregar os episódios" onRetry={retrySeason} />
         )}
         {res.status === 'ok' && shown.length === 0 && (
           <EmptyState

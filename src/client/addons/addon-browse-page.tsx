@@ -4,6 +4,7 @@ import { type AddonDto, type AddonItemDto, getAddonCatalog, listAddons } from '.
 import { navigate } from '../app/router.ts';
 import { BackButton } from '../ui/back.tsx';
 import { Icon } from '../ui/icon.tsx';
+import { RetryState } from '../ui/retry-state.tsx';
 import { PosterCard } from '../ui/poster-card.tsx';
 import { addonItemPath } from './addon-links.ts';
 
@@ -21,14 +22,10 @@ const useDebounced = (value: string, ms: number): string => {
   return debounced;
 };
 
-function CatalogGrid({ addon, grid }: { addon: AddonDto; grid: GridState }) {
+function CatalogGrid({ addon, grid, onRetry }: { addon: AddonDto; grid: GridState; onRetry: () => void }) {
   if (grid === 'loading') return <Skeleton label="Carregando catálogo…" rows={6} media />;
   if ('error' in grid) {
-    return (
-      <div role="alert">
-        <EmptyState icon={<Icon name="alert" />} title={grid.error} />
-      </div>
-    );
+    return <RetryState title={grid.error} onRetry={onRetry} />;
   }
   if (grid.items.length === 0) return <EmptyState icon={<Icon name="search" />} title="Nada encontrado neste catálogo" />;
   return (
@@ -125,7 +122,7 @@ function AddonBrowser({ addon }: { addon: AddonDto }) {
           onChange={(v) => setGenre(v || null)}
         />
       )}
-      <CatalogGrid addon={addon} grid={grid} />
+      <CatalogGrid addon={addon} grid={grid} onRetry={() => load(0, [])} />
       {items?.more && (
         <Stack direction="row" wrap gap="sm">
           <Button variant="ghost" size="sm" loading={loadingMore} onClick={() => load(items.items.length, items.items)}>

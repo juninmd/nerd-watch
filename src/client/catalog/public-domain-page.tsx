@@ -1,4 +1,5 @@
 import { EmptyState, Grid, PageHeader, SearchField, Select, Skeleton } from '@juninmd/sonido';
+import { RetryState } from '../ui/retry-state.tsx';
 import { useEffect, useState } from 'react';
 import {
   type ArchiveCollectionDto,
@@ -92,8 +93,8 @@ const sourceName = (source: string): string => {
 };
 
 function Shelf({ source, query }: { source: string; query: string }) {
-  const { data, error } = useLoad(() => loadItems(source, query), `${source}\n${query}`);
-  if (error) return <EmptyState icon={<Icon name="alert" />} title={`${sourceName(source)} indisponível agora`} />;
+  const { data, error, retry } = useLoad(() => loadItems(source, query), `${source}\n${query}`);
+  if (error) return <RetryState title={`${sourceName(source)} indisponível agora`} onRetry={retry} />;
   if (!data) {
     // Um anúncio só: cada Skeleton do Sonido seria lido como "status" separado.
     return (

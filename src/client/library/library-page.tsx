@@ -9,6 +9,7 @@ import { invalidatePaletteData } from '../app/command-palette.ts';
 import { showToast } from '../app/state.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
+import { pluralize } from '../ui/pluralize.ts';
 import { LibraryBody } from './library-body.tsx';
 import { LibraryBulkBar } from './library-bulk-bar.tsx';
 import {
@@ -257,11 +258,11 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
           busy={busy}
           onToggleAll={() => setPicked(picked.size === shown.length ? new Set() : new Set(shown.map((i) => i.titleId)))}
           onStatus={(watchStatus) =>
-            apply({ titleIds: [...picked], action: 'status', watchStatus }, (n) => `${n} item(ns) atualizado(s)`)
+            apply({ titleIds: [...picked], action: 'status', watchStatus }, (n) => `${pluralize(n, 'item atualizado', 'itens atualizados')}`)
           }
           onRemove={() => {
             // A confirmação em dois passos vive no próprio botão (`ConfirmButton`), não no `confirm()` nativo.
-            apply({ titleIds: [...picked], action: 'remove' }, (n) => `${n} item(ns) removido(s)`);
+            apply({ titleIds: [...picked], action: 'remove' }, (n) => `${pluralize(n, 'item removido', 'itens removidos')}`);
           }}
         />
       )}
