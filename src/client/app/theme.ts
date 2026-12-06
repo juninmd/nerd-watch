@@ -11,7 +11,7 @@ export const SYSTEM_PREF = 'system';
 
 /** Sala escura é a paleta do Nerd Watch. Os outros temas vêm do Sonido. */
 export const THEME_OPTIONS: ThemeOption[] = [
-  { id: SYSTEM_PREF, label: 'Sistema', swatch: ['#0e0b14', '#a78bfa', '#f3f3f8'] },
+  { id: SYSTEM_PREF, label: 'Sistema', swatch: ['#0e0b14', '#a78bfa', '#f6f4f0'] },
   { id: DEFAULT_THEME, label: 'Sala escura', swatch: ['#0e0b14', '#a78bfa', '#f6f1fb'] },
   ...SONIDO_THEMES,
 ];

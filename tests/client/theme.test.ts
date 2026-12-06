@@ -30,6 +30,6 @@ describe('tema', () => {
   test('theme-color acompanha o fundo do tema escolhido', () => {
     expect(themeColor(DEFAULT_THEME)).toBe('#0e0b14');
     expect(themeColor('hueco-mundo')).toBe('#050506');
-    expect(themeColor('light')).toBe('#f3f3f8');
+    expect(themeColor('light')).toBe('#f6f4f0');
   });
 });
