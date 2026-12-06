@@ -23,6 +23,10 @@ export interface AddonCatalog {
   genres: string[];
   /** O catálogo declara o filtro `year`. */
   yearFilter: boolean;
+  /** `genre` é obrigatório (`isRequired`): sem um gênero o addon não devolve a lista; a rota usa o primeiro. */
+  genreRequired: boolean;
+  /** `search` é obrigatório: o catálogo só existe para a busca e não vira trilho. */
+  searchRequired: boolean;
 }
 
 export interface AddonManifest {
@@ -71,10 +75,18 @@ const catalogFlags = (cat: Record<string, unknown>) => {
   const extra = list(cat.extra, 20).map(obj);
   const supported = list(cat.extraSupported, 20).map((v) => str(v, 20));
   const genre = extra.find((entry) => entry.name === 'genre');
+  const genres = genre ? list(genre.options, 30).map((g) => str(g, 40)).filter(Boolean) : [];
+  // `isRequired` (ou a forma antiga `extraRequired`): o catálogo só responde com esses filtros.
+  const required = new Set([...extra.filter((e) => e.isRequired === true).map((e) => str(e.name, 40)), ...list(cat.extraRequired, 20).map((v) => str(v, 40))]);
+  // Catálogos internos do Stremio (`lastVideosIds`, `calendarVideosIds`…) exigem ids que só o app deles tem.
+  const browsable = [...required].every((name) => name === 'search' || name === 'skip' || (name === 'genre' && genres.length > 0));
   return {
+    browsable,
+    genreRequired: required.has('genre'),
+    searchRequired: required.has('search'),
     searchable: extra.some((e) => e.name === 'search') || supported.includes('search'),
     paged: extra.some((e) => e.name === 'skip') || supported.includes('skip'),
-    genres: genre ? list(genre.options, 30).map((g) => str(g, 40)).filter(Boolean) : [],
+    genres,
     yearFilter: extra.some((e) => e.name === 'year') || supported.includes('year'),
   };
 };
@@ -89,12 +101,9 @@ export const parseManifest = (raw: unknown): AddonManifest => {
     const type = str(cat.type, 40);
     const catId = str(cat.id, 120);
     if (!type || !catId) return null;
-    return {
-      type,
-      id: catId,
-      name: text(cat.name, 120) || catId,
-      ...catalogFlags(cat),
-    };
+    const { browsable, ...flags } = catalogFlags(cat);
+    if (!browsable) return null;
+    return { type, id: catId, name: text(cat.name, 120) || catId, ...flags };
   });
   // `idPrefixes` aparece no topo do manifest **ou** dentro de cada recurso (é assim no addon de
   // torrent mais usado: `resources: [{ name: "stream", idPrefixes: ["tt","kitsu"] }]`). A união dos

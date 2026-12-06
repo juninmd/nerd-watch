@@ -13,9 +13,9 @@ describe('addon-links', () => {
   });
 
   test('só navega quando declara catalog e tem catálogo listado', () => {
-    expect(canBrowse(addon({ resources: ['catalog'], catalogs: [{ type: 'movie', id: 't', name: 'T', searchable: false, paged: false, genres: [], yearFilter: false }] }))).toBe(true);
+    expect(canBrowse(addon({ resources: ['catalog'], catalogs: [{ type: 'movie', id: 't', name: 'T', searchable: false, paged: false, genres: [], yearFilter: false, genreRequired: false, searchRequired: false }] }))).toBe(true);
     expect(canBrowse(addon({ resources: ['catalog'] }))).toBe(false);
-    expect(canBrowse(addon({ resources: ['stream'], catalogs: [{ type: 'movie', id: 't', name: 'T', searchable: false, paged: false, genres: [], yearFilter: false }] }))).toBe(false);
+    expect(canBrowse(addon({ resources: ['stream'], catalogs: [{ type: 'movie', id: 't', name: 'T', searchable: false, paged: false, genres: [], yearFilter: false, genreRequired: false, searchRequired: false }] }))).toBe(false);
   });
 
   test('rótulos de recurso conhecidos e desconhecidos', () => {
@@ -29,7 +29,7 @@ describe('capabilitySummary', () => {
     expect(capabilitySummary(addon({ resources: ['stream'] }))).toContain('não lista títulos');
   });
   test('addon com catálogo conta quantos', () => {
-    expect(capabilitySummary(addon({ resources: ['catalog'], catalogs: [{ type: 'movie', id: 't', name: 'T', searchable: false, paged: false, genres: [], yearFilter: false }] }))).toContain('1 catálogo');
+    expect(capabilitySummary(addon({ resources: ['catalog'], catalogs: [{ type: 'movie', id: 't', name: 'T', searchable: false, paged: false, genres: [], yearFilter: false, genreRequired: false, searchRequired: false }] }))).toContain('1 catálogo');
   });
 
   test('addon que só entende outro esquema de id avisa que não entra por IMDb', () => {

@@ -21,6 +21,7 @@ export interface AddonBoard {
   paged: boolean;
   genres: string[];
   yearFilter: boolean;
+  genreRequired: boolean;
 }
 
 /** Teto de quadros: cada trilho é uma requisição externa na tela Descobrir. */
@@ -32,6 +33,8 @@ export const boardsOf = (addons: readonly InstalledAddon[]): AddonBoard[] => {
     if (!addon.manifest.resources.includes('catalog')) continue;
     const host = new URL(addon.baseUrl).host;
     for (const catalog of addon.manifest.catalogs) {
+      // Catálogo que só existe para a busca (`search` obrigatório) não tem o que mostrar num trilho.
+      if (catalog.searchRequired) continue;
       if (out.length >= BOARDS_MAX) return out;
       out.push({
         key: `${addon.id}:${catalog.type}:${catalog.id}`,
@@ -46,6 +49,7 @@ export const boardsOf = (addons: readonly InstalledAddon[]): AddonBoard[] => {
         paged: catalog.paged,
         genres: catalog.genres,
         yearFilter: catalog.yearFilter,
+        genreRequired: catalog.genreRequired,
       });
     }
   }

@@ -47,12 +47,14 @@ function AddonBrowser({ addon }: { addon: AddonDto }) {
   const [catalogIndex, setCatalogIndex] = useState(0);
   const [query, setQuery] = useState('');
   /** Gênero escolhido; `null` = todos. Sempre pertence ao catálogo atual. */
-  const [genre, setGenre] = useState<string | null>(null);
+  const [genreChoice, setGenre] = useState<string | null>(null);
   const [grid, setGrid] = useState<GridState>('loading');
   const [loadingMore, setLoadingMore] = useState(false);
   const seq = useRef(0);
   const search = useDebounced(query, 350);
   const cat = addon.catalogs[catalogIndex] ?? addon.catalogs[0];
+  // Catálogo com gênero obrigatório não tem "Todos": começa no primeiro gênero que ele declara.
+  const genre = genreChoice ?? (cat?.genreRequired ? (cat.genres[0] ?? null) : null);
 
   const load = (skip: number, prev: AddonItemDto[]) => {
     if (!cat) return;
@@ -117,7 +119,7 @@ function AddonBrowser({ addon }: { addon: AddonDto }) {
       {genres.length > 0 && (
         <Select
           label="Filtrar por gênero"
-          options={[{ value: '', label: 'Todos' }, ...genres.map((g) => ({ value: g, label: g }))]}
+          options={[...(cat?.genreRequired ? [] : [{ value: '', label: 'Todos' }]), ...genres.map((g) => ({ value: g, label: g }))]}
           value={genre ?? ''}
           onChange={(v) => setGenre(v || null)}
         />

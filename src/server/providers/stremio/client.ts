@@ -8,6 +8,10 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const TIMEOUT_MS = 10_000;
 const MAX_REDIRECTS = 2;
 const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
+/** Limite do addon (429) e falha de borda (502/503/504) costumam passar em instantes: uma nova tentativa só. */
+const TRANSIENT_STATUS = new Set([429, 502, 503, 504]);
+const RETRY_DEFAULT_MS = 400;
+const RETRY_MAX_MS = 1500;
 
 export type AddonFailure = 'untrusted_url' | 'unreachable' | 'timeout' | 'http_status' | 'too_large' | 'not_json';
 
@@ -29,8 +33,14 @@ export const setAddonFetch = (next?: FetchFn): void => {
   clearAddonCache();
 };
 
+const retryDelayMs = (retryAfter: string | null): number => {
+  const seconds = retryAfter === null ? Number.NaN : Number(retryAfter);
+  return Number.isFinite(seconds) && seconds >= 0 ? Math.min(seconds * 1000, RETRY_MAX_MS) : RETRY_DEFAULT_MS;
+};
+
+
 /** GET JSON com teto de bytes e de tempo, redirect manual (cada salto passa pela mesma barreira de host público). */
-const fetchAddonJson = async (rawUrl: string): Promise<unknown> => {
+const fetchAddonJson = async (rawUrl: string, retried = false): Promise<unknown> => {
   let current = rawUrl;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     if (!isFetchableSubtitleUrl(current)) {
@@ -59,6 +69,10 @@ const fetchAddonJson = async (rawUrl: string): Promise<unknown> => {
         throw new AddonError('http_status', 'o addon respondeu um redirecionamento inválido');
       }
       continue;
+    }
+    if (!retried && TRANSIENT_STATUS.has(res.status)) {
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMs(res.headers.get('retry-after'))));
+      return fetchAddonJson(current, true);
     }
     if (res.status < 200 || res.status >= 300) throw new AddonError('http_status', `o addon respondeu ${res.status}`);
     if (!res.bytes) throw new AddonError('too_large', 'a resposta do addon é grande demais');

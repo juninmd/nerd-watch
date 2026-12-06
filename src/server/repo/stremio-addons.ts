@@ -52,6 +52,8 @@ const normalizeManifest = (stored: Partial<AddonManifest> & { catalogs?: Array<P
       paged: catalog.paged ?? false,
       genres: catalog.genres ?? [],
       yearFilter: catalog.yearFilter ?? false,
+      genreRequired: catalog.genreRequired ?? false,
+      searchRequired: catalog.searchRequired ?? false,
     }))
     .filter((catalog) => catalog.type !== '' && catalog.id !== ''),
 });
