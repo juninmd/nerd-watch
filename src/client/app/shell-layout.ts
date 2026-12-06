@@ -60,26 +60,3 @@ export const DOCK_WRAP: CSSProperties = {
   paddingBlockEnd: 'env(safe-area-inset-bottom)',
   pointerEvents: 'none',
 };
-export const TABBAR: CSSProperties = {
-  position: 'fixed',
-  insetInline: 0,
-  insetBlockEnd: 0,
-  zIndex: 20,
-  display: 'flex',
-  justifyContent: 'space-around',
-  background: 'var(--sn-color-surface)',
-  borderTop: '1px solid var(--sn-color-border-soft)',
-  paddingBlockEnd: 'env(safe-area-inset-bottom)',
-};
-export const TAB_ITEM: CSSProperties = {
-  flex: 1,
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: 2,
-  minHeight: 56,
-  padding: '6px 4px',
-  color: 'var(--sn-color-text-dim)',
-  fontSize: 'var(--sn-text-xs)',
-  textDecoration: 'none',
-};
