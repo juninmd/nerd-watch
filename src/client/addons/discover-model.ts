@@ -52,3 +52,11 @@ export const railsOf = (groups: readonly BoardGroup[], max = MAX_RAILS): AddonBo
     .slice(0, max)
     .map((entry) => entry.board);
 };
+
+const TYPE_LABEL: Record<string, string> = { movie: 'Filmes', series: 'Séries', anime: 'Anime', tv: 'TV', channel: 'Canais' };
+
+/** O mesmo catálogo ("Popular") existe para filmes e séries: o tipo no título evita dois trilhos iguais. */
+export const railTitle = (board: { addonName: string; name: string; type: string }): string => {
+  const type = TYPE_LABEL[board.type];
+  return `${board.addonName} · ${board.name}${type && !board.name.toLowerCase().includes(type.toLowerCase().slice(0, 4)) ? ` · ${type}` : ''}`;
+};

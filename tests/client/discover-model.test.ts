@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { AddonBoardDto } from '../../src/client/api/stremio.ts';
-import { groupBoards, MAX_RAILS, railsOf, RAIL_ITEMS } from '../../src/client/addons/discover-model.ts';
+import { groupBoards, MAX_RAILS, railsOf, railTitle, RAIL_ITEMS } from '../../src/client/addons/discover-model.ts';
 
 const board = (addonId: string, type: string, id: string): AddonBoardDto => ({
   key: `${addonId}:${type}:${id}`,
@@ -38,5 +38,19 @@ describe('modelo da tela Descobrir', () => {
     expect(railsOf(groupBoards(many))).toHaveLength(MAX_RAILS);
     expect(RAIL_ITEMS).toBeGreaterThan(0);
     expect(railsOf([])).toEqual([]);
+  });
+});
+
+describe('railTitle', () => {
+  test('diferencia o mesmo catálogo de filmes e de séries pelo tipo', () => {
+    const base = { addonName: 'Cinemeta', name: 'Popular' };
+    expect(railTitle({ ...base, type: 'movie' })).toBe('Cinemeta · Popular · Filmes');
+    expect(railTitle({ ...base, type: 'series' })).toBe('Cinemeta · Popular · Séries');
+  });
+  test('não repete o tipo quando o nome do catálogo já o traz', () => {
+    expect(railTitle({ addonName: 'X', name: 'Séries em alta', type: 'series' })).toBe('X · Séries em alta');
+  });
+  test('tipo desconhecido fica só com addon e catálogo', () => {
+    expect(railTitle({ addonName: 'X', name: 'Y', type: 'outro' })).toBe('X · Y');
   });
 });

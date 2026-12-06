@@ -1,6 +1,7 @@
-import { Button, Carousel, EmptyState, PageHeader, Skeleton } from '@juninmd/sonido';
+import { Button, Carousel, EmptyState, PageHeader, Skeleton, Stack } from '@juninmd/sonido';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { type AddonBoardDto, type AddonItemDto, getAddonCatalog, listBoards } from '../api/stremio.ts';
+import { type AddonBoardDto, type AddonItemDto, getAddonCatalog, installAddon, listBoards } from '../api/stremio.ts';
+import { showToast } from '../app/state.ts';
 import { navigate } from '../app/router.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
@@ -9,7 +10,7 @@ import { RetryState } from '../ui/retry-state.tsx';
 import { addonItemPath, addonPath } from './addon-links.ts';
 import { openCatalogManager } from './catalog-manager.tsx';
 import { type CatalogPrefs, mergeFeed, readCatalogPrefs, saveCatalogPrefs, visibleBoards } from './catalog-prefs.ts';
-import { groupBoards, MAX_RAILS, RAIL_ITEMS, railsOf } from './discover-model.ts';
+import { groupBoards, MAX_RAILS, RAIL_ITEMS, railsOf, railTitle } from './discover-model.ts';
 import { isHiddenType, readHideRules } from '../app/hide-rules.ts';
 
 type LoadBoard = (board: AddonBoardDto) => Promise<AddonItemDto[]>;
@@ -98,9 +99,28 @@ function DiscoverRail({ board, load }: { board: AddonBoardDto; load: LoadBoard }
   else body = state.slice(0, RAIL_ITEMS).map((item) => itemCard(board.addonId, item));
 
   return (
-    <Carousel title={`${board.addonName} · ${board.name}`} itemWidth={168} action={<a href={`#${addonPath(board.addonId)}`}>ver tudo</a>}>
+    <Carousel title={railTitle(board)} itemWidth={168} action={<a href={`#${addonPath(board.addonId)}`}>ver tudo</a>}>
       {body}
     </Carousel>
+  );
+}
+
+/** Catálogo oficial do Stremio, sem chave: com ele a tela já nasce com trilhos de filmes e séries populares. */
+export const CINEMETA_MANIFEST = 'https://v3-cinemeta.strem.io/manifest.json';
+
+function InstallCinemetaButton({ onDone }: { onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const install = () => {
+    setBusy(true);
+    installAddon(CINEMETA_MANIFEST)
+      .then(onDone)
+      .catch((error: unknown) => showToast(error instanceof Error ? error.message : 'Não foi possível instalar o Cinemeta'))
+      .finally(() => setBusy(false));
+  };
+  return (
+    <Button size="sm" variant="primary" iconStart={<Icon name="plus" size="sm" />} loading={busy} onClick={install}>
+      Instalar catálogo Cinemeta
+    </Button>
   );
 }
 
@@ -148,11 +168,14 @@ export function DiscoverPage() {
         <EmptyState
           icon={<Icon name="puzzle" />}
           title="Nenhum addon instalado publica catálogo"
-          description="Os que só entregam streams aparecem na página do título."
+          description="Instale o Cinemeta (o catálogo oficial do Stremio, sem chave) para ver filmes e séries populares aqui. Os addons que só entregam streams aparecem na página do título."
           action={
-            <Button size="sm" href="#/addons">
-              Gerenciar addons
-            </Button>
+            <Stack direction="row" gap="sm" justify="center" wrap>
+              <InstallCinemetaButton onDone={reload} />
+              <Button size="sm" variant="secondary" href="#/addons">
+                Gerenciar addons
+              </Button>
+            </Stack>
           }
         />
       </>
