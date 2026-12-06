@@ -99,7 +99,11 @@ export function DiscoverRail({ board, load }: { board: AddonBoardDto; load: Load
   else body = state.slice(0, RAIL_ITEMS).map((item) => itemCard(board.addonId, item));
 
   return (
-    <Carousel title={railTitle(board)} itemWidth={168} action={<a href={`#${addonPath(board.addonId)}`}>ver tudo</a>}>
+    <Carousel title={railTitle(board)} itemWidth={168} action={
+        <a href={`#${addonPath(board.addonId)}`} aria-label={`ver tudo: ${railTitle(board)}`}>
+          ver tudo
+        </a>
+      }>
       {body}
     </Carousel>
   );

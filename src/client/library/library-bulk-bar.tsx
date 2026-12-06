@@ -1,6 +1,7 @@
 import { Button, ConfirmButton, Select, Stack } from '@juninmd/sonido';
 import type { WatchStatus } from '../../server/types.ts';
 import { Icon } from '../ui/icon.tsx';
+import { pluralize } from '../ui/pluralize.ts';
 import { BulkAddToList } from './library-bulk-lists.tsx';
 
 const STATUS_OPTIONS = [
@@ -24,7 +25,7 @@ export interface LibraryBulkBarProps {
 export function LibraryBulkBar({ picked, shown, busy, onToggleAll, onStatus, onRemove }: LibraryBulkBarProps) {
   const none = picked.length === 0 || busy;
   return (
-    <Stack direction="row" gap="sm" align="center">
+    <Stack direction="row" gap="sm" align="center" wrap>
       <span role="status">
         {picked.length} de {shown} selecionado{picked.length === 1 ? '' : 's'}
       </span>
@@ -44,7 +45,7 @@ export function LibraryBulkBar({ picked, shown, busy, onToggleAll, onStatus, onR
         size="sm"
         iconStart={<Icon name="trash" size="sm" />}
         disabled={none}
-        ask={`Remover ${picked.length} item(ns) da biblioteca? Notas e status somem; o título continua na busca.`}
+        ask={`Remover ${pluralize(picked.length, 'item', 'itens')} da biblioteca? Notas e status somem; o título continua na busca.`}
         confirmLabel="Remover"
         onConfirm={onRemove}
       >
