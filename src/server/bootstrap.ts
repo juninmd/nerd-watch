@@ -2,6 +2,7 @@ import { config } from './config/config.ts';
 import { startTelegramBotPoller } from './telegram/bot-poller.ts';
 import { registerAllSources } from './providers/sources/index.ts';
 import { seedAddonsFromConfig } from './providers/stremio/seed.ts';
+import { backfillTvmazeStats } from './metadata/tvmaze-stats.ts';
 import { startMetadataRefreshJob } from './metadata/refresh-service.ts';
 import { installShutdownHandlers } from './media/process.ts';
 import { cleanupMediaCache } from './media/service.ts';
@@ -23,6 +24,8 @@ export const startBackgroundJobs = (): void => {
   startTelegramBotPoller();
   startTorrentSweeper();
   startMetadataRefreshJob();
+  // Títulos TVmaze antigos ficam sem gêneros/duração; uma passada preenche, sem bloquear a subida.
+  setTimeout(() => void getDb().then((db) => backfillTvmazeStats(db)).catch(() => undefined), 5_000).unref();
   // Fecha os torrents antes do handler de mídia chamar `process.exit`: sem isto os diretórios
   // com `addUID` ficam no disco e os sockets continuam abertos até o processo morrer.
   process.once('SIGINT', stopTorrents);
