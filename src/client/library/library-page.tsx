@@ -166,7 +166,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl border border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-3">
           <SubTabs
-            className="max-w-full flex-wrap"
+            className="max-w-full flex-nowrap overflow-x-auto sm:flex-wrap sm:overflow-visible"
             label="Filtrar por status"
             items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_CHIPS.map((c) => ({ ...c, badge: counts[c.key] }))]}
             value={status}
@@ -188,7 +188,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
           </div>
         </div>
         {/* Segunda linha: seletores rotulados alinhados pela base com as ações e as visões salvas. */}
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
           <Select
             label="Origem"
             options={SOURCES}
@@ -210,7 +210,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
             />
           )}
           <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
-          <div className="ml-auto flex flex-wrap items-center gap-2">
+          <div className="col-span-2 flex flex-wrap items-center gap-2 sm:ml-auto">
             {/* Grade ou lista é uma escolha entre dois modos: controle segmentado, não botão que liga e desliga. */}
             <SubTabs
               label="Exibição"
