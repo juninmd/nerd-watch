@@ -15,6 +15,11 @@ html {
   --nw-tabs-inset: calc(57px + env(safe-area-inset-bottom, 0px));
 }
 
+/* O Dock fica no rodapé sem cobrir o conteúdo ao redor dele. */
+.shell-quick-nav > * {
+  pointer-events: auto;
+}
+
 #app:has(.shell-sidebar[data-compact="true"]) {
   --nw-dock-start: var(--nw-sidebar-compact-width);
 }
