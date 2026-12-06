@@ -144,7 +144,7 @@ export function HomePage() {
         <Carousel
           title="Dos seus addons"
           icon={<Icon name="puzzle" size="sm" />}
-          action={<a href="#/addons">Gerenciar</a>}
+          action={<Button variant="link" size="sm" href="#/addons">Gerenciar</Button>}
         >
           {addons.map((addon) => (
             <AddonTile key={addon.id} addon={addon} />

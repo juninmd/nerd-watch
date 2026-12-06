@@ -42,7 +42,7 @@ export function TvmazePersonPage({ id }: { id: string }) {
   if (!p) return <Skeleton media rows={4} label="Carregando pessoa…" />;
   const facts = personFacts(p);
   return (
-    <div>
+    <>
       <BackLink href="#/search" label="Voltar" useHistory />
       <Hero
         title={p.name}
@@ -60,6 +60,6 @@ export function TvmazePersonPage({ id }: { id: string }) {
         </a>
         , licença {p.attribution.license ?? 'CC BY-SA'}.
       </Text>
-    </div>
+    </>
   );
 }

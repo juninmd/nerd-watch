@@ -74,3 +74,10 @@ html {
 body[data-scrolled="true"] .topbar {
   box-shadow: var(--sn-shadow-card);
 }
+
+/* No celular a prateleira rola com o dedo; as setas só roubam largura do título. */
+@media (width < 32.5rem) and (pointer: coarse) {
+  .sn-carousel__nav {
+    display: none;
+  }
+}

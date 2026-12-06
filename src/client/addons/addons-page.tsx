@@ -91,6 +91,7 @@ export function AddonsPage() {
       />
       <Stack as="form" gap="sm" align="start" onSubmit={submit}>
         <TextField
+          className="w-full max-w-md"
           id={inputId}
           label="Link do manifest do addon"
           type="text"

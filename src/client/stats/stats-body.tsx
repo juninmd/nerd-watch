@@ -85,7 +85,7 @@ export function StatsBody({ s, isCurrentYear }: { s: StatsSummary; isCurrentYear
         </Alert>
       )}
       <Kpis s={s} />
-      <Grid as="section" min="16rem" gap="md" align="start" className="[grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--sn-grid-min)),1fr))]" aria-label="Meta, biblioteca e fila">
+      <Grid as="section" min="16rem" gap="md" className="[grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--sn-grid-min)),1fr))]" aria-label="Meta, biblioteca e fila">
         <GoalCard s={s} />
         <LibraryCards s={s} />
       </Grid>
