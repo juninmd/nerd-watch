@@ -13,6 +13,7 @@ import { RetryState } from '../ui/retry-state.tsx';
 import { addDays, localIsoDate } from '../ui/time-format.ts';
 import { libraryItemPath, titlePath } from '../ui/title-link.ts';
 import { heroSlides, progressLabel, upNextIndex } from './home-hero.ts';
+import { resumeRoutes, useResumeEntries, watchingFraction } from './watching-progress.ts';
 import { upNextPath } from './up-next-path.ts';
 import { greetingFor, homeDigest, todayLabel } from './home-greeting.ts';
 import { ForYouRail } from './for-you-rail.tsx';
@@ -26,6 +27,7 @@ import { homeKpis, sourceRows } from './home-status.ts';
 import { useHomeData } from './use-home-data.ts';
 
 export function HomePage() {
+  const resumeEntries = useResumeEntries();
   const [resumeCount, setResumeCount] = useState(0);
   const [layout, setLayout] = useState(readHomeLayout);
   // Saudação e data ficam fixas na montagem: o h1 não pode mudar quando os dados chegam (o foco está nele).
@@ -85,6 +87,7 @@ export function HomePage() {
                   status={item.watchStatus}
                   score={item.title.voteAverage}
                   flag={posterFlag(item.watchStatus, newByTitle.get(item.titleId))}
+                  progress={watchingFraction(resumeEntries, resumeRoutes(item, nextByTitle.get(item.titleId)))}
                   onClick={() => navigate(libraryItemPath(item))}
                 />
               ))}

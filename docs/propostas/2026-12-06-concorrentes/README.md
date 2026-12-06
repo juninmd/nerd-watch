@@ -11,17 +11,21 @@ Continuar assistindo com barra de progresso, pular abertura (IntroDB), cast, leg
 |---|---|---|---|---|---|
 | 1 | Catálogo vazio de fábrica: Stremio abre já com Popular de filmes e séries; aqui Explorar > Catálogos é uma tela vazia até colar um manifest | Botão "Instalar catálogo Cinemeta" (manifest oficial, sem chave) no estado vazio, com os trilhos distinguidos por tipo ("· Filmes", "· Séries") | Primeira visita deixa de ser beco sem saída | Baixo (ação do usuário, mesma API de addons) | Sim |
 | 2 | Cartazes só depois de rolar no celular: Plex/Netflix mostram a grade primeiro; a Biblioteca gastava 680 px de filtros em 390 px | Status em faixa rolável, Origem e Ordenar lado a lado, rótulo "Todas" | Grade começa em 536 px (−144 px, −21%) | Baixo (só classes) | Sim |
-| 3 | Dock do celular (Infuse/Plex mobile): barra de abas atual é custom | Trocar `MobileTabs` pelo Dock do Sonido | Menos código local, mesmo visual do sistema | Médio (aguarda aval) | Não |
-| 4 | Busca vazia sem prateleiras (Netflix/Stremio mostram "em alta" antes de digitar) | Reaproveitar os trilhos do Cinemeta na tela Buscar quando ele estiver instalado | Descoberta sem digitar | Baixo | Não |
-| 5 | Barra de progresso nos cartões de "Em andamento" (Plex/Jellyfin) | Hoje só "Continuar assistindo" tem; falta dado de duração por título | Reconhecimento rápido | Médio (precisa de dado novo) | Não |
+| 3 | Dock do celular (Infuse/Plex mobile): barra de abas atual é custom | `MobileTabs` agora usa o `Dock` do Sonido (ícones; rótulo no foco/ativo e `aria-label`) | Menos código local, mesmo visual do sistema | Médio: some o rótulo de texto sempre visível | Sim (2º commit) |
+| 4 | Busca vazia sem prateleiras (Netflix/Stremio mostram "em alta" antes de digitar) | Os dois primeiros trilhos dos catálogos instalados aparecem sob a Buscar vazia | Descoberta sem digitar | Baixo | Sim (2º commit) |
+| 5 | Barra de progresso nos cartões de "Em andamento" (Plex/Jellyfin) | Barra a partir da posição salva neste navegador do episódio anunciado no cartão (só com duração conhecida; sem dado, sem barra) | Reconhecimento rápido | Baixo | Sim (2º commit) |
+
+## Evidências do 2º commit
+`dock-390-{antes,depois}.png`, `dock-390-mais-depois.png`, `busca-{1280,390}-{antes,depois}.png`, `andamento-{1280,390}-{antes,depois}.png`.
+O progresso de "Em andamento" só existe para títulos TMDB/TVmaze com id numérico, onde a rota de reprodução é conhecida; Telegram e manuais seguem sem barra.
 
 ## Performance (medido, Playwright em Chromium local, build de produção, seed de 26 títulos)
 
 | | Antes | Depois |
 |---|---|---|
-| Entrada JS | 444,4 kB | 444,4 kB |
+| Entrada JS | 444,4 kB | 445,8 kB |
 | CSS | 528,4 kB | 528,8 kB |
-| Brotli total | 292,9 kB | 293,2 kB |
+| Brotli total | 292,9 kB | 294,0 kB |
 | Home 1280: DCL / LCP | 196 / 412 ms | 129 / 344 ms (variação de execução; nenhuma mudança no caminho da home) |
 
 Conclusão honesta: o app já serve Brotli, `Cache-Control` e carrega por rota (60 chunks); não há ganho de performance neste PR, e ele não regride. **Lighthouse não foi rodado** (sem ferramenta no ambiente).

@@ -16,7 +16,7 @@ import { isHiddenType, readHideRules } from '../app/hide-rules.ts';
 type LoadBoard = (board: AddonBoardDto) => Promise<AddonItemDto[]>;
 
 /** Um pedido por catálogo na tela: o trilho e o "Meu feed" dividem a mesma resposta. */
-const boardLoader = (): LoadBoard => {
+export const boardLoader = (): LoadBoard => {
   const cache = new Map<string, Promise<AddonItemDto[]>>();
   return (b) => {
     let p = cache.get(b.key);
@@ -74,7 +74,7 @@ function FeedRail({ boards, load }: { boards: AddonBoardDto[]; load: LoadBoard }
 type RailState = AddonItemDto[] | 'loading' | { error: string };
 
 /** Um trilho por catálogo; cada um busca sozinho, então um addon lento ou fora do ar só afeta o próprio trilho. */
-function DiscoverRail({ board, load }: { board: AddonBoardDto; load: LoadBoard }) {
+export function DiscoverRail({ board, load }: { board: AddonBoardDto; load: LoadBoard }) {
   const [state, setState] = useState<RailState>('loading');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {

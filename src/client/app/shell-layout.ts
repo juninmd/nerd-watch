@@ -49,6 +49,17 @@ export const SR_ONLY: CSSProperties = {
   border: 0,
 };
 export const MAIN_COLUMN: CSSProperties = { flex: '1 1 0', minWidth: 0 };
+/** Faixa fixa do rodapé que hospeda o Dock do Sonido no celular. */
+export const DOCK_WRAP: CSSProperties = {
+  position: 'fixed',
+  insetInline: 0,
+  insetBlockEnd: 0,
+  zIndex: 20,
+  display: 'flex',
+  justifyContent: 'center',
+  paddingBlockEnd: 'env(safe-area-inset-bottom)',
+  pointerEvents: 'none',
+};
 export const TABBAR: CSSProperties = {
   position: 'fixed',
   insetInline: 0,

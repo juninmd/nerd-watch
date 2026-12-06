@@ -6,6 +6,7 @@ import { searchTvmazePeople, type TvmazePerson } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
 import { paletteKeyLabel } from '../app/shortcut-keys.ts';
 import { useAbortable } from '../app/use-abortable.ts';
+import { SearchShelves } from '../addons/search-shelves.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { countByKind, filterByKind, rankByMatch, SEARCH_KINDS, type SearchKind } from './search-filter.ts';
@@ -217,15 +218,18 @@ export function SearchPage({ query }: { query: string }) {
           <People query={query} />
         </>
       ) : (
-        <EmptyState
-          icon={<Icon name="search" />}
-          title="Digite o nome de um título acima"
-          description={
-            <>
-              Ou use <Kbd>{paletteKeyLabel(navigator.platform)}</Kbd> de qualquer tela
-            </>
-          }
-        />
+        <>
+          <EmptyState
+            icon={<Icon name="search" />}
+            title="Digite o nome de um título acima"
+            description={
+              <>
+                Ou use <Kbd>{paletteKeyLabel(navigator.platform)}</Kbd> de qualquer tela
+              </>
+            }
+          />
+          <SearchShelves />
+        </>
       )}
     </Stack>
   );
