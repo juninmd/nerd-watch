@@ -16,7 +16,9 @@ import {
   stopPlayer,
   togglePlay,
 } from './player-dock.ts';
+import { isBuffering } from './player-buffering.ts';
 import { seekVideo } from './player-keyboard.ts';
+import { canPip, togglePip } from './player-pip.ts';
 import { PlayerOverlays } from './player-overlays.tsx';
 import { MAX_SPEED, MIN_SPEED, nextSpeed, SEEK_SECONDS } from './player-seek.ts';
 import { MediaBadge } from './player-stage.tsx';
@@ -51,6 +53,7 @@ export function PlayerDock() {
     };
   }, [docked]);
   const playing = !!video && !video.paused && !video.ended;
+  const buffering = !!video && isBuffering(video);
   const d = video && Number.isFinite(video.duration) ? video.duration : 0;
   const rate = video?.playbackRate ?? 1;
   const casting = getCast()?.isActive() ?? false;
@@ -107,9 +110,12 @@ export function PlayerDock() {
             <Icon name="replay10" />
           </Button>
           <Button
+            className={buffering ? 'motion-safe:animate-pulse' : undefined}
             variant="primary"
             size="icon"
             aria-label={playing ? 'Pausar' : 'Reproduzir'}
+            aria-busy={buffering || undefined}
+            title={buffering ? 'Carregando…' : undefined}
             onClick={togglePlay}
           >
             <Icon name={playing ? 'pause' : 'play'} />
@@ -170,6 +176,18 @@ export function PlayerDock() {
           >
             <Icon name="cast" />
           </Button>
+          {video && canPip() && (
+            <Button
+              className="max-[880px]:hidden"
+              variant="ghost"
+              size="icon"
+              aria-label="Imagem sobre imagem"
+              aria-pressed={!!document.pictureInPictureElement}
+              onClick={() => togglePip(video)}
+            >
+              <Icon name="pip" />
+            </Button>
+          )}
           <Button variant="ghost" size="icon" aria-label="Expandir player" onClick={expand}>
             <Icon name="expand" />
           </Button>

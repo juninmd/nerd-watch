@@ -2,7 +2,9 @@ import { Button, Menu, VideoControls } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { canStep, getCast, getVideo, stepPlayer, togglePlay } from './player-dock.ts';
+import { isBuffering } from './player-buffering.ts';
 import { clockLabel } from './player-clock.ts';
+import { canPip, togglePip } from './player-pip.ts';
 import { SEEK_SECONDS, SPEED_STEPS } from './player-seek.ts';
 import { sourceTriggerLabel } from '../addons/stream-switch.ts';
 import { getSourceMenu, subscribeSourceMenu } from './player-sources.ts';
@@ -30,11 +32,6 @@ const bufferedEnd = (v: HTMLVideoElement): number => {
 const toggleStageFullscreen = (stage: HTMLElement): void => {
   if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
   else void stage.requestFullscreen?.().catch(() => undefined);
-};
-
-const togglePip = (video: HTMLVideoElement): void => {
-  if (document.pictureInPictureElement) void document.exitPictureInPicture().catch(() => undefined);
-  else void video.requestPictureInPicture?.().catch(() => undefined);
 };
 
 /**
@@ -103,7 +100,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
   const full = document.fullscreenElement === stage;
   const casting = getCast()?.isActive() ?? false;
   const skip = activeSegment(segments, video.currentTime);
-  const status = video.seeking || video.readyState < 3 ? 'buffering' : playing ? 'playing' : 'paused';
+  const status = isBuffering(video) ? 'buffering' : playing ? 'playing' : 'paused';
 
   return (
     <div
@@ -150,7 +147,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
         fullscreen={full}
         onFullscreenToggle={() => toggleStageFullscreen(stage)}
         pictureInPicture={!!document.pictureInPictureElement}
-        onPictureInPictureToggle={document.pictureInPictureEnabled ? () => togglePip(video) : undefined}
+        onPictureInPictureToggle={canPip() ? () => togglePip(video) : undefined}
         idle={idle}
         end={
           <span className="pointer-coarse:hidden max-[640px]:hidden text-[length:var(--sn-text-sm)]" aria-hidden="true">

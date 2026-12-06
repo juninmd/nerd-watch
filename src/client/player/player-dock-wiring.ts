@@ -72,7 +72,7 @@ export const wirePlayerVideo = (el: HTMLVideoElement, api: DockWiring): void => 
   });
   el.addEventListener('error', api.onError);
   // Volume, duração, buffer e saltos também mudam o que a barra mostra.
-  for (const type of ['volumechange', 'loadedmetadata', 'durationchange', 'progress', 'seeked']) {
+  for (const type of ['volumechange', 'loadedmetadata', 'durationchange', 'progress', 'seeked', 'seeking', 'waiting', 'stalled', 'canplay', 'playing']) {
     el.addEventListener(type, api.syncProgress);
   }
   installDoubleTap(el);

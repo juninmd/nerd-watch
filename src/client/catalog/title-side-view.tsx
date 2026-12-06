@@ -4,6 +4,7 @@ import type { TvmazeCastMember, TvmazeMoreDto } from '../api/index.ts';
 
 /** Botão de pessoa ou temporada: linha inteira, conteúdo alinhado à esquerda. */
 const SIDE_PERSON = 'w-full justify-start';
+import type { EpisodeMarker } from '../library/episode-progress.ts';
 import { pluralize } from '../ui/pluralize.ts';
 import { SideCard } from './side-card.tsx';
 
@@ -104,10 +105,16 @@ export interface SeasonRow {
   years: string;
   /** Proporção ao maior número de episódios, 0..1. */
   share: number;
+  /** Episódios já vistos nesta temporada; só existe quando a série tem marcador (está na lista). */
+  watched?: number;
 }
 
+/** Episódios vistos de uma temporada pelo marcador: anteriores completas, a do marcador até ele, posteriores zero. */
+const seasonWatched = (season: number, count: number, marker: EpisodeMarker): number =>
+  season < marker.season ? count : season === marker.season ? Math.min(count, Math.max(0, marker.episode)) : 0;
+
 /** Linhas da linha do tempo: contagem real quando houver; série de temporada única não mostra o cartão. */
-export const seasonRows = (m: Pick<TvmazeMoreDto, 'seasons'>, counts: Map<number, number>): SeasonRow[] => {
+export const seasonRows = (m: Pick<TvmazeMoreDto, 'seasons'>, counts: Map<number, number>, marker: EpisodeMarker | null = null): SeasonRow[] => {
   const countOf = (s: TvmazeMoreDto['seasons'][number]) => counts.get(s.number) ?? s.episodeOrder ?? 0;
   const rows = m.seasons.filter((s) => s.number > 0 && countOf(s) > 0);
   if (rows.length < 2) return [];
@@ -117,6 +124,7 @@ export const seasonRows = (m: Pick<TvmazeMoreDto, 'seasons'>, counts: Map<number
     count: countOf(s),
     years: [s.premiereDate?.slice(0, 4), s.endDate?.slice(2, 4)].filter(Boolean).join('–'),
     share: countOf(s) / max,
+    ...(marker ? { watched: seasonWatched(s.number, countOf(s), marker) } : {}),
   }));
 };
 
@@ -131,16 +139,24 @@ export function SeasonsCard({ rows, onJump }: { rows: SeasonRow[]; onJump: (seas
             <Button
               variant="ghost"
               size="sm"
-              className={SIDE_PERSON}
+              className={`${SIDE_PERSON} [&_.sn-button__label]:flex-1`}
               onClick={() => onJump(s.number)}
             >
-              <Text numeric weight="strong">
-                T{s.number}
-              </Text>
-              <ProgressBar className="min-w-0 flex-auto" value={s.share} label={`${s.count} episódios`} size="sm" />
-              <Text tone="dim" size="sm" numeric>
-                {s.count} ep{s.years ? ` · ${s.years}` : ''}
-              </Text>
+              <span className="grid w-full grid-cols-[2rem_minmax(3rem,1fr)_auto] items-center gap-[var(--sn-space-3)] text-left">
+                <Text numeric weight="strong">
+                  T{s.number}
+                </Text>
+                <ProgressBar
+                  className="w-full min-w-0"
+                  value={s.watched === undefined ? s.share : s.watched / s.count}
+                  label={s.watched === undefined ? `${s.count} episódios` : `${s.watched} de ${s.count} episódios vistos`}
+                  size="sm"
+                />
+                <Text tone="dim" size="sm" numeric>
+                  {s.watched === undefined ? `${s.count} ep` : `${s.watched}/${s.count}`}
+                  {s.years ? ` · ${s.years}` : ''}
+                </Text>
+              </span>
             </Button>
           </li>
         ))}

@@ -35,6 +35,7 @@ const LIST_COLUMNS: Column<LibraryItemDto>[] = [
   {
     key: 'title',
     label: 'Título',
+    sort: (item) => item.title.title.toLocaleLowerCase('pt-BR'),
     render: (item) => (
       <>
         <Button variant="link" onClick={() => navigate(libraryItemPath(item))}>
@@ -44,8 +45,8 @@ const LIST_COLUMNS: Column<LibraryItemDto>[] = [
       </>
     ),
   },
-  { key: 'status', label: 'Status', render: (item) => STATUS_LABEL[item.watchStatus] },
-  { key: 'score', label: 'Nota', align: 'end', render: (item) => scoreLabel(item.title.voteAverage) ?? '–' },
+  { key: 'status', label: 'Status', sort: (item) => STATUS_LABEL[item.watchStatus], render: (item) => STATUS_LABEL[item.watchStatus] },
+  { key: 'score', label: 'Nota', align: 'end', sort: (item) => item.title.voteAverage ?? -1, render: (item) => scoreLabel(item.title.voteAverage) ?? '–' },
 ];
 
 /** Memo: marcar um card não redesenha a grade inteira (biblioteca grande custava caro a cada clique). */
