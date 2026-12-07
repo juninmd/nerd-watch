@@ -65,6 +65,7 @@ export function ChannelAddForm({ onAdded }: { onAdded: () => void }) {
   return (
     <Stack as="form" gap="sm" align="start" onSubmit={submit}>
       <TextField
+        className="w-full max-w-md"
         label={source?.add?.label ?? '@usuário ou link do canal'}
         placeholder={source?.add?.placeholder ?? DEFAULT_PLACEHOLDER}
         hint={source?.add?.hint}
@@ -72,7 +73,7 @@ export function ChannelAddForm({ onAdded }: { onAdded: () => void }) {
         value={handle}
         onChange={(e) => setHandle(e.currentTarget.value)}
       />
-      <Select label="Modo do canal" options={options} value={mode} onChange={(v) => setMode(v as TelegramChannelMode)} />
+      <Select className="w-full max-w-md" label="Modo do canal" options={options} value={mode} onChange={(v) => setMode(v as TelegramChannelMode)} />
       <Button variant="primary" size="sm" type="submit" loading={busy}>
         Adicionar
       </Button>

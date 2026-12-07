@@ -151,7 +151,7 @@ export function PublicDomainPage() {
     { key: COMMONS, label: 'Wikimedia Commons · busca livre' },
   ];
   return (
-    <div>
+    <>
       <PageHeader variant="plain"
         titleAs="h1"
         title="Domínio público"
@@ -175,6 +175,6 @@ export function PublicDomainPage() {
         />
       </div>
       <Shelf source={source} query={query} />
-    </div>
+    </>
   );
 }

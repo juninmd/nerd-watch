@@ -155,7 +155,7 @@ export function AddonBrowsePage({ addonId }: { addonId: string }) {
   }, [addonId]);
 
   return (
-    <div>
+    <>
       {back}
       {addon === 'loading' ? (
         <Skeleton label="Carregando addon…" rows={3} />
@@ -166,6 +166,6 @@ export function AddonBrowsePage({ addonId }: { addonId: string }) {
       ) : (
         <AddonBrowser addon={addon} />
       )}
-    </div>
+    </>
   );
 }
