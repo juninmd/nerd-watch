@@ -26,6 +26,15 @@ describe('title-side-view', () => {
     expect(rows[0]?.years).toBe('1998–99');
     expect(rows[1]?.share).toBeCloseTo(0.48);
     expect(seasonRows({ seasons: [season(1, 10)] }, new Map())).toEqual([]);
+    expect(rows[0]?.watched).toBeUndefined();
+  });
+
+  test('com marcador, cada temporada mostra quantos episódios já foram vistos', () => {
+    const seasons = { seasons: [season(1, 10), season(2, 10), season(3, 8)] };
+    const rows = seasonRows(seasons, new Map(), { season: 2, episode: 4 });
+    expect(rows.map((r) => r.watched)).toEqual([10, 4, 0]);
+    expect(seasonRows(seasons, new Map(), { season: 9, episode: 1 }).map((r) => r.watched)).toEqual([10, 10, 8]);
+    expect(seasonRows(seasons, new Map(), { season: 1, episode: 99 }).map((r) => r.watched)).toEqual([10, 0, 0]);
   });
 });
 

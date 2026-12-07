@@ -184,7 +184,7 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
                 }
               />
               <SeasonsCard
-                rows={seasonRows(more, counts)}
+                rows={seasonRows(more, counts, marker)}
                 onJump={(n) => {
                   setSeason(n);
                   focusEpisodes();

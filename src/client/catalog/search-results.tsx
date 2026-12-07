@@ -29,8 +29,10 @@ export const posterPathOf = (r: SearchResultDto): string | null | undefined =>
 /** Cartão de resultado do catálogo, com "adicionar" sem sair da busca. */
 export function ResultCard({ r }: { r: SearchResultDto }) {
   const [state, setState] = useState<AddActionState>('idle');
-  const action = addAction(r.title, state);
+  const year = r.releaseDate?.slice(0, 4);
+  const action = addAction(year ? `${r.title} (${year})` : r.title, state);
   const add = () => {
+    if (action.disabled) return;
     setState('busy');
     addToLibrary({
       source: r.source,
@@ -67,7 +69,7 @@ export function ResultCard({ r }: { r: SearchResultDto }) {
         variant={state === 'added' ? 'primary' : 'secondary'}
         size="icon"
         loading={state === 'busy'}
-        disabled={action.disabled}
+        aria-disabled={action.disabled || undefined}
         aria-label={action.label}
         title={state === 'added' ? 'Na sua biblioteca' : 'Adicionar à biblioteca'}
         onClick={add}

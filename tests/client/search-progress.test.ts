@@ -41,3 +41,32 @@ describe('buscas recentes', () => {
     expect(pushRecent(many, 'nova')).toHaveLength(RECENT_MAX);
   });
 });
+
+describe('mesmo título em duas fontes', () => {
+  const dated = (source: SearchResultDto['source'], id: string, title: string, date: string | null, mediaType: 'movie' | 'tv' = 'tv'): SearchResultDto => ({
+    ...hit(source, id),
+    title,
+    releaseDate: date,
+    mediaType,
+  });
+  const merged = (...parts: Array<[Parameters<typeof addPart>[1], SearchResultDto[]]>) =>
+    mergedResponse(parts.reduce((p, [s, r]) => addPart(p, s, res(r)), startProgress())).results.map((r) => `${r.source}:${r.sourceId}`);
+
+  test('fica na fonte que vem primeiro na ordem fixa, mesmo com acento e pontuação diferentes', () => {
+    expect(
+      merged(
+        ['anilist', [dated('anilist', '150103', 'Rick and Morty: The Anime', '2024-01-01')]],
+        ['tvmaze', [dated('tvmaze', '62220', 'Rick and Morty — The Anime', '2024-05-01')]],
+      ),
+    ).toEqual(['tvmaze:62220']);
+    expect(merged(['tvmaze', [dated('tvmaze', '1', 'Amélie', '2001-01-01')]], ['anilist', [dated('anilist', '2', 'Amelie', '2001-01-01')]])).toEqual(['tvmaze:1']);
+  });
+  test('ano ou tipo diferente não funde (refilmagem, série e filme homônimos)', () => {
+    expect(merged(['tvmaze', [dated('tvmaze', '1', 'Dune', '1984-01-01'), dated('tvmaze', '2', 'Dune', '2021-01-01')]])).toEqual(['tvmaze:1', 'tvmaze:2']);
+    expect(merged(['tvmaze', [dated('tvmaze', '1', 'Fargo', '2014-01-01', 'tv')]], ['tmdb', [dated('tmdb', '2', 'Fargo', '2014-01-01', 'movie')]])).toEqual(['tmdb:2', 'tvmaze:1']);
+  });
+  test('sem ano nada é fundido, e domínio público nunca se funde com catálogo', () => {
+    expect(merged(['tvmaze', [dated('tvmaze', '1', 'Nosferatu', null)]], ['anilist', [dated('anilist', '2', 'Nosferatu', null)]])).toEqual(['tvmaze:1', 'anilist:2']);
+    expect(merged(['tvmaze', [dated('tvmaze', '1', 'Nosferatu', '1922-01-01', 'movie')]], ['archive', [dated('archive', 'n', 'Nosferatu', '1922-01-01', 'movie')]])).toEqual(['tvmaze:1', 'archive:n']);
+  });
+});
