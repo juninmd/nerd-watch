@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { getDb } from '../db/database.ts';
 import { guardInput, readJsonObject } from '../http/json-body.ts';
+import { enrichTvmazeStats } from '../metadata/tvmaze-stats.ts';
 import { refreshAllChannelLinks } from '../repo/telegram-links.ts';
 import { type BulkLibraryAction, bulkLibraryAction, listLibrary, removeLibraryEntry, rewatchLibraryEntry, upsertLibraryEntry, type LibraryItem } from '../repo/library.ts';
 import { listDiary, listLibraryHistory, parseHistoryPage } from '../repo/library-history.ts';
@@ -125,6 +126,8 @@ libraryRoutes.post('/', (c) =>
     const titleRow = upsertCatalogTitle(db, input);
     const item = upsertLibraryEntry(db, titleRow.id, { watchStatus: isWatchStatus(body.watchStatus) ? body.watchStatus : 'want' });
     refreshAllChannelLinks(db);
+    // Em segundo plano: a resposta não espera a TVmaze.
+    void enrichTvmazeStats(db, titleRow);
     return c.json(libraryItemResponse(item), 201);
   }),
 );
