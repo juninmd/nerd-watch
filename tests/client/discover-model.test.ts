@@ -14,7 +14,7 @@ const board = (addonId: string, type: string, id: string): AddonBoardDto => ({
   searchable: false,
   paged: true,
   genres: [],
-  yearFilter: false,
+  yearFilter: false, genreRequired: false,
 });
 
 describe('modelo da tela Descobrir', () => {

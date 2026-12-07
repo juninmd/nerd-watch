@@ -17,7 +17,7 @@ const addon = (id: string, catalogs: Array<{ type: string; id: string; searchabl
     background: null,
     types: ['movie'],
     resources,
-    catalogs: catalogs.map((c) => ({ ...c, name: c.id, paged: false, genres: [], yearFilter: false })),
+    catalogs: catalogs.map((c) => ({ ...c, name: c.id, paged: false, genres: [], yearFilter: false, genreRequired: false, searchRequired: false })),
     idPrefixes: [],
     configurable: false,
     configurationRequired: false,

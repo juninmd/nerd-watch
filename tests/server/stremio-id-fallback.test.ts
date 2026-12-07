@@ -28,7 +28,7 @@ const addon = (over: Partial<InstalledAddon['manifest']> = {}, id = 'a1'): Insta
     background: null,
     types: ['series', 'movie'],
     resources: ['catalog', 'meta', 'stream'],
-    catalogs: [{ type: 'series', id: 'populares', name: 'Populares', searchable: true, paged: true, genres: [], yearFilter: false }],
+    catalogs: [{ type: 'series', id: 'populares', name: 'Populares', searchable: true, paged: true, genres: [], yearFilter: false, genreRequired: false, searchRequired: false }],
     idPrefixes: ['afhd:'],
     configurable: false,
     configurationRequired: false,

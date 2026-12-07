@@ -86,7 +86,22 @@ stremioRoutes.post('/addons', (c) =>
  * Saúde do addon: rebusca o manifest por id, com cache curto e dedupe (ver `providers/stremio/status.ts`).
  * A tela de addons pede isso para cada addon ao abrir; sem o cache era uma requisição por visita.
  */
-stremioRoutes.get('/addons/:id/status', (c) => withAddon(c, async (addon) => c.json(await addonStatus(addon))));
+stremioRoutes.get('/addons/:id/status', (c) =>
+  withAddon(c, async (addon) =>
+    c.json(
+      await addonStatus(addon, {
+        // O manifest já está sendo buscado: se o addon publicou catálogos/versão novos, guarda (sem isso só reinstalando).
+        check: async (manifestUrl) => {
+          const fresh = await fetchManifestFrom(manifestUrl);
+          if (JSON.stringify(fresh) !== JSON.stringify(addon.manifest)) {
+            saveAddon(await getDb(), { manifestUrl, baseUrl: addon.baseUrl, manifest: fresh });
+          }
+          return fresh;
+        },
+      }),
+    ),
+  ),
+);
 
 /** Streams de todos os addons para um título do TMDB (ex.: Brazuca, que não tem catálogo). */
 stremioRoutes.get('/streams', (c) =>
@@ -184,7 +199,9 @@ stremioRoutes.get('/addons/:id/catalog/:type/:catalogId', (c) =>
 
     // Gênero e ano só passam se o próprio manifest anunciar o filtro: adivinhar nome de gênero em
     // addon que não filtra devolve catálogo vazio (ou o catálogo inteiro) sem o usuário entender.
-    const genre = c.req.query('genre')?.trim() || undefined;
+    const genreQuery = c.req.query('genre')?.trim() || undefined;
+    // Gênero obrigatório no manifest: sem escolha, o primeiro, como o app do Stremio faz.
+    const genre = genreQuery ?? (catalog.genreRequired ? catalog.genres[0] : undefined);
     if (genre !== undefined && (genre.length > 80 || hasControlChar(genre))) throw new ValidationError('genre inválido');
     if (genre && catalog.genres.length > 0 && !catalog.genres.includes(genre)) throw new ValidationError('gênero não declarado por este catálogo');
 
@@ -192,6 +209,8 @@ stremioRoutes.get('/addons/:id/catalog/:type/:catalogId', (c) =>
     if (year !== undefined && !/^\d{4}$/.test(year)) throw new ValidationError('year inválido');
     if (year && !catalog.yearFilter) throw new ValidationError('este catálogo não filtra por ano');
 
+    // Catálogo só de busca, sem termo: o addon responderia erro ou lixo; lista vazia é a resposta certa.
+    if (catalog.searchRequired && !search) return c.json({ items: [] });
     return c.json({ items: await fetchCatalog(addon.baseUrl, type, catalogId, { search, skip, genre, year }) });
   }),
 );

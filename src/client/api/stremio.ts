@@ -10,6 +10,9 @@ export interface AddonCatalogDto {
   /** Gêneros que o catálogo declara em `extra`; vazio = não filtra por gênero. */
   genres: string[];
   yearFilter: boolean;
+  /** O addon exige um gênero: a tela não oferece "Todos". */
+  genreRequired: boolean;
+  searchRequired: boolean;
 }
 
 /** Um catálogo de um addon instalado, já com o nome do addon: é o que a tela Descobrir lista. */
@@ -26,6 +29,7 @@ export interface AddonBoardDto {
   paged: boolean;
   genres: string[];
   yearFilter: boolean;
+  genreRequired: boolean;
 }
 
 /** O servidor nunca devolve o link do manifest (pode ter token no caminho): só o domínio. */
