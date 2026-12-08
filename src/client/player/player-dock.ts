@@ -291,6 +291,7 @@ const createVideo = (): HTMLVideoElement => {
   });
   wirePlayerVideo(el, {
     toggleCaptions: () => captions?.toggle(),
+    shiftCaptions: (deltaMs) => captions?.actions.offset(deltaMs),
     nextTitle: () => (index < queue.length - 1 ? (queue[index + 1]?.title ?? '') : null),
     queueEnded: emitEnded,
     overlays,

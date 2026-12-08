@@ -1,5 +1,6 @@
 import { type SubtitleSearchResponse, searchSubtitles } from '../api/index.ts';
 import { type CaptionStyle, captionPrefs } from './player-captions-prefs.ts';
+import { storage } from './playback-service.ts';
 import {
   canSearch,
   type CaptionContext,
@@ -18,6 +19,7 @@ import {
   readLocalCaption,
   resultOption,
 } from './player-captions-options.ts';
+import { createOffsetStore, offsetKey } from './player-captions-offset-store.ts';
 import { applyCaptionStyle, createTrackSlot } from './player-captions-track.ts';
 import { bumpPlayerUi } from './player-ui-store.ts';
 import type { Captions, CaptionsActions, CaptionsViewModel } from './player-captions-types.ts';
@@ -37,6 +39,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
   let current: string = OFF;
   let lastChoice: string | null = null;
   let offsetMs = 0;
+  const offsets = createOffsetStore(storage);
   let busy = false;
   let token = 0;
   let style: CaptionStyle = captionPrefs.style();
@@ -182,6 +185,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
   const changeOffset = (delta: number | 'reset'): void => {
     offsetMs = delta === 'reset' ? 0 : nextOffset(offsetMs, delta);
     slot.shift(offsetMs);
+    offsets.set(offsetKey(ctx), offsetMs);
     announce(`Sincronia da legenda: ${formatOffset(offsetMs)}`);
     paint();
   };
@@ -212,7 +216,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     message = '';
     current = OFF;
     lastChoice = null;
-    offsetMs = 0;
+    offsetMs = offsets.get(offsetKey(next));
     busy = false;
     rebuild();
   };

@@ -1,3 +1,4 @@
+import { OFFSET_BIG_STEP_MS, OFFSET_STEP_MS } from './player-captions-offset.ts';
 import { ARROW_SEEK_SECONDS, SEEK_SECONDS, VOLUME_STEP } from './player-seek.ts';
 
 /** O que uma tecla pede ao player. Pura: quem chama decide se a tecla vale no contexto atual. */
@@ -10,7 +11,8 @@ export type PlayerAction =
   | { kind: 'fullscreen' }
   | { kind: 'captions' }
   | { kind: 'speedBy'; dir: 1 | -1 }
-  | { kind: 'next' };
+  | { kind: 'next' }
+  | { kind: 'captionOffset'; deltaMs: number };
 
 export interface KeyInput {
   key: string;
@@ -28,6 +30,9 @@ export const playerKeyAction = (input: KeyInput): PlayerAction | null => {
   if (input.ctrlKey || input.metaKey || input.altKey) return null;
   if (input.key === '<') return { kind: 'speedBy', dir: -1 };
   if (input.key === '>') return { kind: 'speedBy', dir: 1 };
+  // Atraso da legenda: `[`/`]` e `z`/`x` (como no mpv) ajustam 0,1 s; `{`/`}` ajustam 0,5 s. Positivo atrasa a legenda.
+  if (input.key === '{') return { kind: 'captionOffset', deltaMs: -OFFSET_BIG_STEP_MS };
+  if (input.key === '}') return { kind: 'captionOffset', deltaMs: OFFSET_BIG_STEP_MS };
   if (input.shiftKey) return null;
   const key = input.key.length === 1 ? input.key.toLowerCase() : input.key;
   if (/^[0-9]$/.test(key)) return { kind: 'seekPercent', digit: Number(key) };
@@ -55,6 +60,12 @@ export const playerKeyAction = (input: KeyInput): PlayerAction | null => {
       return { kind: 'captions' };
     case 'n':
       return { kind: 'next' };
+    case '[':
+    case 'z':
+      return { kind: 'captionOffset', deltaMs: -OFFSET_STEP_MS };
+    case ']':
+    case 'x':
+      return { kind: 'captionOffset', deltaMs: OFFSET_STEP_MS };
     default:
       return null;
   }

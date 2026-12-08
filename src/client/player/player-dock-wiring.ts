@@ -21,6 +21,7 @@ export interface DockWiring {
   keyboardActive(): boolean;
   onError(): void;
   toggleCaptions(): void;
+  shiftCaptions(deltaMs: number): void;
 }
 
 /** O `<video>` global: nasce uma vez, focável e sem tela cheia nativa no iPhone (`playsinline`). */
@@ -82,6 +83,7 @@ export const wirePlayerVideo = (el: HTMLVideoElement, api: DockWiring): void => 
     togglePlay: () => (el.paused ? api.attemptPlay() : el.pause()),
     next: () => api.step(1),
     toggleCaptions: () => api.toggleCaptions(),
+    shiftCaptions: (deltaMs) => api.shiftCaptions(deltaMs),
   });
 
   window.addEventListener('pagehide', () => {

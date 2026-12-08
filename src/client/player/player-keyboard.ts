@@ -9,6 +9,8 @@ export interface PlayerKeyContext {
   next(): void;
   /** Tecla "c": liga ou desliga a legenda (escolha e busca ficam com o controlador de legendas). */
   toggleCaptions(): void;
+  /** Teclas `[` `]` `z` `x` `{` `}`: atrasa (+) ou adianta (−) a legenda, em ms. */
+  shiftCaptions(deltaMs: number): void;
 }
 
 /** Foco dentro do player (`shell`), ou tela de reprodução (`/watch`, `/play`) sem foco em campo. */
@@ -59,6 +61,9 @@ const run = (v: HTMLVideoElement, action: PlayerAction, ctx: PlayerKeyContext): 
       break;
     case 'captions':
       ctx.toggleCaptions();
+      break;
+    case 'captionOffset':
+      ctx.shiftCaptions(action.deltaMs);
       break;
     // A troca de velocidade passa pelo evento `ratechange`, que é quem grava a preferência.
     case 'speedBy':
