@@ -138,6 +138,8 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
         mediaType: forCtx.mediaType,
         season: forCtx.season ?? null,
         episode: forCtx.episode ?? null,
+        filename: forCtx.filename,
+        videoSize: forCtx.videoSize,
       });
     } catch {
       if (ctx !== forCtx) return;

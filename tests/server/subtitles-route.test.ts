@@ -329,3 +329,27 @@ describe('searchAllSubtitles — diagnóstico', () => {
     expect(outcome.results.filter((r) => r.id === 'a')).toHaveLength(1);
   });
 });
+
+describe('GET /api/subtitles com o arquivo que está tocando', () => {
+  test('manda filename e videoSize ao addon e põe o release igual primeiro, no mesmo idioma', async () => {
+    const urls: string[] = [];
+    stubAddon(
+      [
+        raw({ id: 'web', movieReleaseName: 'Filme 1994 720p WEB-DL x265 YTS' }),
+        raw({ id: 'blu', movieReleaseName: 'Filme 1994 1080p BluRay x264 SPARKS' }),
+      ],
+      (u) => urls.push(u),
+    );
+    const name = encodeURIComponent('Filme.1994.1080p.BluRay.x264-SPARKS.mkv');
+    const res = await subtitlesRoutes.request(`/?imdbId=${freshImdbId()}&mediaType=movie&filename=${name}&videoSize=1500000000`);
+    const body = await res.json();
+    expect(body.results.map((r: { id: string }) => r.id)).toEqual(['blu', 'web']);
+    expect(urls[0]).toContain('filename=Filme.1994.1080p.BluRay.x264-SPARKS.mkv&videoSize=1500000000.json');
+  });
+
+  test('sem extras a ordem do addon é mantida', async () => {
+    stubAddon([raw({ id: 'web', movieReleaseName: 'WEB' }), raw({ id: 'blu', movieReleaseName: 'BluRay' })]);
+    const res = await subtitlesRoutes.request(`/?imdbId=${freshImdbId()}&mediaType=movie`);
+    expect((await res.json()).results.map((r: { id: string }) => r.id)).toEqual(['web', 'blu']);
+  });
+});

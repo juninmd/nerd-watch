@@ -21,6 +21,9 @@ export interface CaptionContext {
   episode?: number | null;
   /** Item do Internet Archive: a legenda que o próprio arquivo hospeda. */
   archiveId?: string;
+  /** Arquivo que está tocando, quando o stream informa: ajuda o addon e o ranking a achar o release certo. */
+  filename?: string;
+  videoSize?: number;
   /** Só oferece a legenda do arquivo quando o detalhe do item diz que ela existe. */
   archiveHasSubtitle?: boolean;
   /** Legendas que o próprio addon publica para o stream aberto (vêm antes das da busca). */

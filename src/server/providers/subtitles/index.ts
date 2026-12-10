@@ -6,6 +6,7 @@ import { searchSubtitles as searchOpenSubtitlesRest, requestSubtitleDownload, op
 import { canonicalLanguage, languageAccepted, languageRank, normalizeLanguage } from './languages.ts';
 import { subtitleAddonBases } from './addon-list.ts';
 import { type AddonSubtitle, addonContentId, fetchAddonSubtitles, fetchManifest, supportsSubtitles } from './stremio-addon.ts';
+import { releaseScore, type VideoExtra } from './release-match.ts';
 import type { MediaType } from '../../types.ts';
 
 /**
@@ -51,6 +52,8 @@ export interface SubtitleSearchOptions {
   imdbId?: string;
   season?: number | null;
   episode?: number | null;
+  /** Arquivo que está tocando: vai ao addon e ordena as legendas pelo release. */
+  extra?: VideoExtra;
 }
 
 export interface SubtitleSearchOutcome {
@@ -108,6 +111,7 @@ const searchAddons = async (
   type: 'movie' | 'series',
   season?: number | null,
   episode?: number | null,
+  extra?: VideoExtra,
 ): Promise<AddonSearchOutcome> => {
   const contentId = addonContentId(imdbId, season, episode);
   const accepted = acceptedLanguages();
@@ -118,7 +122,7 @@ const searchAddons = async (
       const manifest = await fetchManifest(baseUrl);
       const name = manifest.name || hostLabel(baseUrl);
       if (!supportsSubtitles(manifest)) throw new Error(`${name} não serve legendas`);
-      const addonSubtitles = await fetchAddonSubtitles(baseUrl, type, contentId);
+      const addonSubtitles = await fetchAddonSubtitles(baseUrl, type, contentId, extra);
 
       return {
         name,
@@ -183,10 +187,15 @@ const dedupe = (results: SubtitleResult[]): SubtitleResult[] => {
 };
 
 /** Ordena pelo idioma preferido (posição exata na configuração) e, dentro dele, por popularidade. */
-const sortByPreference = (results: SubtitleResult[]): SubtitleResult[] => {
+const sortByPreference = (results: SubtitleResult[], filename?: string): SubtitleResult[] => {
   const preferred = acceptedLanguages();
+  // Release parecido com o arquivo vem antes da popularidade: é o que mantém a legenda em sincronia.
+  const scores = new Map(results.map((r) => [r, releaseScore(filename, r.release)]));
   return [...results].sort(
-    (a, b) => languageRank(a.languageCode, preferred) - languageRank(b.languageCode, preferred) || (b.downloads ?? 0) - (a.downloads ?? 0),
+    (a, b) =>
+      languageRank(a.languageCode, preferred) - languageRank(b.languageCode, preferred) ||
+      (scores.get(b) ?? 0) - (scores.get(a) ?? 0) ||
+      (b.downloads ?? 0) - (a.downloads ?? 0),
   );
 };
 
@@ -212,7 +221,7 @@ export const searchAllSubtitles = async (opts: SubtitleSearchOptions): Promise<S
 
   if (imdbId) {
     jobs.push(
-      searchAddons(imdbId, opts.mediaType === 'tv' ? 'series' : 'movie', opts.season, opts.episode).then((outcome) => {
+      searchAddons(imdbId, opts.mediaType === 'tv' ? 'series' : 'movie', opts.season, opts.episode, opts.extra).then((outcome) => {
         allResults.push(...outcome.results);
         responded.push(...outcome.responded);
         unavailable.push(...outcome.unavailable);
@@ -234,7 +243,7 @@ export const searchAllSubtitles = async (opts: SubtitleSearchOptions): Promise<S
   }
 
   return {
-    results: sortByPreference(dedupe(allResults)),
+    results: sortByPreference(dedupe(allResults), opts.extra?.filename),
     sources: [...new Set(responded)],
     unavailable,
     enabled: true,
@@ -253,6 +262,8 @@ export interface SubtitleDownloadPayload {
   episode?: number | null;
   /** Caminho da OpenSubtitles REST. */
   fileId?: number;
+  /** Mesmos extras da busca: o addon pode devolver outra lista com eles. */
+  extra?: VideoExtra;
 }
 
 export type SubtitleDownloadResolution =
@@ -286,7 +297,7 @@ const findAddonSubtitle = async (
     }
     if (manifestName !== payload.source && baseUrl !== payload.source) continue;
 
-    const found = await fetchAddonSubtitles(baseUrl, type, contentId).catch(() => []);
+    const found = await fetchAddonSubtitles(baseUrl, type, contentId, payload.extra).catch(() => []);
     const match = found.find((s) => s.id === payload.id);
     if (match) return { baseUrl, imdbId, type, match };
   }

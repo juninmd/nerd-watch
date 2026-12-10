@@ -33,7 +33,9 @@ interface StreamPlayerProps {
 /** Legendas que o addon publica para este stream entram no menu do player, antes das da busca. */
 const captionsOf = (view: StreamView, g: Group, s: Stream): CaptionContext | null =>
   withAddonTracks(
-    view.captions,
+    view.captions && (s.filename || s.videoSize)
+      ? { ...view.captions, filename: s.filename ?? undefined, videoSize: s.videoSize ?? undefined }
+      : view.captions,
     addonCaptionTracks({
       addonId: g.addonId,
       type: g.type,

@@ -58,6 +58,8 @@ export const resultOption = (r: SubtitleResultDto, imdbId: string | null, forCtx
             mediaType: forCtx.mediaType,
             season: forCtx.season ?? null,
             episode: forCtx.episode ?? null,
+            filename: forCtx.filename,
+            videoSize: forCtx.videoSize,
           },
     ),
 });

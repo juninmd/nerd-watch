@@ -1,4 +1,5 @@
 import { withCache } from '../../lib/cache.ts';
+import { extraSegment, type VideoExtra } from './release-match.ts';
 import { AddonError, getAddonJson } from '../stremio/client.ts';
 
 /**
@@ -90,9 +91,11 @@ export const addonContentId = (imdbId: string, season?: number | null, episode?:
 
 export const fetchAddonSubtitles = withCache(
   30 * MINUTES,
-  async (baseUrl: string, type: 'movie' | 'series', contentId: string): Promise<AddonSubtitle[]> => {
+  async (baseUrl: string, type: 'movie' | 'series', contentId: string, extra?: VideoExtra): Promise<AddonSubtitle[]> => {
     const base = normalizeBase(baseUrl);
-    const data = (await fetchJson(base, `${base}/subtitles/${type}/${encodeURIComponent(contentId)}.json`)) as {
+    const segment = extraSegment(extra);
+    const path = segment ? `${encodeURIComponent(contentId)}/${segment}` : encodeURIComponent(contentId);
+    const data = (await fetchJson(base, `${base}/subtitles/${type}/${path}.json`)) as {
       subtitles?: RawAddonSubtitle[];
     };
 
