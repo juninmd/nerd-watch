@@ -136,6 +136,14 @@ export function CaptionsControl({ className }: { className?: string }) {
             </Button>
           ))}
         </Stack>
+        {vm.current !== OFF && vm.options.length > 1 && (
+          <Select
+            label="Alinhar pelos tempos de…"
+            options={[{ value: '', label: 'Escolha uma legenda de referência' }, ...vm.options.filter((o) => o.id !== vm.current).map((o) => ({ value: o.id, label: `${o.label} · ${o.detail}` }))]}
+            value=""
+            onChange={(v) => v && actions.syncWith(v)}
+          />
+        )}
         <div
           className="grid min-h-24 place-items-[end_center] bg-[linear-gradient(135deg,rgb(27_39_53),rgb(74_106_138)_55%,rgb(217_212_199))] p-[var(--sn-space-3)]"
           style={captionStyleVars(vm.style) as CSSProperties}

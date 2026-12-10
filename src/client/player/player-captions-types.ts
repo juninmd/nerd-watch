@@ -26,6 +26,8 @@ export interface CaptionsActions {
   search(): void;
   pickFile(file: File): void;
   offset(deltaMs: number | 'reset'): void;
+  /** Alinha a legenda em exibição pelos tempos de outra opção do menu. */
+  syncWith(id: string): void;
   style(next: CaptionStyle): void;
 }
 
