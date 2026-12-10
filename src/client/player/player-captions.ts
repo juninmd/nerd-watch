@@ -10,6 +10,7 @@ import {
   preferredOption,
   toggleDecision,
 } from './player-captions-model.ts';
+import { cueStarts, estimateOffset } from '../../shared/subtitles/sync.ts';
 import { formatOffset, nextOffset } from './player-captions-offset.ts';
 import {
   archiveOption,
@@ -39,6 +40,8 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
   let current: string = OFF;
   let lastChoice: string | null = null;
   let offsetMs = 0;
+  /** WebVTT da legenda em exibição, sem o atraso: é com ele que a sincronia automática compara. */
+  let currentVtt = '';
   const offsets = createOffsetStore(storage);
   let busy = false;
   let token = 0;
@@ -87,6 +90,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     slot.drop();
     if (id === OFF) {
       current = OFF;
+      currentVtt = '';
       message = '';
       busy = false;
       announce('Legendas desligadas');
@@ -97,6 +101,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     const el = video();
     if (!option || !el) return;
     current = OFF;
+    currentVtt = '';
     busy = true;
     message = '';
     announce(`Carregando legenda: ${option.label}`);
@@ -118,6 +123,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     if (!track) return fail('não foi possível usar esta legenda');
     busy = false;
     current = id;
+    currentVtt = vtt;
     lastChoice = id;
     if (option.code) captionPrefs.setLanguage(option.code);
     announce(`Legendas: ${option.label}`);
@@ -192,6 +198,35 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     paint();
   };
 
+  /** Alinha a legenda em exibição pelos tempos de outra (a de referência já está em sincronia com o vídeo). */
+  const syncWith = async (refId: string): Promise<void> => {
+    const ref = options.find((o) => o.id === refId);
+    const mine = token;
+    if (!ref || current === OFF || refId === current || !currentVtt) return;
+    announce(`Alinhando com: ${ref.label}`);
+    let refVtt: string;
+    try {
+      refVtt = await ref.load();
+    } catch (err) {
+      if (mine === token) fail(errorText(err));
+      return;
+    }
+    if (mine !== token) return;
+    const found = estimateOffset(cueStarts(refVtt), cueStarts(currentVtt));
+    if (!found) {
+      message = 'não deu para alinhar: as duas legendas não coincidem o bastante';
+      announce(message);
+      paint();
+      return;
+    }
+    offsetMs = nextOffset(0, found.offsetMs);
+    slot.shift(offsetMs);
+    offsets.set(offsetKey(ctx), offsetMs);
+    message = '';
+    announce(`Legenda alinhada com ${ref.label}: ${formatOffset(offsetMs)}`);
+    paint();
+  };
+
   const setStyle = (next: CaptionStyle): void => {
     style = next;
     captionPrefs.setStyle(next);
@@ -204,6 +239,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     search: () => void runSearch(),
     pickFile: (file) => void pickFile(file),
     offset: changeOffset,
+    syncWith: (id) => void syncWith(id),
     style: setStyle,
   };
 
