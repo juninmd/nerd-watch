@@ -3,7 +3,7 @@ import { setHostResolver } from '../../src/server/subtitles/load.ts';
 setHostResolver(async () => ['203.0.113.10']);
 import { afterEach, describe, expect, test } from 'bun:test';
 import { subtitlesRoutes } from '../../src/server/routes/subtitles.ts';
-import { isFetchableSubtitleUrl, searchAllSubtitles } from '../../src/server/providers/subtitles/index.ts';
+import { isFetchableSubtitleUrl, resolveAddonFileUrl, searchAllSubtitles } from '../../src/server/providers/subtitles/index.ts';
 import { languageRank } from '../../src/server/providers/subtitles/languages.ts';
 
 /**
@@ -351,5 +351,39 @@ describe('GET /api/subtitles com o arquivo que está tocando', () => {
     stubAddon([raw({ id: 'web', movieReleaseName: 'WEB' }), raw({ id: 'blu', movieReleaseName: 'BluRay' })]);
     const res = await subtitlesRoutes.request(`/?imdbId=${freshImdbId()}&mediaType=movie`);
     expect((await res.json()).results.map((r: { id: string }) => r.id)).toEqual(['web', 'blu']);
+  });
+});
+
+describe('download e proxy com extras', () => {
+  test('POST /download devolve o proxy com os mesmos extras, e o proxy refaz a busca com eles', async () => {
+    const urls: string[] = [];
+    stubAddon([raw({ id: 'x1', url: 'https://subs5.strem.io/en/download/x1' })], (u) => urls.push(u));
+    const imdbId = freshImdbId();
+    const dl = await subtitlesRoutes.request('/download', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ source: 'OpenSubtitles v3', id: 'x1', imdbId, mediaType: 'movie', filename: 'F.1080p.mkv', videoSize: 42 }),
+    });
+    const { url } = await dl.json();
+    expect(url).toContain('filename=F.1080p.mkv');
+    expect(url).toContain('videoSize=42');
+    const query = new URL(url, 'http://x').searchParams;
+    expect(query.get('filename')).toBe('F.1080p.mkv');
+    expect(urls.every((u) => u.includes('filename=F.1080p.mkv&videoSize=42.json'))).toBe(true);
+  });
+
+  test('resolveAddonFileUrl (hop do proxy) busca com os extras e acha o id', async () => {
+    const urls: string[] = [];
+    stubAddon([raw({ id: 'x2', url: 'https://subs5.strem.io/en/download/x2' })], (u) => urls.push(u));
+    const imdbId = freshImdbId();
+    const out = await resolveAddonFileUrl({
+      source: 'https://opensubtitles-v3.strem.io',
+      id: 'x2',
+      imdbId,
+      type: 'movie',
+      extra: { filename: 'F.mkv', videoSize: 7 },
+    });
+    expect(out).toEqual({ ok: true, url: 'https://subs5.strem.io/en/download/x2' });
+    expect(urls[0]).toContain('/filename=F.mkv&videoSize=7.json');
   });
 });
