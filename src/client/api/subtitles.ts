@@ -30,6 +30,9 @@ export interface SubtitleSearchInput {
   imdbId?: string;
   season?: number | null;
   episode?: number | null;
+  /** Arquivo que está tocando (nome e bytes): o addon e o ranking usam para achar o mesmo release. */
+  filename?: string;
+  videoSize?: number;
 }
 
 export const searchSubtitles = (opts: SubtitleSearchInput): Promise<SubtitleSearchResponse> => {
@@ -40,6 +43,8 @@ export const searchSubtitles = (opts: SubtitleSearchInput): Promise<SubtitleSear
   if (opts.imdbId) params.set('imdbId', opts.imdbId);
   if (opts.season) params.set('season', String(opts.season));
   if (opts.episode) params.set('episode', String(opts.episode));
+  if (opts.filename) params.set('filename', opts.filename);
+  if (opts.videoSize) params.set('videoSize', String(opts.videoSize));
   return fetch(`/api/subtitles?${params}`).then((r) => json<SubtitleSearchResponse>(r));
 };
 
@@ -53,6 +58,8 @@ export type SubtitleDownloadInput =
       mediaType?: 'movie' | 'tv';
       season?: number | null;
       episode?: number | null;
+      filename?: string;
+      videoSize?: number;
     };
 
 export const downloadSubtitle = (input: SubtitleDownloadInput): Promise<{ url: string; remaining?: number }> =>

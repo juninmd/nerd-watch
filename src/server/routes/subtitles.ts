@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { guardInput, readJsonObject } from '../http/json-body.ts';
 import { OpenSubtitlesNotConfiguredError, OpenSubtitlesRequestError, openSubtitlesEnabled } from '../providers/opensubtitles.ts';
 import { resolveAddonFileUrl, resolveSubtitleDownload, searchAllSubtitles, subtitleAddonBases } from '../providers/subtitles/index.ts';
+import { sanitizeExtra } from '../providers/subtitles/release-match.ts';
 import { fetchSubtitleBytes } from '../subtitles/load.ts';
 import type { MediaType } from '../types.ts';
 import { subtitleFailureText, subtitleVttHandler } from './subtitles-vtt.ts';
@@ -39,11 +40,12 @@ subtitlesRoutes.get('/', async (c) => {
   const imdbId = imdbIdRaw && IMDB_ID_RE.test(imdbIdRaw) ? imdbIdRaw : undefined;
   const season = parseNumber(c.req.query('season')) ?? null;
   const episode = parseNumber(c.req.query('episode')) ?? null;
+  const extra = sanitizeExtra({ filename: c.req.query('filename'), videoSize: parseNumber(c.req.query('videoSize')) });
 
   if (!query && !tmdbId && !imdbId) return c.json({ error: 'informe "tmdbId", "imdbId" ou "query"' }, 400);
 
   try {
-    const outcome = await searchAllSubtitles({ query, tmdbId, mediaType, imdbId, season, episode });
+    const outcome = await searchAllSubtitles({ query, tmdbId, mediaType, imdbId, season, episode, extra });
     return c.json({
       enabled: outcome.enabled,
       reason: outcome.reason,
@@ -92,6 +94,7 @@ subtitlesRoutes.post('/download', (c) =>
         mediaType: parseMediaType(typeof body.mediaType === 'string' ? body.mediaType : undefined),
         season: Number.isInteger(body.season) ? (body.season as number) : null,
         episode: Number.isInteger(body.episode) ? (body.episode as number) : null,
+        extra: sanitizeExtra(body),
       });
       if (resolved.kind === 'not_found') return c.json({ error: 'essa legenda não foi encontrada de novo na fonte' }, 404);
       if (resolved.kind === 'invalid') return c.json({ error: 'pedido de download inválido' }, 400);

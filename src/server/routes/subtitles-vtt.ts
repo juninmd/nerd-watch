@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import { OpenSubtitlesRequestError } from '../providers/opensubtitles.ts';
+import { sanitizeExtra } from '../providers/subtitles/release-match.ts';
 import { resolveArchiveSubtitleUrl, resolveSubtitleFile } from '../providers/subtitles/index.ts';
 import { loadSubtitleAsVtt, type SubtitleFailure } from '../subtitles/load.ts';
 import type { MediaType } from '../types.ts';
@@ -89,6 +90,7 @@ export const subtitleVttHandler = async (c: Context): Promise<Response> => {
         mediaType: parseMediaType(body.mediaType),
         season: Number.isInteger(body.season) ? (body.season as number) : null,
         episode: Number.isInteger(body.episode) ? (body.episode as number) : null,
+        extra: sanitizeExtra(body),
       });
       if (resolved.kind === 'invalid') return c.json({ error: 'pedido de legenda inválido' }, 400);
       if (resolved.kind === 'not_found')
