@@ -10,6 +10,11 @@ describe('sanitizeExtra: o que o cliente manda não chega cru ao addon', () => {
     expect(out?.filename).not.toMatch(/[\r\n]/);
     expect(out?.filename?.length).toBe(300);
   });
+  test('corte no limite não deixa surrogate solto (encodeURIComponent lançaria URIError)', () => {
+    const out = sanitizeExtra({ filename: `${'a'.repeat(299)}😀😀` });
+    expect(() => extraSegment(out)).not.toThrow();
+    expect(sanitizeExtra({ filename: 'x\ud800y' })?.filename).toBe('x\ufffdy');
+  });
   test.each([[-1], [0], [1.5], [Number.NaN], ['9'], [1e15]])('videoSize %p é descartado', (videoSize) => {
     expect(sanitizeExtra({ videoSize })).toBeUndefined();
   });

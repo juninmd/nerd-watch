@@ -327,6 +327,9 @@ export const resolveSubtitleDownload = async (payload: SubtitleDownloadPayload):
     params.set('season', String(payload.season));
     params.set('episode', String(payload.episode));
   }
+  // O proxy refaz a busca: sem os mesmos extras o addon pode devolver outra lista e o id some.
+  if (payload.extra?.filename) params.set('filename', payload.extra.filename);
+  if (payload.extra?.videoSize) params.set('videoSize', String(payload.extra.videoSize));
   return { kind: 'proxy', url: `/api/subtitles/file?${params}` };
 };
 
@@ -360,6 +363,7 @@ export const resolveAddonFileUrl = async (params: {
   type: string;
   season?: number | null;
   episode?: number | null;
+  extra?: VideoExtra;
 }): Promise<AddonFileResolution> => {
   const baseUrl = (await subtitleAddonBases()).find((a) => a === params.source);
   if (!baseUrl) return { ok: false, reason: 'source_error' };
@@ -369,7 +373,7 @@ export const resolveAddonFileUrl = async (params: {
 
   let found: Awaited<ReturnType<typeof fetchAddonSubtitles>>;
   try {
-    found = await fetchAddonSubtitles(baseUrl, type, contentId);
+    found = await fetchAddonSubtitles(baseUrl, type, contentId, params.extra);
   } catch {
     // Distinguir "addon fora do ar" de "legenda não existe" evita um 404 enganoso.
     return { ok: false, reason: 'source_error' };

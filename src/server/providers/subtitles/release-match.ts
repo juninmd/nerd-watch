@@ -15,8 +15,12 @@ const MAX_VIDEO_SIZE = 10 * 1024 ** 4;
 
 /** Valida o que vem do cliente: texto sem controle e tamanho inteiro positivo. Vazio vira `undefined`. */
 export const sanitizeExtra = (raw: { filename?: unknown; videoSize?: unknown }): VideoExtra | undefined => {
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: tira caracteres de controle do nome vindo do cliente
-  const filename = typeof raw.filename === 'string' ? raw.filename.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, MAX_FILENAME) : '';
+  // `toWellFormed` + corte por caractere: surrogate solto faria `encodeURIComponent` lançar `URIError`.
+  const filename =
+    typeof raw.filename === 'string'
+      ? // biome-ignore lint/suspicious/noControlCharactersInRegex: tira caracteres de controle do nome vindo do cliente
+        Array.from(raw.filename.toWellFormed().replace(/[\u0000-\u001f\u007f]/g, '').trim()).slice(0, MAX_FILENAME).join('')
+      : '';
   const size = typeof raw.videoSize === 'number' ? raw.videoSize : Number.NaN;
   const out: VideoExtra = {};
   if (filename) out.filename = filename;

@@ -125,7 +125,8 @@ subtitlesRoutes.get('/file', async (c) => {
   if (!(await subtitleAddonBases()).includes(source)) return c.json({ error: 'fonte de legenda não configurada' }, 403);
   if (!id || !IMDB_ID_RE.test(imdbId)) return c.json({ error: 'parâmetros incompletos ou inválidos' }, 400);
 
-  const resolved = await resolveAddonFileUrl({ source, id, imdbId, type, season, episode });
+  const extra = sanitizeExtra({ filename: c.req.query('filename'), videoSize: parseNumber(c.req.query('videoSize')) });
+  const resolved = await resolveAddonFileUrl({ source, id, imdbId, type, season, episode, extra });
   if (!resolved.ok) {
     if (resolved.reason === 'not_found') return c.json({ error: 'legenda não encontrada na fonte' }, 404);
     if (resolved.reason === 'untrusted_url') return c.json({ error: 'a fonte devolveu um endereço não permitido' }, 502);
