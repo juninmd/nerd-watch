@@ -19,6 +19,7 @@ export const shortcutHelpRows = (platform: string): Array<[string, string]> => [
   ['m  f  c', 'player: mudo, tela cheia, legendas'],
   ['<  >', 'player: velocidade menor / maior'],
   ['n', 'player: próximo vídeo'],
+  ['[  ]  ou  z  x', 'player: legenda adiantar / atrasar 0,1 s ({ } = 0,5 s)'],
   ['?', 'esta ajuda'],
 ];
 

@@ -225,6 +225,8 @@ Duas coisas que valem saber:
   id, nunca a URL de destino: o servidor reencontra a legenda numa busca cacheada e só fala com
   hosts que estão em `SUBTITLE_ADDONS`. Sem isso o endpoint seria um proxy aberto.
 
+**Sincronia manual:** no player, `[` e `]` (ou `z` e `x`) adiantam e atrasam a legenda em 0,1 s; `{` e `}` em 0,5 s. O ajuste fica guardado no navegador por título e episódio (`nw.captions.offsets`, até 200 itens) e volta sozinho na próxima vez.
+
 A busca de legenda usa só `subtitles`; a tela **Addons** (abaixo) é que expõe `catalog`, `meta` e
 `stream` — nada é instalado nem descoberto sozinho, e o app não indexa catálogo nenhum.
 
