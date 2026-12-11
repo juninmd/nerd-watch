@@ -24,14 +24,14 @@
     "desktop:build": "bun run build:client && bun run build:server && tauri build"
   },
   "dependencies": {
-    "@juninmd/sonido": "2.49.0",
+    "@juninmd/sonido": "3.16.0",
     "@tauri-apps/api": "2.12.5",
-    "hono": "^4.13.23",
+    "hono": "4.13.24",
     "parse-torrent": "^11.0.24",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "teleproto": "^1.234.0",
+    "teleproto": "^1.236.0",
     "webtorrent": "^3.0.21"
   },
   "devDependencies": {

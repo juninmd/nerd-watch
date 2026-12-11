@@ -81,6 +81,8 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
   );
   return (
     <ToastProvider>
+      <div className="nw-aurora" aria-hidden />
+      <div className="nw-grain" aria-hidden />
       <ToastBridge />
       {/* biome-ignore lint/a11y/useValidAnchor: skip link aponta para a região `#view` e move o foco; o onClick impede o roteador de tratar o hash como rota */}
       <a
@@ -97,7 +99,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
       <Stack direction="row" gap="none" align="stretch" className="min-h-dvh">
         {layout.sidebar && (
           <aside
-            className="shell-sidebar shrink-0 border-e border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)]"
+            className="shell-sidebar shrink-0 border-e border-[var(--sn-color-border-soft)]"
             data-compact={layout.sidebarCompact}
             aria-label="Menu lateral"
           >
