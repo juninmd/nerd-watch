@@ -63,9 +63,11 @@ function MediaDetail({ media }: { media: PublicMedia }) {
                   <Button variant="secondary" href={media.pageUrl} target="_blank" rel="noopener noreferrer" iconStart={<Icon name="forward" size="sm" />}>
                     Página de origem
                   </Button>
-                  <Button variant="ghost" href={item.src} target="_blank" rel="noopener noreferrer" download iconStart={<Icon name="download" size="sm" />}>
-                    {media.downloadLabel}
-                  </Button>
+                  {media.downloadLabel && (
+                    <Button variant="ghost" href={item.src} target="_blank" rel="noopener noreferrer" download iconStart={<Icon name="download" size="sm" />}>
+                      {media.downloadLabel}
+                    </Button>
+                  )}
                   {media.subtitleUrl && (
                     <Button variant="ghost" href={media.subtitleUrl} target="_blank" rel="noopener noreferrer" download iconStart={<Icon name="download" size="sm" />}>
                       Baixar a legenda

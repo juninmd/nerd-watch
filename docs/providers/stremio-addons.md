@@ -204,3 +204,7 @@ O que muda em relação aos outros addons:
 - a resposta tem teto de **500 streams** e `limit` conta por qualidade, não pelo total;
 - com chave de debrid o manifest ganha catálogos `other` e o recurso `meta`, e os streams viram `url`
   de `/resolve/…` (sem `infoHash`) — essa URL carrega o token no caminho, então não pode ir crua ao cliente.
+
+## Sugestões da comunidade
+
+A tela de Addons tem uma vitrine "Sugestões da comunidade" alimentada pela lista oficial que o Stremio publica (`https://api.strem.io/addonscollection.json`, JSON público, cache de 6 horas). `GET /api/stremio/community` entrega só addons que declaram `catalog`, `meta` ou `subtitles`, sem `configurationRequired` nem `adult`, com link https público (mesma validação do `parseAddonUrl`). Nome ou descrição com torrent, debrid, magnet, seed, IPTV ou Xtream ficam de fora; quem quiser esses instala colando o link, como antes. Instalar é o mesmo `POST /api/stremio/addons`. Em 2026-12-11 a lista tinha 135 addons.

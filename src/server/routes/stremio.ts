@@ -6,6 +6,7 @@ import { ValidationError } from '../lib/validation-error.ts';
 import { boardsOf } from '../providers/stremio/boards.ts';
 import { invalidateAddonCache } from '../providers/stremio/cache.ts';
 import { AddonError } from '../providers/stremio/client.ts';
+import { communityAddons } from '../providers/stremio/community.ts';
 import { type AddonStream, fetchCatalog, fetchManifestFrom, fetchMeta, fetchStreams } from '../providers/stremio/protocol.ts';
 import { addonStatus, invalidateAddonStatus } from '../providers/stremio/status.ts';
 import { streamsForTitle } from '../providers/stremio/title-streams.ts';
@@ -67,6 +68,15 @@ const guardAddon = (c: Parameters<typeof guardInput>[0], run: () => Response | P
       throw err;
     }
   });
+
+/** Vitrine da lista oficial do Stremio, sem torrent/debrid; instalar continua sendo o POST de sempre. */
+stremioRoutes.get('/community', async (c) => {
+  try {
+    return c.json({ addons: await communityAddons() });
+  } catch {
+    return c.json({ error: 'lista de addons da comunidade indisponível' }, 502);
+  }
+});
 
 stremioRoutes.get('/addons', async (c) => c.json({ addons: listAddons(await getDb()).map(toDto) }));
 

@@ -1,9 +1,10 @@
-import { Button, EmptyState, PageHeader, Skeleton, Stack, TextField } from '@juninmd/sonido';
+import { Button, EmptyState, PageHeader, Skeleton, Stack, Text, TextField } from '@juninmd/sonido';
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type AddonDto, installAddon, listAddons } from '../api/stremio.ts';
 import { showToast } from '../app/state.ts';
 import { Icon } from '../ui/icon.tsx';
 import { AddonRow } from './addon-row.tsx';
+import { CommunityAddons } from './community-addons.tsx';
 
 type ListState = AddonDto[] | 'loading' | 'error';
 
@@ -117,6 +118,16 @@ export function AddonsPage() {
       <div aria-live="polite">
         <AddonList list={list} onChanged={() => void load()} />
       </div>
+      <details>
+        <summary>Sugestões da comunidade (lista oficial do Stremio)</summary>
+        <Stack gap="md" className="pt-3">
+          <Text as="p" tone="dim" size="sm">
+            Só aparecem addons de catálogo, detalhes e legendas que não pedem conta nem chave. Torrent e debrid ficam fora da vitrine; o conteúdo e a licença
+            são de quem publica cada addon.
+          </Text>
+          <CommunityAddons onInstalled={() => void load()} />
+        </Stack>
+      </details>
     </Stack>
   );
 }

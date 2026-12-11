@@ -393,7 +393,7 @@ Cada fonte é configurada em **Conexões** (ou no `.env`) e adicionada em **Cana
 | YouTube (só embed) | nada | [docs](docs/providers/youtube.md) |
 | Dailymotion (só embed) | nada | [docs](docs/providers/dailymotion.md) |
 | Internet Archive (coleção) | nada | [docs](docs/providers/archive-collection.md) |
-| Domínio público (Archive + Wikimedia Commons + NASA) | nada | [docs](docs/providers/public-domain.md) |
+| Domínio público (Archive + Wikimedia Commons + NASA + PeerTube com licença CC) | nada | [docs](docs/providers/public-domain.md) |
 | Addons do Stremio | link do manifest (colado por você, ou `ADDON_MANIFEST_URLS`) | [docs](docs/providers/stremio-addons.md) |
 | Torrent (magnet / `.torrent` colado) | nada | [docs](docs/providers/torrent.md) |
 

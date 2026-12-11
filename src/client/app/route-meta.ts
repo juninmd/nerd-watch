@@ -32,6 +32,7 @@ export const routeLabel = (path: string, query: URLSearchParams): string => {
   if (path.startsWith('/title/')) return 'Título';
   if (path.startsWith('/lists/')) return 'Lista';
   if (path.startsWith('/nasa/')) return 'NASA';
+  if (path.startsWith('/peertube/')) return 'PeerTube';
   if (path.startsWith('/person/')) return 'Pessoa';
   if (path.startsWith('/addons/')) return 'Addon do Stremio';
   if (path.startsWith('/commons/')) return 'Wikimedia Commons';

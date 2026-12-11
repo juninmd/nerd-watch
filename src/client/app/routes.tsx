@@ -38,6 +38,7 @@ const PAGES = {
   tvmazePerson: () => import('../catalog/person-page.tsx'),
   commons: () => import('../catalog/commons-page.tsx'),
   nasa: () => import('../catalog/nasa-page.tsx'),
+  peertubeOpen: () => import('../catalog/peertube-open-page.tsx'),
 } as const;
 
 export type RouteId = keyof typeof PAGES;
@@ -252,6 +253,14 @@ export const ROUTES: readonly RouteDef[] = [
     open: async (params) => {
       const { NasaPage } = await PAGES.nasa();
       return () => <NasaPage nasaId={param(params, 0)} />;
+    },
+  },
+  {
+    id: 'peertubeOpen',
+    pattern: /^\/peertube\/([^/]+)\/([^/]+)$/,
+    open: async (params) => {
+      const { PeertubeOpenPage } = await PAGES.peertubeOpen();
+      return () => <PeertubeOpenPage host={param(params, 0)} uuid={param(params, 1)} />;
     },
   },
   {

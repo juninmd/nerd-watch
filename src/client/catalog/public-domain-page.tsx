@@ -8,10 +8,12 @@ import {
   type CommonsVideoDto,
   getArchiveCollections,
   type NasaVideoDto,
+  type OpenPeertubeVideoDto,
   searchArchive,
   searchCommons,
   searchCommonsPublicDomain,
   searchNasa,
+  searchOpenPeertube,
 } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
 import { Icon } from '../ui/icon.tsx';
@@ -28,6 +30,8 @@ const COMMONS_PD = 'commons-pd';
 const COMMONS_PD_ALL = 'commons-pd-all';
 const COMMONS_CC0 = 'commons-cc0';
 const NASA = 'nasa';
+/** PeerTube com licença Creative Commons ou domínio público declarada pelo autor (fora de `ALL`: nem tudo é domínio público). */
+const PEERTUBE = 'peertube';
 const FALLBACK_COLLECTIONS: ArchiveCollectionDto[] = [{ id: ALL, label: 'Todo o acervo da Archive' }];
 
 const COMMONS_SCOPES: Record<string, CommonsPublicDomainScope> = {
@@ -65,8 +69,18 @@ const nasaItems = (items: NasaVideoDto[]): Item[] =>
     onClick: () => navigate(`/nasa/${encodeURIComponent(v.nasaId)}`),
   }));
 
+const peertubeItems = (items: OpenPeertubeVideoDto[]): Item[] =>
+  items.map((v) => ({
+    key: `peertube:${v.host}:${v.uuid}`,
+    title: v.name,
+    posterUrl: v.thumbnailUrl,
+    meta: v.license,
+    onClick: () => navigate(`/peertube/${encodeURIComponent(v.host)}/${v.uuid}`),
+  }));
+
 const loadItems = async (source: string, q: string): Promise<Item[]> => {
   if (source === NASA) return nasaItems(await searchNasa(q));
+  if (source === PEERTUBE) return peertubeItems(await searchOpenPeertube(q));
   if (source === COMMONS) return commonsItems(await searchCommons(q));
   const scope = COMMONS_SCOPES[source];
   if (scope) return commonsItems(await searchCommonsPublicDomain(q, scope));
@@ -88,6 +102,7 @@ const loadItems = async (source: string, q: string): Promise<Item[]> => {
 
 const sourceName = (source: string): string => {
   if (source === NASA) return 'NASA';
+  if (source === PEERTUBE) return 'PeerTube';
   if (source === COMMONS || COMMONS_SCOPES[source]) return 'Wikimedia Commons';
   return source === ALL ? 'Acervo' : 'Internet Archive';
 };
@@ -145,6 +160,7 @@ export function PublicDomainPage() {
     { key: ALL, label: 'Tudo (Archive + Commons + NASA)' },
     ...collections.filter((c) => c.id !== ALL).map((c) => ({ key: c.id, label: `Internet Archive · ${c.label}` })),
     { key: NASA, label: 'NASA · vídeos oficiais' },
+    { key: PEERTUBE, label: 'PeerTube · Creative Commons e domínio público' },
     { key: COMMONS_PD, label: 'Wikimedia Commons · filmes em domínio público' },
     { key: COMMONS_PD_ALL, label: 'Wikimedia Commons · todo o domínio público' },
     { key: COMMONS_CC0, label: 'Wikimedia Commons · CC0' },
