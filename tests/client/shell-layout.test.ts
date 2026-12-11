@@ -4,9 +4,9 @@ import { shellLayout, type ShellLayoutInput } from '../../src/client/app/shell-l
 const base: ShellLayoutInput = { narrow: false, navTop: true, drawerOpen: false, compact: false, immersive: false };
 
 describe('casca responsiva sem CSS', () => {
-  test('desktop com navegação no topo: links no cabeçalho, sem menu lateral nem abas', () => {
+  test('desktop no modo padrão: cápsula de ícones, sem menu lateral nem abas', () => {
     const l = shellLayout(base);
-    expect(l.topLinks).toBe(true);
+    expect(l.capsule).toBe(true);
     expect(l.sidebar).toBe(false);
     expect(l.tabs).toBe(false);
     expect(l.menuButton).toBe(false);
@@ -16,7 +16,7 @@ describe('casca responsiva sem CSS', () => {
     const l = shellLayout({ ...base, navTop: false, compact: true });
     expect(l.sidebar).toBe(true);
     expect(l.sidebarCompact).toBe(true);
-    expect(l.topLinks).toBe(false);
+    expect(l.capsule).toBe(false);
   });
 
   test('celular: o menu fica fechado até o botão abrir a gaveta, como painel modal', () => {

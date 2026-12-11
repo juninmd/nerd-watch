@@ -1,0 +1,212 @@
+/* Painéis de vidro do palco: "Continuar de onde parou" e a prateleira "Em cartaz" que troca o título projetado. */
+/* ——— Vidro "Continuar de onde parou" ——— */
+.nw-stage__resume {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 22px;
+  border-radius: 32px;
+  animation: nw-pop 0.9s 0.35s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+.nw-stage__fan {
+  position: relative;
+  flex: none;
+  inline-size: 104px;
+  block-size: 150px;
+}
+
+.nw-stage__fan img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 20px 30px -14px color-mix(in oklab, black 90%, transparent);
+}
+
+.nw-stage__fan img[data-layer="2"] {
+  transform: rotate(-12deg) translate(-16px, 8px);
+  filter: brightness(0.55);
+}
+
+.nw-stage__fan img[data-layer="1"] {
+  transform: rotate(-5deg) translate(-8px, 3px);
+  filter: brightness(0.75);
+}
+
+.nw-stage__fan img[data-layer="0"] {
+  transform: rotate(4deg);
+}
+
+.nw-stage__resume-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nw-stage__resume-body > .sn-progress {
+  align-self: stretch;
+}
+
+.nw-stage__resume .sn-progress__bar {
+  background: linear-gradient(90deg, var(--sn-color-accent), var(--sn-color-accent-2));
+}
+
+.nw-stage__resume-label {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sn-color-text-dim);
+}
+
+.nw-stage__resume-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font: 900 2.1rem / 0.92 var(--nw-font-letreiro);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.nw-stage__resume-meta {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--sn-color-text-faint);
+}
+
+/* ——— Prateleira "Em cartaz" ——— */
+.nw-stage__shelf {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  min-width: 0;
+  padding: 18px 22px 8px;
+  border-radius: 32px;
+  animation: nw-pop 0.9s 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+.nw-stage__shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nw-stage__shelf-title {
+  margin: 0;
+  font: 900 1.9rem / 1 var(--nw-font-letreiro);
+  text-transform: uppercase;
+}
+
+.nw-stage__shelf-title span {
+  color: var(--sn-color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.nw-stage__arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.nw-stage__track {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding: 14px 8px 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, black 2%, black 94%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 2%, black 94%, transparent);
+}
+
+.nw-stage__pick {
+  position: relative;
+  flex: none;
+  inline-size: 116px;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--sn-color-surface-2);
+  scroll-snap-align: start;
+  cursor: pointer;
+  filter: saturate(0.5) brightness(0.78);
+  transition:
+    transform 0.55s var(--nw-spring),
+    filter 0.4s ease,
+    border-color 0.3s ease,
+    box-shadow 0.4s ease;
+}
+
+.nw-stage__pick img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.nw-stage__pick span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 24px 10px 10px;
+  background: linear-gradient(0deg, color-mix(in oklab, black 85%, transparent), transparent);
+  color: white;
+  font: 900 1.1rem / 0.95 var(--nw-font-letreiro);
+  text-align: start;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.nw-stage__pick[aria-pressed="true"] {
+  border-color: var(--sn-color-accent);
+  filter: none;
+  box-shadow:
+    0 0 0 4px color-mix(in oklab, var(--sn-color-accent) 22%, transparent),
+    0 18px 40px -12px color-mix(in oklab, var(--sn-color-accent) 70%, transparent);
+}
+
+.nw-stage__pick:focus-visible {
+  outline: 3px solid var(--sn-color-accent);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .nw-stage__pick:hover {
+    transform: translateY(-8px) scale(1.04);
+    filter: none;
+  }
+}
+
+@media (width < 54rem) {
+  .nw-stage__resume,
+  .nw-stage__shelf {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .nw-stage__resume {
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .nw-stage__fan {
+    inline-size: 76px;
+    block-size: 110px;
+  }
+
+  .nw-stage__shelf {
+    padding-inline: 14px;
+  }
+}

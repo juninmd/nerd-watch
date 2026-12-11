@@ -1,0 +1,181 @@
+/* Casca do Projetor: cápsula de ícones em vidro à esquerda, letreiro no topo sem barra e Dock de vidro no celular. */
+:root {
+  --nw-capsule-space: 96px;
+}
+
+/* ——— Cápsula (NavRail compacto do Sonido) ——— */
+.nw-capsule.sn-navrail {
+  position: fixed;
+  z-index: 30;
+  inset-inline-start: 20px;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  inline-size: auto;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--nw-glass-line);
+  border-radius: 999px;
+  background: var(--nw-glass-bg);
+  -webkit-backdrop-filter: var(--nw-glass-blur);
+  backdrop-filter: var(--nw-glass-blur);
+  box-shadow: var(--nw-glass-shadow);
+  view-transition-name: nw-capsule;
+}
+
+.nw-capsule .sn-navrail__group + .sn-navrail__group {
+  padding-block-start: 6px;
+  border-block-start: 1px solid var(--nw-glass-line);
+}
+
+.nw-capsule .sn-navrail__link {
+  justify-content: center;
+  inline-size: 52px;
+  block-size: 52px;
+  min-height: 52px;
+  padding: 0;
+  border-radius: 999px;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    transform 0.4s var(--nw-spring);
+}
+
+.nw-capsule .sn-navrail__link::before {
+  display: none;
+}
+
+.nw-capsule .sn-navrail__link[aria-current="page"] {
+  background: var(--sn-color-accent);
+  color: var(--sn-color-on-accent);
+  box-shadow: 0 10px 30px -8px color-mix(in oklab, var(--sn-color-accent) 80%, transparent);
+}
+
+.nw-capsule .sn-navrail__link[aria-current="page"] .sn-navrail__icon {
+  color: inherit;
+  filter: none;
+}
+
+@media (hover: hover) {
+  .nw-capsule .sn-navrail__link:hover {
+    transform: translateY(-2px);
+  }
+}
+
+#app:has(.nw-capsule) {
+  --nw-dock-start: var(--nw-capsule-space);
+}
+
+#app:has(.nw-capsule) .nw-main {
+  padding-inline-start: var(--nw-capsule-space);
+}
+
+/* ——— Topo: letreiro e busca em vidro, sem barra; o vidro só aparece depois de rolar ——— */
+.topbar {
+  background: transparent;
+  transition:
+    background 0.35s ease,
+    box-shadow 0.35s ease;
+  view-transition-name: nw-topbar;
+}
+
+.topbar .sn-appheader__bar {
+  min-height: 76px;
+  border-bottom: 0;
+}
+
+body[data-scrolled="true"] .topbar {
+  background: color-mix(in oklab, var(--sn-color-bg) 58%, transparent);
+  -webkit-backdrop-filter: var(--nw-glass-blur);
+  backdrop-filter: var(--nw-glass-blur);
+  box-shadow: 0 1px 0 var(--nw-glass-line);
+}
+
+.nw-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font: 900 1.75rem / 1 var(--nw-font-letreiro);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nw-wordmark svg,
+.topbar .sn-appheader__icon svg {
+  inline-size: 28px;
+  block-size: 28px;
+  color: var(--sn-color-accent);
+}
+
+.topbar .sn-appheader__search {
+  max-inline-size: 360px;
+  margin-inline-start: auto;
+}
+
+/* Botões são pílulas em todo o app; os secundários do topo viram vidro. */
+.sn-button:not(.sn-button--link) {
+  border-radius: 999px;
+}
+
+.topbar .sn-button--secondary {
+  border-color: var(--nw-glass-line);
+  background: var(--nw-glass-bg);
+  -webkit-backdrop-filter: var(--nw-glass-blur);
+  backdrop-filter: var(--nw-glass-blur);
+}
+
+/* ——— Menu lateral com nomes (preferência): vidro escuro, item atual em âmbar ——— */
+.shell-sidebar {
+  background: color-mix(in oklab, var(--sn-color-bg) 62%, transparent);
+  -webkit-backdrop-filter: var(--nw-glass-blur);
+  backdrop-filter: var(--nw-glass-blur);
+}
+
+.shell-sidebar .sn-navrail,
+.sn-sheet__content .sn-navrail {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.shell-sidebar .sn-navrail__link[aria-current="page"],
+.sn-sheet__content .sn-navrail__link[aria-current="page"] {
+  background: color-mix(in oklab, var(--sn-color-accent) 16%, transparent);
+}
+
+/* ——— Celular: Dock em cápsula de vidro com o atual em âmbar ——— */
+.shell-quick-nav .sn-dock {
+  margin-block-end: 10px;
+  border: 1px solid var(--nw-glass-line);
+  border-radius: 999px;
+  background: var(--nw-glass-bg);
+  -webkit-backdrop-filter: var(--nw-glass-blur);
+  backdrop-filter: var(--nw-glass-blur);
+  box-shadow: var(--nw-glass-shadow);
+}
+
+.shell-quick-nav .sn-dock__item {
+  border-radius: 999px;
+}
+
+.shell-quick-nav .sn-dock__item[aria-current="page"] {
+  background: var(--sn-color-accent);
+  color: var(--sn-color-on-accent);
+}
+
+.shell-quick-nav .sn-dock__item[aria-current="page"]::after {
+  display: none;
+}
+
+@media (width < 54rem) {
+  .topbar .sn-appheader__bar {
+    min-height: 64px;
+  }
+
+  .nw-wordmark {
+    font-size: 1.45rem;
+  }
+}
+
+/* O Dock flutua acima da borda: o respiro do conteúdo acompanha a altura nova. */
+#app:has(.shell-quick-nav) {
+  --nw-tabs-inset: calc(74px + env(safe-area-inset-bottom, 0px));
+}

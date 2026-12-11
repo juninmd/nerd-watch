@@ -14,7 +14,7 @@ export interface ShellState {
   activePath: string;
   drawerOpen: boolean;
   compact: boolean;
-  /** Navegação em pílulas no topo (padrão no desktop); falso = menu lateral. */
+  /** Cápsula de ícones à esquerda (padrão no desktop); falso = menu lateral com nomes. O nome é o da preferência salva. */
   navTop: boolean;
   theme: ThemePref;
   showLogout: boolean;

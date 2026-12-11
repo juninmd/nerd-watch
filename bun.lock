@@ -5,7 +5,9 @@
     "": {
       "name": "nerd-watch",
       "dependencies": {
-        "@juninmd/sonido": "3.16.0",
+        "@fontsource-variable/big-shoulders-display": "5.3.1",
+        "@fontsource-variable/inter-tight": "5.3.1",
+        "@juninmd/sonido": "3.17.1",
         "@tauri-apps/api": "2.12.5",
         "hono": "4.13.24",
         "parse-torrent": "^11.0.24",
@@ -75,7 +77,11 @@
 
     "@cifrante/win32-x64": ["@cifrante/win32-x64@0.8.1", "", { "os": "win32", "cpu": "x64" }, "sha512-GGxGANoFAfe1VCkFcsAaHyFNCnP6DKFcKG6RJRabGDQRuoDT55Uy/bqn72r9azchcDCkcckz385+M9WTmBb72g=="],
 
-    "@juninmd/sonido": ["@juninmd/sonido@3.16.0", "", { "peerDependencies": { "react": ">=19", "react-dom": ">=19" }, "bin": { "sonido": "cli/sonido.mjs", "sonido-mcp": "mcp/server.mjs" } }, "sha512-E8yT5VIBWThkXxbwrF55jKEV8cks+XaE6GFKnvfgkVFck/1Rmojv8dOgT+OwKhpofhrDhZWotyc5ZzOELIomLw=="],
+    "@fontsource-variable/big-shoulders-display": ["@fontsource-variable/big-shoulders-display@5.3.1", "", {}, "sha512-XtLy5T4cj9C2Z3pzWwUjb4NreRSYWZK/hN//MugVZn+8AYAMJUL+4JrBCX1GJ3nomv0lr8oMl8hJVM4RGLdwYA=="],
+
+    "@fontsource-variable/inter-tight": ["@fontsource-variable/inter-tight@5.3.1", "", {}, "sha512-+MF6IfFFDb20tp/oy9Cux6tGv363Li5ctAYrEuSiJHvyTDF18fWzBKRDBfCpo1XYe9qYo3KA3zjJT0q6xP5X9g=="],
+
+    "@juninmd/sonido": ["@juninmd/sonido@3.17.1", "", { "peerDependencies": { "react": ">=19", "react-dom": ">=19" }, "bin": { "sonido": "cli/sonido.mjs", "sonido-mcp": "mcp/server.mjs" } }, "sha512-GRTRe7SnALbGALz7clN3IRSPuisupNt+7ZmHRBicWk6Wb8MZdAEYk6unGP7Uoj4hhuTJQeiHT5nk4MBi4FdUzg=="],
 
     "@silentbot1/nat-api": ["@silentbot1/nat-api@0.4.9", "", { "dependencies": { "chrome-dgram": "^3.0.6", "cross-fetch-ponyfill": "^1.0.3", "debug": "^4.4.0", "default-gateway": "^7.2.2", "unordered-array-remove": "^1.0.2", "xml2js": "^0.6.2" } }, "sha512-Bm2Fr0sJyGr4B/XgKjQxjGe7Rzs/OlK91OIHsghObxhP3Y4j2y8o7Xjlledu/pxzFEIWaTbZIBSl8ABqoP/WhQ=="],
 

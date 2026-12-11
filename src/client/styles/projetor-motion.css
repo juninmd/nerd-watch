@@ -1,0 +1,175 @@
+/* Movimento do Projetor: a tela nova abre como cortina de cinema (faixas pretas recolhendo do centro) com um
+   clarão de lâmpada; voltar abre na horizontal. A cápsula e o topo ficam parados durante a troca. */
+
+/* ——— Troca de tela (View Transitions) ——— */
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation: nw-vt-dim 0.55s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: nw-vt-curtain 0.95s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+html[data-vt="back"]::view-transition-new(root) {
+  animation-name: nw-vt-curtain-side;
+  animation-duration: 0.8s;
+}
+
+/* Cápsula e topo trocam na hora: sem fusão, o item antigo não fica aceso por cima do novo durante a cortina. */
+::view-transition-group(nw-capsule),
+::view-transition-group(nw-topbar) {
+  animation: none;
+}
+
+::view-transition-old(nw-capsule),
+::view-transition-old(nw-topbar) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(nw-capsule),
+::view-transition-new(nw-topbar) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@keyframes nw-vt-dim {
+  to {
+    opacity: 0;
+    scale: 0.97;
+    filter: brightness(0.35) blur(4px);
+  }
+}
+
+@keyframes nw-vt-curtain {
+  from {
+    clip-path: inset(50% 0 50% 0);
+    scale: 1.04;
+    filter: brightness(1.9) saturate(0.6);
+  }
+
+  60% {
+    filter: brightness(1.15);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes nw-vt-curtain-side {
+  from {
+    clip-path: inset(0 50% 0 50%);
+    filter: brightness(1.6);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* A arte do cartão clicado voa até a ficha. */
+::view-transition-group(poster-fly) {
+  animation-duration: 0.75s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 10;
+}
+
+::view-transition-old(poster-fly),
+::view-transition-new(poster-fly) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+/* ——— Entrada em cascata: cada bloco sobe desfocado e acende em sequência ——— */
+#view > * {
+  animation: nw-rise 0.85s both cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#view > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+#view > :nth-child(3) {
+  animation-delay: 160ms;
+}
+
+#view > :nth-child(n + 4) {
+  animation-delay: 240ms;
+}
+
+@supports (animation-timeline: view()) {
+  #view .sn-carousel:not(:nth-child(-n + 3)) {
+    animation: nw-rise both cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+}
+
+@keyframes nw-rise {
+  from {
+    opacity: 0;
+    translate: 0 36px;
+    filter: blur(12px);
+  }
+}
+
+@keyframes nw-pop {
+  0% {
+    opacity: 0;
+    translate: 0 28px;
+    scale: 0.9;
+    filter: blur(14px);
+  }
+
+  60% {
+    opacity: 1;
+    translate: 0 -4px;
+    scale: 1.015;
+    filter: blur(0);
+  }
+
+  100% {
+    translate: none;
+    scale: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view > *,
+  #view .sn-carousel,
+  .poster-card,
+  .poster-card .sn-poster-card__art img {
+    animation: none;
+    transition: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* Transparência reduzida: sem vidro, volta ao painel sólido legível. */
+@media (prefers-reduced-transparency: reduce) {
+  .nw-glass,
+  .nw-capsule.sn-navrail,
+  .sn-card,
+  .section-links,
+  .shell-sidebar,
+  .sn-dock,
+  .sn-dialog,
+  .sn-sheet__content,
+  body[data-scrolled="true"] .topbar {
+    background: var(--sn-color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

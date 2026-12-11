@@ -1,12 +1,10 @@
-/** Barra superior da casca: marca, links no modo "topo", busca, menu do celular e ações. */
+/** Barra superior da casca: letreiro, busca, menu do celular e ações. A navegação fica na cápsula ou no menu lateral. */
 import { AppHeader, Button, Kbd } from '@juninmd/sonido';
 import { Icon } from '../ui/icon.tsx';
 import { ThemeButton } from './theme-button.tsx';
-import { isNavActive, MOBILE_TABS } from './nav-model.ts';
 import type { ShellLayout } from './shell-layout.ts';
 
 export interface TopHeaderProps {
-  activePath: string;
   layout: ShellLayout;
   drawerOpen: boolean;
   paletteKey: string;
@@ -19,7 +17,6 @@ export interface TopHeaderProps {
 }
 
 export function TopHeader({
-  activePath,
   layout,
   drawerOpen,
   paletteKey,
@@ -30,23 +27,17 @@ export function TopHeader({
   onCopyLink,
   onLogout,
 }: TopHeaderProps) {
-  const links = layout.topLinks
-    ? MOBILE_TABS.map((it) => ({ href: `#${it.path}`, label: it.label, current: isNavActive(it, activePath) }))
-    : [];
   return (
     <AppHeader
       className="topbar sticky z-10"
       brand={
-        <span className="inline-flex items-center gap-2 text-base font-black tracking-tight">
-          <span className="grid size-8 place-items-center rounded-lg bg-[var(--sn-color-accent-solid)] text-[var(--sn-color-btn-primary-fg)]" aria-hidden="true">
-            <Icon name="film" size="sm" />
-          </span>
+        <span className="nw-wordmark">
+          <Icon name="reel" />
           Nerd Watch
         </span>
       }
-      brandIcon={<Icon name="film" />}
+      brandIcon={<Icon name="reel" />}
       brandHref="#/"
-      links={links}
       onMenu={layout.menuButton ? onMenu : undefined}
       menuOpen={drawerOpen}
       search={
@@ -72,14 +63,13 @@ export function TopHeader({
           {layout.sidebarToggles && (
             <Button
               variant="secondary"
-              size="sm"
-              iconStart={<Icon name="menu" size="sm" />}
-              aria-label={layout.topLinks ? 'Mais telas: usar menu lateral' : 'Topo: usar menu no topo'}
-              title={layout.topLinks ? 'Usar menu lateral' : 'Usar menu no topo'}
-              aria-pressed={layout.topLinks}
+              size="icon"
+              aria-label="Menu com nomes"
+              title="Menu com nomes"
+              aria-pressed={!layout.capsule}
               onClick={onToggleNavTop}
             >
-              {layout.topLinks ? 'Mais' : 'Topo'}
+              <Icon name="panel" size="sm" />
             </Button>
           )}
           {canShare && (
