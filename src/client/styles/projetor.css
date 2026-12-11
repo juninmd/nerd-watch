@@ -1,0 +1,190 @@
+/* Projetor com vidro: sala escura, letreiro condensado em caixa alta, um único âmbar de lâmpada e vidro fosco
+   por cima da arte. Vale para todos os temas: cores vêm dos tokens --sn-*, a tipografia e o vidro são do app. */
+:root {
+  --sn-font: "Inter Tight Variable", "Inter Tight", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  /* Só os letreiros grandes usam a condensada; títulos pequenos do Sonido ficam na Inter Tight, mais legível. */
+  --nw-font-letreiro: "Big Shoulders Display Variable", "Big Shoulders Display", Impact, var(--sn-font);
+  --nw-spring: cubic-bezier(0.2, 0.9, 0.25, 1.2);
+  /* Brilho branco sobre uma base escura translúcida: o texto do vidro continua legível mesmo sobre arte clara. */
+  --nw-glass-bg:
+    linear-gradient(160deg, color-mix(in oklab, var(--sn-color-text) 12%, transparent), color-mix(in oklab, var(--sn-color-text) 3%, transparent)),
+    color-mix(in oklab, var(--sn-color-bg) 55%, transparent);
+  --nw-glass-line: color-mix(in oklab, var(--sn-color-text) 14%, transparent);
+  --nw-glass-blur: blur(28px) saturate(1.6);
+  --nw-glass-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--sn-color-text) 22%, transparent),
+    0 30px 60px -30px color-mix(in oklab, black 85%, transparent);
+  --nw-letreiro: 900 1em / 0.86 var(--nw-font-letreiro);
+}
+
+html {
+  background: var(--sn-color-bg);
+}
+
+body {
+  background: transparent;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Link solto no texto (sem classe) acende em âmbar em vez do azul padrão do navegador. */
+:where(#view a:not([class])) {
+  color: var(--sn-color-accent);
+}
+
+/* Vidro do protótipo: gradiente quase branco, borda fina com luz no topo e sombra funda. */
+.nw-glass,
+.sn-card,
+.section-links,
+.sn-popover__content,
+.sn-menu__content {
+  background: var(--nw-glass-bg);
+  -webkit-backdrop-filter: var(--nw-glass-blur);
+  backdrop-filter: var(--nw-glass-blur);
+  border: 1px solid var(--nw-glass-line);
+  box-shadow: var(--nw-glass-shadow);
+}
+
+.sn-card {
+  border-radius: 28px;
+}
+
+/* Diálogos e gavetas: vidro escuro e quente, para o texto não disputar com a tela de trás. */
+.sn-dialog,
+.sn-sheet__content {
+  background:
+    linear-gradient(160deg, color-mix(in oklab, var(--sn-color-surface-2) 82%, transparent), color-mix(in oklab, var(--sn-color-bg) 86%, transparent));
+  -webkit-backdrop-filter: var(--nw-glass-blur);
+  backdrop-filter: var(--nw-glass-blur);
+  border: 1px solid var(--nw-glass-line);
+  box-shadow: var(--nw-glass-shadow);
+}
+
+.sn-dialog {
+  border-radius: 36px;
+}
+
+/* Grão de película sobre tudo, bem fraco: tira o aspecto de gradiente digital. */
+.nw-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: radial-gradient(color-mix(in oklab, white 80%, transparent) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+/* ——— Letreiro: títulos condensados em caixa alta ——— */
+#view h1.sn-pagehead__title,
+.nw-detail-hero .sn-hero__title,
+#view .sn-carousel__title,
+#view .sn-section__title {
+  font-family: var(--nw-font-letreiro);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+
+#view h1.sn-pagehead__title {
+  font-size: clamp(2.75rem, 7vw, 6.25rem);
+  line-height: 0.86;
+  text-wrap: balance;
+}
+
+.nw-detail-hero .sn-hero__title {
+  font-size: clamp(3rem, 8vw, 7.5rem);
+  line-height: 0.82;
+}
+
+#view .sn-carousel__title {
+  font-size: clamp(1.6rem, 2.6vw, 2.25rem);
+  line-height: 0.95;
+}
+
+.sn-pagehead__desc {
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  max-inline-size: 46ch;
+}
+
+/* Seções numeradas como rolos de filme: número vazado em âmbar ao lado do título. */
+#view {
+  counter-reset: nw-sec;
+}
+
+#view .sn-carousel__head {
+  align-items: end;
+  gap: 1rem;
+}
+
+#view .sn-carousel__head::before {
+  counter-increment: nw-sec;
+  content: counter(nw-sec, decimal-leading-zero);
+  order: -1;
+  font: var(--nw-letreiro);
+  font-size: clamp(2.4rem, 4.6vw, 4rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--sn-color-accent) 75%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+#view .sn-carousel__rail {
+  padding-block: 1rem 1.75rem;
+  mask-image: linear-gradient(90deg, transparent 0, black 2%, black 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, black 2%, black 95%, transparent 100%);
+  perspective: 1200px;
+}
+
+/* ——— Cartazes: sobem com mola, inclinam sob o ponteiro e acendem em âmbar ——— */
+.poster-card {
+  transform-style: preserve-3d;
+  transition: transform 0.55s var(--nw-spring), filter 0.4s ease;
+}
+
+.poster-card .sn-poster-card__art {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 14px 34px -14px color-mix(in oklab, black 85%, transparent);
+  transition: box-shadow 0.4s ease;
+}
+
+.poster-card .sn-poster-card__art img {
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.poster-card .sn-poster-card__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(260px circle at var(--nw-mx, 50%) var(--nw-my, 0%), color-mix(in oklab, white 34%, transparent), transparent 60%);
+  mix-blend-mode: soft-light;
+  transition: opacity 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .poster-card:hover {
+    transform: translateY(-8px) scale(1.04) rotateX(var(--nw-rx, 0deg)) rotateY(var(--nw-ry, 0deg));
+  }
+
+  .poster-card:hover .sn-poster-card__art {
+    box-shadow:
+      0 0 0 2px var(--sn-color-accent),
+      0 22px 50px -14px color-mix(in oklab, var(--sn-color-accent) 55%, transparent);
+  }
+
+  .poster-card:hover .sn-poster-card__art img {
+    transform: scale(1.08);
+  }
+
+  .poster-card:hover .sn-poster-card__art::after {
+    opacity: 1;
+  }
+}
+
+/* Destaque da ficha: o mesmo vidro, com a arte mais viva atrás. */
+.nw-detail-hero {
+  border-radius: 40px;
+}

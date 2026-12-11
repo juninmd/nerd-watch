@@ -11,13 +11,10 @@ export interface SwapOptions {
 /** Último cartão de título clicado: a arte dele vira o elemento compartilhado que "voa" até a ficha aberta. */
 let lastPoster: HTMLElement | null = null;
 if (typeof document !== 'undefined') {
-  const root = document.documentElement;
   document.addEventListener(
     'click',
     (event) => {
       const card = (event.target as Element | null)?.closest?.<HTMLElement>('.poster-card');
-      root.style.setProperty('--vt-x', `${event.clientX}px`);
-      root.style.setProperty('--vt-y', `${event.clientY}px`);
       lastPoster = card?.querySelector<HTMLElement>('.sn-poster-card__art') ?? null;
     },
     { capture: true, passive: true },
@@ -27,8 +24,8 @@ if (typeof document !== 'undefined') {
 const SHARED = 'poster-fly';
 
 /**
- * Troca o conteúdo da tela com a View Transitions API: a tela antiga sai e a nova entra (deslizando para o
- * sentido da navegação), e a arte do cartão clicado se transforma na arte da ficha. Sem suporte (ou com
+ * Troca o conteúdo da tela com a View Transitions API: a tela antiga escurece e a nova abre como cortina (na
+ * vertical indo, na horizontal voltando), e a arte do cartão clicado se transforma na arte da ficha. Sem suporte (ou com
  * movimento reduzido) a troca é direta. A promessa resolve quando o DOM novo já está no lugar (não espera a
  * animação terminar), então foco e rolagem não atrasam.
  */

@@ -1,33 +1,33 @@
 /* A paleta do Nerd Watch usa os tokens semânticos do Sonido em todas as telas.
-   "Nebula Violet": base quase preta com veio violeta e um único acento lavanda (protótipo no Stitch). */
+   "Projetor": sala de cinema quase preta e quente, texto cor de papel e um único âmbar de lâmpada. */
 :root[data-theme="sala-escura"] {
   color-scheme: dark;
-  --sn-color-bg: #0e0b14;
-  --sn-color-surface: #171223;
-  --sn-color-surface-2: #221a30;
-  --sn-color-surface-hover: #2a2038;
-  --sn-color-border: #3b2f4f;
-  --sn-color-border-soft: #2b2138;
-  --sn-color-border-control: #6b5a80;
-  --sn-color-text: #f6f1fb;
-  --sn-color-text-dim: #c3b4d8;
-  --sn-color-text-faint: #9d8fb0;
-  --sn-color-accent: #a78bfa;
-  --sn-color-accent-2: #c9b8ff;
-  --sn-color-accent-solid: #a78bfa;
-  --sn-color-on-accent: #190f2b;
-  --sn-gradient: linear-gradient(135deg, #a78bfa, #c9b8ff);
-  --sn-gradient-soft: linear-gradient(135deg, #a78bfa28, #5b4b7a21);
-  --sn-color-btn-primary-bg: #a78bfa;
-  --sn-color-btn-primary-fg: #190f2b;
-  --sn-color-btn-primary-border: #a78bfa;
-  --sn-color-btn-primary-press: #8f74e0;
-  --sn-color-btn-secondary-bg: #221a30;
-  --sn-color-btn-secondary-fg: #f6f1fb;
-  --sn-color-btn-secondary-border: #6b5a80;
-  --sn-color-btn-secondary-hover: #2a2038;
-  --sn-color-btn-ghost-fg: #c3b4d8;
-  --sn-color-btn-ghost-hover: #2a2038;
+  --sn-color-bg: #050506;
+  --sn-color-surface: #0f0e0c;
+  --sn-color-surface-2: #1a1815;
+  --sn-color-surface-hover: #24211c;
+  --sn-color-border: #3a352d;
+  --sn-color-border-soft: #26231e;
+  --sn-color-border-control: #6f675a;
+  --sn-color-text: #f3efe6;
+  --sn-color-text-dim: #cfc9bd;
+  --sn-color-text-faint: #a9a396;
+  --sn-color-accent: #ffd27a;
+  --sn-color-accent-2: #ff8a5c;
+  --sn-color-accent-solid: #ffd27a;
+  --sn-color-on-accent: #17120a;
+  --sn-gradient: linear-gradient(135deg, #ffd27a, #ff8a5c);
+  --sn-gradient-soft: linear-gradient(135deg, #ffd27a29, #ff8a5c14);
+  --sn-color-btn-primary-bg: #ffd27a;
+  --sn-color-btn-primary-fg: #17120a;
+  --sn-color-btn-primary-border: #ffd27a;
+  --sn-color-btn-primary-press: #f0bf5e;
+  --sn-color-btn-secondary-bg: #1a1815;
+  --sn-color-btn-secondary-fg: #f3efe6;
+  --sn-color-btn-secondary-border: #6f675a;
+  --sn-color-btn-secondary-hover: #24211c;
+  --sn-color-btn-ghost-fg: #cfc9bd;
+  --sn-color-btn-ghost-hover: #24211c;
 }
 
 /* Selos suaves precisam de contraste previsível sobre cartões translúcidos. */

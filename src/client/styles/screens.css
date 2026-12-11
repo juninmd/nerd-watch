@@ -94,58 +94,6 @@ input[type="checkbox"] {
   accent-color: var(--sn-color-accent);
 }
 
-/* A arte larga tem uma coluna própria. O degradê preserva a leitura nos temas claros e escuros. */
-.nw-feature-hero {
-  background:
-    radial-gradient(ellipse at 90% 10%, color-mix(in srgb, var(--sn-color-accent) 24%, transparent), transparent 58%),
-    var(--sn-color-surface);
-}
-
-.nw-feature-hero .sn-hero__backdrop > * {
-  filter: none;
-  opacity: 1;
-  object-position: center 32%;
-  transform: none;
-}
-
-.nw-feature-hero[data-art="poster"] .sn-hero__backdrop > * {
-  filter: blur(3px);
-  object-position: center 27%;
-}
-
-.nw-feature-hero .sn-hero__shade {
-  background: linear-gradient(0deg, var(--sn-color-surface) 9%, var(--sn-color-surface) 23%, transparent 82%);
-}
-
-.nw-feature-hero .sn-hero__title {
-  --sn-hero-title-size: clamp(2.25rem, 6.3vw, 5.85rem);
-  text-wrap: pretty;
-}
-
-.nw-feature-hero .sn-hero__title span {
-  animation: none;
-}
-
-.nw-feature-hero .sn-hero__copy {
-  gap: var(--sn-space-3);
-}
-
-@media (width >= 48rem) {
-  .nw-feature-hero .sn-hero__shade {
-    background:
-      linear-gradient(90deg, var(--sn-color-surface) 18%, color-mix(in srgb, var(--sn-color-surface) 85%, transparent) 34%, transparent 76%),
-      linear-gradient(0deg, var(--sn-color-surface), transparent 49%);
-  }
-
-  .nw-feature-hero .sn-hero__backdrop > img {
-    object-position: center 40%;
-  }
-
-  .nw-feature-hero .sn-hero__copy {
-    max-inline-size: 53%;
-  }
-}
-
 .nw-detail-hero[data-art="wide"] .sn-hero__backdrop > img {
   filter: none;
   opacity: 0.7;

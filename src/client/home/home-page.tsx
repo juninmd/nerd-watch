@@ -17,7 +17,8 @@ import { resumeRoutes, useResumeEntries, watchingFraction } from './watching-pro
 import { upNextPath } from './up-next-path.ts';
 import { greetingFor, homeDigest, todayLabel } from './home-greeting.ts';
 import { ForYouRail } from './for-you-rail.tsx';
-import { HomeHeroCarousel } from './home-hero-carousel.tsx';
+import { HomeStage } from './home-stage.tsx';
+import { STAGE_MAX, stageItems, stageResume } from './home-stage-model.ts';
 import { TopTitlesRail } from './top-titles-rail.tsx';
 import { type HomeSectionKey, homeSectionOrder, readHomeLayout, saveHomeLayout } from './home-layout.ts';
 import { openHomeLayoutManager } from './home-layout-manager.tsx';
@@ -41,9 +42,12 @@ export function HomePage() {
 
   const watching = Array.isArray(data.watching) ? data.watching : [];
   const upNext = Array.isArray(data.upNext) ? data.upNext : [];
+  const { fresh: newByTitle, next: nextByTitle } = upNextIndex(upNext);
+  const slides = heroSlides(watching, newByTitle, nextByTitle);
+  const stage = stageItems(slides, Array.isArray(archive) ? archive : []);
+  // Sem nada em andamento o palco projeta o acervo: a prateleira de domínio público continua de onde ele parou.
+  const archiveFrom = slides.length === 0 ? STAGE_MAX : 0;
   const body = (() => {
-    const { fresh: newByTitle, next: nextByTitle } = upNextIndex(upNext);
-    const slides = heroSlides(watching, newByTitle, nextByTitle);
     // Quem já está em "Continuar assistindo" não se repete em "Próximos episódios".
     const watchingIds = new Set(watching.map((w) => w.titleId));
     const upNextOnly = upNext.filter((u) => !watchingIds.has(u.titleId));
@@ -155,13 +159,13 @@ export function HomePage() {
         <Skeleton label="Carregando o acervo…" media />
       ) : archive === 'error' ? (
         <RetryState titleAs="h2" title="Acervo do Internet Archive indisponível agora" onRetry={data.reloadArchive} />
-      ) : archive.length > 0 ? (
+      ) : archive.length > archiveFrom ? (
         <Carousel
           title="Domínio público"
           icon={<Icon name="film" size="sm" />}
           action={<Button variant="link" size="sm" href="#/public-domain">Ver tudo</Button>}
         >
-          {archive.slice(0, 10).map((m) => (
+          {archive.slice(archiveFrom, archiveFrom + 10).map((m) => (
             <PosterCard
               key={m.identifier}
               title={m.title}
@@ -176,7 +180,6 @@ export function HomePage() {
     };
     return (
       <div className="flex min-w-0 flex-col gap-8 pb-8 sm:gap-10">
-        {slides.length > 0 && <HomeHeroCarousel slides={slides} />}
         <Stack gap="lg" className="min-w-0">
           {homeSectionOrder(layout).filter((key) => sections[key]).map((key) => (
             <div
@@ -201,34 +204,36 @@ export function HomePage() {
     saveHomeLayout(p);
   };
 
-  // O cabeçalho fica fora do corpo: o foco de teclado vai para o h1 ao abrir a tela, e trocar o h1 quando os
-  // dados chegassem jogaria esse foco fora. Por isso a saudação é fixada na montagem; o resumo abaixo muda à vontade.
+  // O cabeçalho fica fora do corpo (primeiro filho fixo do palco): o foco de teclado vai para o h1 ao abrir a tela, e
+  // trocar o h1 quando os dados chegassem jogaria esse foco fora. Por isso a saudação é fixada na montagem.
+  const header = (
+    <PageHeader variant="plain"
+      titleAs="h1"
+      title={greeting}
+      description={
+        Array.isArray(data.watching) && Array.isArray(data.upNext)
+          ? `${todayText} · ${homeDigest(watching.length, upNext.length)}`
+          : todayText
+      }
+      actions={
+        <Stack direction="row" gap="sm" wrap className="max-[560px]:w-full max-[560px]:[&>*]:flex-1">
+          <Button variant="ghost" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
+            O que assistir hoje
+          </Button>
+          <Button
+            variant="ghost"
+            iconStart={<Icon name="sliders" size="sm" />}
+            onClick={() => openHomeLayoutManager({ prefs: layout, onChange: changeLayout })}
+          >
+            Organizar início
+          </Button>
+        </Stack>
+      }
+    />
+  );
   return (
     <>
-      <PageHeader variant="plain"
-        className="mb-2"
-        titleAs="h1"
-        title={greeting}
-        description={
-          Array.isArray(data.watching) && Array.isArray(data.upNext)
-            ? `${todayText} · ${homeDigest(watching.length, upNext.length)}`
-            : todayText
-        }
-        actions={
-          <Stack direction="row" gap="sm" wrap className="max-[560px]:w-full max-[560px]:[&>*]:flex-1">
-            <Button variant="ghost" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
-              O que assistir hoje
-            </Button>
-            <Button
-              variant="ghost"
-              iconStart={<Icon name="sliders" size="sm" />}
-              onClick={() => openHomeLayoutManager({ prefs: layout, onChange: changeLayout })}
-            >
-              Organizar início
-            </Button>
-          </Stack>
-        }
-      />
+      <HomeStage header={header} items={stage} resume={stageResume(resumeEntries)} />
       {body}
     </>
   );

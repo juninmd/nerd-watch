@@ -3,11 +3,15 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "@juninmd/sonido/styles.css";
 @import "@juninmd/sonido/tailwind.css";
+@import "./styles/fonts.css" layer(components);
 @import "./styles/sonido-theme.css" layer(components);
 @import "./styles/tokens.css" layer(components);
 @import "./styles/layout.css" layer(components);
-@import "./styles/glass.css" layer(components);
-@import "./styles/island.css" layer(components);
+@import "./styles/projetor.css" layer(components);
+@import "./styles/projetor-shell.css" layer(components);
+@import "./styles/projetor-motion.css" layer(components);
+@import "./styles/home-stage.css" layer(components);
+@import "./styles/home-stage-panels.css" layer(components);
 @import "./styles/player.css" layer(components);
 @import "./styles/screens.css" layer(components);
 @import "tailwindcss/utilities.css" layer(utilities);
