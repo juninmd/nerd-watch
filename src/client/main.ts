@@ -156,7 +156,7 @@ const dispatch = async (route: Route, key: string, revisit: boolean): Promise<vo
     focusRouteHeading(path, route.query);
     if (revisit) stopRestore = restoreWhenRendered(viewEl, readScroll(key));
     else window.scrollTo(0, 0);
-  });
+  }, { direction: revisit ? "back" : "forward" });
 };
 
 let firstRoute = true;

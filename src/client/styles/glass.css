@@ -1,0 +1,368 @@
+/* Vidro premium 2026: aurora viva, painéis translúcidos com borda especular, luz que segue o ponteiro,
+   entrada em cascata guiada pela rolagem e transições de tela direcionais. Só o que o Sonido não cobre. */
+
+:root {
+  --nw-glass: color-mix(in oklab, var(--sn-color-surface) 46%, transparent);
+  --nw-glass-strong: color-mix(in oklab, var(--sn-color-surface) 68%, transparent);
+  --nw-glass-line: color-mix(in oklab, white 16%, transparent);
+  --nw-glass-blur: blur(26px) saturate(1.8);
+  --nw-spring: linear(0, 0.2 6%, 0.62 16%, 0.95 28%, 1.07 38%, 1.07 46%, 1.02 62%, 1 78%, 1);
+}
+
+html {
+  background: var(--sn-color-bg);
+}
+
+body {
+  background: transparent;
+}
+
+/* Aurora: três manchas girando devagar e um grão fino para tirar o aspecto de gradiente digital. */
+.nw-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.nw-aurora::before,
+.nw-aurora::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  filter: blur(90px) saturate(150%);
+}
+
+.nw-aurora::before {
+  background:
+    radial-gradient(34% 30% at 18% 22%, color-mix(in oklab, var(--sn-color-accent) 70%, transparent), transparent 70%),
+    radial-gradient(30% 28% at 82% 14%, color-mix(in oklab, var(--sn-color-accent-2) 42%, transparent), transparent 70%),
+    radial-gradient(36% 32% at 70% 88%, color-mix(in oklab, oklch(70% 0.2 340) 36%, transparent), transparent 72%);
+  animation: nw-aurora-a 38s ease-in-out infinite alternate;
+}
+
+.nw-aurora::after {
+  background: radial-gradient(28% 26% at 30% 80%, color-mix(in oklab, oklch(72% 0.15 215) 30%, transparent), transparent 70%);
+  animation: nw-aurora-b 46s ease-in-out infinite alternate;
+}
+
+.nw-grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes nw-aurora-a {
+  to {
+    transform: translate3d(7%, 5%, 0) rotate(14deg) scale(1.12);
+  }
+}
+
+@keyframes nw-aurora-b {
+  to {
+    transform: translate3d(-9%, -6%, 0) rotate(-18deg) scale(1.18);
+  }
+}
+
+/* Painéis de vidro: desfoque forte, borda com luz no topo e sombra profunda. */
+.sn-card,
+.section-links,
+.sn-sheet__content,
+.sn-dialog,
+.sn-popover__content,
+.sn-menu__content {
+  background: var(--nw-glass);
+  backdrop-filter: var(--nw-glass-blur);
+  -webkit-backdrop-filter: var(--nw-glass-blur);
+  border: 1px solid var(--nw-glass-line);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 22%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, black 30%, transparent),
+    0 18px 48px -18px color-mix(in oklab, black 70%, transparent);
+}
+
+.sn-card {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform 0.5s var(--nw-spring),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* Reflexo que segue o ponteiro (as variáveis vêm de ui/card-pointer.ts quando existe; senão fica no topo). */
+.sn-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, white 16%, transparent), transparent 60%);
+  transition: opacity 0.3s ease;
+}
+
+@media (hover: hover) {
+  .sn-card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in oklab, var(--sn-color-accent-2) 55%, transparent);
+  }
+
+  .sn-card:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Barra superior e menu lateral: vidro fosco que deixa a aurora passar. */
+.topbar {
+  background: color-mix(in oklab, var(--sn-color-bg) 38%, transparent);
+  backdrop-filter: blur(30px) saturate(1.9);
+  -webkit-backdrop-filter: blur(30px) saturate(1.9);
+  border-bottom: 1px solid var(--nw-glass-line);
+}
+
+.shell-sidebar {
+  background: var(--nw-glass);
+  backdrop-filter: var(--nw-glass-blur);
+  -webkit-backdrop-filter: var(--nw-glass-blur);
+  border-inline-end: 1px solid var(--nw-glass-line);
+}
+
+.sn-dock,
+.sn-bottomnav,
+.shell-quick-nav .sn-dock {
+  background: var(--nw-glass-strong);
+  backdrop-filter: blur(34px) saturate(2);
+  -webkit-backdrop-filter: blur(34px) saturate(2);
+  border: 1px solid var(--nw-glass-line);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 26%, transparent),
+    0 24px 60px -12px color-mix(in oklab, black 80%, transparent);
+}
+
+/* Item ativo do menu: pílula luminosa com gradiente. */
+.sn-navrail__link[aria-current="page"],
+.sn-appheader__links [aria-current="page"] {
+  background: linear-gradient(135deg, color-mix(in oklab, var(--sn-color-accent) 34%, transparent), color-mix(in oklab, var(--sn-color-accent-2) 18%, transparent));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 30%, transparent),
+    0 0 24px -4px color-mix(in oklab, var(--sn-color-accent) 70%, transparent);
+}
+
+/* Cartazes: levantam, ganham brilho no entorno e a arte dá um zoom lento. */
+.poster-card {
+  transition: transform 0.55s var(--nw-spring), filter 0.3s ease;
+}
+
+.poster-card .sn-poster-card__art {
+  border-radius: var(--sn-radius-lg);
+  box-shadow: 0 14px 34px -14px color-mix(in oklab, black 85%, transparent);
+  transition: box-shadow 0.4s ease;
+  overflow: hidden;
+}
+
+.poster-card .sn-poster-card__art img {
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .poster-card:hover {
+    transform: translateY(-8px) scale(1.035);
+  }
+
+  .poster-card:hover .sn-poster-card__art {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, white 30%, transparent),
+      0 26px 50px -12px color-mix(in oklab, var(--sn-color-accent) 55%, black);
+  }
+
+  .poster-card:hover .sn-poster-card__art img {
+    transform: scale(1.09);
+  }
+}
+
+/* Destaque das fichas e da home: vidro grosso com borda de luz girando. */
+.nw-detail-hero,
+.home-hero {
+  border: 1px solid var(--nw-glass-line);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 24%, transparent),
+    0 40px 90px -30px color-mix(in oklab, var(--sn-color-accent) 45%, black);
+}
+
+@property --nw-beam {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.nw-detail-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(from var(--nw-beam), transparent 0 70%, var(--sn-color-accent-2) 85%, white 92%, transparent 100%);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: nw-beam 7s linear infinite;
+}
+
+@keyframes nw-beam {
+  to {
+    --nw-beam: 360deg;
+  }
+}
+
+/* Entrada em cascata: cada bloco da tela sobe, desfoca e se acende em sequência; prateleiras de baixo
+   revelam ao entrar na viewport (rolagem), sem JS. */
+#view > * {
+  animation: nw-reveal 0.8s both cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+#view > :nth-child(2) { animation-delay: 70ms; }
+#view > :nth-child(3) { animation-delay: 140ms; }
+#view > :nth-child(4) { animation-delay: 210ms; }
+#view > :nth-child(n + 5) { animation-delay: 280ms; }
+
+@supports (animation-timeline: view()) {
+  #view .sn-carousel:not(:nth-child(-n + 3)) {
+    animation: nw-reveal both cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+}
+
+@keyframes nw-reveal {
+  from {
+    opacity: 0;
+    translate: 0 36px;
+    scale: 0.97;
+    filter: blur(10px);
+  }
+}
+
+/* Títulos com degradê de luz. */
+#view h1.sn-pagehead__title {
+  background: linear-gradient(100deg, var(--sn-color-text) 20%, var(--sn-color-accent-2) 55%, var(--sn-color-text) 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nw-sheen 9s ease-in-out infinite alternate;
+}
+
+@keyframes nw-sheen {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* Transições de tela (View Transitions): a tela sai recuando e desfocando; a nova entra deslizando. */
+::view-transition-group(root) {
+  animation-duration: 0.62s;
+}
+
+::view-transition-old(root) {
+  animation: nw-vt-out 0.45s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: nw-vt-in 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+html[data-vt="back"]::view-transition-old(root) {
+  animation-name: nw-vt-out-back;
+}
+
+html[data-vt="back"]::view-transition-new(root) {
+  animation-name: nw-vt-in-back;
+}
+
+@keyframes nw-vt-out {
+  to {
+    opacity: 0;
+    transform: scale(0.94) translateX(-4%);
+    filter: blur(14px) saturate(1.4);
+  }
+}
+
+@keyframes nw-vt-in {
+  from {
+    opacity: 0;
+    transform: scale(1.05) translateX(5%);
+    filter: blur(16px);
+    clip-path: inset(0 0 0 12% round 28px);
+  }
+}
+
+@keyframes nw-vt-out-back {
+  to {
+    opacity: 0;
+    transform: scale(1.06) translateX(4%);
+    filter: blur(14px);
+  }
+}
+
+@keyframes nw-vt-in-back {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateX(-5%);
+    filter: blur(16px);
+    clip-path: inset(0 12% 0 0 round 28px);
+  }
+}
+
+/* A arte do cartão clicado voa até a ficha. */
+::view-transition-group(poster-fly) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 10;
+}
+
+::view-transition-old(poster-fly),
+::view-transition-new(poster-fly) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-aurora::before,
+  .nw-aurora::after,
+  .nw-detail-hero::before,
+  #view h1.sn-pagehead__title {
+    animation: none;
+  }
+
+  #view > *,
+  #view .sn-carousel {
+    animation: none;
+  }
+}
+
+/* Transparência reduzida: sem vidro, volta ao painel sólido legível. */
+@media (prefers-reduced-transparency: reduce) {
+  .sn-card,
+  .section-links,
+  .topbar,
+  .shell-sidebar,
+  .sn-dock,
+  .sn-bottomnav,
+  .sn-dialog,
+  .sn-sheet__content {
+    background: var(--sn-color-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

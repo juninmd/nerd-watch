@@ -30,10 +30,6 @@
   --sn-color-btn-ghost-hover: #2a2038;
 }
 
-body {
-  background: var(--sn-color-bg);
-}
-
 /* Selos suaves precisam de contraste previsível sobre cartões translúcidos. */
 .sn-badge--soft {
   background: var(--sn-color-surface-2);

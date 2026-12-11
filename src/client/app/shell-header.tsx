@@ -35,7 +35,7 @@ export function TopHeader({
     : [];
   return (
     <AppHeader
-      className="topbar sticky top-0 z-10 bg-[var(--sn-color-bg)]"
+      className="topbar sticky top-0 z-10"
       brand={
         <span className="inline-flex items-center gap-2 text-base font-black tracking-tight">
           <span className="grid size-8 place-items-center rounded-lg bg-[var(--sn-color-accent-solid)] text-[var(--sn-color-btn-primary-fg)]" aria-hidden="true">

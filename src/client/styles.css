@@ -6,6 +6,7 @@
 @import "./styles/sonido-theme.css" layer(components);
 @import "./styles/tokens.css" layer(components);
 @import "./styles/layout.css" layer(components);
+@import "./styles/glass.css" layer(components);
 @import "./styles/player.css" layer(components);
 @import "./styles/screens.css" layer(components);
 @import "tailwindcss/utilities.css" layer(utilities);
