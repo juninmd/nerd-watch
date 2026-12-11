@@ -194,7 +194,7 @@ export function SearchPage({ query }: { query: string }) {
   return (
     <Stack gap="lg">
       <PageHeader variant="plain"
-        className="[&_h1]:text-3xl [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
+        className=""
         titleAs="h1"
         title="Buscar"
         description="Filmes, séries e novelas na TMDB, séries na TVmaze, anime no AniList, o acervo de domínio público do Internet Archive e os catálogos dos seus addons Stremio."

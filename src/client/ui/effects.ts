@@ -11,10 +11,13 @@ export interface SwapOptions {
 /** Último cartão de título clicado: a arte dele vira o elemento compartilhado que "voa" até a ficha aberta. */
 let lastPoster: HTMLElement | null = null;
 if (typeof document !== 'undefined') {
+  const root = document.documentElement;
   document.addEventListener(
     'click',
     (event) => {
       const card = (event.target as Element | null)?.closest?.<HTMLElement>('.poster-card');
+      root.style.setProperty('--vt-x', `${event.clientX}px`);
+      root.style.setProperty('--vt-y', `${event.clientY}px`);
       lastPoster = card?.querySelector<HTMLElement>('.sn-poster-card__art') ?? null;
     },
     { capture: true, passive: true },

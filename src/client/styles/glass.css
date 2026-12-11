@@ -268,59 +268,77 @@ body {
   }
 }
 
-/* Transições de tela (View Transitions): a tela sai recuando e desfocando; a nova entra deslizando. */
+/* Transições de tela (View Transitions): a nova tela abre como um portal circular a partir do clique
+   (ou do canto, no teclado) enquanto a antiga recua, escurece e desfoca. Voltar fecha o portal. */
 ::view-transition-group(root) {
-  animation-duration: 0.62s;
+  animation-duration: 0.8s;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation-fill-mode: both;
 }
 
 ::view-transition-old(root) {
-  animation: nw-vt-out 0.45s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: nw-vt-out 0.8s cubic-bezier(0.5, 0, 0.2, 1) both;
 }
 
 ::view-transition-new(root) {
-  animation: nw-vt-in 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: nw-vt-portal 0.8s cubic-bezier(0.65, 0, 0.2, 1) both;
+  z-index: 2;
 }
 
 html[data-vt="back"]::view-transition-old(root) {
-  animation-name: nw-vt-out-back;
+  animation: nw-vt-portal-close 0.7s cubic-bezier(0.65, 0, 0.2, 1) both;
+  z-index: 3;
 }
 
 html[data-vt="back"]::view-transition-new(root) {
-  animation-name: nw-vt-in-back;
+  animation: nw-vt-in-back 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  z-index: 1;
 }
 
 @keyframes nw-vt-out {
   to {
-    opacity: 0;
-    transform: scale(0.94) translateX(-4%);
-    filter: blur(14px) saturate(1.4);
+    transform: scale(0.9);
+    filter: blur(18px) brightness(0.5) saturate(1.6);
   }
 }
 
-@keyframes nw-vt-in {
+@keyframes nw-vt-portal {
   from {
-    opacity: 0;
-    transform: scale(1.05) translateX(5%);
-    filter: blur(16px);
-    clip-path: inset(0 0 0 12% round 28px);
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0%));
+    filter: saturate(2) brightness(1.6);
+  }
+  to {
+    clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0%));
   }
 }
 
-@keyframes nw-vt-out-back {
+@keyframes nw-vt-portal-close {
+  from {
+    clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0%));
+  }
   to {
-    opacity: 0;
-    transform: scale(1.06) translateX(4%);
-    filter: blur(14px);
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0%));
+    filter: blur(8px);
   }
 }
 
 @keyframes nw-vt-in-back {
   from {
-    opacity: 0;
-    transform: scale(0.94) translateX(-5%);
-    filter: blur(16px);
-    clip-path: inset(0 12% 0 0 round 28px);
+    transform: scale(1.12);
+    filter: blur(14px) brightness(0.6);
   }
+}
+
+.nw-spot {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(520px circle at var(--cx, 50%) var(--cy, 30%), color-mix(in oklab, var(--sn-color-accent-2) 16%, transparent), transparent 65%);
 }
 
 /* A arte do cartão clicado voa até a ficha. */

@@ -85,7 +85,7 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
       <PageHeader
         title="Estatísticas"
         titleAs="h1"
-        className="[&_h1]:text-3xl [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
+        className=""
         variant="plain"
         description="Seu ano na lista: conclusões, tempo, gêneros e notas. Calculado no seu aparelho a partir do histórico."
       />

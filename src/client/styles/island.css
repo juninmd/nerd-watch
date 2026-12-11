@@ -1,0 +1,214 @@
+/* Layout editorial 2026: barra-ilha flutuante, tipografia de exibição enorme, seções numeradas,
+   destaque de tela cheia sob a barra e prateleiras com bordas que se dissolvem. */
+
+:root {
+  --nw-island-top: 14px;
+  --nw-gutter: clamp(1rem, 3.6vw, 4rem);
+}
+
+/* ——— Barra-ilha ——— */
+.topbar {
+  inset-block-start: var(--nw-island-top);
+  inline-size: min(1320px, calc(100% - 2 * var(--nw-gutter)));
+  margin-inline: auto;
+  margin-block-start: var(--nw-island-top);
+  border: 1px solid var(--nw-glass-line);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 28%, transparent),
+    inset 0 -10px 24px -18px color-mix(in oklab, var(--sn-color-accent) 60%, transparent),
+    0 22px 60px -16px color-mix(in oklab, black 80%, transparent);
+  view-transition-name: nw-island;
+  animation: nw-island-shrink linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0 220px;
+}
+
+.topbar .sn-appheader__bar {
+  border-bottom: 0;
+  padding-inline: clamp(0.75rem, 1.6vw, 1.5rem);
+}
+
+@keyframes nw-island-shrink {
+  to {
+    inline-size: min(980px, calc(100% - 2 * var(--nw-gutter)));
+    background: color-mix(in oklab, var(--sn-color-bg) 62%, transparent);
+  }
+}
+
+.topbar .sn-appheader__links {
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in oklab, black 32%, transparent);
+  box-shadow: inset 0 1px 3px color-mix(in oklab, black 60%, transparent);
+}
+
+.topbar .sn-appheader__links a {
+  min-height: 38px;
+  font-weight: 700;
+  transition: color 0.25s ease, background 0.3s ease;
+}
+
+.topbar .sn-appheader__links a[aria-current="page"] {
+  color: white;
+  view-transition-name: nw-pill;
+  background: linear-gradient(135deg, var(--sn-color-accent), color-mix(in oklab, var(--sn-color-accent-2) 70%, oklch(65% 0.24 340)));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 45%, transparent),
+    0 8px 28px -6px color-mix(in oklab, var(--sn-color-accent) 85%, transparent);
+}
+
+::view-transition-group(nw-pill) {
+  animation-duration: 0.6s;
+  animation-timing-function: var(--nw-spring);
+}
+
+::view-transition-group(nw-island) {
+  animation-duration: 0.3s;
+}
+
+/* A ilha e o player não participam do deslize da tela. */
+::view-transition-old(nw-island),
+::view-transition-new(nw-island) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ——— Tipografia de exibição ——— */
+#view h1.sn-pagehead__title,
+.nw-feature-hero .sn-hero__title,
+.nw-detail-hero .sn-hero__title {
+  font-weight: 850;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+
+#view h1.sn-pagehead__title {
+  font-size: clamp(3rem, 8.5vw, 7.5rem);
+  line-height: 1;
+  padding-block: 0.08em 0.16em;
+}
+
+.sn-pagehead__desc {
+  font-size: clamp(1.05rem, 1.6vw, 1.4rem);
+  max-inline-size: 38ch;
+}
+
+.nw-feature-hero .sn-hero__title,
+.nw-detail-hero .sn-hero__title {
+  font-size: clamp(3.2rem, 9vw, 8.5rem);
+}
+
+/* Seções numeradas, no estilo de revista: número vazado ao lado do título gigante. */
+#view {
+  counter-reset: nw-sec;
+}
+
+#view .sn-carousel__head {
+  align-items: end;
+  gap: 1rem;
+}
+
+#view .sn-carousel__head::before {
+  counter-increment: nw-sec;
+  content: counter(nw-sec, decimal-leading-zero);
+  order: -1;
+  font-size: clamp(2.6rem, 5.5vw, 4.8rem);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--sn-color-accent-2) 70%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+#view .sn-carousel__title {
+  font-size: clamp(1.6rem, 3.2vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+/* ——— Prateleiras: bordas dissolvem, cartazes maiores ——— */
+#view .sn-carousel__rail {
+  padding-block: 1.25rem 2rem;
+  mask-image: linear-gradient(90deg, transparent 0, #000 3%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 3%, #000 94%, transparent 100%);
+  perspective: 1200px;
+}
+
+.poster-card {
+  transform-style: preserve-3d;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .poster-card:hover {
+    transform: translateY(-10px) scale(1.05) rotateX(var(--nw-rx, 0deg)) rotateY(var(--nw-ry, 0deg));
+  }
+}
+
+.poster-card .sn-poster-card__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(260px circle at var(--nw-mx, 50%) var(--nw-my, 0%), color-mix(in oklab, white 38%, transparent), transparent 60%),
+    linear-gradient(115deg, transparent 30%, color-mix(in oklab, white 14%, transparent) 48%, transparent 62%);
+  mix-blend-mode: soft-light;
+  transition: opacity 0.3s ease;
+}
+
+.poster-card:hover .sn-poster-card__art::after {
+  opacity: 1;
+}
+
+/* ——— Destaque de tela cheia sob a ilha ——— */
+#view:has(> .nw-feature-hero, > section .nw-feature-hero) {
+  margin-block-start: calc(-1 * (var(--nw-island-top) * 2 + 64px));
+}
+
+.nw-feature-hero {
+  margin-inline: calc(-1 * var(--nw-gutter));
+  border-radius: 0 0 56px 56px;
+  min-block-size: min(86svh, 56rem);
+  padding-block-start: calc(var(--nw-island-top) * 2 + 72px);
+  border: 0;
+}
+
+.nw-detail-hero {
+  border-radius: 40px;
+}
+
+/* Cartões de vidro mais arredondados e com luz interna. */
+.sn-card {
+  border-radius: 28px;
+}
+
+/* ——— Celular: a ilha vira cápsula compacta ——— */
+@media (width < 54rem) {
+  :root {
+    --nw-island-top: 10px;
+  }
+
+  .topbar {
+    inline-size: calc(100% - 20px);
+  }
+
+  .nw-feature-hero {
+    margin-inline: calc(-1 * var(--nw-gutter));
+    border-radius: 0 0 36px 36px;
+    min-block-size: 72svh;
+  }
+
+  #view .sn-carousel__head::before {
+    font-size: 2.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar {
+    animation: none;
+  }
+}
