@@ -217,3 +217,16 @@ export const getTitleStreams = (opts: TitleStreamsQuery): Promise<TitleStreamsDt
   if (opts.only) q.set('only', opts.only);
   return fetch(`/api/stremio/streams?${q}`).then((r) => json<TitleStreamsDto>(r));
 };
+
+/** Addon da lista oficial do Stremio (sem torrent/debrid e sem os que exigem configuração). */
+export interface CommunityAddonDto {
+  manifestUrl: string;
+  name: string;
+  description: string;
+  logo: string | null;
+  resources: string[];
+  catalogs: number;
+}
+
+export const listCommunityAddons = (signal?: AbortSignal): Promise<CommunityAddonDto[]> =>
+  getJson<{ addons: CommunityAddonDto[] }>('/api/stremio/community', signal).then((d) => d.addons);
