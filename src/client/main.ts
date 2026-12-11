@@ -1,5 +1,6 @@
 import { getTelegramSettings } from './api/telegram.ts';
 import { swapView } from './ui/effects.ts';
+import { startPointerFx } from './ui/pointer-fx.ts';
 import { openCommandPalette } from './app/command-palette.ts';
 import { releaseTorrentPlayers } from './player/torrent-player.tsx';
 import { paletteKeyLabel } from './app/shortcut-keys.ts';
@@ -177,4 +178,5 @@ onRouteChange((route) => {
   });
 });
 
+startPointerFx();
 void registerShellWorker();

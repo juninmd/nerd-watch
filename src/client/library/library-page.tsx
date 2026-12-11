@@ -161,7 +161,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
         title="Biblioteca"
         titleAs="h1"
         variant="plain"
-        className="[&_h1]:text-3xl [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
+        className=""
         description={Array.isArray(items) ? `${items.length} ${items.length === 1 ? 'título salvo' : 'títulos salvos'}` : undefined}
       />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl border border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] p-3 sm:p-4">

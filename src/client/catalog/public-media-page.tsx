@@ -31,7 +31,7 @@ function MediaDetail({ media }: { media: PublicMedia }) {
         <PageHeader
           variant="plain"
           titleAs="h1"
-          className="[&_h1]:text-2xl [&_h1]:tracking-tight sm:[&_h1]:text-4xl"
+          className=""
           leading={<BackButton label="Voltar" fallback="/public-domain" />}
           title={item.title}
           description={media.metadata}

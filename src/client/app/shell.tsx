@@ -83,6 +83,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
     <ToastProvider>
       <div className="nw-aurora" aria-hidden />
       <div className="nw-grain" aria-hidden />
+      <div className="nw-spot" aria-hidden />
       <ToastBridge />
       {/* biome-ignore lint/a11y/useValidAnchor: skip link aponta para a região `#view` e move o foco; o onClick impede o roteador de tratar o hash como rota */}
       <a
