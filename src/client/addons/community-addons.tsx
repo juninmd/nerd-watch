@@ -6,6 +6,9 @@ import { useLoad } from '../catalog/use-load.ts';
 import { Icon } from '../ui/icon.tsx';
 import { resourceLabel } from './addon-links.ts';
 
+/** A lista oficial tem dezenas de itens: abre com os de mais catálogos e deixa o resto atrás de um botão. */
+const PREVIEW = 8;
+
 function CommunityRow({ addon, onInstalled }: { addon: CommunityAddonDto; onInstalled: () => void }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
   const install = () => {
@@ -43,6 +46,7 @@ function CommunityRow({ addon, onInstalled }: { addon: CommunityAddonDto; onInst
 /** Vitrine da lista oficial do Stremio: instala com um clique o que não pede conta nem chave. */
 export function CommunityAddons({ onInstalled }: { onInstalled: () => void }) {
   const { data, error, retry } = useLoad(() => listCommunityAddons(), 'community');
+  const [all, setAll] = useState(false);
   if (error) {
     return (
       <EmptyState
@@ -54,11 +58,21 @@ export function CommunityAddons({ onInstalled }: { onInstalled: () => void }) {
   }
   if (!data) return <Skeleton label="Carregando a lista da comunidade…" rows={3} media />;
   if (data.length === 0) return <EmptyState icon={<Icon name="plug" />} title="Nenhuma sugestão agora" />;
+  const shown = all ? data : data.slice(0, PREVIEW);
   return (
-    <Stack as="ul" gap="md">
-      {data.map((a) => (
-        <CommunityRow key={a.manifestUrl} addon={a} onInstalled={onInstalled} />
-      ))}
+    <Stack gap="md">
+      <Stack as="ul" gap="md">
+        {shown.map((a) => (
+          <CommunityRow key={a.manifestUrl} addon={a} onInstalled={onInstalled} />
+        ))}
+      </Stack>
+      {data.length > PREVIEW && (
+        <div>
+          <Button variant="ghost" size="sm" onClick={() => setAll((v) => !v)}>
+            {all ? 'Mostrar menos' : `Mostrar todos (${data.length})`}
+          </Button>
+        </div>
+      )}
     </Stack>
   );
 }
