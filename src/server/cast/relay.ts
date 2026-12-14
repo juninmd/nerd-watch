@@ -76,30 +76,30 @@ const SAFE_INTERNAL_MEDIA_PATH =
  * DNS aqui impede o pulo para loopback/link-local/metadata via nome público (ex.: localtest.me),
  * sem quebrar 192.168/10/172.16.
  */
+/** IPv4 embutido num IPv6 mapeado (`::ffff:7f00:1` ou `::ffff:127.0.0.1`); o parser WHATWG normaliza para hex. */
+const mappedIPv4 = (address: string): string | null => {
+  const m = /^(?:0:0:0:0:0|:):ffff:(?:(\d{1,3}(?:\.\d{1,3}){3})|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/.exec(address);
+  if (!m) return null;
+  if (m[1]) return m[1];
+  const hi = Number.parseInt(m[2] as string, 16);
+  const lo = Number.parseInt(m[3] as string, 16);
+  return `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`;
+};
+
 const isLoopbackOrLinkLocal = (address: string): boolean => {
-  if (address.includes(':')) {
-    const a = address.toLowerCase();
-    return a === '::1' || a === '::' || a.startsWith('fe80:') || a.startsWith('::ffff:127.') || a.startsWith('::ffff:169.254.');
+  let a = address.toLowerCase().replace(/^\[|\]$/g, '');
+  if (a.includes(':')) {
+    const v4 = mappedIPv4(a);
+    if (v4 === null) return a === '::1' || a === '::' || a === '0:0:0:0:0:0:0:1' || a.startsWith('fe80:');
+    a = v4;
   }
-  const [a = -1, b = -1] = address.split('.').map(Number);
-  return a === 0 || a === 127 || (a === 169 && b === 254) || a >= 224;
+  const [o1 = -1, o2 = -1] = a.split('.').map(Number);
+  return o1 === 0 || o1 === 127 || (o1 === 169 && o2 === 254) || o1 >= 224;
 };
 
 const isBlockedExternalHost = (hostname: string): boolean => {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
-  return (
-    host === 'localhost' ||
-    host.endsWith('.localhost') ||
-    host === '::1' ||
-    host === '::' ||
-    host === '0:0:0:0:0:0:0:1' ||
-    host.startsWith('::ffff:127.') ||
-    host.startsWith('::ffff:169.254.') ||
-    host.startsWith('fe80:') ||
-    host === '0.0.0.0' ||
-    host.startsWith('127.') ||
-    host.startsWith('169.254.')
-  );
+  return host === 'localhost' || host.endsWith('.localhost') || (/^[\d.:a-f]+$/.test(host) && isLoopbackOrLinkLocal(host));
 };
 
 /**

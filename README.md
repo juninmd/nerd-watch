@@ -312,7 +312,6 @@ Como funciona, com `ACCESS_TOKEN` definido:
 
 Limites conhecidos:
 
-- Ainda não há botão "Sair" na interface; o endpoint existe, mas hoje só dá para chamá-lo por fora.
 - Login OAuth de Conexões (Google Drive e fontes OAuth) usa redirect para `127.0.0.1`: não completa pelo acesso
   remoto. Conecte essas contas direto no servidor, em localhost, antes de expor.
 - O cookie é `SameSite=Strict`: um link aberto a partir de outro site (e-mail, mensagem) pede o login de novo na
