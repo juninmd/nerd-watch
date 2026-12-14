@@ -424,14 +424,13 @@ deste formato. Dá também para importar o XML exportado do MyAnimeList.
   notas, `tmdb_id` e data de inclusão. Células que viram fórmula na planilha recebem um apóstrofo.
 - **Importar CSV:** `POST /api/library/import.csv`. Idempotente: reimportar o mesmo arquivo não duplica nada, e
   cada linha ruim vem no relatório com o número da linha. Teto de 1 MiB e 2000 linhas.
-- **Importar MyAnimeList:** `POST /api/library/import.mal`. Lê o status e a nota. **Hoje o app não tem como
-  casar entradas do MAL com títulos offline**, então elas aparecem no relatório como "sem correspondência" e
-  nada é gravado. Não há chute.
+- **Importar MyAnimeList:** `POST /api/library/import.mal`. Lê o status e a nota e casa cada id do MAL com o anime
+  do AniList (consulta online por `idMal`, em lotes de 50 e dentro do limite de 30/min). O título é criado no
+  catálogo na hora. O que o AniList não reconhece fica em "sem correspondência"; falha parcial da consulta é
+  avisada e vale tentar de novo. Não há chute por nome ([ADR 0010](docs/adr/0010-importar-mal-por-idmal.md)).
 
 Formato, regras de casamento, mapeamento de status e o que não foi provado: [docs/providers/importers.md](docs/providers/importers.md).
 
-**Próximo:** um mapeamento MAL -> título (por exemplo, consulta ao AniList pelo `idMal`, online e com limite de
-taxa, ou uma tabela preenchida pelo usuário) para o importador de MAL passar a gravar. Precisa de ADR antes.
 
 ---
 

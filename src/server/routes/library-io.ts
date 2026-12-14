@@ -3,7 +3,8 @@ import { Hono } from 'hono';
 import { getDb } from '../db/database.ts';
 import { CSV_MAX_BYTES, InputError, MAL_MAX_BYTES, readBodyText } from '../providers/library-io/common.ts';
 import { importLibraryCsv, type LibraryImportReport } from '../providers/library-io/import-csv.ts';
-import { importMalAnimeList, type MalImportReport } from '../providers/library-io/import-mal.ts';
+import { importMalAnimeListOnline, type MalImportReport } from '../providers/library-io/import-mal.ts';
+import { anilistMalResolver } from '../providers/library-io/mal-anilist.ts';
 import { exportLibraryCsv } from '../providers/library-io/library-csv.ts';
 import { listLibrary } from '../repo/library.ts';
 import { listNamesByTitle } from '../repo/lists.ts';
@@ -37,5 +38,8 @@ libraryIoRoutes.post('/import.csv', (c) =>
 );
 
 libraryIoRoutes.post('/import.mal', (c) =>
-  answer<MalImportReport>(c, async () => importMalAnimeList(await getDb(), await readBodyText(c.req.raw, MAL_MAX_BYTES))),
+  answer<MalImportReport>(c, async () => {
+    const db = await getDb();
+    return importMalAnimeListOnline(db, await readBodyText(c.req.raw, MAL_MAX_BYTES), anilistMalResolver(db));
+  }),
 );

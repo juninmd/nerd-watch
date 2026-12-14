@@ -13,6 +13,9 @@ export type MalTitleResolver = (malId: number) => TitleRow | null;
  */
 export const resolveMalTitleOffline: MalTitleResolver = () => null;
 
+/** Resolve vários ids do MAL de uma vez (consulta online). Ids que ficam de fora do mapa viram `unresolved`. */
+export type MalBatchResolver = (malIds: number[]) => Promise<{ titles: Map<number, TitleRow>; failed: boolean }>;
+
 export interface MalUnresolved {
   row: number;
   malId: number;
@@ -28,14 +31,28 @@ export interface MalImportReport {
   unchanged: number;
   unresolved: MalUnresolved[];
   errors: RowError[];
+  /** A consulta de ids falhou em parte (limite de taxa, AniList fora): os não resolvidos podem casar numa nova tentativa. */
+  resolveIncomplete?: boolean;
 }
 
 /**
  * Importa a lista do MyAnimeList para a biblioteca. Só grava o que tem título resolvido: status e nota (sem nota no MAL
  * não mexe na nota existente). Progresso de episódio não é gravado: o MAL conta episódios por entrada, não por temporada.
  */
-export const importMalAnimeList = (db: Database, xml: string, resolveTitle: MalTitleResolver = resolveMalTitleOffline): MalImportReport => {
-  const { entries, errors } = parseMalAnimeList(xml);
+export const importMalAnimeList = (db: Database, xml: string, resolveTitle: MalTitleResolver = resolveMalTitleOffline): MalImportReport =>
+  applyMalEntries(db, parseMalAnimeList(xml), resolveTitle);
+
+/** Versão online: resolve todos os ids de uma vez (AniList por `idMal`) e aplica com o mesmo núcleo. */
+export const importMalAnimeListOnline = async (db: Database, xml: string, resolveBatch: MalBatchResolver): Promise<MalImportReport> => {
+  const parsed = parseMalAnimeList(xml);
+  const { titles, failed } = await resolveBatch([...new Set(parsed.entries.map((e) => e.malId))]);
+  const report = applyMalEntries(db, parsed, (malId) => titles.get(malId) ?? null);
+  if (failed && report.unresolved.length > 0) report.resolveIncomplete = true;
+  return report;
+};
+
+const applyMalEntries = (db: Database, parsed: ReturnType<typeof parseMalAnimeList>, resolveTitle: MalTitleResolver): MalImportReport => {
+  const { entries, errors } = parsed;
   const report: MalImportReport = { entries: entries.length, imported: 0, updated: 0, unchanged: 0, unresolved: [], errors };
   const touched = new Set<string>();
 

@@ -177,6 +177,32 @@ export const anilistSearch = withCache(15 * MINUTES, async (search: string, perP
   });
 });
 
+const BY_MAL_QUERY = `
+query ($ids: [Int]!, $perPage: Int!) {
+  Page(page: 1, perPage: $perPage) {
+    media(idMal_in: $ids, type: ANIME, isAdult: false) {
+      id idMal title { romaji english native } format status startDate { year }
+      coverImage { large } averageScore episodes description(asHtml: false)
+    }
+  }
+}`;
+
+/** Máximo de ids por consulta (o `perPage` do AniList também vai até 50). */
+export const ANILIST_BY_MAL_CHUNK = 50;
+
+/** Animes do AniList pelos ids do MyAnimeList (uma chamada, no máximo 50 ids). Ids sem correspondência não voltam. */
+export const anilistByMalIds = async (malIds: number[]): Promise<AnilistSearchItem[]> => {
+  const ids = [...new Set(malIds.filter((n) => Number.isInteger(n) && n > 0))].slice(0, ANILIST_BY_MAL_CHUNK);
+  if (ids.length === 0) return [];
+  const data = await query(BY_MAL_QUERY, { ids, perPage: ANILIST_BY_MAL_CHUNK });
+  const page = isRecord(data.Page) ? data.Page : null;
+  if (!page || !Array.isArray(page.media)) throw unexpected();
+  return page.media.flatMap((m) => {
+    const item = toSearchItem(m);
+    return item ? [item] : [];
+  });
+};
+
 export interface AnilistDetails extends AnilistSearchItem {
   status: string | null;
   siteUrl: string | null;
