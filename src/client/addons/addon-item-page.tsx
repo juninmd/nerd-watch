@@ -1,6 +1,6 @@
-import { Alert, Artwork, Button, Card, EmptyState, Grid, Hero, Skeleton, Stack, Text } from '@juninmd/sonido';
+import { Artwork, Button, Card, EmptyState, Grid, Hero, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
-import { type AddonMetaDto, getAddonMeta, getTitleStreams, type TitleStreamsDto } from '../api/stremio.ts';
+import { type AddonMetaDto, getAddonMeta } from '../api/stremio.ts';
 import { stopIfOnPage } from '../player/player-dock.ts';
 import { SubtitlesPanel } from '../player/subtitles.tsx';
 import { releaseTorrentPlayers } from '../player/torrent-player.tsx';
@@ -10,7 +10,8 @@ import { Icon } from '../ui/icon.tsx';
 import { AddonEpisodes } from './addon-episodes.tsx';
 import { episodeLabel, isSeriesRoot, listEpisodes, parseImdbEpisodeId } from './addon-episode.ts';
 import { addonItemPath, addonPath } from './addon-links.ts';
-import { StreamsPanel } from './title-streams-panel.tsx';
+import { StreamsBrowser } from './streams-browser.tsx';
+import { useProgressiveStreams } from './use-progressive-streams.ts';
 
 interface ItemProps {
   addonId: string;
@@ -21,8 +22,6 @@ interface ItemProps {
 /** Uma linha só com o que o addon mandou: ano · duração · gêneros. */
 const metaLine = (meta: AddonMetaDto): string => [meta.year, meta.runtime, meta.genres.join(', ')].filter((x): x is string => Boolean(x)).join(' · ');
 
-type StreamsState = 'loading' | 'pick-episode' | 'error' | 'empty' | TitleStreamsDto;
-
 const jumpToTrailer = () => {
   const target = document.getElementById('trailer');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,19 +29,10 @@ const jumpToTrailer = () => {
   target?.focus({ preventScroll: true });
 };
 
-function StreamsBody({ state, ...panel }: { state: StreamsState } & Omit<Parameters<typeof StreamsPanel>[0], 'dto'>) {
-  if (state === 'loading') return <Skeleton label="Carregando streams…" rows={2} />;
-  if (state === 'pick-episode') return <Text as="p" tone="dim">Escolha um episódio abaixo para carregar os streams.</Text>;
-  if (state === 'error') return <Alert tone="danger">Não foi possível consultar os addons agora; tente de novo mais tarde.</Alert>;
-  if (state === 'empty') return <Text as="p" tone="dim">Nenhum stream para este título.</Text>;
-  return <StreamsPanel dto={state} {...panel} />;
-}
-
 function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMetaDto }) {
   const [episodes] = useState(() => listEpisodes(meta));
   /** Episódio aberto agora; começa no próprio item (filme ou raiz da série). */
   const [current, setCurrent] = useState(itemId);
-  const [streams, setStreams] = useState<StreamsState>('loading');
   const [playerHost, setPlayerHost] = useState<HTMLDivElement | null>(null);
   const streamsCard = useRef<HTMLDivElement>(null);
 
@@ -51,33 +41,17 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
   const imdb = parseImdbEpisodeId(current);
   const mediaType: 'movie' | 'tv' = type === 'movie' || meta.type === 'movie' ? 'movie' : 'tv';
 
-  useEffect(() => {
-    let alive = true;
-    const isRootOfSeries = isSeriesRoot(meta, episodes.length, current, itemId);
-    const id = parseImdbEpisodeId(current);
-    setStreams('loading');
-    // O addon do item entra pelo id original; os outros addons de stream (Torrentio etc.) entram
-    // pelo IMDb, então o item aberto no catálogo mostra torrents além dos streams do próprio addon.
-    getTitleStreams({
-      addonId,
-      type,
-      itemId: current,
-      mediaType,
-      ...(id && !isRootOfSeries ? { imdbId: id.imdbId, season: id.season, episode: id.episode } : {}),
-    })
-      .catch(() => null)
-      .then((dto) => {
-        if (!alive) return;
-        // Grupos que responderam "nada" (sem erro) só poluem a lista quando outro addon trouxe streams.
-        const groups = dto?.addons.filter((g) => g.streams.length > 0 || g.error !== null) ?? [];
-        const hasStreams = groups.some((g) => g.streams.length > 0);
-        if (dto && groups.length > 0 && (!isRootOfSeries || hasStreams)) setStreams({ ...dto, addons: groups });
-        else setStreams(isRootOfSeries ? 'pick-episode' : dto === null ? 'error' : 'empty');
-      });
-    return () => {
-      alive = false;
-    };
-  }, [addonId, type, itemId, meta, episodes.length, current, mediaType]);
+  const isRootOfSeries = isSeriesRoot(meta, episodes.length, current, itemId);
+  // O addon do item entra pelo id original; os outros addons de stream (Torrentio etc.) entram
+  // pelo IMDb, então o item aberto no catálogo mostra torrents além dos streams do próprio addon.
+  const load = useProgressiveStreams({
+    addonId,
+    type,
+    itemId: current,
+    mediaType,
+    ...(imdb && !isRootOfSeries ? { imdbId: imdb.imdbId, season: imdb.season, episode: imdb.episode } : {}),
+  });
+  const noStreams = load.status === 'ready' && load.done && !load.collected.dto.addons.some((g) => g.streams.length > 0);
 
   const pickEpisode = (id: string) => {
     stopIfOnPage();
@@ -115,26 +89,6 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
           <div ref={setPlayerHost} />
         </Stack>
         <Stack gap="md">
-          <div ref={streamsCard}>
-            <Card>
-              <h3>{ep ? `Streams: ${episodeLabel(ep)}` : 'Streams'}</h3>
-              <div aria-busy={streams === 'loading' || undefined}>
-                <StreamsBody
-                  state={streams}
-                  title={label}
-                  posterUrl={meta.poster}
-                  route={addonItemPath(addonId, type, itemId)}
-                  playerHost={playerHost}
-                  captions={{
-                    query: meta.name,
-                    mediaType,
-                    season: imdb?.season ?? null,
-                    episode: imdb?.episode ?? null,
-                  }}
-                />
-              </div>
-            </Card>
-          </div>
           {episodes.length > 0 && <AddonEpisodes episodes={episodes} current={current} onPick={pickEpisode} />}
           <Card>
             <h3>Legendas</h3>
@@ -142,6 +96,29 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
           </Card>
         </Stack>
       </Grid>
+        <div ref={streamsCard} className="mt-6">
+          <Card>
+            <h3>{ep ? `Streams: ${episodeLabel(ep)}` : 'Streams'}</h3>
+            {isRootOfSeries && noStreams ? (
+              <Text as="p" tone="dim">Escolha um episódio abaixo para carregar os streams.</Text>
+            ) : (
+              <StreamsBrowser
+                load={load}
+                none={<Text as="p" tone="dim">Nenhum stream para este título.</Text>}
+                title={label}
+                posterUrl={meta.poster}
+                route={addonItemPath(addonId, type, itemId)}
+                playerHost={playerHost}
+                captions={{
+                  query: meta.name,
+                  mediaType,
+                  season: imdb?.season ?? null,
+                  episode: imdb?.episode ?? null,
+                }}
+              />
+            )}
+          </Card>
+        </div>
     </>
   );
 }

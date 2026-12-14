@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { StreamGroup } from '../../src/client/addons/stream-group.tsx';
+import { StreamGroup, StreamGroupSkeleton } from '../../src/client/addons/stream-group.tsx';
 import type { AddonStreamGroup } from '../../src/client/addons/stream-lookup.ts';
 import { STREAM_PREVIEW } from '../../src/client/addons/stream-preview.ts';
 
@@ -51,5 +51,22 @@ describe('StreamGroup', () => {
     const html = render(group(3), false, 1);
     // O estado "tocando" vai no botão do stream (aria-current), não numa classe de CSS.
     expect(html.match(/aria-current="true"/g)?.length).toBe(1);
+  });
+});
+
+describe('StreamGroupSkeleton', () => {
+  test('addon que ainda não respondeu mostra o nome e um aviso de carga, sem cartões', () => {
+    const html = renderToStaticMarkup(<StreamGroupSkeleton name="Torrentio" />);
+    expect(html).toContain('Torrentio');
+    expect(html).toContain('Consultando Torrentio');
+    expect(cards(html)).toBe(0);
+  });
+});
+
+describe('StreamGroup grade', () => {
+  test('cartões ficam numa grade responsiva e o cabeçalho conta quantos links o addon trouxe', () => {
+    const html = render(group(3), false);
+    expect(html).toContain('auto-fill');
+    expect(html).toContain('>3<');
   });
 });

@@ -33,7 +33,7 @@ export interface PlayerStageProps {
  */
 /* `watch-stage` fica como gancho: o teclado (tela cheia) e a barra (cursor) o procuram pela classe. */
 const STAGE_CLASS =
-  'watch-stage media-host relative mx-auto aspect-(--nw-video-ratio) w-[min(100%,calc(var(--nw-stage-max,78dvh)*var(--nw-video-ratio)))] overflow-hidden bg-black [&_video]:block [&_video]:size-full [&_video]:border-0 [&_video]:object-contain [&_video]:touch-manipulation [&_video[hidden]]:hidden fullscreen:size-full fullscreen:aspect-auto [&.pc-hide-cursor]:cursor-none';
+  'watch-stage media-host @container relative mx-auto aspect-(--nw-video-ratio) w-[min(100%,calc(var(--nw-stage-max,78dvh)*var(--nw-video-ratio)))] overflow-hidden bg-black [&_video]:block [&_video]:size-full [&_video]:border-0 [&_video]:object-contain [&_video]:touch-manipulation [&_video[hidden]]:hidden fullscreen:size-full fullscreen:aspect-auto [&.pc-hide-cursor]:cursor-none';
 
 export function PlayerStage({ className, embedded, onStage, children }: PlayerStageProps) {
   usePlayerUi();

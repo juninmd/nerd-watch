@@ -1,13 +1,15 @@
 import { Card, Stack } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { getTitleStreams, type TitleStreamsDto, type TitleStreamsQuery } from '../api/stremio.ts';
+import type { TitleStreamsDto, TitleStreamsQuery } from '../api/stremio.ts';
 import { currentRoute } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { getVideo, stopIfOnPage, stopIfOnPageIn } from '../player/player-dock.ts';
 import { setSourceMenu } from '../player/player-sources.ts';
 import { releaseTorrentPlayers } from '../player/torrent-player.tsx';
-import { StreamGroup } from './stream-group.tsx';
+import { StreamsBrowser } from './streams-browser.tsx';
+import { useProgressiveStreams } from './use-progressive-streams.ts';
+import { StreamGroup, StreamGroupSkeleton } from './stream-group.tsx';
 import { type AddonStreamGroup as Group, type AddonStreamItem as Stream, findAddonStream } from './stream-lookup.ts';
 import { type PlayState, StreamPlayer, type StreamView } from './stream-player.tsx';
 import { STREAM_PREVIEW } from './stream-preview.ts';
@@ -31,6 +33,10 @@ export interface StreamsPanelProps extends StreamView {
    * Com ele, fontes que chegam depois (addon lento) entram na lista sem parar o vídeo que já toca.
    */
   resetKey?: string;
+  /** Addons que ainda não responderam: cada um aparece como esqueleto até a resposta chegar. */
+  /** Lista que cresce com a carga progressiva: `dto` novo não derruba o vídeo (quem chama remonta ao trocar de título). */
+  keepOnUpdate?: boolean;
+  pending?: ReadonlyArray<{ addonId: string; name: string }>;
 }
 
 /** Um embed de YouTube por tela: o iframe não passa pelo player global, então tocar em outro painel fecha este. */
@@ -42,12 +48,12 @@ const posOf = (group: Group, index: number): number => group.streams.findIndex((
  * Lista os streams de todos os addons e toca no mesmo player do app: URL/YouTube embutidos e
  * `infoHash` no motor P2P local (o servidor reconsulta o addon pela posição, nunca pelo cliente).
  */
-export function StreamsPanel({ dto, playerHost, onPick, autoPlay, resetKey, ...view }: StreamsPanelProps) {
+export function StreamsPanel({ dto, playerHost, onPick, autoPlay, resetKey, pending, keepOnUpdate, ...view }: StreamsPanelProps) {
   const [play, setPlay] = useState<PlayState | null>(null);
   const [playing, setPlaying] = useState<StreamPick | null>(null);
   /** Grupos com lista longa abertos pelo usuário; some quando chega outro `dto` (troca de episódio/título). */
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-  const key: unknown = resetKey ?? dto;
+  const key: unknown = keepOnUpdate ? 'keep' : (resetKey ?? dto);
   const [shownKey, setShownKey] = useState(key);
   const seq = useRef(0);
   /** Fontes que já falharam neste episódio (plano B não volta nelas). */
@@ -184,6 +190,9 @@ export function StreamsPanel({ dto, playerHost, onPick, autoPlay, resetKey, ...v
           playingIndex={playing?.addonId === g.addonId ? playing.index : null}
         />
       ))}
+      {pending?.map((a) => (
+        <StreamGroupSkeleton key={a.addonId} name={a.name} />
+      ))}
     </Stack>
   );
 }
@@ -198,31 +207,15 @@ export interface TitleStreamsProps {
 
 /** Addons só de streams não têm catálogo: os streams entram aqui, a partir do IMDb do título. Sem addon de stream, o card some. */
 export function TitleStreams({ query, title, posterUrl, playerHost }: TitleStreamsProps) {
-  const [dto, setDto] = useState<TitleStreamsDto | null>(null);
   // Chave por valor: quem chama costuma montar a consulta inline, e a identidade nova não pode refazer a busca.
-  const queryKey = JSON.stringify(query);
-
-  useEffect(() => {
-    let alive = true;
-    setDto(null);
-    getTitleStreams(JSON.parse(queryKey) as TitleStreamsQuery)
-      .then((d) => {
-        if (alive) setDto(d);
-      })
-      .catch(() => {
-        // Falha geral (ex.: TMDB fora): sem addons instalados não há o que avisar, então o card segue oculto.
-      });
-    return () => {
-      alive = false;
-    };
-  }, [queryKey]);
-
-  if (!dto || dto.addons.length === 0) return null;
+  const load = useProgressiveStreams(query);
+  // Sem addon instalado (ou TMDB fora) não há o que avisar: o card segue oculto.
+  if (load.status === 'error' || (load.status === 'ready' && load.collected.addons.length === 0 && load.collected.dto.addons.length === 0)) return null;
   return (
-    <Card>
+    <Card id="streams-card">
       <h3>Streams dos addons</h3>
-      <StreamsPanel
-        dto={dto}
+      <StreamsBrowser
+        load={load}
         title={title}
         posterUrl={posterUrl}
         route={currentRoute().path}
