@@ -27,4 +27,15 @@ describe('embeddedCaptionTracks', () => {
     expect(embeddedCaptionTracks('c', 'm', null)).toEqual([]);
     expect(embeddedCaptionTracks('c', 'm', { subtitleTracks: [] })).toEqual([]);
   });
+
+  test('códigos ISO 639-2 comuns (B e T) viram BCP 47 e o desconhecido passa como veio', () => {
+    const tracks = embeddedCaptionTracks('c', 'm', {
+      subtitleTracks: [
+        { ordinal: 0, codec: 'subrip', language: 'chi', text: true },
+        { ordinal: 1, codec: 'subrip', language: 'zho', text: true },
+        { ordinal: 2, codec: 'subrip', language: 'xyz', text: true },
+      ],
+    });
+    expect(tracks.map((t) => t.lang)).toEqual(['zh', 'zh', 'xyz']);
+  });
 });

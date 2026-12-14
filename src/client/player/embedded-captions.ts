@@ -4,7 +4,10 @@ import type { AddonCaptionTrack } from './player-captions-model.ts';
 /** Legendas de texto que já vêm dentro do arquivo local (mkv etc.): o servidor converte cada trilha para WebVTT. */
 
 // ffprobe usa ISO 639-2 (3 letras); as preferências e a busca usam BCP 47.
-const LANG: Record<string, string> = { por: 'pt-BR', eng: 'en', spa: 'es', fre: 'fr', fra: 'fr', ger: 'de', deu: 'de', ita: 'it', jpn: 'ja', kor: 'ko', rus: 'ru' };
+const LANG: Record<string, string> = {
+  por: 'pt-BR', eng: 'en', spa: 'es', fre: 'fr', fra: 'fr', ger: 'de', deu: 'de', ita: 'it', jpn: 'ja', kor: 'ko', rus: 'ru',
+  chi: 'zh', zho: 'zh', ara: 'ar', hin: 'hi', tur: 'tr', pol: 'pl', dut: 'nl', nld: 'nl', swe: 'sv', dan: 'da', nor: 'no', fin: 'fi', ces: 'cs', cze: 'cs', ell: 'el', gre: 'el', heb: 'he', tha: 'th', vie: 'vi', ukr: 'uk', rum: 'ro', ron: 'ro', hun: 'hu', ind: 'id',
+};
 
 const languageName = (code: string): string => {
   try {
