@@ -1,5 +1,7 @@
 import type { Database } from 'bun:sqlite';
+import { ValidationError } from '../../lib/validation-error.ts';
 import { getLibraryEntryByTitle, type LibraryItem, listLibrary, upsertLibraryEntry } from '../../repo/library.ts';
+import { addTitlesToList, createList, listAllLists } from '../../repo/lists.ts';
 import { findTmdbTitles, upsertTitle } from '../../repo/titles.ts';
 import type { LibraryEntryRow, MediaType, TitleRow, WatchStatus } from '../../types.ts';
 import type { RowError } from './common.ts';
@@ -25,6 +27,9 @@ const fail = (message: string): never => {
 
 /** Chave de casamento por nome: tipo e título sem diferença de caixa, espaço nas pontas ou forma Unicode. */
 const nameKey = (type: MediaType, title: string): string => JSON.stringify([type, title.normalize('NFC').trim().toLowerCase()]);
+
+/** Chave de casamento de nome de lista: a mesma normalização de `nameKey`, sem o tipo. */
+const listNameKey = (name: string): string => name.normalize('NFC').trim().toLowerCase();
 
 const yearOf = (item: LibraryItem): string => item.title.release_date?.slice(0, 4) ?? '';
 
@@ -59,7 +64,8 @@ interface Patch {
 /**
  * Aplica um CSV de biblioteca. Idempotente: a chave é o tmdb_id quando a linha tem um; sem ele, casa com um título que já
  * está na biblioteca por nome+tipo+ano, e nunca cria identidade inventada. O que está no arquivo é o estado final
- * (sobrescreve status, nota, notas e progresso). Linhas ruins viram erro e as boas são gravadas, numa transação só.
+ * (sobrescreve status, nota, notas e progresso). A coluna "lists", quando presente, só acrescenta: cria as listas que
+ * faltam e põe o título nelas, sem tirar de nenhuma outra. Linhas ruins viram erro e as boas são gravadas, numa transação só.
  */
 export const importLibraryCsv = (db: Database, text: string): LibraryImportReport => {
   const { rows, errors } = parseLibraryCsv(text);
@@ -68,6 +74,12 @@ export const importLibraryCsv = (db: Database, text: string): LibraryImportRepor
   const byName = rows.some((r) => r.tmdbId === null) ? indexByName(listLibrary(db)) : new Map<string, LibraryItem[]>();
   const report: LibraryImportReport = { imported: 0, updated: 0, unchanged: 0, failed: 0, errors: [...errors] };
   const touched = new Set<string>();
+  // Nome de lista normalizado -> id da primeira lista com esse nome (ordem alfabética): reusar, não duplicar lista.
+  const listIdsByName = new Map<string, string>();
+  for (const list of listAllLists(db)) {
+    const key = listNameKey(list.name);
+    if (!listIdsByName.has(key)) listIdsByName.set(key, list.id);
+  }
 
   db.transaction(() => {
     for (const row of rows) {
@@ -80,6 +92,9 @@ export const importLibraryCsv = (db: Database, text: string): LibraryImportRepor
         const target = title ?? upsertTitle(db, { source: 'tmdb', sourceId: String(row.tmdbId), mediaType: row.type, title: row.title });
         const patch = toPatch(row);
         const entry = getLibraryEntryByTitle(db, target.id);
+        // Antes do atalho de "nada mudou": a linha pode estar igual nos campos da entrada e mesmo assim
+        // trazer lista nova (ou uma lista que o banco ainda não tem) para o título.
+        applyListMemberships(db, target.id, row.lists, listIdsByName);
         if (entry && sameEntry(entry, patch)) {
           report.unchanged++;
           continue;
@@ -120,4 +135,26 @@ const toPatch = (row: ParsedLibraryRow): Patch => {
   if (row.currentSeason !== undefined) patch.currentSeason = row.currentSeason;
   if (row.currentEpisode !== undefined) patch.currentEpisode = row.currentEpisode;
   return patch;
+};
+
+/**
+ * Põe o título nas listas nomeadas pela linha, criando as que faltam. Coluna ausente (`undefined`) ou vazia não mexe
+ * em nada, e nunca tira o título de lista alguma. Idempotente: quem já está na lista continua onde estava.
+ * Recusa vira erro da linha, como as demais.
+ */
+const applyListMemberships = (db: Database, titleId: string, names: string[] | undefined, listIdsByName: Map<string, string>): void => {
+  for (const name of names ?? []) {
+    const key = listNameKey(name);
+    let listId = listIdsByName.get(key);
+    if (listId === undefined) {
+      listId = createList(db, { name, description: null }).id;
+      listIdsByName.set(key, listId);
+    }
+    try {
+      addTitlesToList(db, listId, [titleId]);
+    } catch (err) {
+      if (err instanceof ValidationError) fail(err.message);
+      throw err;
+    }
+  }
 };

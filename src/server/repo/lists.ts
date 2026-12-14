@@ -51,6 +51,9 @@ const marks = (n: number): string => Array.from({ length: n }, () => '?').join('
 
 export const getListRow = (db: Database, id: string): ListRow | null => db.query<ListRow, [string]>('SELECT * FROM lists WHERE id = ?').get(id);
 
+/** Todas as listas, em ordem alfabética: para a importação de CSV casar nomes sem uma consulta por nome. */
+export const listAllLists = (db: Database): ListRow[] => db.query<ListRow, []>('SELECT * FROM lists ORDER BY name COLLATE NOCASE, id').all();
+
 export const countListItems = (db: Database, listId: string): number =>
   db.query<{ n: number }, [string]>('SELECT COUNT(*) AS n FROM list_items WHERE list_id = ?').get(listId)?.n ?? 0;
 

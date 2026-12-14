@@ -1,3 +1,5 @@
+import { ValidationError } from '../../lib/validation-error.ts';
+import { validateListName } from '../../lists/rules.ts';
 import type { LibraryItem } from '../../repo/library.ts';
 import { WATCH_STATUSES, type MediaType, type WatchStatus } from '../../types.ts';
 import { CSV_MAX_ROWS, InputError, type RowError } from './common.ts';
@@ -5,7 +7,7 @@ import { CsvError, guardCell, parseCsv, toCsv, unguardCell } from './csv.ts';
 
 /** Ordem das colunas no arquivo. Só `title`, `type` e `status` são obrigatórias na importação; as demais podem faltar. */
 export const LIBRARY_CSV_COLUMNS = ['title', 'year', 'type', 'status', 'rating', 'current_season', 'current_episode', 'notes', 'tmdb_id', 'added_at', 'lists'] as const;
-/** Separador dos nomes de listas na coluna "lists" (exportação; a importação ainda não lê essa coluna). */
+/** Separador dos nomes de listas na coluna "lists": a exportação junta assim e a importação separa por `|`. */
 const LISTS_SEPARATOR = ' | ';
 const REQUIRED_COLUMNS = ['title', 'type', 'status'] as const;
 
@@ -13,6 +15,8 @@ const REQUIRED_COLUMNS = ['title', 'type', 'status'] as const;
 const BOM = '﻿';
 const MAX_TITLE = 300;
 const MAX_NOTES = 5000;
+/** Teto de listas por linha: bem acima de qualquer biblioteca real, só barra célula hostil (o arquivo já tem tetos). */
+const MAX_LISTS_PER_ROW = 100;
 const MEDIA_TYPES: MediaType[] = ['movie', 'tv'];
 
 export interface ParsedLibraryRow {
@@ -29,6 +33,8 @@ export interface ParsedLibraryRow {
   currentEpisode?: number | null;
   notes?: string | null;
   tmdbId: number | null;
+  /** Nomes das listas da coluna "lists"; `undefined` quando a coluna não existe no arquivo (a importação não mexe nas listas). */
+  lists?: string[];
 }
 
 export interface ParsedLibrary {
@@ -69,6 +75,33 @@ const optionalInt = (raw: string, name: string, min: number, max: number): numbe
   return n;
 };
 
+/**
+ * Coluna "lists": nomes separados por `|` (a exportação usa ` | `), aparados, sem vazios nem repetidos
+ * (a primeira forma vale, sem diferenciar caixa). Nome fora da regra de listas ou nome demais recusa a
+ * linha inteira, como título e notas; o resto do arquivo continua.
+ */
+const parseListNames = (raw: string): string[] => {
+  const names: string[] = [];
+  const seen = new Set<string>();
+  for (const part of raw.split('|')) {
+    const trimmed = part.trim();
+    if (trimmed === '') continue;
+    let name: string;
+    try {
+      name = validateListName(trimmed);
+    } catch (err) {
+      if (err instanceof ValidationError) invalid(err.message);
+      throw err;
+    }
+    const key = name.normalize('NFC').toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    names.push(name);
+    if (names.length > MAX_LISTS_PER_ROW) invalid(`mais de ${MAX_LISTS_PER_ROW} listas numa linha só`);
+  }
+  return names;
+};
+
 const parseRow = (cells: string[], col: Map<string, number>, row: number): ParsedLibraryRow => {
   const get = (name: string): string => unguardCell(cells[col.get(name) ?? -1] ?? '');
   /** Coluna ausente do arquivo: devolve undefined para o valor atual ficar como está. */
@@ -103,6 +136,7 @@ const parseRow = (cells: string[], col: Map<string, number>, row: number): Parse
     currentEpisode: optional('current_episode', () => optionalInt(get('current_episode').trim(), 'episódio', 0, 9999)),
     notes: optional('notes', () => (notes === '' ? null : notes)),
     tmdbId: tmdbRaw === '' ? null : Number(tmdbRaw),
+    lists: optional('lists', () => parseListNames(get('lists'))),
   };
 };
 
