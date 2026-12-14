@@ -1,4 +1,4 @@
-import { Alert, Button, Stack, Text } from '@juninmd/sonido';
+import { Alert, Badge, Button, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { StreamCard } from './stream-card.tsx';
 import type { AddonStreamGroup as Group, AddonStreamItem as Stream } from './stream-lookup.ts';
 import { atAddonCap, previewStreams, STREAM_PREVIEW } from './stream-preview.ts';
@@ -13,6 +13,9 @@ export interface StreamGroupProps {
   playingIndex: number | null;
 }
 
+/** Cartões lado a lado: quantas colunas cabem depende da largura do contêiner, do celular ao desktop. */
+const STREAM_GRID = 'grid list-none gap-3 p-0 m-0 [grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))]';
+
 function GroupBody({ group, expanded, onToggle, onPlay, playingIndex }: StreamGroupProps) {
   if (group.error) return <Alert tone="danger">erro: {group.error}</Alert>;
   if (group.streams.length === 0) return <Text as="p" tone="dim">Nenhum stream para este título.</Text>;
@@ -22,11 +25,11 @@ function GroupBody({ group, expanded, onToggle, onPlay, playingIndex }: StreamGr
   const toggle = preview.hidden > 0 ? `mostrar todos (${preview.total})` : expanded && preview.total > STREAM_PREVIEW ? 'mostrar menos' : null;
   return (
     <>
-      <Stack as="ul" gap="md">
+      <ul className={STREAM_GRID}>
         {preview.visible.map((s) => (
           <StreamCard key={s.index} stream={s} playing={s.index === playingIndex} onPlay={() => onPlay(s)} />
         ))}
-      </Stack>
+      </ul>
       {toggle && (
         <Button variant="ghost" size="sm" aria-expanded={expanded} onClick={onToggle}>
           {toggle}
@@ -43,11 +46,26 @@ export function StreamGroup(props: StreamGroupProps) {
   const { group } = props;
   return (
     <Stack gap="sm">
-      <Text as="h4" weight="strong">
-        {group.name} <small>{group.host}</small>
-        {group.matchedTitle && <small>· via catálogo: {group.matchedTitle}</small>}
-      </Text>
+      <Stack direction="row" align="center" gap="sm" wrap>
+        <Text as="h4" weight="strong">
+          {group.name} <small>{group.host}</small>
+          {group.matchedTitle && <small>· via catálogo: {group.matchedTitle}</small>}
+        </Text>
+        {group.streams.length > 0 && <Badge tone="neutral">{group.streams.length}</Badge>}
+      </Stack>
       <GroupBody {...props} />
+    </Stack>
+  );
+}
+
+/** Addon que ainda não respondeu: o nome já aparece e o corpo é um esqueleto. */
+export function StreamGroupSkeleton({ name }: { name: string }) {
+  return (
+    <Stack gap="sm">
+      <Text as="h4" weight="strong">
+        {name}
+      </Text>
+      <Skeleton rows={2} label={`Consultando ${name}…`} />
     </Stack>
   );
 }

@@ -58,7 +58,7 @@ export function StreamCard(props: StreamCardProps) {
   const { stream } = props;
   const details = parseStreamDetails(stream);
   return (
-    <Card as="li" padding="sm" surface="solid">
+    <Card as="li" padding="sm" surface="solid" className="min-w-0 [overflow-wrap:anywhere]">
       <Stack direction="row" justify="between" align="start" gap="sm" wrap>
         <Text as="strong" weight="strong">
           {details.heading}

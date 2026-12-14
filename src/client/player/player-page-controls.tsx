@@ -119,6 +119,11 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
           {SKIP_LABEL[skip.kind]}
         </Button>
       )}
+      {/* Degradê atrás da barra: o texto e os ícones continuam legíveis sobre cena clara. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/75 to-transparent transition-opacity [.pc-idle_&]:opacity-0"
+      />
       <VideoControls
         className={`${hitTargets('.sn-button')} ${hitTargets('.sn-menu__trigger')}`}
         status={status}
@@ -150,7 +155,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
         onPictureInPictureToggle={canPip() ? () => togglePip(video) : undefined}
         idle={idle}
         end={
-          <span className="pointer-coarse:hidden max-[640px]:hidden text-[length:var(--sn-text-sm)]" aria-hidden="true">
+          <span className="pointer-coarse:hidden hidden @[720px]:inline whitespace-nowrap text-[length:var(--sn-text-sm)]" aria-hidden="true">
             {clockLabel(new Date(), video.currentTime, d, rate)}
           </span>
         }
