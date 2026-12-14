@@ -59,7 +59,7 @@ export function AddonRow({ addon: a, onChanged }: { addon: AddonDto; onChanged: 
             {a.name} {a.version && <small>v{a.version}</small>} {!a.enabled && <small>· desligado</small>}
           </h3>
           <Text as="p" tone="dim" size="sm">{a.host}</Text>
-          {a.description && <Text as="p">{a.description}</Text>}
+          {a.description && <Text as="p" className="line-clamp-3" title={a.description}>{a.description}</Text>}
           <Text as="p" tone="dim" size="sm">{capabilitySummary(a)}</Text>
           <Text as="p" tone="dim" size="sm">{status}</Text>
           <Text as="p" tone="dim" size="sm">{a.resources.map(resourceLabel).join(' · ')}</Text>
