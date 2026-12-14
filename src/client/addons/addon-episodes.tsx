@@ -1,6 +1,7 @@
 import { Button, Card, SearchField, Select, Stack, Text } from '@juninmd/sonido';
 import { useState } from 'react';
 import { episodeLabel } from './addon-episode.ts';
+import { releasedLabel } from './episode-art.ts';
 import { type AddonVideo, filterEpisodes, groupEpisodes } from './episode-model.ts';
 
 interface AddonEpisodesProps {
@@ -53,15 +54,35 @@ export function AddonEpisodes({ episodes, current, onPick }: AddonEpisodesProps)
       </Stack>
       <Stack as="ul" gap="md">
         {visible.map((v) => (
-          <li key={v.id}>
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-current={v.id === current ? 'true' : undefined}
-              onClick={() => onPick(v.id)}
-            >
-              {episodeLabel(v)}
-            </Button>
+          <li key={v.id} className="flex min-w-0 items-start gap-3">
+            {v.thumbnail && (
+              <img
+                src={v.thumbnail}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="aspect-video w-24 shrink-0 rounded-md bg-[var(--sn-color-surface-2)] object-cover"
+              />
+            )}
+            <div className="min-w-0 flex-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-current={v.id === current ? 'true' : undefined}
+                onClick={() => onPick(v.id)}
+              >
+                {episodeLabel(v)}
+              </Button>
+              {v.released && <Text as="p" tone="dim" size="sm">{releasedLabel(v.released)}</Text>}
+              {/* Fechada por padrão: a sinopse de um episódio ainda não visto pode ter spoiler. */}
+              {v.overview && (
+                <details>
+                  <summary>Sinopse</summary>
+                  <Text as="p" tone="dim" size="sm" className="wrap-anywhere">{v.overview}</Text>
+                </details>
+              )}
+            </div>
           </li>
         ))}
       </Stack>

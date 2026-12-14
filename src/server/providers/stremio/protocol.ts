@@ -198,6 +198,11 @@ export interface MetaVideo {
   title: string;
   season: number | null;
   episode: number | null;
+  /** Capa do episódio publicada pelo addon (http/https público). */
+  thumbnail?: string | null;
+  overview?: string;
+  /** Data de estreia (`AAAA-MM-DD`), cortada do ISO que o addon manda. */
+  released?: string | null;
 }
 
 export interface MetaDetail extends MetaPreview {
@@ -238,6 +243,16 @@ const intOrNull = (v: unknown): number | null => {
   return null;
 };
 
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/;
+/** Só datas ISO reais: `0000-00-00` e mês 13 voltam `null` em vez de aparecer na tela. */
+const isoDate = (v: unknown): string | null => {
+  const m = typeof v === 'string' ? ISO_DATE.exec(v.trim()) : null;
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  return y >= 1850 && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d ? `${m[1]}-${m[2]}-${m[3]}` : null;
+};
+
 export const fetchMeta = async (baseUrl: string, type: string, id: string): Promise<MetaDetail | null> => {
   const data = obj(await getAddonJson(`${baseUrl}/meta/${pathSegment(type)}/${pathSegment(id)}.json`));
   const raw = obj(data.meta);
@@ -255,7 +270,7 @@ export const fetchMeta = async (baseUrl: string, type: string, id: string): Prom
         const video = obj(v);
         const vid = str(video.id, 300);
         if (!vid) return null;
-        return { id: vid, title: text(video.title ?? video.name, 200) || vid, season: intOrNull(video.season), episode: intOrNull(video.episode ?? video.number) };
+        return { id: vid, title: text(video.title ?? video.name, 200) || vid, season: intOrNull(video.season), episode: intOrNull(video.episode ?? video.number), thumbnail: safeHttpUrl(video.thumbnail), overview: text(video.overview ?? video.description, 600), released: isoDate(video.released) };
       })
       .filter((v): v is MetaVideo => v !== null),
   };

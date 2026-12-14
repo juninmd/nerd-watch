@@ -40,8 +40,8 @@ describe('stremio protocol: episódios e segmentos', () => {
 
     const meta = await fetchMeta('https://addon.example.com', 'series', 'tt0903747');
     expect(meta?.videos).toEqual([
-      { id: 'tt0903747:1:1', title: 'Pilot', season: 1, episode: 1 },
-      { id: 'tt0903747:1:2', title: 'Cat in the Bag', season: 1, episode: 2 },
+      { id: 'tt0903747:1:1', title: 'Pilot', season: 1, episode: 1, thumbnail: null, overview: '', released: null },
+      { id: 'tt0903747:1:2', title: 'Cat in the Bag', season: 1, episode: 2, thumbnail: null, overview: '', released: null },
     ]);
   });
 
@@ -83,5 +83,30 @@ describe('stremio protocol: episódios e segmentos', () => {
     expect(streams[0]?.countryWhitelist).toEqual(['BR']);
     expect(streams[0]?.subtitleLangs).toEqual(['por']);
     expect(streams[0]?.trackerCount).toBe(1);
+  });
+
+  test('fetchMeta lê capa, sinopse e data do episódio e descarta URL e data inválidas', async () => {
+    setHostResolver(async () => ['93.184.216.34']);
+    setAddonFetch(async () =>
+      new Response(
+        JSON.stringify({
+          meta: {
+            id: 'tt1',
+            type: 'series',
+            name: 'Série',
+            videos: [
+              { id: 'tt1:1:1', title: 'A', season: 1, episode: 1, thumbnail: 'https://img.example.com/a.jpg', overview: 'Resumo &amp; fim', released: '2021-01-12T00:00:00.000Z' },
+              { id: 'tt1:1:2', title: 'B', season: 1, episode: 2, thumbnail: 'javascript:alert(1)', released: '2021-13-45' },
+              { id: 'tt1:1:3', title: 'C', season: 1, episode: 3, thumbnail: 'http://127.0.0.1/x.jpg', released: '0000-00-00' },
+            ],
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+    const videos = (await fetchMeta('https://addon.example.com', 'series', 'tt1'))?.videos ?? [];
+    expect(videos[0]).toMatchObject({ thumbnail: 'https://img.example.com/a.jpg', released: '2021-01-12', overview: 'Resumo & fim' });
+    expect(videos[1]).toMatchObject({ thumbnail: null, released: null });
+    expect(videos[2]).toMatchObject({ thumbnail: null, released: null });
   });
 });
