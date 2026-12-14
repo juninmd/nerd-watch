@@ -6,6 +6,7 @@ import { savedPosition } from '../player/player-dock.ts';
 import { Icon } from '../ui/icon.tsx';
 import { VideoCard } from './channel-card.tsx';
 import { LinkBadge, openLinkDialog } from './telegram-link.tsx';
+import { linkHintOf } from './link-hint.ts';
 import { itemTitle, needsTitleLink, watchPath } from './telegram-items.ts';
 
 interface VideoItemProps {
@@ -22,7 +23,9 @@ export function VideoItem({ channelId, item, row, onPlay, onLinked }: VideoItemP
   const resumeAt = resumePoint(saved);
   const title = itemTitle(item);
   const share = canShareAppLink();
-  const bind = needsTitleLink(item);
+  // Vídeo que já se identifica pelo nome mas não casou com a biblioteca: oferece achar a série no catálogo.
+  const hint = item.link ? null : linkHintOf(item);
+  const bind = needsTitleLink(item) || hint !== null;
   return (
     <Stack gap="sm">
       <VideoCard item={item} resumeAt={resumeAt} watched={saved?.done === true} row={row} onPlay={onPlay} />
@@ -45,9 +48,9 @@ export function VideoItem({ channelId, item, row, onPlay, onLinked }: VideoItemP
               variant="ghost"
               size="sm"
               aria-label={`Vincular “${title}” a um título`}
-              onClick={() => openLinkDialog({ channelId, messageId: item.messageId, current: item.link ?? null, onDone: onLinked })}
+              onClick={() => openLinkDialog({ channelId, messageId: item.messageId, current: item.link ?? null, hint, onDone: onLinked })}
             >
-              {item.link ? 'alterar vínculo' : 'Vincular a um título'}
+              {item.link ? 'alterar vínculo' : hint ? 'Achar a série' : 'Vincular a um título'}
             </Button>
           )}
         </Stack>

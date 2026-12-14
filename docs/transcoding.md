@@ -66,7 +66,7 @@ Todas passam pela guarda de acesso do app (cookie de sessão ou `Authorization: 
 | GET | `status?audio=N` | `{state: idle\|running\|ready\|error, progress, error?}` |
 | GET | `file?audio=N` | MP4 do cache, com `Range` (206). 409 se ainda não está pronto. |
 | GET | `live?audio=N&start=S` | Stream fMP4 transcodificado a partir de S segundos. `Accept-Ranges: none`. 503 sem slot. |
-| GET | `subtitles/:n` | Trilha de texto `n` como WebVTT (até 2 MB). Bitmap (PGS/VobSub) não converte. |
+| GET | `subtitles/:n` | Trilha de texto `n` como WebVTT (até 2 MB). Bitmap (PGS/VobSub) não converte. O player lista as trilhas de texto no menu de legendas ("embutida no arquivo"). |
 
 Erros são mensagens nossas. Caminho do disco e saída do ffmpeg nunca aparecem na resposta.
 

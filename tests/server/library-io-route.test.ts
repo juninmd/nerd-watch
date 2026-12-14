@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { openDb, resetDbForTests, getDb } from '../../src/server/db/database.ts';
 import { CSV_MAX_BYTES, MAL_MAX_BYTES } from '../../src/server/providers/library-io/common.ts';
+import { setMalChunkFetcherForTests } from '../../src/server/providers/library-io/mal-anilist.ts';
 import { listLibrary } from '../../src/server/repo/library.ts';
 import { libraryIoRoutes } from '../../src/server/routes/library-io.ts';
 
@@ -70,11 +71,23 @@ describe('POST /api/library/import.csv', () => {
 describe('POST /api/library/import.mal', () => {
   const ALPHA = `<anime><series_animedb_id>1001</series_animedb_id><series_title>Anime Fictício</series_title><my_status>Completed</my_status><my_score>8</my_score></anime>`;
 
-  test('happy path: 200 com as entradas sem correspondência offline listadas', async () => {
+  afterEach(() => setMalChunkFetcherForTests(undefined));
+
+  test('happy path: 200 com as entradas que o AniList não reconheceu listadas', async () => {
+    setMalChunkFetcherForTests(async () => []);
     const res = await post('/import.mal', `<?xml version="1.0"?><myanimelist>${ALPHA}</myanimelist>`);
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toMatchObject({ entries: 1, imported: 0, unresolved: [{ malId: 1001, title: 'Anime Fictício', watchStatus: 'watched' }] });
+  });
+
+  test('com o AniList reconhecendo o id, grava o título e a nota', async () => {
+    setMalChunkFetcherForTests(async () => [
+      { id: 9001, idMal: 1001, title: 'Anime Fictício', romaji: null, english: null, native: null, format: 'TV', year: '2020', imageUrl: null, averageScore: null, episodes: 12, overview: null },
+    ]);
+    const body = await (await post('/import.mal', `<?xml version="1.0"?><myanimelist>${ALPHA}</myanimelist>`)).json();
+    expect(body).toMatchObject({ imported: 1, unresolved: [] });
+    expect(listLibrary(await getDb())).toHaveLength(1);
   });
 
   test('DOCTYPE é 400 e nada é gravado', async () => {

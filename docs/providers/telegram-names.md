@@ -2,7 +2,7 @@
 
 Interpreta o nome de arquivo ou a legenda de um vídeo e devolve título, ano, temporada, episódio e tags de release.
 Função pura e determinística: sem rede, sem LLM, sem estado. O vínculo com a biblioteca usa este parser (ver `docs/adr/0003-vinculo-canal-titulo.md`): o casamento e a decisão
-ficam em `src/server/media-name/match.ts`. O casamento com TMDB como sugestão ainda não existe.
+ficam em `src/server/media-name/match.ts`. Quando o nome não casa com nenhuma série da biblioteca, o botão "Achar a série" (`src/client/channels/link-hint.ts`, `link-catalog.tsx`) pré-preenche o diálogo com o que o nome diz e, a pedido do usuário, busca a série na TVmaze (sem chave), adiciona como "quero ver" e vincula. Nada é vinculado sem o usuário escolher; a sugestão por TMDB continua não existindo.
 
 - **Código:** `src/server/media-name/parse.ts` (API), `match.ts` (vínculo com a biblioteca), `tags.ts` (vocabulário), `structure.ts` (temporada, episódio, fim do título), `clean.ts` (ruído de canal).
 - **Testes:** `tests/media-name-parse.test.ts`, com o corpus sintético em `tests/fixtures/media-name-corpus.ts` (nomes inventados).
