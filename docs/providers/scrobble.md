@@ -33,4 +33,15 @@ série avança o marcador "onde parei" (nunca volta, então rever um episódio a
 
 A resposta é sempre 200 com `{"status":"marked"}` ou `{"status":"ignored","reason":...}`, para o plugin não reenviar.
 
-Plex e Emby têm webhook só no plano pago (Plex Pass, Emby Premiere), por isso ficaram de fora.
+## Plex (Plex Pass)
+
+O webhook do Plex só existe no plano pago. Em Configurações > Webhooks do Plex, adicione
+`http://127.0.0.1:7799/api/scrobble/plex` (o Plex na mesma máquina do nerd-watch). O app usa só `media.scrobble`
+(item passou de 90% assistido) e casa como no Jellyfin: filme pelo id TMDB do `Guid` (ou pelo nome), episódio pelo
+nome da série (`grandparentTitle`), `parentIndex` e `index`. O marcador só avança.
+
+- O Plex não deixa configurar cabeçalho: com `ACCESS_TOKEN` ligado, o pedido do Plex não autentica. Use o webhook
+  com o servidor em localhost sem token, ou encaminhe por um proxy que injete o `Authorization`.
+- Os nomes dos campos seguem o formato público do Plex e não foram conferidos contra um servidor real.
+
+Emby (Emby Premiere) segue de fora.

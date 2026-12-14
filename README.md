@@ -47,7 +47,7 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 | 🏷️ **Tags** | tags livres em cada título (na ficha, separadas por vírgula), filtro por tag na Biblioteca; vão no backup |
 | 🙈 **Esconder** | em Ajustes, gêneros que somem das estreias da Agenda e tipos de catálogo que somem de Descobrir; sua lista nunca some |
 | ✍️ **Adicionar à mão** | para o que nenhum catálogo acha (curta, festival, vídeo de família): nome, tipo, ano, pôster e sinopse, editáveis na ficha (`POST /api/manual-titles`) |
-| 📡 **Scrobble do Jellyfin** | terminou no Jellyfin, marca aqui: filme vira "assisti" e série avança o marcador ([docs](docs/providers/scrobble.md)) |
+| 📡 **Scrobble do Jellyfin e do Plex** | terminou no Jellyfin (ou no Plex, com Plex Pass), marca aqui: filme vira "assisti" e série avança o marcador ([docs](docs/providers/scrobble.md)) |
 | ✨ **Para você** | trilho no Início com recomendações da TMDB a partir do que você avaliou bem (nota 7+ ou terminou sem nota), sem repetir o que já está na biblioteca; precisa de `TMDB_API_KEY` |
 | 🔔 **Chegou no seu streaming** | título da lista "quero ver" que entra num serviço de assinatura da sua região vira aviso (mesmos destinos `NOTIFY_*`; precisa de `TMDB_API_KEY`); a primeira rodada só registra o que já estava lá |
 | 📖 **Diário** | cada vez que você terminou um título (revisões contam de novo), por mês, com a nota da hora; a nota dada logo depois vale para a última sessão (`#/diary`) |

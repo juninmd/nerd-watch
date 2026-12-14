@@ -6,6 +6,7 @@ import { upsertTitle } from '../../src/server/repo/titles.ts';
 import { scrobbleRoutes } from '../../src/server/routes/scrobble.ts';
 import { nameKey } from '../../src/server/scrobble/apply.ts';
 import { parseJellyfinEvent } from '../../src/server/scrobble/jellyfin.ts';
+import { parsePlexEvent } from '../../src/server/scrobble/plex.ts';
 
 let db: Database;
 beforeEach(async () => {
@@ -79,6 +80,44 @@ describe('POST /api/scrobble/jellyfin', () => {
 
   test('evento que não é fim de reprodução responde 200 sem gravar', async () => {
     const res = await scrobbleRoutes.request('/jellyfin', { method: 'POST', body: JSON.stringify({ NotificationType: 'PlaybackProgress' }) });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: 'ignored', reason: 'not_completed' });
+  });
+});
+
+describe('webhook do Plex', () => {
+  const scrobble = (meta: Record<string, unknown>, event = 'media.scrobble') => ({ event, Metadata: meta });
+  // Corpo multipart montado à mão: o Hono de teste não repassa o content-type que o FormData gera.
+  const multipart = (payload: Record<string, unknown>) => ({
+    headers: { 'content-type': 'multipart/form-data; boundary=nwb' },
+    body: `--nwb\r\nContent-Disposition: form-data; name="payload"\r\n\r\n${JSON.stringify(payload)}\r\n--nwb\r\nContent-Disposition: form-data; name="thumb"; filename="t.jpg"\r\nContent-Type: image/jpeg\r\n\r\njpegbytes\r\n--nwb--\r\n`,
+  });
+
+  test('só media.scrobble conta; play, pause e rate são ignorados', () => {
+    expect(parsePlexEvent(scrobble({ type: 'movie', title: 'X' }, 'media.play'))).toBeNull();
+    expect(parsePlexEvent(scrobble({ type: 'movie', title: 'X' }, 'media.pause'))).toBeNull();
+    expect(parsePlexEvent(scrobble({ type: 'track', title: 'X' }))).toBeNull();
+  });
+
+  test('episódio exige série, temporada e número; filme aceita o id TMDB do Guid', () => {
+    expect(parsePlexEvent(scrobble({ type: 'episode', grandparentTitle: 'Dark', parentIndex: 2, index: 3 }))).toEqual({ kind: 'episode', seriesName: 'Dark', season: 2, episode: 3 });
+    expect(parsePlexEvent(scrobble({ type: 'episode', grandparentTitle: 'Dark', parentIndex: -1, index: 3 }))).toBeNull();
+    expect(parsePlexEvent(scrobble({ type: 'movie', title: 'Matrix', year: 1999, Guid: [{ id: 'imdb://tt0133093' }, { id: 'tmdb://603' }] }))).toEqual({ kind: 'movie', tmdbId: '603', name: 'Matrix', year: 1999 });
+  });
+
+  test('multipart marca o episódio e o marcador nunca recua', async () => {
+    const t = title('dark', 'tv', 'Dark');
+    upsertLibraryEntry(db, t.id, { watchStatus: 'watching', currentSeason: 2, currentEpisode: 5 });
+    const post = async (ep: number) =>
+      (await scrobbleRoutes.request('/plex', { method: 'POST', ...multipart(scrobble({ type: 'episode', grandparentTitle: 'Dark', parentIndex: 2, index: ep })) })).json();
+    expect(await post(6)).toMatchObject({ status: 'marked' });
+    expect(getLibraryEntryByTitle(db, t.id)?.current_episode).toBe(6);
+    expect(await post(2)).toEqual({ status: 'ignored', reason: 'not_newer' });
+    expect(getLibraryEntryByTitle(db, t.id)?.current_episode).toBe(6);
+  });
+
+  test('corpo ilegível ou sem payload responde 200 ignored', async () => {
+    const res = await scrobbleRoutes.request('/plex', { method: 'POST', body: 'lixo', headers: { 'content-type': 'text/plain' } });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: 'ignored', reason: 'not_completed' });
   });
