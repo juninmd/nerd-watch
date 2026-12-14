@@ -51,7 +51,7 @@ const remember = <T>(map: Map<string, T>, key: string, value: T): void => {
   map.set(key, value);
 };
 
-const planFor = (item: MediaItem): Promise<PlanDto | null> => {
+export const planFor = (item: MediaItem): Promise<PlanDto | null> => {
   let plan = plans.get(item.key);
   if (!plan) {
     // Falha transitória não fica memorizada: o próximo carregamento tenta de novo.

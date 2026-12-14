@@ -3,6 +3,7 @@ import { type CaptionStyle, captionPrefs } from './player-captions-prefs.ts';
 import { storage } from './playback-service.ts';
 import {
   canSearch,
+  type AddonCaptionTrack,
   type CaptionContext,
   firstPerLanguage,
   LOCAL_OPTION,
@@ -282,6 +283,18 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     }
   };
 
+  const addTracks = (tracks: AddonCaptionTrack[]): void => {
+    const fresh = tracks.filter((t) => !addonOptions.some((o) => o.id === t.id));
+    if (fresh.length === 0) return;
+    addonOptions = [...addonOptions, ...fresh.map((t): CaptionOption => ({ id: t.id, label: t.label, detail: t.detail, code: t.lang, load: t.load }))];
+    rebuild();
+    paint();
+    // Só liga sozinha se há preferência de idioma e o usuário ainda não escolheu nada.
+    const language = captionPrefs.language();
+    const id = language && current === OFF && lastChoice === null && !busy ? preferredOption(fresh.map((t) => ({ id: t.id, code: t.lang })), language) : null;
+    if (id) void select(id);
+  };
+
   const toggle = (): void => {
     if (searchState === 'busy') {
       announce('Buscando legendas, aguarde.');
@@ -326,6 +339,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
   paint();
   return {
     load,
+    addTracks,
     toggle,
     clear,
     view: () => vm as CaptionsViewModel,
