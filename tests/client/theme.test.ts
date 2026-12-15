@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { SONIDO_THEMES } from '@juninmd/sonido';
 import { DEFAULT_THEME, nextThemePref, parseThemePref, resolveTheme, SYSTEM_PREF, THEME_PREFS, themeColor } from '../../src/client/app/theme.ts';
 
 describe('tema', () => {
@@ -31,6 +30,6 @@ describe('tema', () => {
   test('theme-color acompanha o fundo do tema escolhido', () => {
     expect(themeColor(DEFAULT_THEME)).toBe('#050506');
     expect(themeColor('hueco-mundo')).toBe('#050506');
-    expect(themeColor('light')).toBe(SONIDO_THEMES.find((t) => t.id === 'light')?.swatch[0] ?? '');
+    expect(themeColor('light')).toBe('#f3f4f7');
   });
 });
