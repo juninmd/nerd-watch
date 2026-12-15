@@ -26,7 +26,7 @@
   "dependencies": {
     "@fontsource-variable/big-shoulders-display": "5.3.1",
     "@fontsource-variable/inter-tight": "5.3.1",
-    "@juninmd/sonido": "3.17.1",
+    "@juninmd/sonido": "^3.21.0",
     "@tauri-apps/api": "2.12.5",
     "hono": "4.13.24",
     "parse-torrent": "^11.0.24",
