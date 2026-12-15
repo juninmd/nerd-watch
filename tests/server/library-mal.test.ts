@@ -178,3 +178,38 @@ describe('importMalAnimeList: identidade offline', () => {
     expect(listLibrary(db)[0]?.watch_status).toBe('watched');
   });
 });
+
+describe('importação online por idMal do AniList', () => {
+  const item = (id: number, idMal: number, title: string, format = 'TV') => ({
+    id, idMal, title, romaji: title, english: null, native: null, format, year: '2020', imageUrl: 'https://img.example.com/a.jpg', averageScore: 80, episodes: 12, overview: null,
+  });
+
+  test('cria o título do AniList, grava status e nota e deixa de fora o que o AniList não conhece', async () => {
+    const db = (await import('../../src/server/db/database.ts')).getDb;
+    const database = await db();
+    const { importMalAnimeListOnline } = await import('../../src/server/providers/library-io/import-mal.ts');
+    const { anilistMalResolver } = await import('../../src/server/providers/library-io/mal-anilist.ts');
+    const calls: number[][] = [];
+    const resolver = anilistMalResolver(database, async (ids) => {
+      calls.push(ids);
+      return [item(9001, 1001, 'Anime Alfa')];
+    });
+    const report = await importMalAnimeListOnline(database, HAPPY, resolver);
+    expect(calls).toEqual([[1001, 1002, 1003]]);
+    expect(report.imported).toBe(1);
+    expect(report.unresolved.map((u) => u.malId)).toEqual([1002, 1003]);
+    expect(report.resolveIncomplete).toBeUndefined();
+    const [saved] = listLibrary(database);
+    expect(saved).toMatchObject({ watch_status: 'watched', rating: 8 });
+  });
+
+  test('lote que falha marca a importação como incompleta sem derrubar os demais', async () => {
+    const database = await (await import('../../src/server/db/database.ts')).getDb();
+    const { importMalAnimeListOnline } = await import('../../src/server/providers/library-io/import-mal.ts');
+    const { anilistMalResolver } = await import('../../src/server/providers/library-io/mal-anilist.ts');
+    const report = await importMalAnimeListOnline(database, HAPPY, anilistMalResolver(database, async () => { throw new Error('429'); }));
+    expect(report.imported).toBe(0);
+    expect(report.resolveIncomplete).toBe(true);
+    expect(report.unresolved).toHaveLength(3);
+  });
+});

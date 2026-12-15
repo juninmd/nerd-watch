@@ -68,7 +68,7 @@ export interface AddonMetaDto extends AddonItemDto {
   genres: string[];
   /** Trailer publicado pelo addon (id do YouTube), quando existe. */
   trailerKey: string | null;
-  videos: Array<{ id: string; title: string; season: number | null; episode: number | null }>;
+  videos: Array<{ id: string; title: string; season: number | null; episode: number | null; thumbnail?: string | null; overview?: string; released?: string | null }>;
 }
 
 export interface AddonStreamDto {

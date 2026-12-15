@@ -32,3 +32,10 @@ export const getTvmazePersonCard = (id: number): Promise<TvmazePersonCardDto> =>
 
 export const searchTvmazePeople = (q: string, signal?: AbortSignal): Promise<{ results: TvmazePerson[] }> =>
   getJson<{ results: TvmazePerson[] }>(`/api/tvmaze/people/search?q=${encodeURIComponent(q)}`, signal);
+
+import type { TvmazeShowSummary } from '../../server/providers/tvmaze.ts';
+export type { TvmazeShowSummary };
+
+/** Busca de séries na TVmaze (sem chave). */
+export const searchTvmazeShows = (q: string, signal?: AbortSignal): Promise<{ results: TvmazeShowSummary[] }> =>
+  getJson(`/api/tvmaze/search?q=${encodeURIComponent(q)}`, signal);

@@ -149,3 +149,20 @@ describe('cast relay: sessões, proxy interno, cabeçalhos DLNA e encerramento',
     expect(called).toBe(0);
   });
 });
+
+describe('cast relay: SSRF por IPv4 mapeado e 0.0.0.0/8 (#336)', () => {
+  test.each([
+    'http://[::ffff:127.0.0.1]/x',
+    'http://[::ffff:7f00:1]/x',
+    'http://[::ffff:a9fe:a9fe]/x',
+    'http://0.1.2.3/x',
+    'http://127.0.0.1/x',
+  ])('recusa %s', (url) => {
+    expect(isSafeMediaSrc(url)).toBe(false);
+  });
+
+  test('segue aceitando LAN e IPv4 mapeado público', () => {
+    expect(isSafeMediaSrc('http://192.168.1.10:8096/v.mp4')).toBe(true);
+    expect(isSafeMediaSrc('http://[::ffff:808:808]/v.mp4')).toBe(true);
+  });
+});

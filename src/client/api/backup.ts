@@ -53,6 +53,8 @@ export interface MalImportReport {
   unchanged: number;
   unresolved: MalUnresolvedEntry[];
   errors: LibraryRowError[];
+  /** A consulta de ids ao AniList falhou em parte: vale tentar de novo. */
+  resolveIncomplete?: boolean;
 }
 
 export const importMalList = (xml: string): Promise<MalImportReport> =>

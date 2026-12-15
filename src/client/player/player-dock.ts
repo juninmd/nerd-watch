@@ -7,7 +7,8 @@ import { formatDuration } from '../ui/time-format.ts';
 import { createOverlayController } from './player-overlay-controller.ts';
 import { getStoredSpeed } from './player-prefs.ts';
 import { setMediaMetadata, syncMediaPosition } from './player-media.ts';
-import { prepareForItem } from './media-fallback.ts';
+import { planFor, prepareForItem } from './media-fallback.ts';
+import { embeddedCaptionTracks } from './embedded-captions.ts';
 import { recoverFromVideoError } from './player-recover.ts';
 import { createVideoElement, wirePlayerVideo } from './player-dock-wiring.ts';
 import { playerKeysActive } from './player-keyboard.ts';
@@ -154,6 +155,9 @@ const load = (i: number, startAt?: number | null): void => {
   attemptPlay();
   if (playerKindOf(item) !== 'embed') {
     void prepareForItem(item, el, { resumeAt, safeStart: saved, isCurrent, onMessage: showToast });
+    void planFor(item).then((plan) => {
+      if (isCurrent()) captions?.addTracks(embeddedCaptionTracks(item.channelId, item.messageId, plan));
+    });
   }
   dockSubtitle = resumeAt !== null ? `${item.subtitle} · retomando de ${formatDuration(resumeAt)}` : item.subtitle;
   syncControls();

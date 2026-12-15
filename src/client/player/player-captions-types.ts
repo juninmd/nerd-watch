@@ -1,5 +1,5 @@
 import type { CaptionStyle } from './player-captions-prefs.ts';
-import type { CaptionContext } from './player-captions-model.ts';
+import type { AddonCaptionTrack, CaptionContext } from './player-captions-model.ts';
 
 /** Contrato entre o controlador de legendas (player-captions.ts) e o menu (player-captions-view.tsx). */
 
@@ -34,6 +34,8 @@ export interface CaptionsActions {
 export interface Captions {
   /** Novo vídeo: esquece a escolha anterior e, se há preferência de idioma, busca e liga essa legenda. */
   load(ctx: CaptionContext | null): void;
+  /** Acrescenta faixas que chegaram depois do `load` (ex.: legendas embutidas descobertas pelo plano do arquivo). */
+  addTracks(tracks: AddonCaptionTrack[]): void;
   /** Tecla "c". */
   toggle(): void;
   clear(): void;

@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { type LibraryItemDto, linkTelegramItem, listLibrary, type TelegramItemLinkDto, unlinkTelegramItem } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
 import { openDialog } from './open-dialog.tsx';
+import { LinkCatalog } from './link-catalog.tsx';
+import type { LinkHint } from './link-hint.ts';
 import { normalizeSearch } from './telegram-items.ts';
 
 const episodeLabel = (l: TelegramItemLinkDto): string => `T${l.seasonNumber} · Ep ${l.episodeNumber}${l.episodeEnd ? `–${l.episodeEnd}` : ''}`;
@@ -39,6 +41,8 @@ export interface LinkDialogOptions {
   channelId: string;
   messageId: string;
   current: TelegramItemLinkDto | null;
+  /** O que o nome do vídeo sugere (série, temporada, episódio): pré-preenche o diálogo e liga a busca no catálogo. */
+  hint?: LinkHint | null;
   onDone: () => void;
 }
 
@@ -46,10 +50,10 @@ export interface LinkDialogOptions {
 function LinkDialog({ opts, onClose }: { opts: LinkDialogOptions; onClose: () => void }) {
   const [series, setSeries] = useState<LibraryItemDto[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(opts.hint?.title ?? '');
   const [selected, setSelected] = useState(opts.current?.titleId ?? '');
-  const [season, setSeason] = useState(String(opts.current?.seasonNumber ?? 1));
-  const [episode, setEpisode] = useState(String(opts.current?.episodeNumber ?? 1));
+  const [season, setSeason] = useState(String(opts.current?.seasonNumber ?? opts.hint?.season ?? 1));
+  const [episode, setEpisode] = useState(String(opts.current?.episodeNumber ?? opts.hint?.episode ?? 1));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -72,22 +76,24 @@ function LinkDialog({ opts, onClose }: { opts: LinkDialogOptions; onClose: () =>
     opts.onDone();
   };
 
-  const save = () => {
+  const saveWith = (titleId: string) => {
     const seasonNumber = Number(season);
     const episodeNumber = Number(episode);
-    if (season.trim() === '' || episode.trim() === '' || !selected || !Number.isInteger(seasonNumber) || seasonNumber < 0 || !Number.isInteger(episodeNumber) || episodeNumber < 1) {
+    if (season.trim() === '' || episode.trim() === '' || !titleId || !Number.isInteger(seasonNumber) || seasonNumber < 0 || !Number.isInteger(episodeNumber) || episodeNumber < 1) {
       setError('Informe a temporada (0 a 999) e o episódio (1 a 9999).');
       return;
     }
     setBusy(true);
     setError('');
-    linkTelegramItem(opts.channelId, opts.messageId, { titleId: selected, seasonNumber, episodeNumber })
+    linkTelegramItem(opts.channelId, opts.messageId, { titleId, seasonNumber, episodeNumber })
       .then(finish)
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : 'não foi possível vincular agora');
         setBusy(false);
       });
   };
+
+  const save = () => saveWith(selected);
 
   const clear = () => {
     setBusy(true);
@@ -134,6 +140,10 @@ function LinkDialog({ opts, onClose }: { opts: LinkDialogOptions; onClose: () =>
         <TextField label="Temporada" type="number" min={0} max={999} inputMode="numeric" value={season} onChange={(e) => setSeason(e.target.value)} />
         <TextField label="Episódio" type="number" min={1} max={9999} inputMode="numeric" value={episode} onChange={(e) => setEpisode(e.target.value)} />
       </Stack>
+      {opts.hint && (
+        <LinkCatalog query={q} year={opts.hint.year} onAdded={saveWith} onError={setError} />
+      )}
+      {opts.hint?.seasonAssumed && <Text as="p" tone="dim">O nome do vídeo não diz a temporada: confira antes de vincular.</Text>}
       <Text as="p" tone="danger" role="alert">
         {error}
       </Text>

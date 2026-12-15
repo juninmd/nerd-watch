@@ -42,9 +42,14 @@ describe('malReportLines: entradas sem correspondência', () => {
     expect(lines.summary).toBe('2 entradas lidas · 0 novas · 0 atualizadas · 2 sem correspondência');
     expect(lines.note).toContain('docs/providers/importers.md');
     expect(lines.problems).toEqual([
-      'entrada 1 (id MAL 1001, Anime Fictício): sem título correspondente na biblioteca',
-      'entrada 2 (id MAL 1002): sem título correspondente na biblioteca',
+      'entrada 1 (id MAL 1001, Anime Fictício): o AniList não reconheceu esta obra',
+      'entrada 2 (id MAL 1002): o AniList não reconheceu esta obra',
     ]);
+  });
+
+  test('consulta incompleta pede nova tentativa em vez de dizer que a obra não existe', () => {
+    const lines = malReportLines({ entries: 1, imported: 0, updated: 0, unchanged: 0, unresolved: [{ row: 1, malId: 5, title: 'X', watchStatus: 'watched' }], errors: [], resolveIncomplete: true });
+    expect(lines.note).toContain('tente importar de novo');
   });
 
   test('erros de entrada aparecem junto e sem nota quando tudo foi resolvido', () => {

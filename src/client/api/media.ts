@@ -35,3 +35,10 @@ export const fetchPrepStatus = async (channel: string, item: string): Promise<Pr
 export const preparedFileUrl = (channel: string, item: string): string => `${base(channel, item)}/file`;
 
 export const liveUrl = (channel: string, item: string): string => `${base(channel, item)}/live`;
+
+/** Trilha de legenda de texto do arquivo, já em WebVTT. */
+export const fetchEmbeddedSubtitle = async (channel: string, item: string, ordinal: number): Promise<string> => {
+  const res = await fetch(`${base(channel, item)}/subtitles/${ordinal}`);
+  if (!res.ok) throw new Error(res.status === 503 ? 'servidor ocupado, tente de novo' : 'não foi possível ler a legenda do arquivo');
+  return res.text();
+};

@@ -24,14 +24,16 @@ export const csvReportLines = (report: LibraryCsvReport): ReportLines => ({
 export const malReportLines = (report: MalImportReport): ReportLines => {
   const unresolved = report.unresolved.map((u) => {
     const name = u.title ? `, ${u.title}` : '';
-    return `entrada ${u.row} (id MAL ${u.malId}${name}): sem título correspondente na biblioteca`;
+    return `entrada ${u.row} (id MAL ${u.malId}${name}): o AniList não reconheceu esta obra`;
   });
   const lines: ReportLines = {
     summary: `${report.entries} entradas lidas · ${report.imported} novas · ${report.updated} atualizadas · ${report.unresolved.length} sem correspondência`,
     problems: capped([...unresolved, ...report.errors.map((e) => `entrada ${e.row}: ${e.message}`)]),
   };
   if (report.unresolved.length > 0) {
-    lines.note = 'O MyAnimeList usa ids próprios e este app não tem como convertê-los offline, então essas entradas não entram. Veja docs/providers/importers.md.';
+    lines.note = report.resolveIncomplete
+      ? 'A consulta ao AniList falhou em parte (limite de taxa ou serviço fora): tente importar de novo em instantes para casar o restante. Veja docs/providers/importers.md.'
+      : 'Estas obras não têm id do MyAnimeList no AniList, então não entram: o app não chuta por nome. Veja docs/providers/importers.md.';
   }
   return lines;
 };

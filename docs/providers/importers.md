@@ -94,13 +94,13 @@ conferido só contra o esquema documentado, sem uma exportação real. Usa quatr
 Comparação sem diferença de maiúsculas. `my_watched_episodes` não é gravado: o MAL conta episódios por entrada,
 o app conta por temporada, e converter seria chutar.
 
-### Por que quase tudo volta como "sem correspondência"
+### Como o id do MAL vira título
 
-O app não tem como saber, offline, qual título da sua lista é qual entrada do MAL. Títulos do AniList guardam
-o id do AniList, que é outro número, e nada no repositório guarda o `idMal`. Por isso o importador **não chuta**:
-o padrão (`resolveMalTitleOffline`) não resolve nenhuma entrada, todas aparecem em `unresolved`, e nada é
-gravado. A função de resolução é injetada no módulo, então um mapeamento real pode ser plugado depois sem mexer
-no leitor do XML. Esse mapeamento ainda não existe; ver "Próximo" no README.
+O AniList informa o `idMal` de cada obra. O importador consulta `Media(idMal_in: [...])` em lotes de 50 (sem chave,
+dentro do limite de 30 chamadas por minuto) e cria o título do catálogo (`source = anilist`) para quem o AniList
+reconheceu. Quem não volta (obra sem `idMal`, adulta ou id inexistente) fica em `unresolved`: o importador **não chuta
+por nome**. Se um lote falha (429, AniList fora), os ids dele ficam sem resposta e o relatório traz
+`resolveIncomplete: true`; reimportar é seguro, pois o resultado é idempotente. Decisão: [ADR 0010](../adr/0010-importar-mal-por-idmal.md).
 
 ### Segurança do XML
 
@@ -132,4 +132,4 @@ Colunas ausentes na importação significam "não mexer" (não "apagar"). Coluna
 - Nenhuma exportação real do MyAnimeList foi testada. O formato segue o esquema documentado.
 - Nenhuma planilha real (Excel, Calc, Sheets) foi aberta para conferir a neutralização. Os testes conferem o
   texto do arquivo, não o que a planilha mostra.
-- A importação do MAL não grava nada sem um mapeamento MAL -> título, que ainda não existe.
+- A consulta ao AniList por `idMal` foi testada só com respostas simuladas, não contra o serviço real (o sandbox não alcança o AniList).

@@ -47,7 +47,7 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 | 🏷️ **Tags** | tags livres em cada título (na ficha, separadas por vírgula), filtro por tag na Biblioteca; vão no backup |
 | 🙈 **Esconder** | em Ajustes, gêneros que somem das estreias da Agenda e tipos de catálogo que somem de Descobrir; sua lista nunca some |
 | ✍️ **Adicionar à mão** | para o que nenhum catálogo acha (curta, festival, vídeo de família): nome, tipo, ano, pôster e sinopse, editáveis na ficha (`POST /api/manual-titles`) |
-| 📡 **Scrobble do Jellyfin** | terminou no Jellyfin, marca aqui: filme vira "assisti" e série avança o marcador ([docs](docs/providers/scrobble.md)) |
+| 📡 **Scrobble do Jellyfin e do Plex** | terminou no Jellyfin (ou no Plex, com Plex Pass), marca aqui: filme vira "assisti" e série avança o marcador ([docs](docs/providers/scrobble.md)) |
 | ✨ **Para você** | trilho no Início com recomendações da TMDB a partir do que você avaliou bem (nota 7+ ou terminou sem nota), sem repetir o que já está na biblioteca; precisa de `TMDB_API_KEY` |
 | 🔔 **Chegou no seu streaming** | título da lista "quero ver" que entra num serviço de assinatura da sua região vira aviso (mesmos destinos `NOTIFY_*`; precisa de `TMDB_API_KEY`); a primeira rodada só registra o que já estava lá |
 | 📖 **Diário** | cada vez que você terminou um título (revisões contam de novo), por mês, com a nota da hora; a nota dada logo depois vale para a última sessão (`#/diary`) |
@@ -312,7 +312,6 @@ Como funciona, com `ACCESS_TOKEN` definido:
 
 Limites conhecidos:
 
-- Ainda não há botão "Sair" na interface; o endpoint existe, mas hoje só dá para chamá-lo por fora.
 - Login OAuth de Conexões (Google Drive e fontes OAuth) usa redirect para `127.0.0.1`: não completa pelo acesso
   remoto. Conecte essas contas direto no servidor, em localhost, antes de expor.
 - O cookie é `SameSite=Strict`: um link aberto a partir de outro site (e-mail, mensagem) pede o login de novo na
@@ -425,14 +424,13 @@ deste formato. Dá também para importar o XML exportado do MyAnimeList.
   notas, `tmdb_id` e data de inclusão. Células que viram fórmula na planilha recebem um apóstrofo.
 - **Importar CSV:** `POST /api/library/import.csv`. Idempotente: reimportar o mesmo arquivo não duplica nada, e
   cada linha ruim vem no relatório com o número da linha. Teto de 1 MiB e 2000 linhas.
-- **Importar MyAnimeList:** `POST /api/library/import.mal`. Lê o status e a nota. **Hoje o app não tem como
-  casar entradas do MAL com títulos offline**, então elas aparecem no relatório como "sem correspondência" e
-  nada é gravado. Não há chute.
+- **Importar MyAnimeList:** `POST /api/library/import.mal`. Lê o status e a nota e casa cada id do MAL com o anime
+  do AniList (consulta online por `idMal`, em lotes de 50 e dentro do limite de 30/min). O título é criado no
+  catálogo na hora. O que o AniList não reconhece fica em "sem correspondência"; falha parcial da consulta é
+  avisada e vale tentar de novo. Não há chute por nome ([ADR 0010](docs/adr/0010-importar-mal-por-idmal.md)).
 
 Formato, regras de casamento, mapeamento de status e o que não foi provado: [docs/providers/importers.md](docs/providers/importers.md).
 
-**Próximo:** um mapeamento MAL -> título (por exemplo, consulta ao AniList pelo `idMal`, online e com limite de
-taxa, ou uma tabela preenchida pelo usuário) para o importador de MAL passar a gravar. Precisa de ADR antes.
 
 ---
 
