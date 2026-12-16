@@ -1,0 +1,4 @@
+import{e,$r}from"./main-ay57n125.js";import{Xe}from"./main-px1tgzae.js";import"./main-d7fwngny.js";import"./main-y2b0b2gb.js";import"./main-pq2g3ebq.js";async function t(i,n){let o=await $r(i,n);return{item:{key:`commons:${o.title}`,src:o.videoUrl,title:o.name,subtitle:"Wikimedia Commons",poster:o.thumbnailUrl,channelId:"commons",messageId:o.title,durationSeconds:null,route:`/commons/${encodeURIComponent(o.title)}`,captions:{query:o.name}},metadata:["Wikimedia Commons",o.author].filter(Boolean).join(" · "),description:o.description,license:o.license,licenseUrl:o.licenseUrl,pageUrl:o.pageUrl,downloadLabel:"Baixar o arquivo"}}function r({title:i}){return e(Xe,{id:i,provider:"Wikimedia Commons",loadMedia:t},i)}export{r as CommonsPage};
+
+//# debugId=7E4A77D7EE76007064756E2164756E21
+//# sourceMappingURL=commons-page-vdy3ynag.js.map

@@ -1,0 +1,5 @@
+var Ee=(t)=>`/addons/${encodeURIComponent(t)}`,Pe=(t,e,o)=>`${Ee(t)}/${encodeURIComponent(e)}/${encodeURIComponent(o)}`,Ea=(t)=>t.resources.includes("catalog")&&t.catalogs.length>0,r={catalog:"catálogo",meta:"detalhes",stream:"streams",subtitles:"legendas"},ea=(t)=>r[t]??t,vi=(t)=>{let e=(s)=>t.resources.includes(s),o=t.idPrefixes.length>0&&!t.idPrefixes.includes("tt")?` Só responde a ${t.idPrefixes.slice(0,3).join(", ")}: não entra nos títulos por IMDb.`:"";if(Ea(t))return`${t.catalogs.length} ${t.catalogs.length===1?"catálogo":"catálogos"}: use "Explorar" para ver os títulos.${o}`;if(e("catalog"))return"declara catálogo, mas não listou nenhum: não há títulos para explorar.";if(e("stream"))return`só streams, sem catálogo: não lista títulos. Abra um filme ou série e os streams dele aparecem na página do título (via IMDb).${o}`;if(e("subtitles"))return"só legendas: aparece no painel de legendas dos títulos.";return"não declara catálogo nem streams: nada para exibir."};
+export{Ee,Pe,Ea,ea,vi};
+
+//# debugId=4A57D99DA38AAE3864756E2164756E21
+//# sourceMappingURL=main-td8kmwry.js.map

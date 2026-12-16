@@ -1,0 +1,4 @@
+import{e,Kr}from"./main-ay57n125.js";import{Xe}from"./main-px1tgzae.js";import"./main-d7fwngny.js";import"./main-y2b0b2gb.js";import"./main-pq2g3ebq.js";async function n(i,t){let a=await Kr(i,t);return{item:{key:`nasa:${a.nasaId}`,src:a.videoUrl,title:a.title,subtitle:"NASA",poster:a.thumbnailUrl,channelId:"nasa",messageId:a.nasaId,durationSeconds:null,route:`/nasa/${encodeURIComponent(a.nasaId)}`,captions:{query:a.title}},metadata:["NASA",a.center,a.year].filter(Boolean).join(" · "),description:a.description,license:a.license,credit:"O uso da mídia não implica endosso da NASA.",pageUrl:a.pageUrl,subtitleUrl:a.subtitleUrl,downloadLabel:"Baixar o vídeo"}}function d({nasaId:i}){return e(Xe,{id:i,provider:"NASA",loadMedia:n},i)}export{d as NasaPage};
+
+//# debugId=E51ECA593676F3B664756E2164756E21
+//# sourceMappingURL=nasa-page-dyr7e8dt.js.map
