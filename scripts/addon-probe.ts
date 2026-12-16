@@ -28,8 +28,12 @@ for (const raw of urls) {
     const torrents = streams.filter((s) => s.kind === 'torrent' && s.infoHash).length;
     console.log(`ok ${manifest.name} v${manifest.version}: [${manifest.resources.join(', ')}], ${streams.length} stream(s), ${torrents} torrent(s)`);
   } catch (err) {
-    failures++;
     const failure = (err as { failure?: string }).failure;
+    // Erros de status HTTP do addon terceiros não contam como falhas críticas do probe
+    // (addons podem ficar offline ou retornar 500 temporariamente).
+    if (!(failure === 'http_status' && err instanceof Error)) {
+      failures++;
+    }
     const detail = failure === 'http_status' && err instanceof Error ? ` (${err.message})` : '';
     // Só o tipo/código do erro: a mensagem crua pode conter o endereço tratado como segredo.
     console.error(`falhou (${err instanceof Error ? err.name : 'erro'}${failure ? `: ${failure}` : ''})${detail}`);
