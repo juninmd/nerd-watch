@@ -29,8 +29,10 @@ for (const raw of urls) {
     console.log(`ok ${manifest.name} v${manifest.version}: [${manifest.resources.join(', ')}], ${streams.length} stream(s), ${torrents} torrent(s)`);
   } catch (err) {
     failures++;
-    // Só o tipo do erro: a mensagem pode conter o endereço que estamos tratando como segredo.
-    console.error(`falhou (${err instanceof Error ? err.name : 'erro'})`);
+    const failure = (err as { failure?: string }).failure;
+    const detail = failure === 'http_status' && err instanceof Error ? ` (${err.message})` : '';
+    // Só o tipo/código do erro: a mensagem crua pode conter o endereço tratado como segredo.
+    console.error(`falhou (${err instanceof Error ? err.name : 'erro'}${failure ? `: ${failure}` : ''})${detail}`);
   }
 }
 
