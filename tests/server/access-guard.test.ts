@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Hono } from 'hono';
-import { serveStatic } from 'hono/bun';
+import { serveStatic } from '@hono/bun';
 import { createAccess, SESSION_COOKIE } from '../../src/server/http/access-guard.ts';
 import { serveFile } from '../../src/server/providers/local/range.ts';
 import { requestAllowed } from '../../src/server/http/security.ts';
