@@ -6,7 +6,7 @@ falam e onde encaixar uma mudança. Regras do dia a dia (comandos, padrões de C
 ## Visão em uma tela
 
 ```
-navegador (TypeScript sem framework)          servidor (Bun + Hono, só loopback)           disco
+navegador (React + Sonido)                    servidor (Bun + Hono, só loopback)           disco
 ┌──────────────────────────────┐   /api/*    ┌──────────────────────────────────┐    ┌──────────────────┐
 │ src/client                   │ ──────────▶ │ src/server/routes  (HTTP, validação)│──▶│ data/nerd-watch.db│
 │  app/   casca, rotas, atalhos│             │        │                          │    │ (SQLite, WAL)    │
@@ -17,8 +17,9 @@ navegador (TypeScript sem framework)          servidor (Bun + Hono, só loopback
         ▲ public/ (gerado pelo build: index.html + /assets/* com hash, .br e .gz)
 ```
 
-O cliente só fala com o servidor por `/api/*`. O servidor é o único que fala com banco e com terceiros.
-`src/shared` tem o pouco que os dois lados usam (conversão de legendas).
+O cliente só fala com o servidor por `/api/*`. No desktop (Tauri), as mesmas chamadas passam por IPC
+(`api_request`) e só o streaming de bytes usa o loopback interno. O servidor é o único que fala com banco
+e com terceiros. `src/shared` tem o pouco que os dois lados usam (conversão de legendas).
 
 ## Pastas
 
@@ -30,7 +31,8 @@ O cliente só fala com o servidor por `/api/*`. O servidor é o único que fala 
 | `app/` | Roteador de hash, **tabela de rotas** (`routes.tsx`), títulos de rota, memória de rolagem, atalhos, paleta `Ctrl K`, estado global pequeno (toast). |
 | `api/` | Cliente HTTP, um arquivo por domínio (`library.ts`, `telegram.ts`, `stats.ts`, ...). `index.ts` só reexporta. Os tipos `...Dto` espelham as respostas das rotas. |
 | `ui/` | Peças sem regra de negócio: card, carrossel, ícones, efeitos (confete, tilt, transição de tela), formatação de data. |
-| `home/`, `library/`, `lists/`, `catalog/`, `calendar/`, `stats/`, `channels/`, `connections/`, `player/` | A feature inteira: a tela (`*-page.tsx`), suas peças e a lógica pura dela. |
+| `home/`, `library/`, `lists/`, `catalog/`, `calendar/`, `stats/`, `channels/`, `connections/`, `addons/`, `diary/`, `credentials/`, `player/` | A feature inteira: a tela (`*-page.tsx`), suas peças e a lógica pura dela. |
+| `platform/` | Ponte do desktop (Tauri): IPC, versão instalada e aviso de release nova; no navegador vira no-op. |
 | `pwa/` | Service worker, manifesto e ícone. |
 | `styles/` | CSS por área, importado por `styles.css` e empacotado num arquivo só no build. `tokens.css` tem as variáveis. |
 
@@ -107,6 +109,7 @@ e o gráfico tem `dataTable` equivalente. Cores novas passam pelo validador de p
 
 ## Limites que valem a pena conhecer
 
-- Sem framework e sem DOM nos testes: interação de tela é conferida à mão ou por script de navegador.
+- UI em React + Sonido, mas os testes não montam DOM: a lógica pura é coberta em Bun e a interação de tela é
+  conferida à mão ou por script de navegador.
 - Um processo, um SQLite: não há fila nem worker. Trabalho de fundo é `setInterval` no próprio processo.
 - O servidor confia em estar em loopback; o acesso remoto (`ACCESS_TOKEN`) é opcional e fica atrás de proxy HTTPS.

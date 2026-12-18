@@ -9,7 +9,7 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 
 ![Bun](https://img.shields.io/badge/Bun-1.3-000?logo=bun&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![Hono](https://img.shields.io/badge/Hono-4-E36002?logo=hono&logoColor=white)
+![Hono](https://img.shields.io/badge/Hono-5-E36002?logo=hono&logoColor=white)
 ![Biome](https://img.shields.io/badge/Biome-lint-60A5FA?logo=biome&logoColor=white)
 
 </div>
@@ -436,8 +436,10 @@ Formato, regras de casamento, mapeamento de status e o que não foi provado: [do
 
 ## Limites conhecidos
 
-- **Desktop via Tauri** em `src-tauri/` (shell que sobe o servidor Bun e abre a janela nativa); o app
-  continua sendo web local, sem IPC nem cliente reescrito.
+- **Desktop via Tauri** em `src-tauri/`: o cliente React vai embutido (`frontendDist: ../public`), o
+  servidor Bun roda como sidecar e as chamadas `/api/*` passam por IPC (`api_request`); só o streaming de
+  bytes (vídeo, imagem, legenda, torrent) usa o loopback interno. Detalhes em
+  [ADR 0005](docs/adr/0005-desktop-sidecar.md) e [ADR 0006](docs/adr/0006-desktop-ipc-frontend-embutido.md).
 - **Metadados da TMDB atualizados em background, não em tempo real.** Só entram no refresh automático os
   títulos em "Quero ver" ou "Assistindo": série em exibição a cada 24 h, série encerrada a cada 30 dias, filme só
   até lançar. Cada rodada (10 min) atualiza no máximo 5 títulos e para ao primeiro erro 429/5xx da TMDB. Sem
