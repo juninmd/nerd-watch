@@ -138,7 +138,7 @@ subtitlesRoutes.get('/file', async (c) => {
   if (!got.ok) return c.json({ error: subtitleFailureText(got.reason) }, 502);
 
   // `imdbId` já foi validado contra `IMDB_ID_RE`, então isto não é texto livre do cliente.
-  const filename = `${imdbId}${season && episode ? `.S${season}E${episode}` : ''}.srt`;
+  const filename = `${imdbId}${season !== null && episode !== null ? `.S${season}E${episode}` : ''}.srt`;
   return new Response(got.bytes.slice(), {
     status: 200,
     headers: {

@@ -104,6 +104,17 @@ describe('GET /api/subtitles com addon (sem chave nenhuma)', () => {
     expect(seen).toContain(`/subtitles/movie/${imdbId}.json`);
   });
 
+  test('especial da temporada 0 monta tt:0:episódio na URL do addon', async () => {
+    let seen = '';
+    const imdbId = freshImdbId();
+    stubAddon([raw()], (url) => {
+      seen = url;
+    });
+    await subtitlesRoutes.request(`/?imdbId=${imdbId}&mediaType=tv&season=0&episode=1`);
+    expect(seen).toContain('/subtitles/series/');
+    expect(seen).toContain('%3A0%3A1.json');
+  });
+
   test('addon fora do ar não derruba a busca', async () => {
     globalThis.fetch = (async () => json({}, 500)) as unknown as typeof fetch;
     const res = await subtitlesRoutes.request(`/?imdbId=${freshImdbId()}&mediaType=movie`);
@@ -174,6 +185,19 @@ describe('POST /api/subtitles/download', () => {
     expect(res.status).toBe(404);
   });
 
+  test('especial da temporada 0 preserva season=0 e episode=1 no proxy', async () => {
+    const imdbId = freshImdbId();
+    stubAddon([raw({ id: '900' })]);
+    const res = await subtitlesRoutes.request('/download', {
+      method: 'POST',
+      body: JSON.stringify({ source: 'OpenSubtitles v3', id: '900', imdbId, mediaType: 'tv', season: 0, episode: 1 }),
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.url).toContain('season=0');
+    expect(body.url).toContain('episode=1');
+  });
+
   test('400 sem fileId nem source+id', async () => {
     const res = await subtitlesRoutes.request('/download', { method: 'POST', body: JSON.stringify({}) });
     expect(res.status).toBe(400);
@@ -220,6 +244,22 @@ describe('GET /api/subtitles/file (proxy)', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('content-disposition')).toContain(`${imdbId}.srt`);
     expect(await res.text()).toContain('Olá');
+  });
+
+  test('especial da temporada 0 ganha nome S0E1 no proxy', async () => {
+    const imdbId = freshImdbId();
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/subtitles/')) return json({ subtitles: [raw({ url: 'https://subs5.strem.io/en/download/especial' })] });
+      if (url.includes('subs5.strem.io')) return new Response('1\n00:00:01,000 --> 00:00:02,000\nOlá\n', { status: 200 });
+      return json({}, 404);
+    }) as unknown as typeof fetch;
+
+    const res = await subtitlesRoutes.request(
+      `/file?source=https%3A%2F%2Fopensubtitles-v3.strem.io&id=1&imdbId=${imdbId}&type=series&season=0&episode=1`,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-disposition')).toContain(`${imdbId}.S0E1.srt`);
   });
 
   test('404 quando a legenda não está mais no addon', async () => {

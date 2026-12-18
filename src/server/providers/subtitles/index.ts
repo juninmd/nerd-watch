@@ -323,7 +323,7 @@ export const resolveSubtitleDownload = async (payload: SubtitleDownloadPayload):
   if (!found) return { kind: 'not_found' };
 
   const params = new URLSearchParams({ source: found.baseUrl, id: found.match.id, imdbId: found.imdbId, type: found.type });
-  if (payload.season && payload.episode) {
+  if (payload.season !== null && payload.season !== undefined && payload.episode !== null && payload.episode !== undefined) {
     params.set('season', String(payload.season));
     params.set('episode', String(payload.episode));
   }
