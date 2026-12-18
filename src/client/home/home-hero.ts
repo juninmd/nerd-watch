@@ -12,7 +12,7 @@ export interface EpisodeRef {
 export const progressLabel = (item: LibraryItemDto, next?: EpisodeRef): string | undefined => {
   if (next) return `T${next.season} · Ep ${next.episode}`;
   const { currentSeason: season, currentEpisode: episode } = item;
-  return season && episode ? `parou em T${season} · Ep ${episode}` : undefined;
+  return season !== null && episode !== null ? `parou em T${season} · Ep ${episode}` : undefined;
 };
 
 /** Texto do destaque "Continuar": o próximo episódio ("Continuar · T2 · Ep 8"); sem episódio, o tipo. */

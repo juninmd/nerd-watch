@@ -29,6 +29,10 @@ describe('destaque Continuar', () => {
     expect(progressLabel(item({ currentSeason: null, currentEpisode: null }))).toBeUndefined();
   });
 
+  test('especial da temporada 0 aparece no rótulo', () => {
+    expect(progressLabel(item({ currentSeason: 0, currentEpisode: 1 }))).toBe('parou em T0 · Ep 1');
+  });
+
   test('sem episódio marcado, o tipo', () => {
     expect(heroMeta(item({ currentSeason: null, currentEpisode: null }))).toBe('Continuar · Série');
     expect(heroMeta(item({ currentSeason: null, currentEpisode: null }, { mediaType: 'movie' }))).toBe('Continuar · Filme');

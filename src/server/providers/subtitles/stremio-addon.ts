@@ -87,7 +87,9 @@ export const supportsSubtitles = (manifest: StremioManifest): boolean => {
 
 /** Monta o id no formato do protocolo: `tt1234567` (filme) ou `tt1234567:1:2` (série). */
 export const addonContentId = (imdbId: string, season?: number | null, episode?: number | null): string =>
-  season && episode ? `${imdbId}:${season}:${episode}` : imdbId;
+  season !== null && season !== undefined && episode !== null && episode !== undefined
+    ? `${imdbId}:${season}:${episode}`
+    : imdbId;
 
 export const fetchAddonSubtitles = withCache(
   30 * MINUTES,

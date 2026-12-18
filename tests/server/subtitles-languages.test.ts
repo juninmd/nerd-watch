@@ -68,6 +68,10 @@ describe('addonContentId', () => {
     expect(addonContentId('tt0944947', null, null)).toBe('tt0944947');
     expect(addonContentId('tt0944947', 1, null)).toBe('tt0944947');
   });
+
+  test('especial da temporada 0 mantém temporada e episódio', () => {
+    expect(addonContentId('tt0944947', 0, 1)).toBe('tt0944947:0:1');
+  });
 });
 
 describe('supportsSubtitles', () => {
