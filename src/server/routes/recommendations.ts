@@ -1,10 +1,19 @@
 import { Hono } from 'hono';
 import { getDb } from '../db/database.ts';
 import { tmdbEnabled, tmdbImageUrl, tmdbRecommendations } from '../providers/tmdb.ts';
+import { libraryItemResponse } from './library.ts';
+import { listLibrary } from '../repo/library.ts';
+import { rankBacklog } from '../recommendations/taste.ts';
 import { libraryTmdbKeys, pickSeeds, rankForYou } from '../recommendations/for-you.ts';
 
 /** "Para você": recomendações da TMDB a partir do que a pessoa avaliou bem. Sem chave TMDB, lista vazia. */
 export const recommendationRoutes = new Hono();
+
+/** "Da sua fila": o que está em "quero ver" e combina com o gosto da biblioteca. Não usa rede nem chave TMDB. */
+recommendationRoutes.get('/taste', async (c) => {
+  const db = await getDb();
+  return c.json({ items: rankBacklog(listLibrary(db)).map(({ item, because }) => ({ ...libraryItemResponse(item), because })) });
+});
 
 recommendationRoutes.get('/', async (c) => {
   if (!tmdbEnabled()) return c.json({ items: [] });
