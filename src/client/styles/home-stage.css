@@ -67,6 +67,25 @@
   opacity: 1;
 }
 
+.nw-stage__preview {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  /* 16:9 que cobre a tela inteira, como object-fit: cover para iframe. */
+  inline-size: max(100%, 177.78vh);
+  block-size: max(100%, 56.25vw);
+  transform: translate(-50%, -50%);
+  border: 0;
+  pointer-events: none;
+  animation: nw-fade 1.2s ease both;
+}
+
+@keyframes nw-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 .nw-stage__year {
   position: absolute;
   inset-block-start: 4%;
