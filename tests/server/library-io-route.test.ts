@@ -19,7 +19,10 @@ describe('GET /api/library/export.csv', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('text/csv; charset=utf-8');
     expect(res.headers.get('content-disposition')).toMatch(/^attachment; filename="nerd-watch-biblioteca\.csv"$/);
-    expect((await res.text()).startsWith(`﻿${HEADER},lists\r\n`)).toBe(true);
+    // `text()` descarta o BOM (bun 1.5+ segue a spec); os bytes são o que o Excel realmente lê.
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes).startsWith(`\ufeff${HEADER},lists\r\n`)).toBe(true);
   });
 });
 
