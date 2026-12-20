@@ -138,18 +138,18 @@ docker compose down              # para; os dados ficam no volume
 No Chrome/Edge, abra `http://localhost:7799` e use **Instalar nerd-watch** na barra de endereço. O app
 abre em janela própria, sem a barra do navegador.
 
-**No Android:** o servidor roda no seu computador ou servidor caseiro (não há servidor dentro do celular), então o
-celular precisa alcançá-lo por **HTTPS** com `ACCESS_TOKEN` (ver [Expondo fora do localhost](#-expondo-fora-do-localhost)). Abra o endereço
-no Chrome do Android e escolha **Instalar app**: o nerd-watch vira um ícone na tela inicial, abre sem barra do navegador
-e tem atalhos (Biblioteca, Agenda, Explorar) no toque longo. Em tela cheia o vídeo gira para paisagem sozinho, e a tela de
-bloqueio controla a reprodução (Media Session).
+**No Android (APK):** o app nativo está em [`android/`](android/README.md): uma casca com WebView que abre o seu
+servidor (a primeira tela pede o endereço), com tela cheia em paisagem, tela ligada durante o vídeo e download do CSV.
+O servidor roda no seu computador ou servidor caseiro (não há servidor dentro do celular), e o celular precisa alcançá-lo
+com `ACCESS_TOKEN` (ver [Expondo fora do localhost](#-expondo-fora-do-localhost)). O CI gera o APK de debug como artefato
+(workflow *Android*). Sem APK, vale o PWA: no Chrome do Android, **Instalar app** põe o ícone na tela inicial, com
+atalhos (Biblioteca, Agenda, Explorar) no toque longo, tela cheia em paisagem e controle pela tela de bloqueio.
 
 **Ver na Smart TV:** botão de transmitir do player.
 - *Enviar para a TV*: o servidor acha TVs DLNA na rede dele e toca direto, com o celular virando controle remoto
   (pausa, salto, posição). Exige que o servidor e a TV estejam no mesmo Wi-Fi.
 - *QR Code / link*: abre o vídeo no navegador de qualquer TV.
 - *Espelhar a tela*: em **Smart View / Transmitir tela** do Android, a tela cheia em paisagem ocupa a TV inteira.
-- Não há APK nativo: o app Tauri do desktop traz o servidor junto (sidecar), o que não existe no Android.
 
 - O service worker (`/sw.js`) guarda **só a casca** (HTML, JS, CSS e ícones). Ele é registrado apenas em
   contexto seguro (`localhost`, ou https), que é onde o browser o aceita.
