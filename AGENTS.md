@@ -34,6 +34,23 @@ bun run seed           # catálogo fictício para ver a interface com dados
 - Comentários explicam o porquê, em pt-BR. Nomes de arquivo em kebab-case; telas terminam em `-page.tsx`.
 - SQL só em `src/server/repo/`. Migração sempre idempotente (`IF NOT EXISTS` ou checagem de coluna).
 
+## Provas e como reproduzir
+
+O README ("Por que usar") só afirma o que estes comandos mostram. Rode da raiz, com um banco temporário, e atualize README e `docs/evidence/` se um número mudar.
+
+```bash
+bun run check                                       # testes, lint e tipos: contagem no fim da saída
+bun run build:client && bun run bench               # latência das rotas e peso da 1ª tela (sem build:client a casca sai 0 kB)
+export DB_PATH=/tmp/nw-prova.db TMDB_API_KEY= TORRENT_ENABLED=false PORT=17933
+bun run seed && bun src/server/index.ts &           # servidor com o catálogo fictício
+# prints: Playwright (chromium), deviceScaleFactor 1, 1280 e 390 px, rotas #/ , #/library e #/title/tmdb/tv/demo-mare-alta
+```
+
+- Prints ficam em `docs/evidence/*.webp` (WebP q82, uma tela por arquivo, menos de 50 kB cada); a saída de `check` e `bench` fica em `docs/evidence/medicoes.txt` com o commit medido.
+- O seed não traz capas nem trailer: a prévia do trailer não foi vista rodando e a prateleira "Da sua fila, pra hoje" ainda não está no main. Não afirme o contrário sem `TMDB_API_KEY` real.
+- O comparativo com o mercado sai de `docs/propostas/2026-12-20-substituir-netflix/`; o que lá está como "NÃO CONFIRMADO" não vira afirmação no README.
+- Não escreva número que você não mediu na sessão. Marque "não medido".
+
 ## Gotchas
 
 - `data/` é gitignored: o banco local nunca entra no repo.

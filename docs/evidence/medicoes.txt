@@ -1,0 +1,23 @@
+# Medições em 78f6cdd (origin/main), 2026-12-20, sandbox Linux (sem CI, Bun 1.4.4)
+
+## bun run check
+$ biome lint --error-on-warnings
+Checked 1021 files in 353ms. No fixes applied.
+$ tsc --noEmit
+ 3351 pass
+ 0 fail
+Ran 3351 tests across 355 files. [8.73s]
+
+## bun run bench (2000 títulos, 200 rodadas)
+nerd-watch bench @ 78f6cdd (2000 títulos, 200 rodadas por rota)
+
+casca, 1ª visita : 15 requisições, 294.2 kB trafegados
+casca, revisita  : 1 requisições, 0.0 kB trafegados
+
+GET /api/library                     p50    7.03 ms  p95   10.19 ms    970.2 kB
+GET /api/library?status=watching     p50    1.83 ms  p95    3.50 ms    243.6 kB
+GET /api/library/up-next             p50    0.71 ms  p95    0.83 ms      4.0 kB
+GET /api/calendar                    p50    5.75 ms  p95    8.06 ms    594.4 kB
+GET /api/stats?year=2026             p50   18.20 ms  p95   21.33 ms     13.5 kB
+GET /api/health                      p50    0.10 ms  p95    0.15 ms      0.2 kB
+PATCH /api/library/:titleId          p50    0.25 ms  p95    0.54 ms      0.5 kB
