@@ -85,6 +85,8 @@ function StartDialog({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const blocked = partyBlockReason();
   const loopback = isLoopbackHost(location.hostname);
+  const nowItem = getNowPlaying()?.item;
+  const external = Boolean(nowItem && shareableSrc(nowItem.src, location.origin)?.startsWith('https://'));
   const go = () => {
     if (!name.trim() || busy || blocked) return;
     setBusy(true);
@@ -127,6 +129,12 @@ function StartDialog({ onClose }: { onClose: () => void }) {
             }}
           />
         )}
+        {!blocked && external && (
+          <Text tone="dim" size="sm">
+            Este vídeo vem de outro site, e quem entrar recebe o endereço dele. Se o link é de um serviço com a sua conta
+            (como um debrid), quem entrar consegue usar esse link enquanto ele valer.
+          </Text>
+        )}
         {!blocked && loopback && (
           <Text tone="warning" size="sm">
             Você abriu o app pelo próprio computador ({location.host}). O convite usa este endereço, que o amigo não
@@ -147,6 +155,9 @@ export const openPartyDialog = (): void => {
 };
 
 export const partyActive = (): boolean => party !== null && party.view.status !== 'ended';
+
+/** Para o botão do player acompanhar a sala abrindo e fechando. */
+export const usePartyActive = (): boolean => useSyncExternalStore(subscribe, partyActive);
 
 /** Painel flutuante do anfitrião, montado uma vez pela casca. */
 export function PartyDock() {

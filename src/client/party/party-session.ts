@@ -15,6 +15,10 @@ export const RETRY_MS = 3000;
 export const SUPPRESS_MS = 1200;
 /** Play, pausa e pulo chegam em rajada (seeking, seeked, play): manda só o último. */
 export const SEND_DEBOUNCE_MS = 200;
+/** Pedido sem resposta por este tempo conta como falha: a sala não fica presa esperando uma rede que travou. */
+export const REQUEST_TIMEOUT_MS = 10_000;
+/** Correção por deriva no máximo uma vez neste intervalo: internet lenta não fica pulando o vídeo a cada segundo. */
+export const DRIFT_SEEK_GAP_MS = 5000;
 
 export type PartyStatus = 'connecting' | 'live' | 'reconnecting' | 'ended';
 
@@ -71,8 +75,14 @@ export const createPartySession = (opts: PartySessionOptions) => {
   let clock: ClockSample | null = null;
   let clockAge = 0;
   let suppressUntil = 0;
-  /** O `seeked` do pulo que nós mesmos pedimos pode chegar depois da janela (vídeo remoto lento): ignora o próximo. */
-  let ownSeek = false;
+  /**
+   * Para onde nós mesmos mandamos o vídeo: o `seeked` que chega perto daí é eco nosso (mesmo fora da janela, se o
+   * vídeo demora). Se a pessoa pulou no meio, o `seeked` chega longe e vai para a sala.
+   */
+  let ownSeekTarget: number | null = null;
+  let lastDriftSeek = 0;
+  /** Mudança da sala que chegou enquanto uma nossa ia: aplica assim que a nossa voltar. */
+  let pendingChanged = false;
   let timer: unknown;
   let sendTimer: unknown;
   /** Mudanças daqui ainda indo para a sala: enquanto isso, a resposta de uma volta não desfaz o que a pessoa fez. */
@@ -93,6 +103,7 @@ export const createPartySession = (opts: PartySessionOptions) => {
     if (timer !== undefined) clearTimer(timer);
     if (sendTimer !== undefined) clearTimer(sendTimer);
     unbind();
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible);
     emit({ status: 'ended', endedReason: reason, needsTap: false, canRejoin });
   };
 
@@ -101,11 +112,14 @@ export const createPartySession = (opts: PartySessionOptions) => {
     if (!video || !state || video.readyState < 1) return;
     const duration = Number.isFinite(video.duration) ? video.duration : null;
     const act = reconcile({ currentTime: video.currentTime, paused: video.paused, rate: video.playbackRate, duration }, state, serverNow(), changed);
+    // Deriva com o vídeo ainda carregando: pular de novo só recomeça o carregamento. Espera ele andar.
+    if (!changed && act.seek !== null && (video.readyState < 3 || now() - lastDriftSeek < DRIFT_SEEK_GAP_MS)) act.seek = null;
     if (act.seek === null && act.play === null && act.rate === null) return;
     suppressUntil = now() + SUPPRESS_MS;
     if (act.rate !== null) video.playbackRate = act.rate;
     if (act.seek !== null) {
-      ownSeek = true;
+      if (!changed) lastDriftSeek = now();
+      ownSeekTarget = act.seek;
       video.currentTime = act.seek;
     }
     if (act.play === true) {
@@ -126,12 +140,29 @@ export const createPartySession = (opts: PartySessionOptions) => {
     return act.seek === null && act.play === null && act.rate === null;
   };
 
+  const withTimeout = <T>(p: Promise<T>): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      const h = setTimer(() => reject(new Error('a sala não respondeu')), REQUEST_TIMEOUT_MS);
+      p.then(
+        (v) => {
+          clearTimer(h);
+          resolve(v);
+        },
+        (err: unknown) => {
+          clearTimer(h);
+          reject(err);
+        },
+      );
+    });
+
+  const busy = (): boolean => sendTimer !== undefined || inFlight > 0;
+
   const send = (): void => {
     const video = opts.video();
     if (!video || stopped) return;
     const local = { playing: !video.paused, position: video.currentTime, rate: video.playbackRate };
     inFlight += 1;
-    api.put(opts.id, opts.memberKey, local).then(
+    withTimeout(api.put(opts.id, opts.memberKey, local)).then(
       (next) => {
         inFlight -= 1;
         // A versão nova é a nossa: não reaplica o que acabou de sair daqui.
@@ -148,9 +179,11 @@ export const createPartySession = (opts: PartySessionOptions) => {
   };
 
   const onLocal = (event: Event): void => {
-    if (event.type === 'seeked' && ownSeek) {
-      ownSeek = false;
-      return;
+    if (event.type === 'seeked' && ownSeekTarget !== null) {
+      const target = ownSeekTarget;
+      ownSeekTarget = null;
+      const video = opts.video();
+      if (video && Math.abs(video.currentTime - target) < 1) return;
     }
     if (stopped) return;
     // Logo depois de um acerto nosso, evento que deixa o vídeo igual à sala é eco dele; diferente é a pessoa mexendo.
@@ -177,8 +210,18 @@ export const createPartySession = (opts: PartySessionOptions) => {
     bound = null;
   }
 
+  let polling = false;
   const poll = async (): Promise<void> => {
-    if (stopped) return;
+    if (stopped || polling) return;
+    polling = true;
+    try {
+      await pollOnce();
+    } finally {
+      polling = false;
+    }
+  };
+
+  const pollOnce = async (): Promise<void> => {
     const reason = opts.shouldEnd?.();
     if (reason) {
       void api.leave(opts.id, opts.memberKey).catch(() => undefined);
@@ -187,7 +230,7 @@ export const createPartySession = (opts: PartySessionOptions) => {
     }
     const sentAt = now();
     try {
-      const snap = await api.get(opts.id, opts.memberKey, lastMessage);
+      const snap = await withTimeout(api.get(opts.id, opts.memberKey, lastMessage));
       if (stopped) return;
       // A melhor medida do relógio envelhece: a cada minuto recomeça, para acompanhar a rede de agora.
       if (now() - clockAge > 60_000) {
@@ -211,7 +254,11 @@ export const createPartySession = (opts: PartySessionOptions) => {
         messages: fresh.length ? [...view.messages, ...fresh].slice(-HISTORY_KEEP) : view.messages,
       });
       bind();
-      if (sendTimer === undefined && inFlight === 0) apply(changed);
+      if (busy()) pendingChanged ||= changed;
+      else {
+        apply(changed || pendingChanged);
+        pendingChanged = false;
+      }
       timer = setTimer(() => void poll(), POLL_MS);
     } catch (err) {
       if (err instanceof PartyApiError && (err.status === 410 || err.status === 403)) {
@@ -223,6 +270,14 @@ export const createPartySession = (opts: PartySessionOptions) => {
       timer = setTimer(() => void poll(), RETRY_MS);
     }
   };
+
+  // Aba que volta ao primeiro plano (o navegador segura o timer em segundo plano) acerta na hora, sem esperar a volta.
+  const onVisible = (): void => {
+    if (typeof document === 'undefined' || document.hidden || stopped || polling) return;
+    if (timer !== undefined) clearTimer(timer);
+    void poll();
+  };
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible);
 
   void poll();
 

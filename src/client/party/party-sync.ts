@@ -3,6 +3,8 @@
  * chegar lá. Sem DOM, para testar sem navegador. `party-session.ts` liga isto no `<video>`.
  */
 
+import { isShareableApiPath } from '../../shared/party-media.ts';
+
 export interface PartyStateDto {
   playing: boolean;
   position: number;
@@ -77,8 +79,8 @@ export const isLoopbackHost = (hostname: string): boolean =>
   hostname === 'localhost' || hostname === '::1' || hostname === '[::1]' || /^127\./.test(hostname) || hostname === '0.0.0.0';
 
 /**
- * O que o convidado consegue abrir do vídeo do anfitrião: caminho do servidor (`/api/...`) se o vídeo vem daqui (ou do
- * loopback do desktop), o próprio endereço se é https de outro site. Arquivo só deste aparelho (`blob:`) não serve.
+ * O que o convidado consegue abrir do vídeo do anfitrião: caminho de vídeo deste servidor (torrent, Telegram, pasta,
+ * conversão) ou o próprio endereço se é https de outro site. Arquivo só deste aparelho (`blob:`) não serve.
  */
 export const shareableSrc = (src: string, origin: string): string | null => {
   let url: URL;
@@ -87,7 +89,10 @@ export const shareableSrc = (src: string, origin: string): string | null => {
   } catch {
     return null;
   }
-  const sameServer = url.origin === origin || ((url.protocol === 'http:' || url.protocol === 'https:') && isLoopbackHost(url.hostname));
-  if (sameServer) return url.pathname.startsWith('/api/') ? `${url.pathname}${url.search}` : null;
+  // Só a mesma origem (host e porta) é "este servidor"; outra porta do loopback é outro programa.
+  if (url.origin === origin) {
+    const path = `${url.pathname}${url.search}`;
+    return isShareableApiPath(path) ? path : null;
+  }
   return url.protocol === 'https:' ? url.href : null;
 };

@@ -46,12 +46,9 @@ function Room({ joined, onEnded }: { joined: Joined; onEnded: (canRejoin: boolea
     const s = createPartySession({ id: joined.id, memberKey: joined.memberKey, video: () => video.current, onChange: setView });
     setSession(s);
     setView(s.view());
-    const bye = () => s.leave('Você saiu.', true);
-    window.addEventListener('pagehide', bye);
-    return () => {
-      window.removeEventListener('pagehide', bye);
-      s.leave('Você saiu.');
-    };
+    // Fechar a aba não avisa a sala: o navegador dispara o mesmo evento ao recarregar, e recarregar tem que manter a
+    // pessoa na sala (a chave fica na aba). Quem fecha some da lista depois do tempo de sumiço.
+    return () => s.leave('Você saiu.');
   }, [joined]);
 
   useEffect(() => {

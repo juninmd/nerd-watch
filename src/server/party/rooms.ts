@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { isShareableApiPath } from '../../shared/party-media.ts';
 import { safeEqual } from '../http/access.ts';
 
 /**
@@ -14,15 +15,26 @@ export const MAX_MEMBERS = 8;
 export const NAME_MAX = 30;
 export const MESSAGE_MAX = 500;
 export const HISTORY_MAX = 200;
-/** Sem sinal (poll) por este tempo, a pessoa sai da sala. */
-export const MEMBER_TIMEOUT_MS = 30_000;
+/**
+ * Sem sinal (poll) por este tempo, a pessoa sai da sala. Aba em segundo plano e celular com a tela apagada param o
+ * polling por minutos: o prazo é largo para um intervalo não derrubar ninguém, e mais largo ainda para o anfitrião,
+ * porque ele sumir encerra a sala de todos.
+ */
+export const MEMBER_TIMEOUT_MS = 2 * 60_000;
+export const HOST_TIMEOUT_MS = 10 * 60_000;
 /** Sala sem ninguém conectado por este tempo some; e nenhuma vive mais que `ROOM_MAX_AGE_MS`. */
 export const ROOM_IDLE_MS = 30 * 60_000;
 export const ROOM_MAX_AGE_MS = 8 * 60 * 60_000;
 /** Uma mensagem a cada 400 ms por pessoa: chat de verdade passa, script enchendo a sala não. */
 export const CHAT_MIN_GAP_MS = 400;
-/** Convites errados por sala antes de trancar a entrada: o segredo tem 256 bits, isto só corta barulho. */
+/**
+ * Convites errados por sala, por minuto, antes de recusar com 429. O segredo tem 256 bits, então isto só corta
+ * barulho; convite certo entra sempre, para ninguém trancar a sala dos amigos mandando lixo.
+ */
 export const MAX_BAD_JOINS = 20;
+export const BAD_JOIN_WINDOW_MS = 60_000;
+/** Mudanças de play/pausa/pulo por pessoa: o cliente agrupa em 200 ms, então isto só barra script. */
+export const STATE_MIN_GAP_MS = 150;
 
 export interface PartyMedia {
   /** Caminho do mesmo servidor (`/api/...`) ou endereço https de outro site, como o player do anfitrião usa. */
@@ -57,6 +69,7 @@ interface Member {
   host: boolean;
   seen: number;
   lastChat: number;
+  lastState: number;
 }
 
 export interface Room {
@@ -69,7 +82,7 @@ export interface Room {
   members: Map<string, Member>;
   createdAt: number;
   touchedAt: number;
-  badJoins: number;
+  badJoins: number[];
 }
 
 export class PartyError extends Error {
@@ -112,8 +125,8 @@ export const parseMedia = (raw: unknown): PartyMedia => {
   const title = typeof m.title === 'string' ? m.title.trim().slice(0, 200) : '';
   if (!title) throw new PartyError('título do vídeo ausente', 400);
   if (src.length === 0 || src.length > 2048) throw new PartyError('endereço do vídeo inválido', 400);
-  if (src.startsWith('/api/')) {
-    if (src.includes('..') || src.includes('\\') || src.includes('#')) throw new PartyError('endereço do vídeo inválido', 400);
+  if (src.startsWith('/')) {
+    if (!isShareableApiPath(src)) throw new PartyError('este tipo de vídeo não pode ser compartilhado', 400);
     return { src, title };
   }
   let url: URL;
@@ -167,12 +180,12 @@ export const createRooms = (opts: RoomsOptions = {}) => {
       }
       // Anfitrião sem sinal encerra a sala: o vídeo e o convite são dele.
       const host = [...room.members.values()].find((m) => m.host);
-      if (!host || t - host.seen > MEMBER_TIMEOUT_MS) {
+      if (!host || t - host.seen > HOST_TIMEOUT_MS) {
         rooms.delete(id);
         continue;
       }
       for (const [key, m] of room.members) {
-        if (t - m.seen > MEMBER_TIMEOUT_MS) {
+        if (!m.host && t - m.seen > MEMBER_TIMEOUT_MS) {
           room.members.delete(key);
           system(room, `${m.name} saiu`);
         }
@@ -197,7 +210,9 @@ export const createRooms = (opts: RoomsOptions = {}) => {
   const addMember = (room: Room, name: string, host: boolean): Member => {
     if (room.members.size >= MAX_MEMBERS) throw new PartyError(`a sessão já tem ${MAX_MEMBERS} pessoas`, 409);
     const t = now();
-    const m: Member = { key: random(32), name, host, seen: t, lastChat: 0 };
+    const taken = [...room.members.values()].some((o) => o.name.toLocaleLowerCase('pt-BR') === name.toLocaleLowerCase('pt-BR'));
+    if (taken) throw new PartyError('já tem alguém com esse nome na sessão; escolha outro', 409);
+    const m: Member = { key: random(32), name, host, seen: t, lastChat: 0, lastState: 0 };
     room.members.set(m.key, m);
     room.touchedAt = t;
     system(room, host ? `${name} abriu a sessão` : `${name} entrou`);
@@ -219,7 +234,7 @@ export const createRooms = (opts: RoomsOptions = {}) => {
         members: new Map(),
         createdAt: t,
         touchedAt: t,
-        badJoins: 0,
+        badJoins: [],
       };
       rooms.set(room.id, room);
       const host = addMember(room, hostName, true);
@@ -228,9 +243,11 @@ export const createRooms = (opts: RoomsOptions = {}) => {
 
     join(id: string, secret: unknown, name: string) {
       const room = get(id);
-      if (room.badJoins >= MAX_BAD_JOINS) throw new PartyError('convite bloqueado por tentativas erradas', 429);
       if (typeof secret !== 'string' || !safeEqual(secret, room.secret)) {
-        room.badJoins += 1;
+        const t = now();
+        room.badJoins = room.badJoins.filter((at) => t - at < BAD_JOIN_WINDOW_MS);
+        if (room.badJoins.length >= MAX_BAD_JOINS) throw new PartyError('muitas tentativas com convite errado; espere um minuto', 429);
+        room.badJoins.push(t);
         throw new PartyError('convite inválido', 403);
       }
       return { memberKey: addMember(room, name, false).key };
@@ -269,12 +286,19 @@ export const createRooms = (opts: RoomsOptions = {}) => {
       const room = get(id);
       const me = memberOf(room, key);
       const t = now();
+      if (t - me.lastState < STATE_MIN_GAP_MS) throw new PartyError('devagar: espere um instante', 429);
+      me.lastState = t;
       const was = room.state;
       room.state = { ...input, at: t, version: was.version + 1, by: me.name };
       room.touchedAt = t;
       me.seen = t;
       if (was.playing !== input.playing) system(room, input.playing ? `${me.name} deu play` : `${me.name} pausou`);
-      else if (Math.abs(expectedPosition(was, t) - input.position) > 2) system(room, `${me.name} pulou o vídeo`);
+      else if (Math.abs(expectedPosition(was, t) - input.position) > 2) {
+        // Arrastar a barra gera vários pulos seguidos: um aviso só, para o chat não sumir debaixo deles.
+        const last = room.messages[room.messages.length - 1];
+        const text = `${me.name} pulou o vídeo`;
+        if (!(last?.system && last.text === text && t - last.at < 10_000)) system(room, text);
+      }
       return room.state;
     },
 

@@ -43,8 +43,12 @@ describe('regras de sincronia', () => {
 
   test('vídeo compartilhável: caminho do servidor, loopback do desktop, https de fora; blob não', () => {
     const origin = 'https://nw.exemplo.com';
-    expect(shareableSrc('/api/torrent/stream/1?f=2', origin)).toBe('/api/torrent/stream/1?f=2');
-    expect(shareableSrc('http://127.0.0.1:41234/api/local/x', origin)).toBe('/api/local/x');
+    const hash = 'a'.repeat(40);
+    expect(shareableSrc(`/api/torrent/${hash}/stream/1?f=2`, origin)).toBe(`/api/torrent/${hash}/stream/1?f=2`);
+    expect(shareableSrc(`${origin}/api/telegram/channels/3/items/9/play`, origin)).toBe('/api/telegram/channels/3/items/9/play');
+    // Outra porta do loopback é outro programa, e rota que não é de vídeo (backup) nunca vai para a sala.
+    expect(shareableSrc(`http://127.0.0.1:41234/api/torrent/${hash}/stream/1`, origin)).toBeNull();
+    expect(shareableSrc('/api/backup', origin)).toBeNull();
     expect(shareableSrc('https://archive.org/download/a/a.mp4', origin)).toBe('https://archive.org/download/a/a.mp4');
     expect(shareableSrc('blob:https://nw.exemplo.com/abc', origin)).toBeNull();
     expect(shareableSrc('http://outro.site/a.mp4', origin)).toBeNull();
@@ -168,6 +172,34 @@ describe('sessão no navegador', () => {
     h.session.leave('Você saiu da sessão.');
     expect(h.session.view().status).toBe('ended');
     expect(h.session.view().canRejoin).toBe(true);
+  });
+
+  test('pulo da pessoa logo depois de um acerto nosso vai para a sala', async () => {
+    let now = 0;
+    const h = harness(() => ({ now, media: { src: '/api/x', title: 'X' }, state: state({ at: now - 2000, position: 30 }), messages: [], members: [] }));
+    now = h.now();
+    await h.advance(0);
+    expect(h.video.currentTime).toBeCloseTo(32, 0);
+    // O seeked do nosso acerto nunca chegou; a pessoa pula para 80 e só um seeked vem, já no ponto dela.
+    h.video.seek(80);
+    await h.advance(SEND_DEBOUNCE_MS + 10);
+    expect(h.puts.at(-1)?.position).toBe(80);
+  });
+
+  test('vídeo carregando atrasado não é pulado a cada volta', async () => {
+    let now = 0;
+    const h = harness(() => ({ now, media: { src: '/api/x', title: 'X' }, state: state({ at: 100_000, position: 10 }), messages: [], members: [] }));
+    now = h.now();
+    await h.advance(0);
+    const seeks: number[] = [];
+    h.video.addEventListener('seeked', () => seeks.push(h.video.currentTime));
+    h.video.readyState = 2;
+    h.video.currentTime = 5;
+    await h.advance(POLL_MS * 3);
+    expect(h.video.currentTime).toBe(5);
+    h.video.readyState = 4;
+    await h.advance(POLL_MS);
+    expect(h.video.currentTime).toBe(10);
   });
 
   test('sala encerrada termina a tela com o motivo', async () => {
