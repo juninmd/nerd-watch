@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { Icon } from '../ui/icon.tsx';
 import { canStep, getCast, getVideo, stepPlayer, togglePlay } from './player-dock.ts';
 import { isBuffering } from './player-buffering.ts';
+import { syncOrientationLock } from './fullscreen-orientation.ts';
 import { clockLabel } from './player-clock.ts';
 import { canPip, togglePip } from './player-pip.ts';
 import { SEEK_SECONDS, SPEED_STEPS } from './player-seek.ts';
@@ -79,9 +80,15 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
     v.addEventListener('dblclick', () => matchMedia('(pointer: fine)').matches && toggleStageFullscreen(stage), {
       signal,
     });
-    document.addEventListener('fullscreenchange', () => setFullscreen(document.fullscreenElement === stage), {
-      signal,
-    });
+    document.addEventListener(
+      'fullscreenchange',
+      () => {
+        const full = document.fullscreenElement === stage;
+        setFullscreen(full);
+        syncOrientationLock(full, matchMedia('(pointer: coarse)').matches, screen.orientation);
+      },
+      { signal },
+    );
     for (const type of ['pointermove', 'pointerdown', 'focusin', 'keydown'])
       stage.addEventListener(type, wake, { signal });
     stage.addEventListener('pointerleave', () => !getVideo()?.paused && setIdle(true), { signal });

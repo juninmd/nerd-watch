@@ -13,8 +13,9 @@ quadros do Descobrir e busca de legendas. Abrir o addon pelo botão "explorar" c
 - Banco criado antes da coluna `enabled` ganha `1` na migração (idempotente): quem atualiza não perde
   nenhum addon.
 
-## Instalação manual, nada automático
-- Não há addon pré-instalado, lista de descoberta nem instalação automática. O usuário cola o link do `manifest.json` (ou `stremio://…`).
+## Instalação manual e atualização automática
+- Por padrão não há addon pré-instalado: o usuário cola o link do `manifest.json` (ou `stremio://…`) ou instala pela vitrine de sugestões da comunidade (nada é instalado sem você clicar).
+- **Atualização dos instalados:** a cada `ADDON_REFRESH_HOURS` (padrão 6, `0` desliga; 1 a 168) o app rebusca o manifest de cada addon e guarda o novo (catálogos, recursos, versão). Falha de um addon mantém o manifest antigo e loga só o host.
 - Cada addon é de terceiros: o conteúdo, o catálogo e a licença são de responsabilidade de quem o publica.
 
 ## Segurança
@@ -26,7 +27,7 @@ quadros do Descobrir e busca de legendas. Abrir o addon pelo botão "explorar" c
 - As respostas JSON (`catalog`, `meta`, `stream`, manifest) ficam em cache pelo `cacheMaxAge` que o próprio addon declara, com **teto de 5 min** (link de debrid expira antes de uma hora), 200 entradas e sem cache de erro.
 - O link guardado (`stremio_addons.manifest_url`) pode ter token no caminho: **nunca volta para o cliente** (a API devolve só o domínio), não aparece na lista de fontes de legenda indisponíveis e **não entra no backup**.
 - Tudo que o addon devolve é normalizado: imagens e streams só `http(s)`; `ytId` vira embed `youtube-nocookie`; o resto é descartado. No HTML, tudo passa por `escapeHtml`.
-- Limite de 20 addons instalados.
+- Limite de 100 addons instalados (a consulta de streams segue com no máximo 4 addons em voo).
 
 ### Lista longa de streams
 

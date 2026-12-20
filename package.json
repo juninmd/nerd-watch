@@ -28,6 +28,7 @@
     "@fontsource-variable/inter-tight": "5.3.1",
     "@juninmd/sonido": "^3.21.1",
     "@tauri-apps/api": "2.13.0",
+    "hls.js": "1.7.5",
     "hono": "5.0.3",
     "parse-torrent": "^11.0.24",
     "qrcode": "^1.5.4",

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="change_server"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/change_server">
+        <intent
+            android:action="dev.nerdwatch.android.CHANGE_SERVER"
+            android:targetClass="dev.nerdwatch.android.MainActivity"
+            android:targetPackage="dev.nerdwatch.android" />
+    </shortcut>
+</shortcuts>
