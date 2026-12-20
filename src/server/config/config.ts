@@ -131,6 +131,13 @@ export const autoImportHours = (raw: string | undefined): number => {
   return Number.isInteger(n) && n >= 1 && n <= AUTO_IMPORT_MAX_HOURS ? n : 0;
 };
 
+/** Horas entre atualizações de addon: ausente usa o padrão, `0` desliga, fora de 1..168 ou lixo cai no padrão. */
+export const hoursOf = (raw: string | undefined, fallback: number): number => {
+  if (raw === undefined || raw.trim() === '') return fallback;
+  const n = Number(raw.trim());
+  return n === 0 ? 0 : Number.isInteger(n) && n >= 1 && n <= AUTO_IMPORT_MAX_HOURS ? n : fallback;
+};
+
 export const leadDaysEnv = (raw: string | undefined): number => {
   if (raw === undefined || raw.trim() === '') return 0;
   const parsed = Number(raw.trim());
@@ -187,7 +194,9 @@ export const config = {
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)
-      .slice(0, 20),
+      .slice(0, 100),
+    /** Horas entre as atualizações dos manifests instalados (1 a 168); `0` desliga. */
+    refreshHours: hoursOf(process.env.ADDON_REFRESH_HOURS, 6),
   },
   /**
    * Engine de torrent P2P. Dois caminhos: o player P2P do Internet Archive (o app monta a URL do

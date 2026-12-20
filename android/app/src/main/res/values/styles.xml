@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nw_bg">#FF050506</color>
+    <color name="nw_text">#FFF3EFE6</color>
+    <color name="nw_accent">#FFFFD27A</color>
+    <style name="Theme.NerdWatch" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/nw_bg</item>
+        <item name="android:statusBarColor">@color/nw_bg</item>
+        <item name="android:navigationBarColor">@color/nw_bg</item>
+        <item name="android:colorAccent">@color/nw_accent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
