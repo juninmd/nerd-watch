@@ -3,7 +3,7 @@ import { ValidationError } from '../lib/validation-error.ts';
 import type { AddonCatalog, AddonManifest } from '../providers/stremio/protocol.ts';
 
 /** Teto de addons: cada um vira requisições externas; sem teto a tela e as buscas de legenda crescem sem limite. */
-export const STREMIO_ADDONS_MAX = 20;
+export const STREMIO_ADDONS_MAX = 100;
 
 interface AddonRow {
   id: string;
