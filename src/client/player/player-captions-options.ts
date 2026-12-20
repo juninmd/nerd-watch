@@ -72,3 +72,21 @@ export const archiveOption = (identifier: string): CaptionOption => ({
   code: null,
   load: () => fetchSubtitleVtt({ archiveId: identifier }),
 });
+
+/** Faixa publicada pelo addon do stream como opção do menu. */
+export const trackOption = (t: { id: string; label: string; detail: string; lang: string | null; load(): Promise<string> }): CaptionOption => ({
+  id: t.id,
+  label: t.label,
+  detail: t.detail,
+  code: t.lang,
+  load: t.load,
+});
+
+/** Arquivo escolhido pela pessoa, já convertido para WebVTT. */
+export const localOption = (id: string, name: string, vtt: string): CaptionOption => ({
+  id,
+  label: name.slice(0, 60),
+  detail: 'arquivo do seu aparelho',
+  code: null,
+  load: () => Promise.resolve(vtt),
+});

@@ -9,6 +9,13 @@ video::cue,
   line-height: 1.3;
 }
 
+/* Segunda legenda (estudo de idiomas): menor e em outro tom, para o olho separar as duas sem esforço. */
+video::cue(.nw-second),
+.captions-preview__cue--second {
+  color: rgb(186 230 253);
+  font-size: calc(var(--nw-cue-scale, 1) * 0.95rem);
+}
+
 .play-placeholder {
   display: flex;
 }

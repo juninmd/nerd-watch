@@ -52,9 +52,9 @@ Capturas do banco de `bun run seed`, sem `TMDB_API_KEY`: por isso os pôsteres s
 | Servidor | nenhum além do seu computador (Plex e Jellyfin exigem instalar um servidor; Netflix é serviço fechado) | varia, ver ao lado |
 | Fontes juntas | torrent que você cola, Telegram, addons do Stremio, Archive.org e Commons, pastas locais, Jellyfin/Plex como fonte | cada um traz o seu catálogo ou a sua biblioteca |
 | Posição de reprodução | sincronizada com merge, no seu SQLite; Trakt, Jellyfin e Plex entram como entrada | Netflix, Plex e Jellyfin sincronizam pelo servidor deles |
-| Legendas | addons + OpenSubtitles por release, atraso lembrado por título, alinhamento por outra legenda | o Kodi não sincroniza por áudio de fábrica; o app também não sincroniza por áudio |
+| Legendas | liga sozinha no idioma do aparelho, sincroniza pelas falas do áudio (no aparelho, sem serviço pago), segunda legenda para estudar idiomas, addons + OpenSubtitles por release | Netflix e HBO Max não mostram duas legendas ao mesmo tempo; sincronia pelas falas provada com vídeo de teste num Chrome real, não com filme de verdade |
 | Perfis | até 5 pessoas por casa, cada uma com a própria lista, histórico, "continuar assistindo" e sugestões; "Quem está assistindo?" ao abrir | Netflix, Plex e Jellyfin têm perfis |
-| **Não faz ainda** | perfil infantil e controle parental · baixar para ver offline · bitrate adaptativo (HLS) · busca local com FTS5 e dedupe entre fontes · pré-carga do próximo episódio | Netflix, Plex, Jellyfin e Infuse têm perfis e download |
+| **Não faz ainda** | perfil infantil e controle parental · baixar para ver offline · bitrate adaptativo (HLS) · busca local com FTS5 e dedupe entre fontes · pré-carga do próximo episódio | Netflix, Plex, Jellyfin e Infuse têm download |
 
 Notas de 0 a 10 da própria crítica (julgamento, não métrica): legendas 6, continuar 7, busca 4, playback 4, recomendações 3, offline 1, perfis 0. Quem quer "play e esquece" com perfis e offline hoje ainda está melhor servido pelos grandes; o nerd-watch vale se a sua fila está espalhada por várias fontes e você quer tudo num lugar só seu.
 
@@ -285,6 +285,12 @@ Duas coisas que valem saber:
 **Release certo:** quando o stream informa o nome do arquivo (`behaviorHints.filename`) e o tamanho (`videoSize`), a busca manda os dois ao addon (`/subtitles/{tipo}/{id}/filename=…&videoSize=….json`, extras do protocolo) e põe antes, dentro de cada idioma, a legenda cujo release se parece com o arquivo (1080p, BluRay, grupo). O `videoHash` ainda não é enviado.
 
 **Alinhar por outra legenda:** no menu de legendas, "Alinhar pelos tempos de…" compara quando cada fala começa na legenda em exibição e na escolhida como referência (por exemplo a que o próprio stream publica) e aplica o deslocamento que mais as faz coincidir (janela de ±60 s). Sem concordância clara, recusa e mantém como está. Não usa o áudio.
+
+**Legenda automática:** sem idioma escolhido, a legenda liga sozinha no idioma do aparelho (`pt-BR` busca brasileira primeiro e aceita a de Portugal se não houver). Quem desliga pelo menu ou pela tecla `c` não a vê voltar sozinha (`nw.captions.auto`).
+
+**Sincronia pelas falas:** com a legenda na tela, o player ouve o áudio do próprio vídeo (`captureStream`, que copia o som sem desviá-lo) e mede a energia na faixa da voz a cada 100 ms. Depois de 60 s ouvidos, compara quando há voz com quando a legenda mostra texto e procura o deslocamento de até ±30 s que mais os faz coincidir. Só aplica quando dois palpites seguidos concordam e as duas metades do que foi ouvido apontam o mesmo lugar; legenda de outro corte não vira ajuste (desiste após 15 min). Mexer no atraso à mão para a sincronia neste vídeo. Roda no aparelho, sem serviço externo; funciona em navegadores Chromium (no Firefox e no Safari o menu avisa que não dá). Interruptor "Sincronizar pelas falas" no menu (`nw.captions.speech`).
+
+**Segunda legenda:** no menu, "Segunda legenda (para estudar idiomas)" mostra outra legenda ao mesmo tempo, menor e em azul-claro acima da principal, alinhada a ela pelos tempos das falas. O idioma fica guardado (`nw.captions.second`) e volta no próximo vídeo.
 
 **Sincronia manual:** no player, `[` e `]` (ou `z` e `x`) adiantam e atrasam a legenda em 0,1 s; `{` e `}` em 0,5 s. O ajuste fica guardado no navegador por título e episódio (`nw.captions.offsets`, até 200 itens) e volta sozinho na próxima vez.
 

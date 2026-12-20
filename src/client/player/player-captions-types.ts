@@ -19,6 +19,13 @@ export interface CaptionsViewModel {
   message: string;
   offsetMs: number;
   style: CaptionStyle;
+  /** Sincronia pela fala ligada, e a frase do estado dela. */
+  speechOn: boolean;
+  speechText: string;
+  /** Segunda legenda (estudo de idiomas): id da opção ou `off`. */
+  second: string;
+  secondBusy: boolean;
+  secondNote: string;
 }
 
 export interface CaptionsActions {
@@ -29,6 +36,10 @@ export interface CaptionsActions {
   /** Alinha a legenda em exibição pelos tempos de outra opção do menu. */
   syncWith(id: string): void;
   style(next: CaptionStyle): void;
+  /** Liga ou desliga a sincronia pela fala (vale para os próximos vídeos). */
+  speech(on: boolean): void;
+  /** Escolhe a segunda legenda (`off` tira). */
+  second(id: string): void;
 }
 
 export interface Captions {
