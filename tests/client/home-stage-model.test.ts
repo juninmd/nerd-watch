@@ -49,8 +49,15 @@ describe('palco da home', () => {
     const [stage] = stageItems(heroSlides([item()]), []);
     expect(stage?.play.path).toBe(libraryItemPath(item()));
     expect(stage?.details).toBeNull();
+    // A ficha só lista fontes: prometer "Assistir" ali enganaria (reprovado na revisão).
+    expect(stage?.play.label).toBe('Ver fontes');
     // Sem arte larga, o pôster faz o fundo (o CSS desfoca quando os dois são iguais).
     expect(stage?.backdrop).toBe('p.jpg');
+  });
+
+  test('item do Archive abre direto num player na ficha, então o rótulo é "Assistir"', () => {
+    const [stage] = stageItems(heroSlides([item({ source: 'archive', sourceId: 'film-0', mediaType: 'movie' })]), []);
+    expect(stage?.play.label).toBe('Assistir');
   });
 
   test('sem nada em andamento, o acervo de domínio público ocupa o palco, até o limite', () => {

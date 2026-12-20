@@ -47,7 +47,7 @@ const fromSlide = ({ item, meta, highlight, next }: HeroSlide): StageItem => {
     play:
       playable && next
         ? { label: 'Continuar', path: playPath(source as 'tmdb' | 'tvmaze', sourceId, next.season, next.episode) }
-        : { label: 'Assistir', path: details },
+        : { label: source === 'archive' || source === 'manual' ? 'Assistir' : 'Ver fontes', path: details },
     details: playable ? details : null,
   };
 };

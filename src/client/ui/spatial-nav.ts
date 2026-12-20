@@ -41,22 +41,36 @@ const KEYS: Record<string, Dir> = { ArrowLeft: 'left', ArrowRight: 'right', Arro
 const CARD = '[data-slot="poster-card"]';
 const TYPING = /^(INPUT|SELECT|TEXTAREA)$/;
 
+/** Cartão que o foco pode alcançar de verdade: desenhado, visível e fora de áreas `inert`. */
+const isReachable = (el: HTMLElement): boolean =>
+  el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert]');
+
+/** Quem recebe o foco: o próprio cartão (botão/link) ou, no modo seleção (`<label>`), a caixa de marcação dentro dele. */
+const focusable = (card: HTMLElement): HTMLElement =>
+  card.matches('a, button') ? card : (card.querySelector<HTMLElement>('input, button, a[href]') ?? card);
+
 /** Liga as setas globalmente; só age com o foco já num cartão, então não rouba rolagem nem campos de texto. */
 export const installSpatialNav = (): void => {
   document.addEventListener('keydown', (e) => {
     const dir = KEYS[e.key];
     const active = document.activeElement as HTMLElement | null;
     if (!dir || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (!active || TYPING.test(active.tagName) || active.isContentEditable) return;
+    if (!active || active.isContentEditable) return;
+    // No modo seleção o foco está na caixa de marcação do cartão; qualquer outro campo continua com as próprias setas.
+    if (TYPING.test(active.tagName) && !(active instanceof HTMLInputElement && active.type === 'checkbox' && active.closest(CARD))) return;
     const current = active.closest<HTMLElement>(CARD);
-    if (!current || document.querySelector('dialog[open]')) return;
-    const cards = [...document.querySelectorAll<HTMLElement>(CARD)].filter((c) => c.offsetParent !== null);
+    if (!current || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+    const cards = [...document.querySelectorAll<HTMLElement>(CARD)].filter(isReachable);
     const boxes = cards.map((c) => c.getBoundingClientRect());
     const next = pickNeighbor(boxes, cards.indexOf(current), dir);
     if (next === null) return;
-    e.preventDefault();
     const target = cards[next];
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (!target) return;
+    const el = focusable(target);
+    el.focus({ preventScroll: true });
+    // Só engole a tecla se o foco mudou: cartão que não aceita foco não pode deixar a seta morta.
+    if (document.activeElement !== el) return;
+    e.preventDefault();
+    target.scrollIntoView({ block: 'nearest', inline: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
 };

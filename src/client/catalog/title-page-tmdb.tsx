@@ -106,7 +106,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
               />
             )}
             <Button variant={tv ? 'secondary' : 'primary'} onClick={() => jumpTo(where.current)}>
-              {tv ? 'Onde assistir' : 'Assistir'}
+              {tv ? 'Onde assistir' : 'Ver fontes'}
             </Button>
             {d.trailerKey && (
               <Button variant="ghost" onClick={() => jumpTo(root.current?.querySelector<HTMLElement>('#trailer'))}>
