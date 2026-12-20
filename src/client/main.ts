@@ -25,6 +25,7 @@ import { installDesktopBridge } from './platform/tauri.ts';
 import { canShareAppLink, copyCurrentScreenLink } from './app/share-link.ts';
 import { installWakeLock } from './player/wake-lock.ts';
 import { installCardPointer } from './ui/card-pointer.ts';
+import { installSpatialNav } from './ui/spatial-nav.ts';
 
 // Tema antes de tudo: sem clarão do tema errado na primeira pintura.
 installTheme();
@@ -124,6 +125,7 @@ installShortcuts();
 installWakeLock();
 installScrollChrome();
 installCardPointer();
+installSpatialNav();
 
 const announcerEl = document.getElementById("route-announcer") as HTMLElement;
 let currentKey: string | null = null;

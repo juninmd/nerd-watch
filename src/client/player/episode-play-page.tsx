@@ -339,5 +339,5 @@ export function EpisodePlayPage({ source, id, season, episode, query }: EpisodeP
   const rawIndex = query.get('i');
   const index = rawIndex === null || rawIndex === '' ? Number.NaN : Number(rawIndex);
   const explicit = addon && Number.isInteger(index) && index >= 0 ? { addonId: addon, index } : null;
-  return <PlayView ctx={load.ctx} list={load.list} ep={load.ep} explicit={explicit} />;
+  return <PlayView key={`${load.ep.season}:${load.ep.number}`} ctx={load.ctx} list={load.list} ep={load.ep} explicit={explicit} />;
 }
