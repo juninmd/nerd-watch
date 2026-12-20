@@ -1,4 +1,5 @@
 import { Button, Menu, VideoControls } from '@juninmd/sonido';
+import { openPartyDialog, partyActive } from '../party/party-host.tsx';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { canStep, getCast, getVideo, stepPlayer, togglePlay } from './player-dock.ts';
@@ -205,6 +206,17 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
                 }))}
               />
             )}
+            <Button
+              className={partyActive() ? 'cast-active' : undefined}
+              variant="ghost"
+              size="icon"
+              aria-label="Assistir junto"
+              title="Assistir junto"
+              aria-pressed={partyActive()}
+              onClick={openPartyDialog}
+            >
+              <Icon name="users" />
+            </Button>
             <Button
               className={casting ? 'cast-active' : undefined}
               variant="ghost"

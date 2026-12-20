@@ -10,6 +10,7 @@ import { Fragment, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { PlayerDock } from '../player/player-dock-bar.tsx';
+import { PartyDock } from '../party/party-host.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { OverlayHost } from '../ui/overlay.tsx';
 import { ToastBridge } from '../ui/toast-bridge.tsx';
@@ -180,6 +181,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
         </Sheet>
       )}
       <PlayerDock />
+      <PartyDock />
       <OverlayHost />
     </ToastProvider>
   );

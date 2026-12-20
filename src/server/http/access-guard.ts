@@ -27,6 +27,8 @@ export interface AccessOptions {
   /** Lê `X-Forwarded-Proto` para decidir o `Secure` do cookie. Só ligue atrás de um proxy que você controla. */
   trustProxy: boolean;
   now?: () => number;
+  /** Convidado do "assistir junto": libera só a sala dele e o vídeo dela, sem o token (ver `routes/party.ts`). */
+  allowGuest?: (c: Context) => boolean;
 }
 
 export interface Access {
@@ -107,6 +109,7 @@ export const createAccess = (opts: AccessOptions): Access => {
       return c.json({ error: 'muitas tentativas, aguarde alguns minutos' }, 429);
     }
     if (hasValidSession(c)) return next();
+    if (presented === undefined && opts.allowGuest?.(c)) return next();
     // Só erro de Bearer conta: uma requisição sem credenciais não é tentativa de adivinhar nada.
     if (presented !== undefined) failures.acquire();
     return c.json({ error: 'acesso negado: informe o token de acesso' }, 401, {

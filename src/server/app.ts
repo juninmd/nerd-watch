@@ -38,6 +38,8 @@ import { commonsRoutes } from './routes/commons.ts';
 import { nasaRoutes } from './routes/nasa.ts';
 import { iptvRoutes } from './routes/iptv.ts';
 import { profileScope, profilesRoutes } from './routes/profiles.ts';
+import { createPartyRoutes, partyGuestAllowed } from './routes/party.ts';
+import { partyRooms } from './party/instance.ts';
 import { peertubeOpenRoutes } from './routes/peertube-open.ts';
 import { stremioRoutes } from './routes/stremio.ts';
 import { createMediaRoutes } from './routes/media.ts';
@@ -69,7 +71,7 @@ app.use('*', async (c, next) => {
       headers: {
         'Access-Control-Allow-Origin': origin || '*',
         'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, X-NW-Profile',
+        'Access-Control-Allow-Headers': 'Content-Type, X-NW-Profile, X-NW-Party',
         'Access-Control-Max-Age': '86400',
       },
     });
@@ -88,7 +90,11 @@ app.use('*', async (c, next) => {
 });
 
 if (config.access.token !== undefined) {
-  const access = createAccess({ token: config.access.token, trustProxy: config.access.trustProxy });
+  const access = createAccess({
+    token: config.access.token,
+    trustProxy: config.access.trustProxy,
+    allowGuest: (c) => partyGuestAllowed(partyRooms, c),
+  });
   app.use('*', access.guard);
   app.route('/', access.routes);
 }
@@ -149,6 +155,7 @@ app.route('/api/nasa', nasaRoutes);
 app.route('/api/peertube-open', peertubeOpenRoutes);
 app.route('/api/iptv', iptvRoutes);
 app.route('/api/profiles', profilesRoutes);
+app.route('/api/party', createPartyRoutes(partyRooms, { trustProxy: config.access.trustProxy }));
 
 // Conversão de formatos (ffmpeg opcional): sem o binário, nada muda e a UI explica o motivo.
 const mediaCfg = mediaSettings();

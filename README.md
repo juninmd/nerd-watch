@@ -54,6 +54,7 @@ Capturas do banco de `bun run seed`, sem `TMDB_API_KEY`: por isso os pôsteres s
 | Posição de reprodução | sincronizada com merge, no seu SQLite; Trakt, Jellyfin e Plex entram como entrada | Netflix, Plex e Jellyfin sincronizam pelo servidor deles |
 | Legendas | liga sozinha no idioma do aparelho, sincroniza pelas falas do áudio (no aparelho, sem serviço pago), segunda legenda para estudar idiomas, addons + OpenSubtitles por release | Netflix e HBO Max não mostram duas legendas ao mesmo tempo; sincronia pelas falas provada com vídeo de teste num Chrome real, não com filme de verdade |
 | Perfis | até 5 pessoas por casa, cada uma com a própria lista, histórico, "continuar assistindo" e sugestões; "Quem está assistindo?" ao abrir | Netflix, Plex e Jellyfin têm perfis |
+| Assistir junto | link de convite que abre só o vídeo da sala: play, pausa e pulo de qualquer um valem para todos, com chat ao lado | comparação com o mercado não conferida nesta rodada. Testado com duas telas no mesmo navegador numa bancada, não entre duas casas |
 | **Não faz ainda** | perfil infantil e controle parental · baixar para ver offline · bitrate adaptativo (HLS) · busca local com FTS5 e dedupe entre fontes · pré-carga do próximo episódio | Netflix, Plex, Jellyfin e Infuse têm download |
 
 Notas de 0 a 10 da própria crítica (julgamento, não métrica): legendas 6, continuar 7, busca 4, playback 4, recomendações 3, offline 1, perfis 0. Quem quer "play e esquece" com perfis e offline hoje ainda está melhor servido pelos grandes; o nerd-watch vale se a sua fila está espalhada por várias fontes e você quer tudo num lugar só seu.
@@ -321,6 +322,33 @@ visões salvas continuam sendo da casa toda.
 - **Não é login:** quem abre o app escolhe o perfil, sem senha, como na TV da sala. Perfil infantil com
   classificação indicativa ficou de fora: as fontes abertas não trazem classificação confiável.
 
+### Assistir junto
+
+Assista o mesmo vídeo com um amigo em outra casa, no mesmo ponto, com chat ao lado.
+
+- **Abrir:** no player, o botão de duas pessoas ("Assistir junto") pede o seu nome e gera o convite. "Copiar
+  convite" copia o link para mandar por mensagem.
+- **Quem recebe** abre o link, digita o nome e entra. Ele vê **só aquele vídeo e o chat**: a biblioteca, as fontes
+  e o resto do app continuam fechados para ele. O convite vale enquanto a sessão estiver aberta.
+- **Sincronia:** play, pausa, pulo e velocidade de qualquer pessoa valem para todos, e o chat avisa quem fez
+  ("Beto pausou"). Quem entra no meio cai no ponto em que a sala está. Na bancada, os dois vídeos ficaram a menos
+  de 0,2 s um do outro.
+- **Acaba quando** você encerra, troca de vídeo ou fecha o app; também some depois de 30 min parada ou 8 h aberta.
+  Até 3 sessões ao mesmo tempo e 8 pessoas por sessão.
+- **Precisa do acesso remoto ligado** (`ACCESS_TOKEN` e HTTPS, ver [Expondo fora do localhost](#-expondo-fora-do-localhost)):
+  o amigo precisa alcançar o seu servidor. Em `localhost` o app avisa que o link só funciona neste aparelho.
+- **Como funciona:** a sala vive na memória do servidor (reiniciar encerra todas). O segredo do convite fica
+  depois do `#` do link, que não vai para logs. Ao entrar, o convidado ganha um cookie que só abre o caminho exato
+  do vídeo da sala, e uma chave que só serve para aquela sala. Cada aparelho pergunta ao servidor a cada segundo
+  o que mudou (sem WebSocket, porque o app desktop fala com o servidor por IPC).
+
+Não funciona ainda:
+
+- Vídeos HLS, players embutidos (YouTube e afins) e arquivos que só existem neste aparelho.
+- Abrir a sessão pelo **app desktop**: o convidado não alcança o servidor embutido. Abra pelo navegador.
+- O convidado não recebe as legendas do anfitrião.
+- Ninguém espera quem está carregando: se a internet de um engasgar, ele é puxado de volta para o ponto da sala.
+
 ### Telegram: credenciais e login
 
 Canais em modo **público** funcionam sem nada. Para o modo **conta pessoal** (sem o teto de 20 MB por vídeo
@@ -383,6 +411,8 @@ Como funciona, com `ACCESS_TOKEN` definido:
 
 - Sem credencial, toda rota `/api/*` responde 401. A allowlist pública é só o front estático, `/login`,
   `/logout` e `GET /api/health` (que devolve apenas flags de ligado/desligado).
+- Exceção do [Assistir junto](#assistir-junto): com o segredo do convite, o convidado entra na sala e recebe uma
+  chave e um cookie que abrem só as rotas daquela sala e o caminho exato do vídeo dela. Nada mais do `/api`.
 - No navegador, `/login` recebe o token uma vez e grava um cookie `HttpOnly; SameSite=Strict; Path=/`. O valor do
   cookie é um HMAC derivado do token, não o token. Nada vai para o `localStorage`. O `<video>` e os pedidos de
   `Range` (streaming) usam o mesmo cookie.
