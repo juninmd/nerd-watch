@@ -1,4 +1,4 @@
-import { Button, Dialog, RadioGroup, Select, Stack, Text } from '@juninmd/sonido';
+import { Button, Dialog, RadioGroup, Select, Stack, Switch, Text } from '@juninmd/sonido';
 import { type CSSProperties, type DragEvent, useEffect, useRef } from 'react';
 import { getCaptions } from './player-dock.ts';
 import { OFF } from './player-captions-model.ts';
@@ -126,7 +126,24 @@ export function CaptionsControl({ className }: { className?: string }) {
             if (file) actions.pickFile(file);
           }}
         />
-        <Stack as="fieldset" gap="sm" align="center" wrap aria-label="Sincronia da legenda. Mais atrasa a legenda, menos adianta." className="m-0 min-w-0 border-0">
+        <Stack gap="md" className="py-[var(--sn-space-2)]">
+          <Switch label="Sincronizar pelas falas" description={vm.speechText} checked={vm.speechOn} onChange={actions.speech} />
+          {vm.current !== OFF && vm.options.length > 1 && (
+            <Select
+              label="Segunda legenda (para estudar idiomas)"
+              options={[{ value: OFF, label: 'Nenhuma' }, ...vm.options.filter((o) => o.id !== vm.current).map((o) => ({ value: o.id, label: `${o.label} · ${o.detail}` }))]}
+              value={vm.second}
+              disabled={vm.secondBusy}
+              onChange={actions.second}
+            />
+          )}
+          {vm.secondNote && (
+            <Text as="p" tone="dim" role="status">
+              {vm.secondNote}
+            </Text>
+          )}
+        </Stack>
+        <Stack as="fieldset" direction="row" gap="sm" align="center" wrap aria-label="Sincronia da legenda. Mais atrasa a legenda, menos adianta." className="m-0 min-w-0 border-0">
           <span>
             Sincronia <output>{formatOffset(vm.offsetMs)}</output>
           </span>
@@ -149,9 +166,12 @@ export function CaptionsControl({ className }: { className?: string }) {
           style={captionStyleVars(vm.style) as CSSProperties}
           aria-hidden="true"
         >
-          <span className="captions-preview__cue">Assim fica a legenda sobre o vídeo.</span>
+          <span className="grid justify-items-center gap-1">
+            {vm.second !== OFF && <span className="captions-preview__cue captions-preview__cue--second">This is the second subtitle.</span>}
+            <span className="captions-preview__cue">Assim fica a legenda sobre o vídeo.</span>
+          </span>
         </div>
-        <Stack as="fieldset" gap="sm" align="center" wrap aria-label="Aparência da legenda" className="m-0 min-w-0 border-0">
+        <Stack as="fieldset" direction="row" gap="sm" align="center" wrap aria-label="Aparência da legenda" className="m-0 min-w-0 border-0">
           <Select
             label="Tamanho"
             options={SIZE_OPTIONS}

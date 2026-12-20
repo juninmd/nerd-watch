@@ -70,11 +70,18 @@ export const toggleDecision = (state: ToggleState): ToggleDecision => {
   return first ? { kind: 'select', id: first } : { kind: 'none' };
 };
 
-/** Legenda no idioma preferido, se a busca trouxe esse idioma. Null quando não trouxe. */
+const baseOf = (code: string): string => code.toLowerCase().split('-')[0] ?? '';
+
+/**
+ * Legenda no idioma preferido. Primeiro o código exato (`pt-BR`); sem ele, a mesma língua de outra região
+ * (`pt`, `pt-PT`), porque legenda de Portugal ainda é melhor que nenhuma. Null quando a língua não veio.
+ */
 export const preferredOption = (
   available: { id: string; code: string | null }[],
   language: string | null,
 ): string | null => {
   if (!language) return null;
-  return available.find((o) => o.code === language)?.id ?? null;
+  const exact = available.find((o) => o.code === language);
+  if (exact) return exact.id;
+  return available.find((o) => o.code && baseOf(o.code) === baseOf(language))?.id ?? null;
 };
