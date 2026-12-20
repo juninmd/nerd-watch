@@ -47,7 +47,7 @@ bun run seed && bun src/server/index.ts &           # servidor com o catálogo f
 ```
 
 - Prints ficam em `docs/evidence/*.webp` (WebP q82, uma tela por arquivo, menos de 50 kB cada); a saída de `check` e `bench` fica em `docs/evidence/medicoes.txt` com o commit medido.
-- O seed não traz capas nem trailer: a prévia do trailer não foi vista rodando e a prateleira "Da sua fila, pra hoje" ainda não está no main. Não afirme o contrário sem `TMDB_API_KEY` real.
+- O seed não traz capas nem trailer: a prévia do trailer não foi vista rodando com um trailer real (só com a ficha TMDB simulada). A prateleira "Da sua fila, pra hoje" foi vista com os gêneros do seed. Não afirme o contrário sem `TMDB_API_KEY` real.
 - O comparativo com o mercado sai de `docs/propostas/2026-12-20-substituir-netflix/`; o que lá está como "NÃO CONFIRMADO" não vira afirmação no README.
 - Não escreva número que você não mediu na sessão. Marque "não medido".
 
