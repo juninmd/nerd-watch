@@ -1,4 +1,4 @@
-import { Button, EmptyState, Kbd, Skeleton, Stack, Switch, Text } from '@juninmd/sonido';
+import { Button, EmptyState, Kbd, Select, Skeleton, Stack, Switch, Text } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { streamFacts } from '../addons/stream-filter.ts';
 import type { AddonStreamGroup, AddonStreamItem } from '../addons/stream-lookup.ts';
@@ -21,14 +21,23 @@ import { saveStreamPref } from './episode-play-pref.ts';
 import { EpisodePlaySide } from './episode-play-side.tsx';
 import { loadPlayContext, type PlayContext } from './play-context.ts';
 import { usePlayerChange } from './player-events.ts';
-import { creditsStart, getSkipSegments } from './skip-segments.ts';
+import { autoSkipTarget, creditsStart, getSkipSegments } from './skip-segments.ts';
 import { SourceCollectorCard } from './source-collector-card.tsx';
 import { NO_ADDON, useEpisodeStreams } from './use-episode-streams.ts';
 import { useSkipTimes } from './use-skip-times.ts';
-import { getAutoplay, getVideo, setAutoplay, subscribeEnded } from './player-dock.ts';
+import {
+  COUNTDOWN_OPTIONS,
+  getAutoplay,
+  getAutoSkip,
+  getCountdownSeconds,
+  getVideo,
+  setAutoplay,
+  setAutoSkip,
+  setCountdownSeconds,
+  subscribeEnded,
+} from './player-dock.ts';
 import { useEndCountdown, WatchEndCard } from './watch-end-card.tsx';
 
-const COUNTDOWN = 10;
 
 interface PlayViewProps {
   ctx: PlayContext;
@@ -40,6 +49,8 @@ interface PlayViewProps {
 function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
   const [marker, setMarker] = useState(ctx.marker);
   const [autoplay, setAutoplayState] = useState(getAutoplay);
+  const [autoSkip, setAutoSkipState] = useState(getAutoSkip);
+  const [countdown, setCountdownState] = useState(getCountdownSeconds);
   const [host, setHost] = useState<HTMLElement | null>(null);
   const numbers = list.map((e) => e.number);
   const prev = neighborEpisode(ctx.seasons, ep.season, ep.number, -1, numbers);
@@ -73,15 +84,23 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
   // Fim do episódio (ou início dos créditos, quando se sabe): marca como visto e, com a reprodução automática
   // ligada, conta até abrir o próximo. Os créditos disparam uma vez só por episódio.
   const creditsFired = useRef(false);
+  const skipped = useRef(new Set<number>());
   // O `<video>` global nasce quando a primeira fonte toca: o efeito religa quando o player muda.
   const playerVersion = usePlayerChange();
   useEffect(() => {
     const video = getVideo();
     const finish = () => {
       if (!isEpisodeWatched(marker, ep.season, ep.number)) void mark();
-      if (next) end.start(COUNTDOWN, getAutoplay());
+      if (next) end.start(getCountdownSeconds(), getAutoplay());
     };
     const onTime = () => {
+      if (video && getAutoSkip()) {
+        const hit = autoSkipTarget(getSkipSegments(), video.currentTime, skipped.current);
+        if (hit) {
+          skipped.current.add(hit.index);
+          video.currentTime = hit.to;
+        }
+      }
       if (creditsFired.current || !video || !next) return;
       const at = creditsStart(getSkipSegments(), video.duration);
       if (at === null || video.currentTime < at) return;
@@ -210,6 +229,23 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
               onChange={(on) => {
                 setAutoplay(on);
                 setAutoplayState(on);
+              }}
+            />
+            <Switch
+              label="Pular abertura automaticamente"
+              checked={autoSkip}
+              onChange={(on) => {
+                setAutoSkip(on);
+                setAutoSkipState(on);
+              }}
+            />
+            <Select
+              label="Contagem do próximo"
+              options={COUNTDOWN_OPTIONS.map((n) => ({ value: String(n), label: `${n} s` }))}
+              value={String(countdown)}
+              onChange={(v) => {
+                setCountdownSeconds(Number(v));
+                setCountdownState(Number(v));
               }}
             />
           </Stack>

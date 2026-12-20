@@ -8,6 +8,7 @@ import { logout } from './logout.ts';
 import { openReportIssue } from './report-issue.ts';
 import { SectionHead } from './section-head.tsx';
 import { matchSettings, notifySummary } from './settings-model.ts';
+import { seasonEnabled, setSeasonEnabled } from './season-store.ts';
 import { openShortcutHelp } from './shortcuts.ts';
 import { DEFAULT_THEME, getThemePref, onThemeChange, setThemePref, THEME_LABEL, THEME_OPTIONS, type ThemePref } from './theme.ts';
 
@@ -19,6 +20,27 @@ function ThemeCard() {
     <Card padding="md">
       <SectionHead icon="moon" title="Tema" text={`${THEME_LABEL[DEFAULT_THEME]} é o padrão. “Sistema” acompanha o seu aparelho.`} />
       <RadioGroup label="Tema" options={THEME_OPTIONS.map((t) => ({ value: t.id, label: t.label }))} value={pref} onChange={setThemePref} />
+    </Card>
+  );
+}
+
+function SeasonCard() {
+  const [on, setOn] = useState(seasonEnabled);
+  return (
+    <Card padding="md">
+      <SectionHead icon="star" title="Datas comemorativas" text="Natal, Ano Novo, Carnaval, Halloween e outros feriados ganham um emoji na marca e uma chuva leve de enfeites." />
+      <RadioGroup
+        label="Datas comemorativas"
+        options={[
+          { value: 'on', label: 'Ligadas' },
+          { value: 'off', label: 'Desligadas' },
+        ]}
+        value={on ? 'on' : 'off'}
+        onChange={(v) => {
+          setSeasonEnabled(v === 'on');
+          setOn(v === 'on');
+        }}
+      />
     </Card>
   );
 }
@@ -128,7 +150,12 @@ export function SettingsPage() {
       <SearchField label="Buscar nos ajustes" value={query} onChange={setQuery} placeholder="tema, avisos, versão…" autoComplete="off" />
       {!anyShown && <EmptyState icon={<Icon name="search" />} title={`Nenhum ajuste para "${query}"`} />}
       <Grid min="340px" gap="md">
-        {shown.has('theme') && <ThemeCard />}
+        {shown.has('theme') && (
+          <>
+            <ThemeCard />
+            <SeasonCard />
+          </>
+        )}
         {shown.has('shortcuts') && (
           <Card padding="md">
             <SectionHead icon="keyboard" title="Atalhos de teclado" text="Ctrl K abre a paleta; g + letra vai a uma tela; ? lista todos." />

@@ -24,3 +24,21 @@ export const getStoredSpeed = (): number => parseSpeed(storage.getItem(SPEED_KEY
 export const storeSpeed = (rate: number): void => {
   if (isValidSpeed(rate)) storage.setItem(SPEED_KEY, String(rate));
 };
+
+const AUTOSKIP_KEY = 'nw.player.autoskip';
+const COUNTDOWN_KEY = 'nw.player.countdown';
+
+/** Pular abertura e recapitulação sozinho (desligado por padrão: pular sem pedir surpreende quem quer rever a cena). */
+export const getAutoSkip = (): boolean => storage.getItem(AUTOSKIP_KEY) === '1';
+export const setAutoSkip = (on: boolean): void => storage.setItem(AUTOSKIP_KEY, on ? '1' : '0');
+
+export const COUNTDOWN_OPTIONS = [3, 5, 10, 15] as const;
+export const DEFAULT_COUNTDOWN = 10;
+
+/** Segundos até abrir o próximo episódio; valor fora das opções volta ao padrão. */
+export const parseCountdown = (raw: string | null): number => {
+  const n = Number(raw);
+  return (COUNTDOWN_OPTIONS as readonly number[]).includes(n) ? n : DEFAULT_COUNTDOWN;
+};
+export const getCountdownSeconds = (): number => parseCountdown(storage.getItem(COUNTDOWN_KEY));
+export const setCountdownSeconds = (seconds: number): void => storage.setItem(COUNTDOWN_KEY, String(parseCountdown(String(seconds))));
