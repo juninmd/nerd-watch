@@ -55,7 +55,7 @@ export function TitleHero({
   const art = backdropUrl ?? posterUrl;
   return (
     <Hero
-      className="nw-detail-hero mb-6 rounded-2xl border-[var(--sn-color-border-soft)] md:min-h-[31rem]"
+      className="nw-detail-hero mb-6"
       data-art={backdropUrl ? 'wide' : posterUrl ? 'poster' : 'none'}
       collapsible
       stickyOffset={topbarHeight}

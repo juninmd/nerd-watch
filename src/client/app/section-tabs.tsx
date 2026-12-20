@@ -7,7 +7,7 @@ export function SectionTabs({ activePath }: { activePath: string }) {
   if (!section) return null;
   return (
     <nav aria-label={`Seções de ${section.label}`} className="section-links max-w-full">
-      <ul className="m-0 flex list-none flex-wrap gap-1 p-1">
+      <ul className="m-0 flex list-none flex-nowrap gap-1 overflow-x-auto p-0">
         {section.tabs.map((tab) => {
           const active = section.active === tab.path;
           return (

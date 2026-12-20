@@ -1,5 +1,5 @@
 /**
- * Casca do app em React com os componentes do Sonido: cápsula de ícones ou menu lateral (NavRail), barra superior
+ * Casca do app em React com os componentes do Sonido: navegação no topo ou menu lateral (NavRail), barra superior
  * e rodapé do menu.
  * A tela atual vem do store (`page`); `main.ts` resolve a rota e faz a troca dentro da transição de tela.
  * A lógica responsiva vem de `shellLayout` (app/shell-layout.ts).
@@ -62,7 +62,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
     immersive: isImmersive(s.activePath),
   });
   const compactLabel = s.compact ? 'Expandir menu' : 'Recolher menu';
-  const navModeLabel = s.navTop ? 'Usar menu lateral' : 'Usar menu cápsula';
+  const navModeLabel = s.navTop ? 'Usar menu lateral' : 'Usar menu no topo';
   const rail = (
     <NavRail
       label="Principal"
@@ -142,19 +142,10 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
             </div>
           </aside>
         )}
-        {layout.capsule && (
-          <NavRail
-            label="Principal"
-            className="nw-capsule"
-            compact
-            groups={GROUPS}
-            value={activeKey(s.activePath)}
-            onChange={actions.navigate}
-          />
-        )}
         <div className="nw-main" style={MAIN_COLUMN}>
           <TopHeader
             layout={layout}
+            activePath={s.activePath}
             drawerOpen={layout.drawer}
             paletteKey={paletteKey}
             canShare={canShare}

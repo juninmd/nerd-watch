@@ -1,12 +1,14 @@
-/** Barra superior da casca: letreiro, busca, menu do celular e ações. A navegação fica na cápsula ou no menu lateral. */
+/** Barra superior da casca: letreiro, busca, menu do celular e ações. Desktop: navegação em texto no próprio topo; o menu lateral é opcional. */
 import { SeasonMark } from './season-fx.tsx';
 import { AppHeader, Button, Kbd } from '@juninmd/sonido';
 import { Icon } from '../ui/icon.tsx';
 import { ThemeButton } from './theme-button.tsx';
+import { isNavActive, NAV_ITEMS } from './nav-model.ts';
 import type { ShellLayout } from './shell-layout.ts';
 
 export interface TopHeaderProps {
   layout: ShellLayout;
+  activePath: string;
   drawerOpen: boolean;
   paletteKey: string;
   canShare: boolean;
@@ -19,6 +21,7 @@ export interface TopHeaderProps {
 
 export function TopHeader({
   layout,
+  activePath,
   drawerOpen,
   paletteKey,
   canShare,
@@ -40,6 +43,8 @@ export function TopHeader({
       }
       brandIcon={<Icon name="reel" />}
       brandHref="#/"
+      label="Principal"
+      links={layout.topNav ? NAV_ITEMS.map((it) => ({ label: it.label, href: `#${it.path}`, current: isNavActive(it, activePath) })) : undefined}
       onMenu={layout.menuButton ? onMenu : undefined}
       menuOpen={drawerOpen}
       search={
@@ -62,13 +67,13 @@ export function TopHeader({
       actions={
         <>
           <ThemeButton />
-          {layout.sidebarToggles && (
+          {layout.sidebarToggles && !layout.topNav && (
             <Button
               variant="secondary"
               size="icon"
-              aria-label="Menu com nomes"
-              title="Menu com nomes"
-              aria-pressed={!layout.capsule}
+              aria-label="Menu no topo"
+              title="Menu no topo"
+              aria-pressed={false}
               onClick={onToggleNavTop}
             >
               <Icon name="panel" size="sm" />

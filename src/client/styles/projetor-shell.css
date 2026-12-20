@@ -1,80 +1,13 @@
-/* Casca do Projetor: cápsula de ícones em vidro à esquerda, letreiro no topo sem barra e Dock de vidro no celular. */
-:root {
-  --nw-capsule-space: 96px;
-}
-
-/* ——— Cápsula (NavRail compacto do Sonido) ——— */
-.nw-capsule.sn-navrail {
-  position: fixed;
-  z-index: 30;
-  inset-inline-start: 20px;
-  inset-block-start: 50%;
-  translate: 0 -50%;
-  inline-size: auto;
-  gap: 6px;
-  padding: 8px;
-  border: 1px solid var(--nw-glass-line);
-  border-radius: 999px;
-  background: var(--nw-glass-bg);
-  -webkit-backdrop-filter: var(--nw-glass-blur);
-  backdrop-filter: var(--nw-glass-blur);
-  box-shadow: var(--nw-glass-shadow);
-  view-transition-name: nw-capsule;
-}
-
-.nw-capsule .sn-navrail__group + .sn-navrail__group {
-  padding-block-start: 6px;
-  border-block-start: 1px solid var(--nw-glass-line);
-}
-
-.nw-capsule .sn-navrail__link {
-  justify-content: center;
-  inline-size: 52px;
-  block-size: 52px;
-  min-height: 52px;
-  padding: 0;
-  border-radius: 999px;
-  transition:
-    background 0.3s ease,
-    color 0.3s ease,
-    transform 0.4s var(--nw-spring);
-}
-
-.nw-capsule .sn-navrail__link::before {
-  display: none;
-}
-
-.nw-capsule .sn-navrail__link[aria-current="page"] {
-  background: var(--sn-color-accent);
-  color: var(--sn-color-on-accent);
-  box-shadow: 0 10px 30px -8px color-mix(in oklab, var(--sn-color-accent) 80%, transparent);
-}
-
-.nw-capsule .sn-navrail__link[aria-current="page"] .sn-navrail__icon {
-  color: inherit;
-  filter: none;
-}
-
-@media (hover: hover) {
-  .nw-capsule .sn-navrail__link:hover {
-    transform: translateY(-2px);
-  }
-}
-
-#app:has(.nw-capsule) {
-  --nw-dock-start: var(--nw-capsule-space);
-}
-
-#app:has(.nw-capsule) .nw-main {
-  padding-inline-start: var(--nw-capsule-space);
-}
+/* Casca do Projetor: navegação em texto no topo (estilo streaming), letreiro sem barra e Dock de vidro no celular. */
 
 /* ——— Topo: letreiro e busca em vidro, sem barra; o vidro só aparece depois de rolar ——— */
 .topbar {
+  inset-block-start: 0;
   background: transparent;
   transition:
     background 0.35s ease,
     box-shadow 0.35s ease;
+  box-shadow: none;
   view-transition-name: nw-topbar;
 }
 
@@ -109,6 +42,54 @@ body[data-scrolled="true"] .topbar {
 .topbar .sn-appheader__search {
   max-inline-size: 360px;
   margin-inline-start: auto;
+}
+
+/* ——— Navegação do topo: links em texto, o atual em âmbar com traço, como nos serviços de streaming ——— */
+.topbar .sn-appheader__bar {
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+}
+
+.topbar .sn-appheader__links {
+  gap: clamp(0.25rem, 1vw, 1rem);
+}
+
+.topbar .sn-appheader__links::before {
+  display: none;
+}
+
+.topbar .sn-appheader__links a {
+  position: relative;
+  padding-inline: 0.75rem;
+  background: none;
+  color: color-mix(in oklab, var(--sn-color-text) 78%, transparent);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: color 0.25s ease;
+}
+
+.topbar .sn-appheader__links a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.75rem 6px;
+  block-size: 3px;
+  border-radius: 3px;
+  background: var(--sn-color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--nw-spring, ease);
+}
+
+.topbar .sn-appheader__links a:hover {
+  color: var(--sn-color-text);
+}
+
+.topbar .sn-appheader__links a[aria-current="page"] {
+  background: none;
+  color: var(--sn-color-text);
+}
+
+.topbar .sn-appheader__links a:is(:hover, [aria-current="page"])::after {
+  transform: scaleX(1);
 }
 
 /* Botões são pílulas em todo o app; os secundários do topo viram vidro. */
@@ -178,4 +159,43 @@ body[data-scrolled="true"] .topbar {
 /* O Dock flutua acima da borda: o respiro do conteúdo acompanha a altura nova. */
 #app:has(.shell-quick-nav) {
   --nw-tabs-inset: calc(74px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Larguras médias: a busca vira ícone e o resto encolhe, para os links nunca sobreporem os controles. */
+@media (width < 82rem) {
+  .topbar .sn-appheader__search .sn-kbd {
+    display: none;
+  }
+}
+
+@media (width < 70rem) {
+  .topbar .sn-appheader__actions .sn-button--sm span {
+    display: none;
+  }
+
+  .topbar .sn-appheader__actions .sn-menu__trigger > span:not(.sn-swatch) {
+    display: none;
+  }
+}
+
+@media (width < 64rem) {
+  .topbar .sn-appheader__search {
+    max-inline-size: 44px;
+    margin-inline-start: auto;
+  }
+
+  .topbar .sn-appheader__search .sn-button {
+    padding-inline: 0.75rem;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .nw-wordmark {
+    font-size: 0;
+    gap: 0;
+  }
+
+  .nw-wordmark .nw-season-mark {
+    display: none;
+  }
 }

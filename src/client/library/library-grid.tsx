@@ -99,7 +99,7 @@ export function LibraryGrid({ items, layout, selecting, picked, onToggle, onPick
     );
   }
   return (
-    <Grid min="9rem" gap="md">
+    <Grid min="9rem" gap="md" className="nw-library-grid">
       {items.map((item) => (
         <LibraryCard
           key={item.titleId}
