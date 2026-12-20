@@ -1,4 +1,5 @@
 import { posterUrl } from '../routes/library.ts';
+import { isHlsRef } from '../providers/iptv/source.ts';
 import { getSource } from '../providers/sources/registry.ts';
 import { isPrivateHandle } from '../providers/telegram/ref.ts';
 import { HISTORY_END } from '../repo/telegram.ts';
@@ -19,6 +20,9 @@ export const channelLink = (channel: Pick<TelegramChannel, 'mode' | 'handle'>): 
 /** Só fontes que tocam por embed (YouTube) entregam `embedUrl`; o resto usa o player do app (ou o fallback de embed do próprio provider). */
 export const itemEmbedUrl = (channel: Pick<TelegramChannel, 'mode'>, fileRef: string | null): string | undefined =>
   fileRef ? (getSource(channel.mode)?.embedUrl?.(fileRef) ?? undefined) : undefined;
+
+/** Canal de IPTV tocado por hls.js no cliente (Chrome e WebView do Windows não tocam HLS sozinhos). */
+export const itemHls = (channel: Pick<TelegramChannel, 'mode'>, fileRef: string | null): true | undefined => (channel.mode === 'iptv' && fileRef && isHlsRef(fileRef) ? true : undefined);
 
 export const toChannelResponse = (channel: TelegramChannel, itemCount: number, kind: ChannelKind | null = null) => ({
   titleId: channel.id,

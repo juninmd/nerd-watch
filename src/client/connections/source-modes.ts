@@ -26,6 +26,7 @@ export const MODE_INFO: Record<TelegramChannelMode, ModeInfo> = {
   torrent: { badge: 'torrent', open: 'Abrir' },
   dailymotion: { badge: 'dailymotion', open: 'Abrir no Dailymotion' },
   archive: { badge: 'internet archive', open: 'Abrir na Archive' },
+  iptv: { badge: 'iptv · ao vivo', open: 'Abrir' },
 };
 
 export const isTelegramMode = (mode: TelegramChannelMode): boolean => mode === 'public' || mode === 'personal' || mode === 'bot';

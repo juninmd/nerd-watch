@@ -32,7 +32,7 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 | ✨ **Animações** | troca de tela com transição (o destaque do menu desliza até o item novo), cards em cascata com inclinação 3D e brilho que segue o mouse, gráficos que crescem e números que contam, confete ao marcar como assistido. Tudo desliga com `prefers-reduced-motion` |
 | ⌨️ **Ctrl K** | paleta de comandos (títulos, canais, ações) e atalhos `g`+letra (`?` mostra a lista) |
 | 🧭 **Menu lateral e tema** | menu vertical com seis destinos (Início, Biblioteca, Agenda, Explorar, Canais, Ajustes); telas irmãs viram abas: Biblioteca (Títulos, Listas, Diário, Estatísticas), Explorar (Buscar, Catálogos, Domínio público) e Ajustes (Geral, Conexões, Addons, Credenciais, Dados). Os atalhos `g + letra` e as rotas antigas continuam valendo. No celular o menu vira barra de abas + gaveta. Tema escuro (padrão), claro ou do sistema (botão no menu, `v` ou Ajustes); **Sair** só aparece com `ACCESS_TOKEN` |
-| 🔌 **Fontes de vídeo** | pasta local, WebDAV, S3, Dropbox, OneDrive, Jellyfin/Emby, Plex, PeerTube, YouTube e Dailymotion (embed), coleções da Internet Archive e torrent: cada pasta/biblioteca vira um canal, com a mesma fila, miniaturas e "continuar assistindo". Ver [Fontes de vídeo](#-fontes-de-vídeo) |
+| 🔌 **Fontes de vídeo** | pasta local, WebDAV, S3, Dropbox, OneDrive, Jellyfin/Emby, Plex, PeerTube, YouTube e Dailymotion (embed), coleções da Internet Archive, listas IPTV (M3U) e torrent: cada pasta/biblioteca vira um canal, com a mesma fila, miniaturas e "continuar assistindo". Ver [Fontes de vídeo](#-fontes-de-vídeo) |
 | 📚 **Mais catálogos** | **TVmaze** (séries e datas de episódios no calendário) e **AniList** (anime), sem chave; **Trakt** importa o que você já assistiu (e reimporta sozinho com `TRAKT_AUTO_IMPORT_HOURS`) |
 | ☁️ **Progresso no servidor** | "continuar assistindo" também fica no SQLite: sobrevive a limpar o navegador e vai no backup |
 | ⏭️ **Pular abertura e créditos** | no player do episódio, botão "Pular abertura/recapitulação/créditos" com marcas na barra e contagem para o próximo episódio nos créditos. Tempos do [IntroDB e do AniSkip](docs/providers/skip-times.md), sem chave. A barra mostra também a que horas o episódio termina |
@@ -404,6 +404,7 @@ Cada fonte é configurada em **Conexões** (ou no `.env`) e adicionada em **Cana
 | PeerTube | nada | [docs](docs/providers/peertube.md) |
 | YouTube (só embed) | nada | [docs](docs/providers/youtube.md) |
 | Dailymotion (só embed) | nada | [docs](docs/providers/dailymotion.md) |
+| IPTV (lista M3U que você cola; HLS ao vivo) | nada | [docs](docs/providers/iptv.md) |
 | Internet Archive (coleção) | nada | [docs](docs/providers/archive-collection.md) |
 | Domínio público (Archive + Wikimedia Commons + NASA + PeerTube com licença CC) | nada | [docs](docs/providers/public-domain.md) |
 | Addons do Stremio | link do manifest (colado por você, ou `ADDON_MANIFEST_URLS`) | [docs](docs/providers/stremio-addons.md) |

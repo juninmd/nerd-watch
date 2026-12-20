@@ -38,7 +38,7 @@ import { playSourceItem, refreshSourceChannel } from '../providers/sources/servi
 import type { TelegramChannel } from '../repo/telegram.ts';
 import { applyPublicInfo, syncChannelInfo } from '../telegram/channel-info.ts';
 import { ensureThumbs, localizeThumbs, needsThumb } from '../telegram/item-thumbs.ts';
-import { itemEmbedUrl, itemLinkDto, toChannelResponse } from '../telegram/channel-dto.ts';
+import { itemEmbedUrl, itemHls, itemLinkDto, toChannelResponse } from '../telegram/channel-dto.ts';
 import { readPhoto, readThumb } from '../telegram/photos.ts';
 import type { TelegramChannelMode } from '../types.ts';
 
@@ -193,6 +193,7 @@ telegramRoutes.get('/channels/:id', async (c) => {
       postedAt: i.posted_at,
       ...itemMediaDto(i),
       embedUrl: itemEmbedUrl(channel, i.file_ref),
+      hls: itemHls(channel, i.file_ref),
     })),
   });
 });
