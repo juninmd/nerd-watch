@@ -122,12 +122,6 @@ CREATE TABLE IF NOT EXISTS stremio_addons (
   enabled INTEGER NOT NULL DEFAULT 1
 );
 
--- Addons que o usuário removeu: a instalação automática da lista oficial não os traz de volta.
-CREATE TABLE IF NOT EXISTS stremio_addons_dismissed (
-  manifest_url TEXT PRIMARY KEY,
-  dismissed_at TEXT NOT NULL
-);
-
 CREATE TABLE IF NOT EXISTS library_history (
   id TEXT PRIMARY KEY,
   title_id TEXT NOT NULL REFERENCES titles(id) ON DELETE CASCADE,

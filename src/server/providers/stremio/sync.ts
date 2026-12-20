@@ -1,11 +1,9 @@
 import type { Database } from 'bun:sqlite';
 import { getDb } from '../../db/database.ts';
-import { dismissedAddonUrls, listAddons, saveAddon, STREMIO_ADDONS_MAX } from '../../repo/stremio-addons.ts';
+import { listAddons, saveAddon } from '../../repo/stremio-addons.ts';
 import { invalidateAddonCache } from './cache.ts';
-import { communityAddonsAll } from './community.ts';
 import { fetchManifestFrom } from './protocol.ts';
 import { invalidateAddonStatus } from './status.ts';
-import { parseAddonUrl } from './url.ts';
 
 const HOUR_MS = 3_600_000;
 
@@ -38,34 +36,9 @@ export const refreshInstalledAddons = async (db: Database, log: (line: string) =
   return updated;
 };
 
-/** Instala, só nos espaços livres, os addons da lista oficial que ainda não estão instalados. */
-export const discoverCommunityAddons = async (db: Database, log: (line: string) => void = () => undefined): Promise<number> => {
-  const installed = new Set(listAddons(db).map((a) => a.manifestUrl));
-  const dismissed = dismissedAddonUrls(db);
-  let free = STREMIO_ADDONS_MAX - installed.size;
-  if (free <= 0) return 0;
-  let added = 0;
-  for (const candidate of await communityAddonsAll()) {
-    if (free <= 0) break;
-    if (installed.has(candidate.manifestUrl) || dismissed.has(candidate.manifestUrl)) continue;
-    try {
-      const parsed = parseAddonUrl(candidate.manifestUrl);
-      const manifest = await fetchManifestFrom(parsed.manifestUrl);
-      saveAddon(db, { manifestUrl: parsed.manifestUrl, baseUrl: parsed.baseUrl, manifest });
-      installed.add(parsed.manifestUrl);
-      free--;
-      added++;
-    } catch (err) {
-      log(`[addons] não instalei o addon de ${hostOf(candidate.manifestUrl)} (${err instanceof Error ? err.name : 'erro'})`);
-    }
-  }
-  return added;
-};
-
 export interface AddonSyncOptions {
   /** `0` não agenda nada. */
   refreshHours: number;
-  autoDiscover: boolean;
   log: (line: string) => void;
 }
 
@@ -83,9 +56,8 @@ export const startAddonSync = (options: AddonSyncOptions): AddonSync => {
     running = true;
     void (async () => {
       const db = await getDb();
-      const added = options.autoDiscover ? await discoverCommunityAddons(db, options.log) : 0;
       const updated = await refreshInstalledAddons(db, options.log);
-      if (added > 0 || updated > 0) options.log(`[addons] sincronizado: ${added} novo(s), ${updated} atualizado(s)`);
+      if (updated > 0) options.log(`[addons] ${updated} manifest(s) atualizado(s)`);
     })()
       .catch((err: unknown) => options.log(`[addons] ciclo interrompido: ${err instanceof Error ? err.name : 'erro'}`))
       .finally(() => {

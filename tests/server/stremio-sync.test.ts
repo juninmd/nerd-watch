@@ -2,9 +2,8 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { hoursOf } from '../../src/server/config/config.ts';
 import { getDb, openDb, resetDbForTests } from '../../src/server/db/database.ts';
 import { setAddonFetch } from '../../src/server/providers/stremio/client.ts';
-import { resetCommunityCacheForTests, setCommunityFetchForTests, toCommunityAddon } from '../../src/server/providers/stremio/community.ts';
-import { discoverCommunityAddons, refreshInstalledAddons } from '../../src/server/providers/stremio/sync.ts';
-import { deleteAddon, listAddons, saveAddon, STREMIO_ADDONS_MAX } from '../../src/server/repo/stremio-addons.ts';
+import { refreshInstalledAddons } from '../../src/server/providers/stremio/sync.ts';
+import { listAddons, saveAddon } from '../../src/server/repo/stremio-addons.ts';
 import { setHostResolver } from '../../src/server/subtitles/load.ts';
 
 const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -17,8 +16,6 @@ beforeEach(() => {
 });
 afterEach(() => {
   setAddonFetch();
-  setCommunityFetchForTests();
-  resetCommunityCacheForTests();
   setHostResolver();
   resetDbForTests();
 });
@@ -38,45 +35,6 @@ describe('refreshInstalledAddons', () => {
     expect(names['https://b.example.com/manifest.json']).toBe('B');
     expect(logs).toHaveLength(1);
     expect(logs[0]).not.toContain('/manifest.json');
-  });
-});
-
-describe('discoverCommunityAddons', () => {
-  const entry = (n: number) => ({ transportUrl: `https://d${n}.example.com/manifest.json`, manifest: { name: `Torrent ${n}`, resources: ['stream'] } });
-
-  test('toCommunityAddon: escopo completo aceita stream/torrent, mas nunca config ou adulto', () => {
-    expect(toCommunityAddon(entry(1))).toBeNull();
-    expect(toCommunityAddon(entry(1), 'all')?.name).toBe('Torrent 1');
-    expect(toCommunityAddon({ ...entry(2), manifest: { ...entry(2).manifest, behaviorHints: { configurationRequired: true } } }, 'all')).toBeNull();
-    expect(toCommunityAddon({ ...entry(3), manifest: { ...entry(3).manifest, behaviorHints: { adult: true } } }, 'all')).toBeNull();
-  });
-
-  test('instala só nos espaços livres e não repete o instalado', async () => {
-    const db = await getDb();
-    setCommunityFetchForTests(async () => json(Array.from({ length: STREMIO_ADDONS_MAX + 5 }, (_v, i) => entry(i))));
-    setAddonFetch(async (url) => json(manifestOf(new URL(url).host)));
-    expect(await discoverCommunityAddons(db)).toBe(STREMIO_ADDONS_MAX);
-    expect(listAddons(db)).toHaveLength(STREMIO_ADDONS_MAX);
-    expect(await discoverCommunityAddons(db)).toBe(0);
-  });
-});
-
-describe('addon removido pelo usuário', () => {
-  const entry = { transportUrl: 'https://d.example.com/manifest.json', manifest: { name: 'Torrent', resources: ['stream'] } };
-
-  test('não volta no ciclo automático, mas reinstalar à mão libera de novo', async () => {
-    const db = await getDb();
-    setCommunityFetchForTests(async () => json([entry]));
-    setAddonFetch(async () => json(manifestOf('D')));
-    expect(await discoverCommunityAddons(db)).toBe(1);
-    expect(deleteAddon(db, listAddons(db)[0]?.id ?? '')).toBe(true);
-    expect(await discoverCommunityAddons(db)).toBe(0);
-    expect(listAddons(db)).toHaveLength(0);
-    saveAddon(db, { manifestUrl: entry.transportUrl, baseUrl: 'https://d.example.com', manifest: manifestOf('D') as never });
-    expect(listAddons(db)).toHaveLength(1);
-    deleteAddon(db, listAddons(db)[0]?.id ?? '');
-    saveAddon(db, { manifestUrl: entry.transportUrl, baseUrl: 'https://d.example.com', manifest: manifestOf('D') as never });
-    expect(listAddons(db)).toHaveLength(1);
   });
 });
 

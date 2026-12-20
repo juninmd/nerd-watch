@@ -95,7 +95,6 @@ export const saveAddon = (db: Database, input: { manifestUrl: string; baseUrl: s
       db.query('UPDATE stremio_addons SET manifest = ?, base_url = ? WHERE id = ?').run(encoded, input.baseUrl, existing.id);
       return toAddon({ ...existing, base_url: input.baseUrl, manifest: encoded });
     }
-    db.query('DELETE FROM stremio_addons_dismissed WHERE manifest_url = ?').run(input.manifestUrl);
     const count = (db.query('SELECT COUNT(*) AS n FROM stremio_addons').get() as { n: number }).n;
     if (count >= STREMIO_ADDONS_MAX) throw new ValidationError(`limite de ${STREMIO_ADDONS_MAX} addons; remova algum antes`);
     const row: AddonRow = {
@@ -117,15 +116,4 @@ export const saveAddon = (db: Database, input: { manifestUrl: string; baseUrl: s
     return toAddon(row);
   })();
 
-/** Remover é decisão do usuário: o link vai para a lista de dispensados e a instalação automática não o traz de volta. */
-export const deleteAddon = (db: Database, id: string): boolean =>
-  db.transaction((): boolean => {
-    const row = db.query('SELECT manifest_url FROM stremio_addons WHERE id = ?').get(id) as { manifest_url: string } | null;
-    if (!row) return false;
-    db.query('DELETE FROM stremio_addons WHERE id = ?').run(id);
-    db.query('INSERT OR REPLACE INTO stremio_addons_dismissed (manifest_url, dismissed_at) VALUES (?, ?)').run(row.manifest_url, new Date().toISOString());
-    return true;
-  })();
-
-export const dismissedAddonUrls = (db: Database): Set<string> =>
-  new Set((db.query('SELECT manifest_url FROM stremio_addons_dismissed').all() as Array<{ manifest_url: string }>).map((r) => r.manifest_url));
+export const deleteAddon = (db: Database, id: string): boolean => db.query('DELETE FROM stremio_addons WHERE id = ?').run(id).changes > 0;

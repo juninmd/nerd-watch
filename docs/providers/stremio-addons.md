@@ -14,9 +14,8 @@ quadros do Descobrir e busca de legendas. Abrir o addon pelo botão "explorar" c
   nenhum addon.
 
 ## Instalação manual e atualização automática
-- Por padrão não há addon pré-instalado: o usuário cola o link do `manifest.json` (ou `stremio://…`) ou instala pela vitrine da comunidade.
+- Por padrão não há addon pré-instalado: o usuário cola o link do `manifest.json` (ou `stremio://…`) ou instala pela vitrine de sugestões da comunidade (nada é instalado sem você clicar).
 - **Atualização dos instalados:** a cada `ADDON_REFRESH_HOURS` (padrão 6, `0` desliga; 1 a 168) o app rebusca o manifest de cada addon e guarda o novo (catálogos, recursos, versão). Falha de um addon mantém o manifest antigo e loga só o host.
-- **Descoberta automática (ligada por padrão):** o mesmo ciclo instala, só nos espaços livres do teto de 100, os addons da lista oficial do Stremio (`api.strem.io/addonscollection.json`), incluindo stream/torrent; ficam de fora os que exigem configuração (chave, conta) e os marcados como adulto. `ADDON_AUTO_DISCOVER=0` desliga. O addon que você remove entra na lista de dispensados e não volta sozinho; instalar o link de novo à mão o libera.
 - Cada addon é de terceiros: o conteúdo, o catálogo e a licença são de responsabilidade de quem o publica.
 
 ## Segurança

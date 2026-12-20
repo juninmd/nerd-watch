@@ -197,8 +197,6 @@ export const config = {
       .slice(0, 100),
     /** Horas entre as atualizações dos manifests instalados (1 a 168); `0` desliga. */
     refreshHours: hoursOf(process.env.ADDON_REFRESH_HOURS, 6),
-    /** Ligado por padrão: instala sozinho, nos espaços livres, os addons da lista oficial do Stremio (inclui stream/torrent). `0`/`false` desliga. */
-    autoDiscover: !/^(0|false|no|off)$/i.test(process.env.ADDON_AUTO_DISCOVER?.trim() ?? ''),
   },
   /**
    * Engine de torrent P2P. Dois caminhos: o player P2P do Internet Archive (o app monta a URL do

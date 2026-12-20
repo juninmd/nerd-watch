@@ -44,8 +44,8 @@ export const startBackgroundJobs = (): void => {
     })
     .catch((err: unknown) => console.warn('[addons] semear do ambiente falhou:', err instanceof Error ? err.name : 'erro'));
 
-  // Mantém os addons em dia: manifest novo (catálogos, versão) e, se ligado, addons novos da lista oficial.
-  startAddonSync({ refreshHours: config.addons.refreshHours, autoDiscover: config.addons.autoDiscover, log: (line) => console.warn(line) });
+  // Mantém os addons instalados em dia: manifest novo (catálogos, recursos, versão).
+  startAddonSync({ refreshHours: config.addons.refreshHours, log: (line) => console.warn(line) });
 
   startTraktAutoImport(config.traktAutoImportHours, { db: getDb, log: (line) => console.warn(line) });
 
