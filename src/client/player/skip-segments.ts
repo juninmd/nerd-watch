@@ -32,3 +32,13 @@ export const creditsStart = (list: SkipSegmentDto[], duration: number): number |
   const c = list.find((s) => s.kind === 'credits' && (!duration || s.start >= duration * (2 / 3)));
   return c ? c.start : null;
 };
+
+/**
+ * Onde pular sozinho: só abertura e recapitulação, e só se o tempo caiu no começo do trecho (primeiros 3 s).
+ * Quem voltou a barra para dentro do trecho de propósito não é arrastado de novo; `done` guarda o que já pulou.
+ */
+export const autoSkipTarget = (list: SkipSegmentDto[], t: number, done: ReadonlySet<number>): { index: number; to: number } | null => {
+  const index = list.findIndex((s, i) => (s.kind === 'intro' || s.kind === 'recap') && !done.has(i) && t >= s.start && t < s.start + 3 && t < s.end - 1);
+  const seg = list[index];
+  return seg ? { index, to: seg.end } : null;
+};

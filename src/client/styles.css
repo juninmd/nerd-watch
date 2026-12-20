@@ -12,6 +12,7 @@
 @import "./styles/projetor-motion.css" layer(components);
 @import "./styles/home-stage.css" layer(components);
 @import "./styles/home-stage-panels.css" layer(components);
+@import "./styles/season.css" layer(components);
 @import "./styles/player.css" layer(components);
 @import "./styles/screens.css" layer(components);
 @import "tailwindcss/utilities.css" layer(utilities);
