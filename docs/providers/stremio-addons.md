@@ -16,7 +16,7 @@ quadros do Descobrir e busca de legendas. Abrir o addon pelo botão "explorar" c
 ## Instalação manual e atualização automática
 - Por padrão não há addon pré-instalado: o usuário cola o link do `manifest.json` (ou `stremio://…`) ou instala pela vitrine da comunidade.
 - **Atualização dos instalados:** a cada `ADDON_REFRESH_HOURS` (padrão 6, `0` desliga; 1 a 168) o app rebusca o manifest de cada addon e guarda o novo (catálogos, recursos, versão). Falha de um addon mantém o manifest antigo e loga só o host.
-- **Descoberta automática (opt-in):** com `ADDON_AUTO_DISCOVER=1` o mesmo ciclo instala, só nos espaços livres do teto de 20, os addons da lista oficial do Stremio (`api.strem.io/addonscollection.json`), incluindo stream/torrent; ficam de fora os que exigem configuração (chave, conta) e os marcados como adulto. Desligado por padrão: instalar código de terceiros sem o usuário pedir é decisão dele.
+- **Descoberta automática (ligada por padrão):** o mesmo ciclo instala, só nos espaços livres do teto de 100, os addons da lista oficial do Stremio (`api.strem.io/addonscollection.json`), incluindo stream/torrent; ficam de fora os que exigem configuração (chave, conta) e os marcados como adulto. `ADDON_AUTO_DISCOVER=0` desliga: o que você remove pode voltar no próximo ciclo enquanto estiver ligada.
 - Cada addon é de terceiros: o conteúdo, o catálogo e a licença são de responsabilidade de quem o publica.
 
 ## Segurança
@@ -28,7 +28,7 @@ quadros do Descobrir e busca de legendas. Abrir o addon pelo botão "explorar" c
 - As respostas JSON (`catalog`, `meta`, `stream`, manifest) ficam em cache pelo `cacheMaxAge` que o próprio addon declara, com **teto de 5 min** (link de debrid expira antes de uma hora), 200 entradas e sem cache de erro.
 - O link guardado (`stremio_addons.manifest_url`) pode ter token no caminho: **nunca volta para o cliente** (a API devolve só o domínio), não aparece na lista de fontes de legenda indisponíveis e **não entra no backup**.
 - Tudo que o addon devolve é normalizado: imagens e streams só `http(s)`; `ytId` vira embed `youtube-nocookie`; o resto é descartado. No HTML, tudo passa por `escapeHtml`.
-- Limite de 20 addons instalados.
+- Limite de 100 addons instalados (a consulta de streams segue com no máximo 4 addons em voo).
 
 ### Lista longa de streams
 

@@ -194,11 +194,11 @@ export const config = {
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)
-      .slice(0, 20),
+      .slice(0, 100),
     /** Horas entre as atualizações dos manifests instalados (1 a 168); `0` desliga. */
     refreshHours: hoursOf(process.env.ADDON_REFRESH_HOURS, 6),
-    /** Opt-in: instala sozinho, nos espaços livres, os addons da lista oficial do Stremio (inclui stream/torrent). */
-    autoDiscover: /^(1|true|yes)$/i.test(process.env.ADDON_AUTO_DISCOVER?.trim() ?? ''),
+    /** Ligado por padrão: instala sozinho, nos espaços livres, os addons da lista oficial do Stremio (inclui stream/torrent). `0`/`false` desliga. */
+    autoDiscover: !/^(0|false|no|off)$/i.test(process.env.ADDON_AUTO_DISCOVER?.trim() ?? ''),
   },
   /**
    * Engine de torrent P2P. Dois caminhos: o player P2P do Internet Archive (o app monta a URL do
