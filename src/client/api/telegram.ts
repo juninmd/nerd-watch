@@ -1,7 +1,7 @@
 import { getJson, json } from './http.ts';
 import type { LibraryEntryDto } from './library.ts';
 
-export type TelegramChannelMode = 'public' | 'personal' | 'bot' | 'drive' | 'local' | 'webdav' | 'dropbox' | 'onedrive' | 'jellyfin' | 'plex' | 'peertube' | 's3' | 'youtube' | 'torrent' | 'dailymotion' | 'archive';
+export type TelegramChannelMode = 'public' | 'personal' | 'bot' | 'drive' | 'local' | 'webdav' | 'dropbox' | 'onedrive' | 'jellyfin' | 'plex' | 'peertube' | 's3' | 'youtube' | 'torrent' | 'dailymotion' | 'archive' | 'iptv';
 
 export type TelegramChannelKind = 'channel' | 'group' | 'forum';
 
@@ -43,6 +43,8 @@ export interface TelegramItemDto {
   postedAt: string | null;
   /** Iframe de embed quando a fonte só toca assim (YouTube). Ausente: o player do app. */
   embedUrl?: string;
+  /** Canal de IPTV em HLS: o player usa hls.js (Chrome e o WebView do Windows não tocam HLS sozinhos). */
+  hls?: boolean;
   /** Episódio da biblioteca ao qual o vídeo está vinculado (sugerido ou confirmado). */
   link?: TelegramItemLinkDto | null;
   /** Nome do arquivo no Telegram (conta pessoal/bot); origens sem nome devolvem null. */

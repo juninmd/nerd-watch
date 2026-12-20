@@ -12,6 +12,7 @@ import { embeddedCaptionTracks } from './embedded-captions.ts';
 import { recoverFromVideoError } from './player-recover.ts';
 import { createVideoElement, wirePlayerVideo } from './player-dock-wiring.ts';
 import { playerKeysActive } from './player-keyboard.ts';
+import { attachHls, detachHls } from './player-hls.ts';
 import { clearVideo, playerKindOf } from './watch-embed.ts';
 import { createCaptions } from './player-captions.ts';
 import type { Captions } from './player-captions-types.ts';
@@ -141,7 +142,9 @@ const load = (i: number, startAt?: number | null): void => {
   el.defaultPlaybackRate = rate;
   // Pôster local (`/api/.../thumb`) precisa do loopback no desktop; `src` é reescrito pela ponte, `poster` não.
   el.poster = item.poster ? mediaUrl(item.poster) : '';
+  detachHls();
   if (playerKindOf(item) === 'embed') clearVideo(el);
+  else if (item.hls) void startHls(item, el, isCurrent);
   else el.src = item.src;
   el.playbackRate = rate;
   if (playerKindOf(item) !== 'embed') {
@@ -153,7 +156,7 @@ const load = (i: number, startAt?: number | null): void => {
     el.addEventListener('loadedmetadata', onMeta, { once: true });
   }
   attemptPlay();
-  if (playerKindOf(item) !== 'embed') {
+  if (playerKindOf(item) !== 'embed' && !item.hls) {
     void prepareForItem(item, el, { resumeAt, safeStart: saved, isCurrent, onMessage: showToast });
     void planFor(item).then((plan) => {
       if (isCurrent()) captions?.addTracks(embeddedCaptionTracks(item.channelId, item.messageId, plan));
@@ -166,8 +169,17 @@ const load = (i: number, startAt?: number | null): void => {
   emitPlayer();
 };
 
+/** Canal HLS (IPTV): hls.js liga o `<video>` ao stream; sem suporte no navegador, avisa em vez de ficar parado. */
+const startHls = async (item: DockItem, el: HTMLVideoElement, isCurrent: () => boolean): Promise<void> => {
+  const supported = await attachHls(el, item.src, (message) => isCurrent() && showToast(message)).catch(() => false);
+  if (!isCurrent()) return;
+  if (supported) attemptPlay();
+  else showToast('este navegador não toca HLS (IPTV)');
+};
+
 /** Encerra o vídeo e guarda a posição. */
 export const stopPlayer = (): void => {
+  detachHls();
   clearPendingMetaSeek();
   persist();
   overlays.clear();
@@ -272,6 +284,8 @@ const step = (delta: number): void => playIndex(index + delta);
 const onVideoError = (): void => {
   const item = current();
   if (!item || !video) return;
+  // O hls.js cuida dos próprios erros (tenta de novo e avisa); o caminho de conversão/embed não se aplica a canal ao vivo.
+  if (item.hls) return;
   // Um link (`?t=`) não pode ser perdido porque o navegador não tocou o arquivo no primeiro try.
   recoverFromVideoError(item, video, resumeFor(item, store.get(item.key), requestedStart, finiteDuration(video)), {
     isCurrent: () => current() === item,

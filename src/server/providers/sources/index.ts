@@ -11,6 +11,7 @@ import { registerJellyfin } from '../jellyfin/source.ts';
 import { registerPlex } from '../plex/source.ts';
 import { registerDailymotion } from '../dailymotion/source.ts';
 import { registerArchiveCollection } from '../archive-collection/source.ts';
+import { registerIptv } from '../iptv/source.ts';
 import { registerTorrent } from '../torrent/source.ts';
 
 /**
@@ -36,4 +37,5 @@ export const registerAllSources = (): void => {
   registerTorrent();
   registerDailymotion();
   registerArchiveCollection();
+  registerIptv();
 };

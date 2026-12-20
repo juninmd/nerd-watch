@@ -36,6 +36,7 @@ import { scrobbleRoutes } from './routes/scrobble.ts';
 import { recommendationRoutes } from './routes/recommendations.ts';
 import { commonsRoutes } from './routes/commons.ts';
 import { nasaRoutes } from './routes/nasa.ts';
+import { iptvRoutes } from './routes/iptv.ts';
 import { peertubeOpenRoutes } from './routes/peertube-open.ts';
 import { stremioRoutes } from './routes/stremio.ts';
 import { createMediaRoutes } from './routes/media.ts';
@@ -142,6 +143,7 @@ app.route('/api/stremio', stremioRoutes);
 app.route('/api/commons', commonsRoutes);
 app.route('/api/nasa', nasaRoutes);
 app.route('/api/peertube-open', peertubeOpenRoutes);
+app.route('/api/iptv', iptvRoutes);
 
 // Conversão de formatos (ffmpeg opcional): sem o binário, nada muda e a UI explica o motivo.
 const mediaCfg = mediaSettings();
