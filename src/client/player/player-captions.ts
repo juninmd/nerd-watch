@@ -1,11 +1,9 @@
-import { type SubtitleSearchResponse, searchSubtitles } from '../api/index.ts';
 import { type CaptionStyle, captionPrefs } from './player-captions-prefs.ts';
 import { storage } from './playback-service.ts';
 import {
   canSearch,
   type AddonCaptionTrack,
   type CaptionContext,
-  firstPerLanguage,
   LOCAL_OPTION,
   OFF,
   preferredOption,
@@ -16,17 +14,25 @@ import { formatOffset, nextOffset } from './player-captions-offset.ts';
 import {
   archiveOption,
   type CaptionOption,
-  DISABLED_TEXT,
   errorText,
+  localOption,
   readLocalCaption,
-  resultOption,
+  trackOption,
 } from './player-captions-options.ts';
 import { createOffsetStore, offsetKey } from './player-captions-offset-store.ts';
+import { type SearchState, searchCaptionOptions } from './player-captions-search.ts';
+import { createSecondCaption } from './player-captions-second.ts';
 import { applyCaptionStyle, createTrackSlot } from './player-captions-track.ts';
+import { cueSpans } from './speech-align.ts';
+import { createSpeechListener } from './speech-listener.ts';
+import { createSpeechSync, speechStatusText } from './speech-sync.ts';
 import { bumpPlayerUi } from './player-ui-store.ts';
 import type { Captions, CaptionsActions, CaptionsViewModel } from './player-captions-types.ts';
 
 /** Legendas do player: liga um `<track>` WebVTT no `<video>`, guarda a escolha, aplica atraso e estilo. Sem DOM de menu. */
+
+/** Idioma do aparelho (`navigator` não existe nos testes nem no servidor). */
+const deviceLanguage = (): string | null => (typeof navigator === 'undefined' ? null : navigator.language);
 
 export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Captions => {
   const slot = createTrackSlot();
@@ -36,7 +42,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
   let searchOptions: CaptionOption[] = [];
   let local: CaptionOption | null = null;
   let options: CaptionOption[] = [];
-  let searchState: 'idle' | 'busy' | 'done' | 'disabled' | 'empty' | 'error' = 'idle';
+  let searchState: SearchState = 'idle';
   let message = '';
   let current: string = OFF;
   let lastChoice: string | null = null;
@@ -57,6 +63,24 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     bumpPlayerUi();
   };
 
+  const second = createSecondCaption({ video, onChange: () => paint() });
+
+  /** Novo atraso: move as duas legendas e fica lembrado para o título. */
+  const setOffset = (ms: number, text: string): void => {
+    offsetMs = ms;
+    slot.shift(offsetMs);
+    second.shift(offsetMs);
+    offsets.set(offsetKey(ctx), offsetMs);
+    announce(text);
+    paint();
+  };
+  // Deslocamento achado pela fala vale como se a pessoa tivesse acertado o atraso.
+  const speech = createSpeechSync({
+    source: createSpeechListener(video),
+    onSync: (found) => setOffset(nextOffset(0, found), found === 0 ? 'A legenda já estava no tempo das falas' : `Legenda sincronizada pelas falas: ${formatOffset(found)}`),
+    onChange: () => paint(),
+  });
+
   const rebuild = (): void => {
     options = [...addonOptions, archive, ...searchOptions, local].filter((o): o is CaptionOption => o !== null);
   };
@@ -71,6 +95,11 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
       message: busy ? 'Carregando legenda…' : message,
       offsetMs,
       style,
+      speechOn: speech.status().kind !== 'off',
+      speechText: speechStatusText(speech.status(), formatOffset),
+      second: second.current(),
+      secondBusy: second.busy(),
+      secondNote: second.note(),
     };
     bumpPlayerUi();
   };
@@ -86,7 +115,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
    * Escolha nova: a legenda anterior sai já, então o menu nunca mostra uma e toca outra. Se a carga atrasar,
    * a versão mais recente da escolha é a que fica (o token descarta as antigas).
    */
-  const select = async (id: string): Promise<void> => {
+  const select = async (id: string, byUser = false): Promise<void> => {
     const mine = ++token;
     slot.drop();
     if (id === OFF) {
@@ -94,6 +123,10 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
       currentVtt = '';
       message = '';
       busy = false;
+      speech.setCues(null);
+      second.hide();
+      // Desligar pelo menu ou pela tecla vale para os próximos vídeos: a legenda não volta sozinha.
+      if (byUser) captionPrefs.setAutoOff(true);
       announce('Legendas desligadas');
       paint();
       return;
@@ -103,6 +136,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     if (!option || !el) return;
     current = OFF;
     currentVtt = '';
+    second.hide();
     busy = true;
     message = '';
     announce(`Carregando legenda: ${option.label}`);
@@ -126,10 +160,20 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     current = id;
     currentVtt = vtt;
     lastChoice = id;
-    if (option.code) captionPrefs.setLanguage(option.code);
+    // Só a escolha da pessoa vira preferência: uma escolha automática por aproximação (pt no lugar de pt-BR) não pode
+    // trocar o idioma guardado.
+    if (byUser) {
+      if (option.code) captionPrefs.setLanguage(option.code);
+      captionPrefs.setAutoOff(false);
+    }
+    speech.setCues(cueSpans(vtt));
     announce(`Legendas: ${option.label}`);
     paint();
+    second.follow(primary());
   };
+
+  /** A legenda principal agora, para a segunda se alinhar a ela. */
+  const primary = () => ({ options, current, vtt: currentVtt, offsetMs, language: captionPrefs.secondLanguage() });
 
   const runSearch = async (): Promise<void> => {
     const forCtx = ctx;
@@ -137,38 +181,12 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     searchState = 'busy';
     message = '';
     paint();
-    let data: SubtitleSearchResponse;
-    try {
-      data = await searchSubtitles({
-        query: forCtx.query,
-        tmdbId: forCtx.tmdbId,
-        mediaType: forCtx.mediaType,
-        season: forCtx.season ?? null,
-        episode: forCtx.episode ?? null,
-        filename: forCtx.filename,
-        videoSize: forCtx.videoSize,
-      });
-    } catch {
-      if (ctx !== forCtx) return;
-      searchState = 'error';
-      message = 'não foi possível buscar legendas agora';
-      rebuild();
-      paint();
-      return;
-    }
+    const outcome = await searchCaptionOptions(forCtx);
+    // O vídeo trocou durante a busca: o resultado é de outro título.
     if (ctx !== forCtx) return;
-    if (!data.enabled) {
-      searchState = 'disabled';
-      message = DISABLED_TEXT[data.reason ?? ''] ?? 'Busca de legenda indisponível.';
-      searchOptions = [];
-    } else if (data.results.length === 0) {
-      searchState = 'empty';
-      message = 'nenhuma legenda encontrada para este título';
-      searchOptions = [];
-    } else {
-      searchState = 'done';
-      searchOptions = firstPerLanguage(data.results).map((r) => resultOption(r, data.imdbId, forCtx));
-    }
+    searchState = outcome.state;
+    message = outcome.message;
+    searchOptions = outcome.options;
     rebuild();
     paint();
   };
@@ -180,23 +198,15 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     if (!read.ok) return fail(read.message);
     // O vídeo pode ter trocado durante a leitura: esse arquivo não é da legenda do vídeo novo.
     if (ctx !== startedFor || token !== startedToken) return;
-    local = {
-      id: LOCAL_OPTION,
-      label: file.name.slice(0, 60),
-      detail: 'arquivo do seu aparelho',
-      code: null,
-      load: () => Promise.resolve(read.vtt),
-    };
+    local = localOption(LOCAL_OPTION, file.name, read.vtt);
     rebuild();
-    await select(LOCAL_OPTION);
+    await select(LOCAL_OPTION, true);
   };
 
   const changeOffset = (delta: number | 'reset'): void => {
-    offsetMs = delta === 'reset' ? 0 : nextOffset(offsetMs, delta);
-    slot.shift(offsetMs);
-    offsets.set(offsetKey(ctx), offsetMs);
-    announce(`Sincronia da legenda: ${formatOffset(offsetMs)}`);
-    paint();
+    speech.userAdjusted();
+    const next = delta === 'reset' ? 0 : nextOffset(offsetMs, delta);
+    setOffset(next, `Sincronia da legenda: ${formatOffset(next)}`);
   };
 
   /** Alinha a legenda em exibição pelos tempos de outra (a de referência já está em sincronia com o vídeo). */
@@ -220,12 +230,10 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
       paint();
       return;
     }
-    offsetMs = nextOffset(0, found.offsetMs);
-    slot.shift(offsetMs);
-    offsets.set(offsetKey(ctx), offsetMs);
     message = '';
-    announce(`Legenda alinhada com ${ref.label}: ${formatOffset(offsetMs)}`);
-    paint();
+    speech.userAdjusted();
+    const next = nextOffset(0, found.offsetMs);
+    setOffset(next, `Legenda alinhada com ${ref.label}: ${formatOffset(next)}`);
   };
 
   const setStyle = (next: CaptionStyle): void => {
@@ -236,7 +244,15 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
   };
 
   const actions: CaptionsActions = {
-    select: (id) => void select(id),
+    select: (id) => void select(id, true),
+    speech: (on) => {
+      captionPrefs.setSpeechSync(on);
+      speech.setEnabled(on);
+    },
+    second: (id) => {
+      captionPrefs.setSecondLanguage(options.find((o) => o.id === id)?.code ?? null);
+      second.choose(id, primary());
+    },
     search: () => void runSearch(),
     pickFile: (file) => void pickFile(file),
     offset: changeOffset,
@@ -247,7 +263,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
   const resetState = (next: CaptionContext | null): void => {
     ctx = next;
     // Faixas do addon vêm prontas no contexto: nenhuma requisição até o usuário escolher uma.
-    addonOptions = (next?.addonTracks ?? []).map((track): CaptionOption => ({ id: track.id, label: track.label, detail: track.detail, code: track.lang, load: track.load }));
+    addonOptions = (next?.addonTracks ?? []).map(trackOption);
     archive = next?.archiveId && next.archiveHasSubtitle ? archiveOption(next.archiveId) : null;
     searchOptions = [];
     local = null;
@@ -257,6 +273,9 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     lastChoice = null;
     offsetMs = offsets.get(offsetKey(next));
     busy = false;
+    // Atraso já guardado para o título (à mão ou pelas falas, numa sessão anterior) vale; a fala não passa por cima.
+    speech.reset(offsetMs !== 0);
+    second.reset();
     rebuild();
   };
 
@@ -266,7 +285,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     slot.drop();
     resetState(next);
     paint();
-    const language = captionPrefs.language();
+    const language = captionPrefs.autoLanguage(deviceLanguage());
     if (next && canSearch(next) && language) {
       void runSearch().then(() => {
         // Se o usuário escolheu outra coisa, ou o vídeo mudou, a preferência não passa por cima.
@@ -286,11 +305,11 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
   const addTracks = (tracks: AddonCaptionTrack[]): void => {
     const fresh = tracks.filter((t) => !addonOptions.some((o) => o.id === t.id));
     if (fresh.length === 0) return;
-    addonOptions = [...addonOptions, ...fresh.map((t): CaptionOption => ({ id: t.id, label: t.label, detail: t.detail, code: t.lang, load: t.load }))];
+    addonOptions = [...addonOptions, ...fresh.map(trackOption)];
     rebuild();
     paint();
     // Só liga sozinha se há preferência de idioma e o usuário ainda não escolheu nada.
-    const language = captionPrefs.language();
+    const language = captionPrefs.autoLanguage(deviceLanguage());
     const id = language && current === OFF && lastChoice === null && !busy ? preferredOption(fresh.map((t) => ({ id: t.id, code: t.lang })), language) : null;
     if (id) void select(id);
   };
@@ -302,11 +321,11 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     }
     const decision = toggleDecision({ current, last: lastChoice, available: options.map((o) => o.id) });
     if (decision.kind === 'off') {
-      void select(OFF);
+      void select(OFF, true);
       return;
     }
     if (decision.kind === 'select') {
-      void select(decision.id);
+      void select(decision.id, true);
       return;
     }
     if (canSearch(ctx) && searchState === 'idle') {
@@ -315,7 +334,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
       void runSearch().then(() => {
         if (ctx !== startedCtx || token !== startedToken) return;
         const next = toggleDecision({ current, last: lastChoice, available: options.map((o) => o.id) });
-        if (next.kind === 'select') void select(next.id);
+        if (next.kind === 'select') void select(next.id, true);
         else announce('Nenhuma legenda encontrada para este título.');
       });
       return;
@@ -335,6 +354,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     paint();
   };
 
+  speech.setEnabled(captionPrefs.speechSync());
   applyCaptionStyle(video(), style);
   paint();
   return {
