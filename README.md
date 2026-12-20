@@ -16,6 +16,49 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 
 ---
 
+## 🏆 Por que usar
+
+**Prova primeiro.** Tudo abaixo foi medido em 2026-12-20 no commit `78f6cdd` (saída completa em [docs/evidence/medicoes.txt](docs/evidence/medicoes.txt); comandos para repetir no [AGENTS.md](AGENTS.md#provas-e-como-reproduzir)).
+
+| Medida | Resultado |
+|---|---|
+| `bun run check` (lint + tipos + testes) | **3351 testes, 0 falhas**, em 8,7 s; lint e `tsc` sem erro |
+| Biblioteca com 2000 títulos (`bun run bench`) | lista inteira p50 **7 ms** · filtro por status p50 **1,8 ms** · "próximos episódios" p50 **0,7 ms** · estatísticas do ano p50 **18 ms** · gravar nota/status p50 **0,25 ms** |
+| Primeira tela | 15 requisições, **294 kB** trafegados; na revisita, 1 requisição e 0 kB (cache) |
+| Seus dados | um arquivo SQLite local; nenhum servidor nosso no caminho |
+
+Os números são de um sandbox Linux, sem rede real e com banco fictício: servem para comparar entre commits, não como promessa para a sua máquina.
+
+![Início com destaque, botão Ver fontes e prateleira Em cartaz](docs/evidence/home-1280.webp)
+
+| Biblioteca | Ficha | Celular (390 px) |
+|---|---|---|
+| ![Biblioteca com abas por status, filtros e grade](docs/evidence/biblioteca-1280.webp) | ![Ficha de série com progresso de 80%](docs/evidence/ficha-1280.webp) | ![Início no celular com dock inferior](docs/evidence/home-390.webp) |
+
+Capturas do banco de `bun run seed`, sem `TMDB_API_KEY`: por isso os pôsteres são gradientes com iniciais, não capas.
+
+**Entregue nesta rodada** (análise em [docs/propostas/2026-12-20-substituir-netflix](docs/propostas/2026-12-20-substituir-netflix/README.md)):
+
+- **Pular abertura automático** e contagem do próximo episódio ajustável (#351).
+- **Botão "Assistir"** onde a ficha já tem player, "Ver fontes" onde não tem, e **setas do teclado** entre os cartões (#354).
+- **Prévia muda do trailer** atrás do destaque, só para títulos do TMDB (#355). Não consegui ver a prévia rodando: sem chave TMDB o seed não tem trailer. Consumo de banda e bateria: não medidos.
+- **Prateleira "Da sua fila, pra hoje"** (#357): do que está em "quero ver", o que combina com o gosto da biblioteca (nota e abandono por gênero), sem TMDB e sem rede. Visto só com dados de seed: [print](docs/evidence/da-sua-fila-1280.webp).
+- **Relatórios da rodada** com crítica, uso real em 390 e 1280 px e revisão adversarial (#356).
+
+**Contra o mercado**, com o que o app **não** faz ainda. A coluna do mercado vem do [discovery](docs/propostas/2026-12-20-substituir-netflix/discovery.md) e da [crítica](docs/propostas/2026-12-20-substituir-netflix/critica.md) (busca na web, páginas não abertas por completo; o que não foi confirmado está marcado lá):
+
+| | nerd-watch | Netflix, Plex, Jellyfin, Stremio |
+|---|---|---|
+| Servidor | nenhum além do seu computador (Plex e Jellyfin exigem instalar um servidor; Netflix é serviço fechado) | varia, ver ao lado |
+| Fontes juntas | torrent que você cola, Telegram, addons do Stremio, Archive.org e Commons, pastas locais, Jellyfin/Plex como fonte | cada um traz o seu catálogo ou a sua biblioteca |
+| Posição de reprodução | sincronizada com merge, no seu SQLite; Trakt, Jellyfin e Plex entram como entrada | Netflix, Plex e Jellyfin sincronizam pelo servidor deles |
+| Legendas | addons + OpenSubtitles por release, atraso lembrado por título, alinhamento por outra legenda | o Kodi não sincroniza por áudio de fábrica; o app também não sincroniza por áudio |
+| **Não faz ainda** | perfis de família e controle parental · baixar para ver offline · bitrate adaptativo (HLS) · busca local com FTS5 e dedupe entre fontes · pré-carga do próximo episódio | Netflix, Plex, Jellyfin e Infuse têm perfis e download |
+
+Notas de 0 a 10 da própria crítica (julgamento, não métrica): legendas 6, continuar 7, busca 4, playback 4, recomendações 3, offline 1, perfis 0. Quem quer "play e esquece" com perfis e offline hoje ainda está melhor servido pelos grandes; o nerd-watch vale se a sua fila está espalhada por várias fontes e você quer tudo num lugar só seu.
+
+---
+
 ## ✨ O que ele faz
 
 | | |
