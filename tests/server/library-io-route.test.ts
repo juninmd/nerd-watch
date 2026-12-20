@@ -19,10 +19,10 @@ describe('GET /api/library/export.csv', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('text/csv; charset=utf-8');
     expect(res.headers.get('content-disposition')).toMatch(/^attachment; filename="nerd-watch-biblioteca\.csv"$/);
-    // Bytes, não `text()`: o Bun 1.5 passou a descartar o BOM em `text()` (como manda a spec do fetch).
+    // Bytes, não `text()`: o Bun 1.5 remove o BOM ao decodificar, e o BOM é o que faz o Excel abrir em UTF-8.
     const bytes = new Uint8Array(await res.arrayBuffer());
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
-    expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes.slice(3)).startsWith(`${HEADER},lists\r\n`)).toBe(true);
+    expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes).startsWith(`\ufeff${HEADER},lists\r\n`)).toBe(true);
   });
 });
 

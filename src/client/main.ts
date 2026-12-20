@@ -16,6 +16,7 @@ import { createShellStore } from './app/shell-store.ts';
 import { commitShell, mountShell } from './app/shell.tsx';
 import { loadErrorPage, notFoundPage } from './app/route-fallback.tsx';
 import { getThemePref, installTheme, onThemeChange } from './app/theme.ts';
+import { installSeason } from './app/season-store.ts';
 import { logout } from './app/logout.ts';
 import { health } from './api/index.ts';
 import { rememberLoginHash, takeLoginHash, withLoginRedirect } from './app/auth-redirect.ts';
@@ -27,6 +28,8 @@ import { installCardPointer } from './ui/card-pointer.ts';
 
 // Tema antes de tudo: sem clarão do tema errado na primeira pintura.
 installTheme();
+// Data comemorativa: marca `data-season` no <html> antes da primeira pintura.
+installSeason();
 
 // Desktop: frontend embutido, `/api` por IPC e links no navegador. No navegador não faz nada.
 installDesktopBridge();
