@@ -158,11 +158,6 @@
     linear-gradient(180deg, color-mix(in oklab, var(--sn-color-bg) 70%, transparent), transparent 24%);
 }
 
-#app:has(.nw-capsule) .nw-detail-hero {
-  margin-inline-start: calc(-1 * (var(--nw-gutter) + var(--nw-capsule-space)));
-  padding-inline-start: calc(var(--nw-gutter) + var(--nw-capsule-space));
-}
-
 /* Seletor agrupado no canto inferior direito; sem máscara, que parecia corte. */
 .nw-stage__shelf {
   justify-content: flex-end;
@@ -200,4 +195,9 @@
   min-block-size: 2.6em;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+}
+
+/* Topo sobre a arte: degradê escuro para o menu continuar legível antes de rolar. */
+body:not([data-scrolled="true"]) .topbar {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--sn-color-bg) 85%, transparent), transparent);
 }

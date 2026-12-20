@@ -41,10 +41,6 @@
   background: var(--sn-color-bg);
 }
 
-#app:has(.nw-capsule) .nw-stage__screen {
-  inset-inline-start: calc(-1 * var(--nw-capsule-space));
-}
-
 .nw-stage__screen img {
   position: absolute;
   inset-block-start: -6%;

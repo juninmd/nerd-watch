@@ -7,7 +7,7 @@
 }
 
 html[data-season] .topbar {
-  box-shadow: 0 1px 0 var(--nw-glass-line), 0 10px 40px -24px var(--nw-season-tint);
+  box-shadow: 0 10px 40px -24px var(--nw-season-tint);
 }
 
 html[data-season] .nw-wordmark svg,

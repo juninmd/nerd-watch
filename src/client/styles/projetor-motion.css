@@ -20,19 +20,16 @@ html[data-vt="back"]::view-transition-new(root) {
   animation-duration: 0.8s;
 }
 
-/* Cápsula e topo trocam na hora: sem fusão, o item antigo não fica aceso por cima do novo durante a cortina. */
-::view-transition-group(nw-capsule),
+/* O topo troca na hora: sem fusão, o item antigo não fica aceso por cima do novo durante a cortina. */
 ::view-transition-group(nw-topbar) {
   animation: none;
 }
 
-::view-transition-old(nw-capsule),
 ::view-transition-old(nw-topbar) {
   animation: none;
   opacity: 0;
 }
 
-::view-transition-new(nw-capsule),
 ::view-transition-new(nw-topbar) {
   animation: none;
   mix-blend-mode: normal;
@@ -160,7 +157,6 @@ html[data-vt="back"]::view-transition-new(root) {
 /* Transparência reduzida: sem vidro, volta ao painel sólido legível. */
 @media (prefers-reduced-transparency: reduce) {
   .nw-glass,
-  .nw-capsule.sn-navrail,
   .sn-card,
   .section-links,
   .shell-sidebar,

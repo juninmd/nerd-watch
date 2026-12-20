@@ -21,8 +21,8 @@ export interface ShellLayout {
   sidebarCompact: boolean;
   sidebarToggles: boolean;
   drawer: boolean;
-  /** Cápsula de vidro só com ícones, flutuando à esquerda (padrão no desktop). */
-  capsule: boolean;
+  /** Navegação em texto na barra superior, como nos serviços de streaming (padrão no desktop). */
+  topNav: boolean;
   menuButton: boolean;
   tabs: boolean;
 }
@@ -32,7 +32,7 @@ export const shellLayout = ({ narrow, navTop, drawerOpen, compact, immersive }: 
   sidebarCompact: !narrow && compact,
   sidebarToggles: !narrow,
   drawer: narrow && drawerOpen,
-  capsule: !narrow && navTop,
+  topNav: !narrow && navTop,
   menuButton: narrow,
   tabs: narrow && !immersive,
 });
