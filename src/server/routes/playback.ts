@@ -27,7 +27,8 @@ const intParam = (raw: string | undefined, fallback: number, min: number, max: n
 playbackRoutes.get('/', async (c) => {
   const limit = intParam(c.req.query('limit'), MAX_PAGE, 1, MAX_PAGE);
   const offset = intParam(c.req.query('offset'), 0, 0, 1_000_000);
-  return c.json({ entries: listPlaybackEntries(await getDb(), limit, offset), limit, offset });
+  // `now` deixa o aparelho trazer o `at` das posições (relógio do servidor) para o relógio dele antes de comparar.
+  return c.json({ entries: listPlaybackEntries(await getDb(), limit, offset), limit, offset, now: Date.now() });
 });
 
 playbackRoutes.put('/:key', (c) =>

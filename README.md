@@ -51,7 +51,7 @@ Capturas do banco de `bun run seed`, sem `TMDB_API_KEY`: por isso os pôsteres s
 |---|---|---|
 | Servidor | nenhum além do seu computador (Plex e Jellyfin exigem instalar um servidor; Netflix é serviço fechado) | varia, ver ao lado |
 | Fontes juntas | torrent que você cola, Telegram, addons do Stremio, Archive.org e Commons, pastas locais, Jellyfin/Plex como fonte | cada um traz o seu catálogo ou a sua biblioteca |
-| Posição de reprodução | sincronizada com merge, no seu SQLite; Trakt, Jellyfin e Plex entram como entrada | Netflix, Plex e Jellyfin sincronizam pelo servidor deles |
+| Posição de reprodução | sincronizada com merge, no seu SQLite, e a mais nova vence mesmo com o relógio de um aparelho errado; Trakt, Jellyfin e Plex entram como entrada | Netflix, Plex e Jellyfin sincronizam pelo servidor deles |
 | Legendas | liga sozinha no idioma do aparelho, sincroniza pelas falas do áudio (no aparelho, sem serviço pago), segunda legenda para estudar idiomas, addons + OpenSubtitles por release | Netflix e HBO Max não mostram duas legendas ao mesmo tempo; sincronia pelas falas provada com vídeo de teste num Chrome real, não com filme de verdade |
 | Perfis | até 5 pessoas por casa, cada uma com a própria lista, histórico, "continuar assistindo" e sugestões; "Quem está assistindo?" ao abrir | Netflix, Plex e Jellyfin têm perfis |
 | Assistir junto | link de convite que abre só o vídeo da sala: play, pausa e pulo de qualquer um valem para todos, com chat ao lado | comparação com o mercado não conferida nesta rodada. Testado com duas telas no mesmo navegador numa bancada, não entre duas casas |
