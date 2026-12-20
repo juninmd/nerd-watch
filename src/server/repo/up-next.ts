@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import { currentProfile } from '../profiles/context.ts';
 import type { MediaType, TitleSource } from '../types.ts';
 
 export interface UpNextRow {
@@ -24,7 +25,7 @@ export interface UpNextRow {
  * O marcador (`current_season`/`current_episode`) é o último episódio visto: o seguinte é o que aparece.
  * Temporada 0 (especiais) é uma trilha à parte, como em `isEpisodeWatched` no cliente.
  *
- * Plano (testado em tests/up-next-repo.test.ts): `cand` lê por `idx_library_status` e ordena um conjunto já
+ * Plano (testado em tests/up-next-repo.test.ts): `cand` lê por `idx_library_profile_status` e ordena um conjunto já
  * limitado por LIMIT; o join usa `idx_seasons_title` e `idx_episodes_season_runtime`. Uma consulta só, sem N+1.
  * Não usa `playback_positions`: a posição de reprodução é por vídeo de canal, sem vínculo com episódio.
  */
@@ -32,7 +33,7 @@ export const UP_NEXT_SQL = `
   WITH cand AS (
     SELECT le.title_id, le.current_season, le.current_episode, le.updated_at
     FROM library_entries le JOIN titles t ON t.id = le.title_id
-    WHERE le.watch_status = 'watching' AND t.media_type = 'tv'
+    WHERE le.profile_id = ? AND le.watch_status = 'watching' AND t.media_type = 'tv'
     ORDER BY le.updated_at DESC
     LIMIT ?
   ),
@@ -110,7 +111,7 @@ const linkedVideosByEpisode = (db: Database, titleIds: string[]): Map<string, Li
 
 /** `limit` já validado pela rota (1..50); a consulta nunca devolve mais que isso. */
 export const listUpNext = (db: Database, limit: number): UpNextRow[] => {
-  const rows = db.query<Row, [number]>(UP_NEXT_SQL).all(limit);
+  const rows = db.query<Row, [string, number]>(UP_NEXT_SQL).all(currentProfile(), limit);
   const videos = linkedVideosByEpisode(db, [...new Set(rows.map((r) => r.title_id))]);
   return rows.map((r) => {
     const v = videos.get(`${r.title_id}:${r.season_number}:${r.episode_number}`);

@@ -1,6 +1,7 @@
 import type { Database } from 'bun:sqlite';
 import { getLibraryEntryByTitle } from './library.ts';
 import { getTitle } from './titles.ts';
+import { currentProfile } from '../profiles/context.ts';
 
 const hasTelegramLinks = (db: Database): boolean =>
   db.query<{ name: string }, []>('PRAGMA table_info(telegram_items)').all().some((c) => c.name === 'link_source');
@@ -30,7 +31,8 @@ export const relinkLibraryEntry = (db: Database, fromTitleId: string, toTitleId:
          current_episode = CASE WHEN ? THEN current_episode ELSE NULL END
        WHERE id = ?`,
     ).run(toTitleId, now, keepMarker ? 1 : 0, keepMarker ? 1 : 0, entry.id);
-    db.query('UPDATE library_history SET title_id = ? WHERE title_id = ?').run(toTitleId, fromTitleId);
+    // Histórico é por pessoa: só o de quem pediu acompanha. Listas e vínculos do Telegram são da casa.
+    db.query('UPDATE library_history SET title_id = ? WHERE title_id = ? AND profile_id = ?').run(toTitleId, fromTitleId, currentProfile());
     // Lista que já tinha o destino fica com ele; a linha antiga sai para não sobrar o título errado.
     db.query('UPDATE OR IGNORE list_items SET title_id = ? WHERE title_id = ?').run(toTitleId, fromTitleId);
     db.query('DELETE FROM list_items WHERE title_id = ?').run(fromTitleId);

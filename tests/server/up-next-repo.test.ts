@@ -109,13 +109,15 @@ describe('listUpNext: ordem por atividade e limite', () => {
     const s = seedSeries('30', { 1: 3 });
     watching(s.id, 1, 1);
     const plan = db
-      .query<{ detail: string }, [number]>(`EXPLAIN QUERY PLAN ${UP_NEXT_SQL}`)
-      .all(50)
+      .query<{ detail: string }, [string, number]>(`EXPLAIN QUERY PLAN ${UP_NEXT_SQL}`)
+      .all('default', 50)
       .map((r) => r.detail)
       .join('\n');
     expect(plan).toContain('idx_seasons_title');
     expect(plan).toContain('idx_episodes_season');
     expect(plan).not.toMatch(/SCAN (episodes|seasons)\b/);
+    // A lista "assistindo" de um perfil sai pelo índice por perfil, sem varrer a biblioteca da casa inteira.
+    expect(plan).toContain('idx_library_profile_status');
   });
 });
 

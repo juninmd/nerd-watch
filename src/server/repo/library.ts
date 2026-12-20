@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import { currentProfile } from '../profiles/context.ts';
 import type { LibraryEntryRow, TitleRow, WatchStatus } from '../types.ts';
 import { SQL_BATCH } from './titles.ts';
 import { recordAdded, recordProgress, recordRewatchStarted, recordStatusChange, updateLatestFinishedRating } from './library-history.ts';
@@ -81,14 +82,18 @@ const toLibraryItem = (row: JoinedRow): LibraryItem => ({
 });
 
 export const getLibraryEntryByTitle = (db: Database, titleId: string): LibraryEntryRow | null =>
-  db.query<LibraryEntryRow, [string]>('SELECT * FROM library_entries WHERE title_id = ?').get(titleId);
+  db.query<LibraryEntryRow, [string, string]>('SELECT * FROM library_entries WHERE profile_id = ? AND title_id = ?').get(currentProfile(), titleId);
 
 /** Entradas dos títulos dados, em lotes (uma consulta por lote). */
 export const getLibraryEntriesByTitles = (db: Database, titleIds: string[]): LibraryEntryRow[] => {
   const rows: LibraryEntryRow[] = [];
   for (let i = 0; i < titleIds.length; i += SQL_BATCH) {
     const chunk = titleIds.slice(i, i + SQL_BATCH);
-    rows.push(...db.query<LibraryEntryRow, string[]>(`SELECT * FROM library_entries WHERE title_id IN (${chunk.map(() => '?').join(',')})`).all(...chunk));
+    rows.push(
+      ...db
+        .query<LibraryEntryRow, string[]>(`SELECT * FROM library_entries WHERE profile_id = ? AND title_id IN (${chunk.map(() => '?').join(',')})`)
+        .all(currentProfile(), ...chunk),
+    );
   }
   return rows;
 };
@@ -100,7 +105,8 @@ export const getLibraryEntriesByTitles = (db: Database, titleIds: string[]): Lib
 export const listFollowedTmdbTitles = (db: Database, limit: number): TitleRow[] =>
   db
     .query<TitleRow, [number]>(
-      `SELECT t.* FROM library_entries le JOIN titles t ON t.id = le.title_id
+      // Trabalho de fundo: vale para a lista de qualquer pessoa da casa (DISTINCT, o título é um só).
+      `SELECT DISTINCT t.* FROM library_entries le JOIN titles t ON t.id = le.title_id
        WHERE t.source = 'tmdb' AND (le.watch_status IN ('want', 'watching') OR t.genres IS NULL)
        ORDER BY t.metadata_refreshed_at IS NOT NULL, t.metadata_refreshed_at ASC
        LIMIT ?`,
@@ -110,10 +116,10 @@ export const listFollowedTmdbTitles = (db: Database, limit: number): TitleRow[] 
 /** Títulos marcados como assistidos (origem e id, para a exportação decidir o que falta no Trakt). */
 export const listWatchedTitles = (db: Database): Array<Pick<TitleRow, 'source' | 'source_id' | 'media_type'>> =>
   db
-    .query<Pick<TitleRow, 'source' | 'source_id' | 'media_type'>, []>(
-      `SELECT t.source, t.source_id, t.media_type FROM library_entries le JOIN titles t ON t.id = le.title_id WHERE le.watch_status = 'watched'`,
+    .query<Pick<TitleRow, 'source' | 'source_id' | 'media_type'>, [string]>(
+      `SELECT t.source, t.source_id, t.media_type FROM library_entries le JOIN titles t ON t.id = le.title_id WHERE le.profile_id = ? AND le.watch_status = 'watched'`,
     )
-    .all();
+    .all(currentProfile());
 
 export interface LibraryPatch {
   watchStatus?: WatchStatus;
@@ -128,7 +134,7 @@ export interface LibraryPatch {
 const tagsColumn = (tags: string[]): string | null => (tags.length ? JSON.stringify(tags) : null);
 
 const selectItem = (db: Database, titleId: string): LibraryItem => {
-  const row = db.query<JoinedRow, [string]>(`${JOIN_SELECT} WHERE le.title_id = ?`).get(titleId);
+  const row = db.query<JoinedRow, [string, string]>(`${JOIN_SELECT} WHERE le.profile_id = ? AND le.title_id = ?`).get(currentProfile(), titleId);
   if (!row) throw new Error('falha ao gravar item na lista');
   return toLibraryItem(row);
 };
@@ -140,10 +146,11 @@ export const upsertLibraryEntry = (db: Database, titleId: string, patch: Library
     const existing = getLibraryEntryByTitle(db, titleId);
     if (!existing) {
       db.query(
-        `INSERT INTO library_entries (id, title_id, watch_status, rating, notes, current_season, current_episode, tags, added_at, updated_at)
-         VALUES ($id, $titleId, $watchStatus, $rating, $notes, $currentSeason, $currentEpisode, $tags, $addedAt, $updatedAt)`,
+        `INSERT INTO library_entries (id, profile_id, title_id, watch_status, rating, notes, current_season, current_episode, tags, added_at, updated_at)
+         VALUES ($id, $profile, $titleId, $watchStatus, $rating, $notes, $currentSeason, $currentEpisode, $tags, $addedAt, $updatedAt)`,
       ).run({
         $id: crypto.randomUUID(),
+        $profile: currentProfile(),
         $titleId: titleId,
         $watchStatus: patch.watchStatus ?? 'want',
         $rating: patch.rating ?? null,
@@ -186,7 +193,7 @@ export const upsertLibraryEntry = (db: Database, titleId: string, patch: Library
 };
 
 export const getLibraryItemByTitle = (db: Database, titleId: string): LibraryItem | null => {
-  const row = db.query<JoinedRow, [string]>(`${JOIN_SELECT} WHERE le.title_id = ?`).get(titleId);
+  const row = db.query<JoinedRow, [string, string]>(`${JOIN_SELECT} WHERE le.profile_id = ? AND le.title_id = ?`).get(currentProfile(), titleId);
   return row ? toLibraryItem(row) : null;
 };
 
@@ -205,13 +212,13 @@ export const rewatchLibraryEntry = (db: Database, titleId: string): RewatchOutco
   })();
 
 export const removeLibraryEntry = (db: Database, id: string): void => {
-  db.query('DELETE FROM library_entries WHERE id = ?').run(id);
+  db.query('DELETE FROM library_entries WHERE id = ? AND profile_id = ?').run(id, currentProfile());
 };
 
 export const listLibrary = (db: Database, status?: WatchStatus): LibraryItem[] => {
   const rows = status
-    ? db.query<JoinedRow, [string]>(`${JOIN_SELECT} WHERE le.watch_status = ? ORDER BY le.updated_at DESC`).all(status)
-    : db.query<JoinedRow, []>(`${JOIN_SELECT} ORDER BY le.updated_at DESC`).all();
+    ? db.query<JoinedRow, [string, string]>(`${JOIN_SELECT} WHERE le.profile_id = ? AND le.watch_status = ? ORDER BY le.updated_at DESC`).all(currentProfile(), status)
+    : db.query<JoinedRow, [string]>(`${JOIN_SELECT} WHERE le.profile_id = ? ORDER BY le.updated_at DESC`).all(currentProfile());
   return rows.map(toLibraryItem);
 };
 
@@ -224,19 +231,22 @@ export const bulkLibraryAction = (db: Database, titleIds: string[], action: Bulk
   const run = db.transaction((): number => {
     let total = 0;
     const now = new Date().toISOString();
+    const profile = currentProfile();
     for (let i = 0; i < unique.length; i += SQL_BATCH) {
       const chunk = unique.slice(i, i + SQL_BATCH);
       const marks = chunk.map(() => '?').join(',');
       if (action.type === 'remove') {
-        total += db.query(`DELETE FROM library_entries WHERE title_id IN (${marks})`).run(...chunk).changes;
+        total += db.query(`DELETE FROM library_entries WHERE profile_id = ? AND title_id IN (${marks})`).run(profile, ...chunk).changes;
         continue;
       }
       const before = db
-        .query<{ title_id: string; watch_status: WatchStatus; rating: number | null }, string[]>(`SELECT title_id, watch_status, rating FROM library_entries WHERE title_id IN (${marks})`)
-        .all(...chunk);
+        .query<{ title_id: string; watch_status: WatchStatus; rating: number | null }, string[]>(
+          `SELECT title_id, watch_status, rating FROM library_entries WHERE profile_id = ? AND title_id IN (${marks})`,
+        )
+        .all(profile, ...chunk);
       const result = db
-        .query(`UPDATE library_entries SET watch_status = ?, updated_at = ? WHERE title_id IN (${marks})`)
-        .run(action.watchStatus, now, ...chunk);
+        .query(`UPDATE library_entries SET watch_status = ?, updated_at = ? WHERE profile_id = ? AND title_id IN (${marks})`)
+        .run(action.watchStatus, now, profile, ...chunk);
       for (const row of before) recordStatusChange(db, row.title_id, row.watch_status, action.watchStatus, now, row.rating);
       total += result.changes;
     }

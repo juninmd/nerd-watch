@@ -10,6 +10,8 @@ import {
   type TelegramItemRow,
   type TitleRow,
 } from '../types.ts';
+import { DEFAULT_PROFILE, PROFILE_ID_RE, withProfile } from '../profiles/context.ts';
+import { listProfileRows, MAX_PROFILES, parseProfileInput, type ProfileRow } from './profiles.ts';
 import { InvalidPlaybackError, PLAYBACK_MAX_ROWS, type PlaybackEntry, listPlaybackEntries, parsePlaybackEntry, upsertPlaybackEntry } from './playback.ts';
 import { type ListItemRow, type ListsBackupFields, importListsBackup, validateListsBackup } from './backup-lists.ts';
 import type { ListRow } from './lists.ts';
@@ -26,7 +28,10 @@ export interface BackupData extends ListsBackupFields {
   telegramChannels?: TelegramChannelRow[];
   telegramItems?: TelegramItemRow[];
   /** Opcional: backups anteriores a esta tabela não têm o campo (e as entradas, o `rewatch_count`). */
-  playbackPositions?: PlaybackEntry[];
+  /** Posições de todas as pessoas da casa; `profile_id` ausente (backup antigo) vai para o perfil principal. */
+  playbackPositions?: Array<PlaybackEntry & { profile_id?: string }>;
+  /** Perfis da casa (backups antigos não têm: tudo volta para o principal). */
+  profiles?: ProfileRow[];
   libraryHistory?: LibraryHistoryRow[];
 }
 
@@ -41,7 +46,11 @@ export const exportBackup = (db: Database): BackupData => ({
   libraryEntries: db.query<LibraryEntryRow, []>('SELECT * FROM library_entries').all(),
   telegramChannels: db.query<TelegramChannelRow, []>('SELECT * FROM telegram_channels').all(),
   telegramItems: db.query<TelegramItemRow, []>('SELECT * FROM telegram_items').all(),
-  playbackPositions: listPlaybackEntries(db, PLAYBACK_MAX_ROWS, 0),
+  // O backup é da casa inteira: cada pessoa com a própria lista, histórico e posições.
+  profiles: listProfileRows(db),
+  playbackPositions: listProfileRows(db).flatMap((p) =>
+    withProfile(p.id, () => listPlaybackEntries(db, PLAYBACK_MAX_ROWS, 0)).map((e) => ({ ...e, profile_id: p.id })),
+  ),
   libraryHistory: db.query<LibraryHistoryRow, []>('SELECT * FROM library_history').all(),
   lists: db.query<ListRow, []>('SELECT * FROM lists').all(),
   listItems: db.query<ListItemRow, []>('SELECT list_id, title_id, position, added_at FROM list_items').all(),
@@ -81,6 +90,21 @@ export const validateBackup = (data: unknown): BackupData => {
       if (typeof kind !== 'string' || !(LIBRARY_HISTORY_KINDS as readonly string[]).includes(kind)) {
         throw new InvalidBackupError('libraryHistory: tipo de evento desconhecido');
       }
+    }
+  }
+  if (data.profiles !== undefined) {
+    // Mesmas regras de quem cria pela tela: o nome passa pelo mesmo validador, e a casa tem no máximo MAX_PROFILES.
+    const valid = (row: unknown): boolean => {
+      if (!isPlainObject(row) || typeof row.id !== 'string' || !PROFILE_ID_RE.test(row.id) || typeof row.created_at !== 'string') return false;
+      try {
+        parseProfileInput(row as Record<string, unknown>);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    if (!Array.isArray(data.profiles) || data.profiles.length > MAX_PROFILES || !data.profiles.every(valid)) {
+      throw new InvalidBackupError('campo "profiles" inválido');
     }
   }
   if (data.playbackPositions !== undefined) {
@@ -144,17 +168,17 @@ export const importBackup = (db: Database, backup: BackupData): ImportCounts => 
        overview = excluded.overview, air_date = excluded.air_date, runtime = excluded.runtime, still_path = excluded.still_path`,
   );
   const insertLibraryEntry = db.query(
-    `INSERT INTO library_entries (id, title_id, watch_status, rating, notes, current_season, current_episode, rewatch_count, tags, added_at, updated_at)
-     VALUES ($id, $title_id, $watch_status, $rating, $notes, $current_season, $current_episode, $rewatch_count, $tags, $added_at, $updated_at)
+    `INSERT INTO library_entries (id, profile_id, title_id, watch_status, rating, notes, current_season, current_episode, rewatch_count, tags, added_at, updated_at)
+     VALUES ($id, $profile_id, $title_id, $watch_status, $rating, $notes, $current_season, $current_episode, $rewatch_count, $tags, $added_at, $updated_at)
      ON CONFLICT (id) DO UPDATE SET
-       title_id = excluded.title_id, watch_status = excluded.watch_status, rating = excluded.rating, notes = excluded.notes,
+       profile_id = excluded.profile_id, title_id = excluded.title_id, watch_status = excluded.watch_status, rating = excluded.rating, notes = excluded.notes,
        current_season = excluded.current_season, current_episode = excluded.current_episode, rewatch_count = excluded.rewatch_count, tags = excluded.tags,
        added_at = excluded.added_at, updated_at = excluded.updated_at`,
   );
   // Histórico é só de acréscimo: reimportar o mesmo evento (mesmo id) não duplica.
   const insertLibraryHistory = db.query(
-    `INSERT INTO library_history (id, title_id, kind, at, detail)
-     VALUES ($id, $title_id, $kind, $at, $detail)
+    `INSERT INTO library_history (id, profile_id, title_id, kind, at, detail)
+     VALUES ($id, $profile_id, $title_id, $kind, $at, $detail)
      ON CONFLICT (id) DO NOTHING`,
   );
 
@@ -182,6 +206,10 @@ export const importBackup = (db: Database, backup: BackupData): ImportCounts => 
   // antes de importar. Sem remover a linha conflitante, o INSERT bate no UNIQUE(source, source_id)
   // e o backup inteiro é revertido. O backup é a fonte da verdade: a versão atual (e o que
   // cascadeia dela) dá lugar à versão restaurada.
+  const insertProfile = db.query(
+    `INSERT INTO profiles (id, name, created_at) VALUES ($id, $name, $created_at)
+     ON CONFLICT (id) DO UPDATE SET name = excluded.name`,
+  );
   const deleteConflictingTitle = db.query('DELETE FROM titles WHERE source = $source AND source_id = $source_id AND id <> $id');
 
   const tx = db.transaction((data: BackupData) => {
@@ -230,9 +258,26 @@ export const importBackup = (db: Database, backup: BackupData): ImportCounts => 
         $still_path: e.still_path,
       });
     }
+    // Perfis do backup primeiro (as linhas apontam para eles); quem não existe no backup vai para o principal.
+    // A casa que recebe pode já ter perfis: a soma não passa do teto, senão nada é importado.
+    const union = new Set([...listProfileRows(db).map((p) => p.id), ...(data.profiles ?? []).map((p) => p.id)]);
+    if (union.size > MAX_PROFILES) {
+      throw new InvalidBackupError(`com este backup a casa ficaria com ${union.size} perfis; o limite é ${MAX_PROFILES}. Apague perfis antes de importar`);
+    }
+    for (const p of data.profiles ?? []) insertProfile.run({ $id: p.id, $name: p.name, $created_at: p.created_at });
+    const known = new Set(listProfileRows(db).map((p) => p.id));
+    const owner = (id: unknown): string => (typeof id === 'string' && known.has(id) ? id : DEFAULT_PROFILE);
+    // Entrada de perfil que o backup não lista vai para o principal; se o principal já tem o título neste backup,
+    // a primeira fica e a outra sai (duas entradas do mesmo título no mesmo perfil não cabem).
+    const placed = new Set<string>();
     for (const l of data.libraryEntries) {
+      const profileId = owner((l as { profile_id?: unknown }).profile_id);
+      const slot = `${profileId}|${l.title_id}`;
+      if (placed.has(slot)) continue;
+      placed.add(slot);
       insertLibraryEntry.run({
         $id: l.id,
+        $profile_id: profileId,
         $title_id: l.title_id,
         $watch_status: l.watch_status,
         $rating: l.rating,
@@ -249,7 +294,14 @@ export const importBackup = (db: Database, backup: BackupData): ImportCounts => 
     }
     if (data.libraryHistory) {
       for (const h of data.libraryHistory) {
-        insertLibraryHistory.run({ $id: h.id, $title_id: h.title_id, $kind: h.kind, $at: h.at, $detail: h.detail });
+        insertLibraryHistory.run({
+          $id: h.id,
+          $profile_id: owner((h as { profile_id?: unknown }).profile_id),
+          $title_id: h.title_id,
+          $kind: h.kind,
+          $at: h.at,
+          $detail: h.detail,
+        });
       }
     }
     if (data.telegramChannels) {
@@ -294,7 +346,7 @@ export const importBackup = (db: Database, backup: BackupData): ImportCounts => 
     importListsBackup(db, data);
     // LWW: reimportar um backup antigo não regride uma posição mais nova que já está no banco.
     if (data.playbackPositions) {
-      for (const p of data.playbackPositions) upsertPlaybackEntry(db, parsePlaybackEntry(p.key, p));
+      for (const p of data.playbackPositions) withProfile(owner(p.profile_id), () => upsertPlaybackEntry(db, parsePlaybackEntry(p.key, p)));
     }
   });
   tx(backup);

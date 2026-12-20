@@ -9,6 +9,7 @@ import {
 } from '../api/index.ts';
 import { isAbortError } from '../api/http.ts';
 import { hasHiddenGenre, readHideRules } from '../app/hide-rules.ts';
+import { DEFAULT_PROFILE, readProfile } from '../app/profile.ts';
 import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { useAbortable } from '../app/use-abortable.ts';
@@ -44,13 +45,16 @@ type Discovery = { entries: AgendaEntry[]; failed: string[] };
 
 /** Copia o feed .ics (sempre o padrão de 60 dias, para a assinatura não mudar com o filtro da tela). */
 const subscribe = async () => {
-  const url = new URL('/api/calendar.ics', location.origin).href;
+  const url = new URL('/api/calendar.ics', location.origin);
+  // Cada perfil assina a própria agenda: o app de calendário não manda o cabeçalho do perfil, então vai no link.
+  const profile = readProfile({ getItem: (k) => localStorage.getItem(k) });
+  if (profile !== DEFAULT_PROFILE) url.searchParams.set('profile', profile);
   try {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(url.href);
     showToast('Link copiado: cole no seu app de calendário');
   } catch {
     // Sem permissão de área de transferência, o link aparece no aviso para copiar à mão.
-    showToast(url);
+    showToast(url.href);
   }
 };
 

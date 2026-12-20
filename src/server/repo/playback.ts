@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import { currentProfile } from '../profiles/context.ts';
 
 /** Progresso de reprodução (o cliente é local-first; isto é a cópia que sobrevive ao navegador e entra no backup). */
 export interface PlaybackMeta {
@@ -111,14 +112,16 @@ const toEntry = (row: PlaybackRow): PlaybackEntry => {
  */
 export const upsertPlaybackEntry = (db: Database, e: PlaybackEntry): boolean =>
   db.transaction((): boolean => {
-    const current = db.query<{ at: number }, [string]>('SELECT at FROM playback_positions WHERE key = ?').get(e.key);
+    const profile = currentProfile();
+    const current = db.query<{ at: number }, [string, string]>('SELECT at FROM playback_positions WHERE profile_id = ? AND key = ?').get(profile, e.key);
     if (current && current.at > e.at) return false;
     db.query(
-      `INSERT INTO playback_positions (key, seconds, duration, at, done, meta)
-       VALUES ($key, $seconds, $duration, $at, $done, $meta)
-       ON CONFLICT (key) DO UPDATE SET
+      `INSERT INTO playback_positions (profile_id, key, seconds, duration, at, done, meta)
+       VALUES ($profile, $key, $seconds, $duration, $at, $done, $meta)
+       ON CONFLICT (profile_id, key) DO UPDATE SET
          seconds = excluded.seconds, duration = excluded.duration, at = excluded.at, done = excluded.done, meta = excluded.meta`,
     ).run({
+      $profile: profile,
       $key: e.key,
       $seconds: e.seconds,
       $duration: e.duration,
@@ -126,19 +129,23 @@ export const upsertPlaybackEntry = (db: Database, e: PlaybackEntry): boolean =>
       $done: e.done ? 1 : 0,
       $meta: e.meta ? JSON.stringify(e.meta) : null,
     });
-    const count = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM playback_positions').get()?.n ?? 0;
+    // Teto por perfil: quem assiste muito não apaga o histórico de outra pessoa da casa.
+    const count = db.query<{ n: number }, [string]>('SELECT COUNT(*) AS n FROM playback_positions WHERE profile_id = ?').get(profile)?.n ?? 0;
     if (count <= PLAYBACK_MAX_ROWS) return true;
-    db.exec(`DELETE FROM playback_positions WHERE key IN (SELECT key FROM playback_positions ORDER BY at DESC, key ASC LIMIT -1 OFFSET ${PLAYBACK_MAX_ROWS})`);
+    db.query(
+      `DELETE FROM playback_positions WHERE profile_id = $profile AND key IN (
+         SELECT key FROM playback_positions WHERE profile_id = $profile ORDER BY at DESC, key ASC LIMIT -1 OFFSET ${PLAYBACK_MAX_ROWS})`,
+    ).run({ $profile: profile });
     // A gravação mais antiga do teto cai no próprio prune: dizer "aplicada" faria o cliente achar que ela está no servidor.
-    return db.query('SELECT 1 FROM playback_positions WHERE key = ?').get(e.key) !== null;
+    return db.query('SELECT 1 FROM playback_positions WHERE profile_id = ? AND key = ?').get(profile, e.key) !== null;
   })();
 
 /** Mais recentes primeiro; `key` desempata para a paginação ser estável. */
 export const listPlaybackEntries = (db: Database, limit: number, offset: number): PlaybackEntry[] =>
   db
-    .query<PlaybackRow, [number, number]>('SELECT * FROM playback_positions ORDER BY at DESC, key ASC LIMIT ? OFFSET ?')
-    .all(limit, offset)
+    .query<PlaybackRow, [string, number, number]>('SELECT * FROM playback_positions WHERE profile_id = ? ORDER BY at DESC, key ASC LIMIT ? OFFSET ?')
+    .all(currentProfile(), limit, offset)
     .map(toEntry);
 
 export const deletePlaybackEntry = (db: Database, key: string): boolean =>
-  db.query('DELETE FROM playback_positions WHERE key = ?').run(key).changes > 0;
+  db.query('DELETE FROM playback_positions WHERE profile_id = ? AND key = ?').run(currentProfile(), key).changes > 0;
