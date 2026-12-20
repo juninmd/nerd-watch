@@ -1,0 +1,203 @@
+/* Camada "streaming": palco mais alto com os trilhos espiando por baixo, seletor discreto em vez de painel de
+   vidro, trilhos com foco no cartão sob o cursor e ficha de título em tela cheia. Só sobrescreve; a estrutura
+   continua nos arquivos do palco. */
+
+/* ——— Palco: a arte manda, o resto some para o lado ——— */
+.nw-stage:not([data-empty]) {
+  min-block-size: max(34rem, calc(88svh - var(--nw-tabs-inset)));
+  row-gap: 16px;
+}
+
+@media (width >= 54rem) {
+  .nw-stage:not([data-empty]) {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  }
+}
+
+@media (width < 54rem) {
+  .nw-stage:not([data-empty]) {
+    min-block-size: 0;
+  }
+}
+
+.nw-stage__screen::after {
+  background:
+    linear-gradient(90deg, color-mix(in oklab, var(--sn-color-bg) 92%, transparent) 0%, color-mix(in oklab, var(--sn-color-bg) 50%, transparent) 38%, transparent 70%),
+    linear-gradient(0deg, var(--sn-color-bg) 0%, color-mix(in oklab, var(--sn-color-bg) 70%, transparent) 14%, transparent 46%),
+    linear-gradient(180deg, color-mix(in oklab, var(--sn-color-bg) 80%, transparent), transparent 26%);
+}
+
+/* O ano vazado competia com o título: fica como textura. */
+.nw-stage__year {
+  opacity: 0.5;
+}
+
+.nw-stage__title {
+  font-size: clamp(3rem, 7vw, 6rem);
+}
+
+.nw-stage__actions .sn-button--primary {
+  min-inline-size: 9.5rem;
+}
+
+/* "Continuar de onde parou": cartão compacto, sem o leque de pôsteres. */
+.nw-stage__fan {
+  display: none;
+}
+
+.nw-stage__resume {
+  gap: 0;
+  padding: 18px 20px;
+  border-radius: 20px;
+}
+
+.nw-stage__resume-title {
+  font-size: 1.6rem;
+}
+
+/* Seletor: miniaturas soltas no canto, sem painel nem título visível (o título continua para leitores de tela). */
+.nw-stage__shelf {
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.nw-stage__shelf::before,
+.nw-stage__shelf::after {
+  display: none;
+}
+
+.nw-stage__shelf-head {
+  order: 2;
+  flex: none;
+}
+
+.nw-stage__shelf-title {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nw-stage__track {
+  order: 1;
+  flex: 0 1 auto;
+  gap: 10px;
+  padding: 10px 6px;
+}
+
+.nw-stage__pick {
+  inline-size: 78px;
+  border-radius: 10px;
+}
+
+.nw-stage__pick span {
+  display: none;
+}
+
+/* ——— Trilhos: o cartão sob o cursor cresce e os vizinhos recuam ——— */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sn-carousel__rail {
+    padding-block: 14px;
+  }
+
+  .sn-carousel__rail .poster-card {
+    transition:
+      transform 0.35s var(--nw-spring, cubic-bezier(0.2, 0.9, 0.25, 1)),
+      filter 0.3s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .sn-carousel__rail .poster-card:hover {
+    z-index: 2;
+    transform: scale(1.1);
+    box-shadow: 0 24px 40px -14px color-mix(in oklab, black 90%, transparent);
+  }
+
+  .sn-carousel__rail:has(.poster-card:hover) .poster-card:not(:hover) {
+    filter: brightness(0.6) saturate(0.8);
+  }
+}
+
+/* ——— Ficha do título em tela cheia ——— */
+.nw-detail-hero {
+  --nw-gutter: clamp(1rem, 3.6vw, 4rem);
+  margin-inline: calc(-1 * var(--nw-gutter));
+  margin-block-start: calc(-1 * (var(--nw-header-height, 76px) + clamp(1rem, 2vw, 2rem)));
+  padding-block-start: calc(var(--nw-header-height, 76px) + 24px);
+  padding-inline: var(--nw-gutter);
+  border: 0;
+  border-radius: 0;
+}
+
+@media (width >= 48rem) {
+  .nw-detail-hero {
+    min-block-size: min(42rem, 78svh);
+  }
+}
+
+.nw-detail-hero[data-art="wide"] .sn-hero__backdrop > img {
+  opacity: 0.9;
+}
+
+.nw-detail-hero[data-art="wide"] .sn-hero__shade {
+  background:
+    linear-gradient(90deg, color-mix(in oklab, var(--sn-color-bg) 92%, transparent) 4%, transparent 70%),
+    linear-gradient(0deg, var(--sn-color-bg) 2%, transparent 60%),
+    linear-gradient(180deg, color-mix(in oklab, var(--sn-color-bg) 70%, transparent), transparent 24%);
+}
+
+#app:has(.nw-capsule) .nw-detail-hero {
+  margin-inline-start: calc(-1 * (var(--nw-gutter) + var(--nw-capsule-space)));
+  padding-inline-start: calc(var(--nw-gutter) + var(--nw-capsule-space));
+}
+
+/* Seletor agrupado no canto inferior direito; sem máscara, que parecia corte. */
+.nw-stage__shelf {
+  justify-content: flex-end;
+}
+
+.nw-stage__track {
+  mask-image: none;
+  -webkit-mask-image: none;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.nw-stage__pick[aria-pressed="true"] {
+  border-color: var(--sn-color-text);
+}
+
+.nw-stage__pick:focus-visible {
+  outline-offset: 4px;
+}
+
+@media (width < 54rem) {
+  .nw-stage__arrows {
+    display: none;
+  }
+
+  .nw-stage__shelf {
+    justify-content: flex-start;
+  }
+}
+
+/* Legendas com a mesma altura: os trilhos não desalinham quando uma quebra em duas linhas. */
+.sn-carousel__rail .sn-poster-card__meta {
+  display: -webkit-box;
+  overflow: hidden;
+  min-block-size: 2.6em;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
