@@ -260,3 +260,45 @@ body:not([data-scrolled="true"]) .topbar {
     max-inline-size: 64px;
   }
 }
+
+/* Abas de seção (Biblioteca, Explorar, Ajustes): texto com sublinhado âmbar, sem a pílula larga. */
+.section-links {
+  border: 0;
+  border-block-end: 1px solid var(--nw-glass-line);
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.section-links > ul {
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.section-links .sn-button {
+  position: relative;
+  min-inline-size: max-content;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: color-mix(in oklab, var(--sn-color-text) 70%, transparent);
+  box-shadow: none;
+}
+
+.section-links .sn-button[aria-current="page"] {
+  color: var(--sn-color-text);
+}
+
+.section-links .sn-button[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.75rem 0;
+  block-size: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--sn-color-accent);
+}
