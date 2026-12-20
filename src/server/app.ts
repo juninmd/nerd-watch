@@ -37,6 +37,7 @@ import { recommendationRoutes } from './routes/recommendations.ts';
 import { commonsRoutes } from './routes/commons.ts';
 import { nasaRoutes } from './routes/nasa.ts';
 import { iptvRoutes } from './routes/iptv.ts';
+import { profileScope, profilesRoutes } from './routes/profiles.ts';
 import { peertubeOpenRoutes } from './routes/peertube-open.ts';
 import { stremioRoutes } from './routes/stremio.ts';
 import { createMediaRoutes } from './routes/media.ts';
@@ -68,7 +69,7 @@ app.use('*', async (c, next) => {
       headers: {
         'Access-Control-Allow-Origin': origin || '*',
         'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Allow-Headers': 'Content-Type, X-NW-Profile',
         'Access-Control-Max-Age': '86400',
       },
     });
@@ -91,6 +92,9 @@ if (config.access.token !== undefined) {
   app.use('*', access.guard);
   app.route('/', access.routes);
 }
+
+// Perfil de quem pediu: lista, histórico e "continuar assistindo" são por pessoa. Depois do guard, antes das rotas.
+app.use('/api/*', profileScope);
 
 app.get('/api/health', (c) =>
   c.json({
@@ -144,6 +148,7 @@ app.route('/api/commons', commonsRoutes);
 app.route('/api/nasa', nasaRoutes);
 app.route('/api/peertube-open', peertubeOpenRoutes);
 app.route('/api/iptv', iptvRoutes);
+app.route('/api/profiles', profilesRoutes);
 
 // Conversão de formatos (ffmpeg opcional): sem o binário, nada muda e a UI explica o motivo.
 const mediaCfg = mediaSettings();

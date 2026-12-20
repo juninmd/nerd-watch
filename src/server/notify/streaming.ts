@@ -22,8 +22,9 @@ export interface StreamingDeps {
 const listWanted = (db: Database): TitleRow[] =>
   db
     .query<TitleRow, []>(
+      // Qualquer pessoa da casa que queira ver conta; o título aparece uma vez só, pela data do primeiro "quero ver".
       `SELECT t.* FROM library_entries le JOIN titles t ON t.id = le.title_id
-       WHERE t.source = 'tmdb' AND le.watch_status = 'want' ORDER BY le.added_at, le.id`,
+       WHERE t.source = 'tmdb' AND le.watch_status = 'want' GROUP BY t.id ORDER BY MIN(le.added_at), t.id`,
     )
     .all();
 

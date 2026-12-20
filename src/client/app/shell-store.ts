@@ -3,6 +3,7 @@
  * `shell.tsx` lê com `useSyncExternalStore`. Testável direto (tests/client/shell-store.test.ts).
  */
 import type { ReactNode } from 'react';
+import type { Profile } from './profile.ts';
 import type { ThemePref } from './theme.ts';
 
 export interface ShellAccount {
@@ -21,6 +22,9 @@ export interface ShellState {
   /** `null` = ainda não sabemos (antes da primeira leitura ou se ela falhou). */
   connected: boolean | null;
   account: ShellAccount | null;
+  /** Perfis da casa (vazio até a primeira leitura) e o de quem está assistindo neste aparelho. */
+  profiles: Profile[];
+  profileId: string;
   /** Tela atual; `routeKey` muda a cada navegação e remonta a tela, como a troca de hash fazia antes. */
   page: ReactNode;
   routeKey: string;

@@ -6,6 +6,7 @@ import { migrateAddTelegramItemLink } from './migrate-telegram-links.ts';
 import { migrateAddTelegramTopics } from './migrate-telegram-topics.ts';
 import { LIBRARY_HISTORY_KINDS, TELEGRAM_CHANNEL_MODES } from '../types.ts';
 import { LISTS_SCHEMA } from './schema-lists.ts';
+import { migrateProfiles } from './migrate-profiles.ts';
 
 let instance: Database | undefined;
 
@@ -369,6 +370,7 @@ export const openDb = (path: string = config.dbPath): Database => {
   migrateAddTelegramItemLink(db);
   migrateAddTelegramTopics(db);
   migrateAddStremioAddonEnabled(db);
+  migrateProfiles(db);
   // Consultas de toda abertura do Início: feed global do Telegram e vídeos vinculados por título.
   // Sem estes índices o SQLite faz SCAN + temp b-tree em telegram_items.
   db.exec(`

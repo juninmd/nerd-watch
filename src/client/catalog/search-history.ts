@@ -1,5 +1,8 @@
 /** Buscas recentes deste navegador (o "recent searches" do stream-goat). Núcleo puro + leitura/escrita segura. */
-const KEY = 'nw.search.recent';
+import { readProfile, scopedKey } from '../app/profile.ts';
+
+/** Por perfil: quem usa o mesmo aparelho não vê o que a outra pessoa buscou. */
+const KEY = scopedKey('nw.search.recent', readProfile({ getItem: (k) => localStorage.getItem(k) }));
 export const RECENT_MAX = 8;
 
 /** A busca mais nova vai para o topo; repetida (sem caixa/acento extra) não duplica. */

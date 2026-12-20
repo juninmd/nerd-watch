@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import { currentProfile } from '../profiles/context.ts';
 import type { LibraryHistoryKind, LibraryHistoryRow, WatchStatus } from '../types.ts';
 
 export const HISTORY_DEFAULT_LIMIT = 20;
@@ -21,8 +22,9 @@ export const parseHistoryPage = (limitRaw: string | undefined, offsetRaw: string
 };
 
 const insertEvent = (db: Database, titleId: string, kind: LibraryHistoryKind, at: string, detail: string | null): void => {
-  db.query('INSERT INTO library_history (id, title_id, kind, at, detail) VALUES ($id, $titleId, $kind, $at, $detail)').run({
+  db.query('INSERT INTO library_history (id, profile_id, title_id, kind, at, detail) VALUES ($id, $profile, $titleId, $kind, $at, $detail)').run({
     $id: crypto.randomUUID(),
+    $profile: currentProfile(),
     $titleId: titleId,
     $kind: kind,
     $at: at,
@@ -52,8 +54,8 @@ export const recordStatusChange = (db: Database, titleId: string, from: WatchSta
 export const updateLatestFinishedRating = (db: Database, titleId: string, rating: number | null): void => {
   db.query(
     `UPDATE library_history SET detail = ? WHERE rowid = (
-       SELECT rowid FROM library_history WHERE title_id = ? AND kind = 'finished' ORDER BY at DESC, rowid DESC LIMIT 1)`,
-  ).run(rating === null ? null : String(rating), titleId);
+       SELECT rowid FROM library_history WHERE profile_id = ? AND title_id = ? AND kind = 'finished' ORDER BY at DESC, rowid DESC LIMIT 1)`,
+  ).run(rating === null ? null : String(rating), currentProfile(), titleId);
 };
 
 /** Progresso só é registrado quando temporada ou episódio realmente muda. */
@@ -74,11 +76,12 @@ export interface HistoryListing {
 /** Mais novo primeiro; `rowid` desempata eventos com o mesmo instante (gravados na mesma transação). */
 export const listLibraryHistory = (db: Database, titleId: string, page: HistoryPage): HistoryListing => {
   const items = db
-    .query<LibraryHistoryRow, [string, number, number]>(
-      'SELECT id, title_id, kind, at, detail FROM library_history WHERE title_id = ? ORDER BY at DESC, rowid DESC LIMIT ? OFFSET ?',
+    .query<LibraryHistoryRow, [string, string, number, number]>(
+      'SELECT id, title_id, kind, at, detail FROM library_history WHERE profile_id = ? AND title_id = ? ORDER BY at DESC, rowid DESC LIMIT ? OFFSET ?',
     )
-    .all(titleId, page.limit, page.offset);
-  const total = db.query<{ n: number }, [string]>('SELECT COUNT(*) as n FROM library_history WHERE title_id = ?').get(titleId)?.n ?? 0;
+    .all(currentProfile(), titleId, page.limit, page.offset);
+  const total =
+    db.query<{ n: number }, [string, string]>('SELECT COUNT(*) as n FROM library_history WHERE profile_id = ? AND title_id = ?').get(currentProfile(), titleId)?.n ?? 0;
   return { items, total, limit: page.limit, offset: page.offset };
 };
 
@@ -97,13 +100,14 @@ export interface DiaryRow {
 /** Diário: cada vez que um título foi terminado (revisões contam de novo), do mais recente ao mais antigo. */
 export const listDiary = (db: Database, page: HistoryPage): { items: DiaryRow[]; total: number } => {
   const items = db
-    .query<Omit<DiaryRow, 'rating'> & { detail: string | null }, [number, number]>(
+    .query<Omit<DiaryRow, 'rating'> & { detail: string | null }, [string, number, number]>(
       `SELECT h.id, h.at, h.detail, t.id AS titleId, t.title, t.source, t.source_id AS sourceId, t.media_type AS mediaType, t.poster_path AS posterPath
-       FROM library_history h JOIN titles t ON t.id = h.title_id WHERE h.kind = 'finished'
+       FROM library_history h JOIN titles t ON t.id = h.title_id WHERE h.profile_id = ? AND h.kind = 'finished'
        ORDER BY h.at DESC, h.rowid DESC LIMIT ? OFFSET ?`,
     )
-    .all(page.limit, page.offset)
+    .all(currentProfile(), page.limit, page.offset)
     .map(({ detail, ...row }) => ({ ...row, rating: detail !== null && /^\d{1,2}$/.test(detail) ? Number(detail) : null }));
-  const total = db.query<{ n: number }, []>("SELECT COUNT(*) AS n FROM library_history WHERE kind = 'finished'").get()?.n ?? 0;
+  const total =
+    db.query<{ n: number }, [string]>("SELECT COUNT(*) AS n FROM library_history WHERE profile_id = ? AND kind = 'finished'").get(currentProfile())?.n ?? 0;
   return { items, total };
 };

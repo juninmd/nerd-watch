@@ -53,7 +53,8 @@ Capturas do banco de `bun run seed`, sem `TMDB_API_KEY`: por isso os pôsteres s
 | Fontes juntas | torrent que você cola, Telegram, addons do Stremio, Archive.org e Commons, pastas locais, Jellyfin/Plex como fonte | cada um traz o seu catálogo ou a sua biblioteca |
 | Posição de reprodução | sincronizada com merge, no seu SQLite; Trakt, Jellyfin e Plex entram como entrada | Netflix, Plex e Jellyfin sincronizam pelo servidor deles |
 | Legendas | liga sozinha no idioma do aparelho, sincroniza pelas falas do áudio (no aparelho, sem serviço pago), segunda legenda para estudar idiomas, addons + OpenSubtitles por release | Netflix e HBO Max não mostram duas legendas ao mesmo tempo; sincronia pelas falas provada com vídeo de teste num Chrome real, não com filme de verdade |
-| **Não faz ainda** | perfis de família e controle parental · baixar para ver offline · bitrate adaptativo (HLS) · busca local com FTS5 e dedupe entre fontes · pré-carga do próximo episódio | Netflix, Plex, Jellyfin e Infuse têm perfis e download |
+| Perfis | até 5 pessoas por casa, cada uma com a própria lista, histórico, "continuar assistindo" e sugestões; "Quem está assistindo?" ao abrir | Netflix, Plex e Jellyfin têm perfis |
+| **Não faz ainda** | perfil infantil e controle parental · baixar para ver offline · bitrate adaptativo (HLS) · busca local com FTS5 e dedupe entre fontes · pré-carga do próximo episódio | Netflix, Plex, Jellyfin e Infuse têm download |
 
 Notas de 0 a 10 da própria crítica (julgamento, não métrica): legendas 6, continuar 7, busca 4, playback 4, recomendações 3, offline 1, perfis 0. Quem quer "play e esquece" com perfis e offline hoje ainda está melhor servido pelos grandes; o nerd-watch vale se a sua fila está espalhada por várias fontes e você quer tudo num lugar só seu.
 
@@ -298,6 +299,27 @@ A busca de legenda usa só `subtitles`; a tela **Addons** (abaixo) é que expõe
 
 O servidor valida `Host` (bloqueia DNS rebinding) e `Origin` em métodos que mudam estado (bloqueia CSRF),
 no mesmo padrão de segurança usado no manga-lens.
+
+### Perfis da casa
+
+Cada pessoa da casa tem o próprio perfil: a lista (status, nota, onde parou), o histórico, o "continuar assistindo"
+e as sugestões "porque você curtiu" são só dela. O catálogo, as fontes, os canais, as listas compartilhadas e as
+visões salvas continuam sendo da casa toda.
+
+- **Criar e trocar:** pelo avatar no canto da barra superior ("Adicionar perfil", depois "Gerenciar perfis").
+  Com mais de um perfil, o app pergunta "Quem está assistindo?" uma vez por sessão do navegador.
+- **O que já existia** fica no perfil principal, que não pode ser apagado. Apagar outro perfil leva junto a lista,
+  o histórico e as posições dele.
+- **Como funciona:** o aparelho guarda o perfil escolhido e manda o cabeçalho `X-NW-Profile` em toda chamada
+  `/api`. Sem cabeçalho (app antigo, calendário assinado, webhook do Plex/Jellyfin) vale o principal. Perfil apagado
+  em outro aparelho volta este para o principal, sem gravar nada no perfil errado.
+- **Fica com o perfil principal:** a conta do Trakt (importar, exportar e a importação automática) e o que chega
+  pelos webhooks do Plex e do Jellyfin. Os avisos de episódio novo cobrem as séries de todos os perfis.
+- **Agenda no calendário:** o link de assinatura copiado na Agenda leva o perfil (`?profile=`), então cada pessoa
+  assina a própria.
+- **Backup** leva a casa inteira, com os perfis (até 5 somando os que já existem).
+- **Não é login:** quem abre o app escolhe o perfil, sem senha, como na TV da sala. Perfil infantil com
+  classificação indicativa ficou de fora: as fontes abertas não trazem classificação confiável.
 
 ### Telegram: credenciais e login
 

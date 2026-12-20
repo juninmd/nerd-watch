@@ -1,6 +1,8 @@
 import type { Database } from 'bun:sqlite';
 import { todayIso } from '../lib/date.ts';
 import { listUpcoming } from '../repo/calendar.ts';
+import { listProfileRows } from '../repo/profiles.ts';
+import { withProfile } from '../profiles/context.ts';
 import { markNotificationSent, sentKeys } from '../repo/notifications.ts';
 import { buildMessage } from './message.ts';
 import { dueNotifications, notificationKey } from './due.ts';
@@ -38,7 +40,15 @@ export const runNotifyTick = async (deps: NotifyTickDeps): Promise<NotifyTickRes
   const now = deps.now();
   const maxAttempts = deps.maxAttempts ?? MAX_ATTEMPTS;
   const signal = deps.signal ?? new AbortController().signal;
-  const entries = listUpcoming(deps.db, deps.leadDays, todayIso(now));
+  // Cada pessoa da casa segue as próprias séries: junta a agenda de todos os perfis, um aviso por episódio.
+  const byKey = new Map<string, ReturnType<typeof listUpcoming>[number]>();
+  for (const p of listProfileRows(deps.db)) {
+    for (const entry of withProfile(p.id, () => listUpcoming(deps.db, deps.leadDays, todayIso(now)))) {
+      const key = notificationKey(entry);
+      if (!byKey.has(key)) byKey.set(key, entry);
+    }
+  }
+  const entries = [...byKey.values()];
   const alreadySent = sentKeys(deps.db, entries.map(notificationKey));
   const due = dueNotifications(entries, now, deps.leadDays, alreadySent);
 

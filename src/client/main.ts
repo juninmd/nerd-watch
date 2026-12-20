@@ -26,6 +26,9 @@ import { canShareAppLink, copyCurrentScreenLink } from './app/share-link.ts';
 import { installWakeLock } from './player/wake-lock.ts';
 import { installCardPointer } from './ui/card-pointer.ts';
 import { installSpatialNav } from './ui/spatial-nav.ts';
+import { DEFAULT_PROFILE, needsPicker, PROFILE_PICKED_KEY, type Profile, readProfile, withProfileHeader, writeProfile } from './app/profile.ts';
+import { openProfilePicker, type ProfileActions } from './app/profiles-ui.tsx';
+import { listProfiles } from './api/profiles.ts';
 
 // Tema antes de tudo: sem clarão do tema errado na primeira pintura.
 installTheme();
@@ -54,6 +57,30 @@ globalThis.fetch = withLoginRedirect(globalThis.fetch.bind(globalThis), location
   location.replace(href);
 }) as typeof fetch;
 
+// Perfil de quem assiste: vai em toda chamada `/api`. Perfil apagado em outro aparelho volta este para o principal.
+const localStore = ((): Storage | null => {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+})();
+const profileId = localStore ? readProfile(localStore) : DEFAULT_PROFILE;
+const markPicked = (): void => {
+  try {
+    sessionStorage.setItem(PROFILE_PICKED_KEY, '1');
+  } catch {
+    // sem sessionStorage: a pergunta volta na próxima recarga, nada além disso
+  }
+};
+const switchProfile = (id: string): void => {
+  if (localStore) writeProfile(localStore, id);
+  markPicked();
+  // Recarrega inteiro: cache de posições, player e telas abertas começam do zero para a outra pessoa.
+  location.reload();
+};
+globalThis.fetch = withProfileHeader(globalThis.fetch.bind(globalThis), location.href, () => profileId, () => switchProfile(DEFAULT_PROFILE)) as typeof fetch;
+
 const app = document.getElementById('app');
 if (!app) throw new Error('#app não encontrado');
 
@@ -66,9 +93,22 @@ const store = createShellStore({
   showLogout: false,
   connected: null,
   account: null,
+  profiles: [],
+  profileId,
   page: null,
   routeKey: '',
 });
+
+const profileActions: ProfileActions = {
+  switchTo: (id) => {
+    if (id === store.get().profileId) {
+      markPicked();
+      return;
+    }
+    switchProfile(id);
+  },
+  refreshed: (profiles: Profile[]) => store.set({ profiles }),
+};
 
 const setDrawer = (open: boolean): void => {
   store.set({ drawerOpen: open });
@@ -98,6 +138,7 @@ mountShell(app, {
     logout: () => void logout(),
     openPalette: openCommandPalette,
     copyLink: copyCurrentScreenLink,
+    profiles: profileActions,
   },
 });
 
@@ -120,6 +161,23 @@ const refreshConnectionPill = (): void => {
 };
 window.addEventListener('nw:connection-changed', refreshConnectionPill);
 refreshConnectionPill();
+
+/** Perfis da casa: com mais de uma pessoa, pergunta quem está assistindo uma vez por sessão do navegador. */
+void listProfiles()
+  .then(({ items }) => {
+    store.set({ profiles: items });
+    let picked = false;
+    try {
+      picked = sessionStorage.getItem(PROFILE_PICKED_KEY) === '1';
+    } catch {
+      picked = false;
+    }
+    if (needsPicker(items, picked)) {
+      markPicked();
+      openProfilePicker(items, profileId, profileActions);
+    }
+  })
+  .catch(() => undefined);
 
 installShortcuts();
 installWakeLock();

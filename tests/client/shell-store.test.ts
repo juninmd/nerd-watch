@@ -10,6 +10,8 @@ const initial: ShellState = {
   showLogout: false,
   connected: null,
   account: null,
+  profiles: [],
+  profileId: 'default',
   page: null,
   routeKey: '/',
 };

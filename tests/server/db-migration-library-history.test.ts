@@ -26,7 +26,8 @@ describe('migração do histórico de biblioteca', () => {
         'SELECT rewatch_count, rating, watch_status FROM library_entries',
       ).get();
       expect(row).toEqual({ rewatch_count: 0, rating: 7, watch_status: 'watched' });
-      expect(columns(migrated, 'library_history')).toEqual(['id', 'title_id', 'kind', 'at', 'detail']);
+      // `profile_id` entra depois, na migração de perfis (o histórico antigo fica com o perfil principal).
+      expect(columns(migrated, 'library_history')).toEqual(['id', 'title_id', 'kind', 'at', 'detail', 'profile_id']);
       migrated.close();
     });
   });

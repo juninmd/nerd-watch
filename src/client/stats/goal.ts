@@ -2,7 +2,10 @@
  * Meta de conclusões por ano. É preferência do navegador, como o ritmo da fila: fica em localStorage e nunca vai
  * ao servidor. Valor lido do armazenamento passa pela mesma validação do campo.
  */
-const GOAL_KEY = 'nw:stats-goal';
+import { readProfile, scopedKey } from '../app/profile.ts';
+
+/** Meta de cada pessoa da casa, como as estatísticas. */
+const GOAL_KEY = scopedKey('nw:stats-goal', readProfile({ getItem: (k) => localStorage.getItem(k) }));
 export const GOAL_MIN = 1;
 export const GOAL_MAX = 999;
 

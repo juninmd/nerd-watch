@@ -5,6 +5,8 @@ import { Icon } from '../ui/icon.tsx';
 import { ThemeButton } from './theme-button.tsx';
 import { isNavActive, NAV_ITEMS } from './nav-model.ts';
 import type { ShellLayout } from './shell-layout.ts';
+import type { Profile } from './profile.ts';
+import { type ProfileActions, ProfileButton } from './profiles-ui.tsx';
 
 export interface TopHeaderProps {
   layout: ShellLayout;
@@ -17,6 +19,9 @@ export interface TopHeaderProps {
   onOpenPalette: () => void;
   onCopyLink: () => void;
   onLogout?: () => void;
+  profiles: Profile[];
+  profileId: string;
+  profileActions: ProfileActions;
 }
 
 export function TopHeader({
@@ -30,6 +35,9 @@ export function TopHeader({
   onOpenPalette,
   onCopyLink,
   onLogout,
+  profiles,
+  profileId,
+  profileActions,
 }: TopHeaderProps) {
   return (
     <AppHeader
@@ -88,9 +96,10 @@ export function TopHeader({
               title="Copiar link desta tela"
               onClick={onCopyLink}
             >
-              <span className="max-[1120px]:hidden">Link</span>
+              <span className="max-[1320px]:hidden">Link</span>
             </Button>
           )}
+          <ProfileButton profiles={profiles} current={profileId} actions={profileActions} />
           {onLogout && (
             <Button variant="ghost" size="icon" aria-label="Sair" title="Sair" onClick={onLogout}>
               <Icon name="logout" size="sm" />

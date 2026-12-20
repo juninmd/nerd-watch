@@ -1,6 +1,7 @@
 import type { Database } from 'bun:sqlite';
 import { getLibraryEntryByTitle, upsertLibraryEntry } from '../repo/library.ts';
 import { findTmdbTitles } from '../repo/titles.ts';
+import { currentProfile } from '../profiles/context.ts';
 import type { ScrobbleEvent } from './jellyfin.ts';
 
 export type ScrobbleOutcome =
@@ -29,11 +30,11 @@ const libraryByName = (db: Database, mediaType: 'movie' | 'tv', name: string, ye
   const key = nameKey(name);
   if (!key) return [];
   const rows = db
-    .query<Candidate, [string]>(
+    .query<Candidate, [string, string]>(
       `SELECT t.id, t.title, t.original_title, t.release_date FROM library_entries le JOIN titles t ON t.id = le.title_id
-       WHERE t.media_type = ?`,
+       WHERE t.media_type = ? AND le.profile_id = ?`,
     )
-    .all(mediaType);
+    .all(mediaType, currentProfile());
   return rows.filter(
     (r) => (nameKey(r.title) === key || (r.original_title !== null && nameKey(r.original_title) === key)) && (year === null || !r.release_date || r.release_date.startsWith(String(year))),
   );

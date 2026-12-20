@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import { currentProfile } from '../profiles/context.ts';
 import type { TmdbRecommendation } from '../providers/tmdb.ts';
 import type { MediaType } from '../types.ts';
 
@@ -28,12 +29,12 @@ export interface ForYouItem {
 /** Sementes: o que a pessoa avaliou bem (ou terminou sem nota), dos mais bem avaliados e recentes primeiro. */
 export const pickSeeds = (db: Database, limit = SEED_LIMIT): Seed[] =>
   db
-    .query<{ source_id: string; media_type: MediaType; title: string; rating: number | null }, [number, number]>(
+    .query<{ source_id: string; media_type: MediaType; title: string; rating: number | null }, [number, number, string]>(
       `SELECT t.source_id, t.media_type, t.title, le.rating FROM library_entries le JOIN titles t ON t.id = le.title_id
-       WHERE t.source = 'tmdb' AND le.watch_status = 'watched' AND (le.rating IS NULL OR le.rating >= ?1)
+       WHERE le.profile_id = ?3 AND t.source = 'tmdb' AND le.watch_status = 'watched' AND (le.rating IS NULL OR le.rating >= ?1)
        ORDER BY COALESCE(le.rating, ${UNRATED_WEIGHT}) DESC, le.updated_at DESC LIMIT ?2`,
     )
-    .all(MIN_SEED_RATING, limit)
+    .all(MIN_SEED_RATING, limit, currentProfile())
     .filter((r) => /^\d+$/.test(r.source_id))
     .map((r) => ({ tmdbId: Number(r.source_id), mediaType: r.media_type, title: r.title, weight: r.rating ?? UNRATED_WEIGHT }));
 
@@ -41,10 +42,10 @@ export const pickSeeds = (db: Database, limit = SEED_LIMIT): Seed[] =>
 export const libraryTmdbKeys = (db: Database): Set<string> =>
   new Set(
     db
-      .query<{ k: string }, []>(
-        `SELECT t.media_type || ':' || t.source_id AS k FROM library_entries le JOIN titles t ON t.id = le.title_id WHERE t.source = 'tmdb'`,
+      .query<{ k: string }, [string]>(
+        `SELECT t.media_type || ':' || t.source_id AS k FROM library_entries le JOIN titles t ON t.id = le.title_id WHERE le.profile_id = ? AND t.source = 'tmdb'`,
       )
-      .all()
+      .all(currentProfile())
       .map((r) => r.k),
   );
 

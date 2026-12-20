@@ -20,6 +20,7 @@ import { SectionTabs } from './section-tabs.tsx';
 import { shellLayout, NARROW_QUERY, MAIN_COLUMN, SR_ONLY } from './shell-layout.ts';
 import { TopHeader } from './shell-header.tsx';
 import type { ShellStore } from './shell-store.ts';
+import type { ProfileActions } from './profiles-ui.tsx';
 import { useMediaQuery } from './use-media-query.ts';
 
 
@@ -31,6 +32,7 @@ export interface ShellActions {
   logout: () => void;
   openPalette: () => void;
   copyLink: () => void;
+  profiles: ProfileActions;
 }
 
 export interface ShellOptions {
@@ -154,6 +156,9 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
             onOpenPalette={actions.openPalette}
             onCopyLink={actions.copyLink}
             onLogout={s.showLogout ? actions.logout : undefined}
+            profiles={s.profiles}
+            profileId={s.profileId}
+            profileActions={actions.profiles}
           />
           <OfflineBanner />
           <main id="view" tabIndex={-1}>

@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { DEFAULT_PROFILE, PROFILE_ID_RE, withProfile } from '../profiles/context.ts';
+import { profileExists } from '../repo/profiles.ts';
 import { calendarInfoFor, isDetailSource } from '../calendar/detail.ts';
 import { CatalogRequestError } from '../lib/catalog-text.ts';
 import { TmdbNotConfiguredError, TmdbRequestError } from '../providers/tmdb.ts';
@@ -62,7 +64,13 @@ calendarIcsRoutes.get('/calendar.ics', async (c) => {
   const days = parseCalendarDays(c.req.query('days'));
 
   const db = await getDb();
-  const body = buildCalendarIcs(listUpcoming(db, days), { now: new Date() });
+  // O app de calendário não manda cabeçalho: o perfil vem no link (`?profile=`). Sem ele, ou desconhecido, o principal.
+  const asked = c.req.query('profile');
+  const profile = asked && PROFILE_ID_RE.test(asked) && profileExists(db, asked) ? asked : DEFAULT_PROFILE;
+  const body = buildCalendarIcs(
+    withProfile(profile, () => listUpcoming(db, days)),
+    { now: new Date() },
+  );
 
   return c.body(body, 200, {
     'Content-Type': 'text/calendar; charset=utf-8',

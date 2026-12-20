@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import { currentProfile } from '../profiles/context.ts';
 import { addDaysIso, isWithinWindow, todayIso } from '../lib/date.ts';
 import type { TitleSource } from '../types.ts';
 
@@ -45,25 +46,25 @@ export const listUpcoming = (db: Database, days = 60, from = todayIso()): Calend
   // `<` com o dia seguinte ao fim da janela cobre também datas gravadas com hora (`2026-01-10T00:00:00Z`).
   const until = addDaysIso(from, Math.ceil(days) + 1);
   const episodeRows = db
-    .query<EpisodeCandidateRow, [string, string]>(
+    .query<EpisodeCandidateRow, [string, string, string]>(
       `SELECT t.id as title_id, t.source as title_source, t.source_id as title_source_id, t.title as title_name, t.media_type, t.poster_path,
               e.air_date, s.season_number, e.episode_number, e.name as episode_name
        FROM episodes e
        JOIN seasons s ON s.id = e.season_id
        JOIN titles t ON t.id = s.title_id
-       JOIN library_entries le ON le.title_id = t.id
+       JOIN library_entries le ON le.title_id = t.id AND le.profile_id = ?
        WHERE e.air_date >= ? AND e.air_date < ?`,
     )
-    .all(from, until);
+    .all(currentProfile(), from, until);
 
   const movieRows = db
-    .query<MovieCandidateRow, [string, string]>(
+    .query<MovieCandidateRow, [string, string, string]>(
       `SELECT t.id as title_id, t.source as title_source, t.source_id as title_source_id, t.title as title_name, t.media_type, t.poster_path, t.release_date
        FROM titles t
-       JOIN library_entries le ON le.title_id = t.id
+       JOIN library_entries le ON le.title_id = t.id AND le.profile_id = ?
        WHERE t.media_type = 'movie' AND t.release_date >= ? AND t.release_date < ?`,
     )
-    .all(from, until);
+    .all(currentProfile(), from, until);
 
   const entries: CalendarEntry[] = [];
 
