@@ -201,3 +201,62 @@
 body:not([data-scrolled="true"]) .topbar {
   background: linear-gradient(180deg, color-mix(in oklab, var(--sn-color-bg) 85%, transparent), transparent);
 }
+
+/* ——— Celular: três colunas na biblioteca, trilhos de pôster menores, barra inferior rente e topo enxuto ——— */
+@media (width < 36rem) {
+  .nw-library-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .nw-library-grid .sn-poster-card__title,
+  .sn-carousel__rail .sn-poster-card__title {
+    font-size: 0.8rem;
+  }
+
+  .nw-library-grid .sn-poster-card__meta,
+  .sn-carousel__rail .sn-poster-card__meta {
+    font-size: 0.7rem;
+  }
+
+  .sn-carousel__rail:has(.poster-card) {
+    grid-auto-columns: 8.4rem;
+    gap: 10px;
+  }
+
+  .topbar .sn-appheader__actions .sn-button--sm {
+    display: none;
+  }
+
+  /* Barra de abas rente à borda, como nos apps de streaming. */
+  .shell-quick-nav,
+  .shell-quick-nav > *,
+  .shell-quick-nav .sn-dock {
+    inline-size: 100%;
+    max-inline-size: none;
+    margin: 0;
+    justify-content: space-around;
+    border-inline: 0;
+    border-block-end: 0;
+    border-block-start-color: var(--nw-glass-line);
+    border-radius: 0;
+    padding-block-end: calc(var(--sn-space-2) + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in oklab, var(--sn-color-bg) 86%, transparent);
+  }
+
+  #app:has(.shell-quick-nav) {
+    --nw-tabs-inset: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sn-toasts {
+    inset-block-end: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (width < 36rem) {
+  .shell-quick-nav .sn-dock__item {
+    flex: 1;
+    inline-size: auto;
+    max-inline-size: 64px;
+  }
+}
