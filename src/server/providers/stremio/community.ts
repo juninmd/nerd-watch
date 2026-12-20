@@ -87,7 +87,12 @@ const fetchCollection = async (scope: 'showcase' | 'all'): Promise<CommunityAddo
   return out.sort((a, b) => b.catalogs - a.catalogs || a.name.localeCompare(b.name)).slice(0, MAX_ITEMS);
 };
 
-const cached = withCache(6 * HOURS, fetchCollection, (scope) => scope);
+const makeCached = () => withCache(6 * HOURS, fetchCollection, (scope: 'showcase' | 'all') => scope);
+let cached = makeCached();
+/** Só para testes: esquece a lista guardada. */
+export const resetCommunityCacheForTests = (): void => {
+  cached = makeCached();
+};
 export const communityAddons = (): Promise<CommunityAddon[]> => cached('showcase');
 /** Lista completa (com stream/torrent) que alimenta a instalação automática. */
 export const communityAddonsAll = (): Promise<CommunityAddon[]> => cached('all');

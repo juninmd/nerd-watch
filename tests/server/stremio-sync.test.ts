@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { hoursOf } from '../../src/server/config/config.ts';
 import { getDb, openDb, resetDbForTests } from '../../src/server/db/database.ts';
 import { setAddonFetch } from '../../src/server/providers/stremio/client.ts';
-import { setCommunityFetchForTests, toCommunityAddon } from '../../src/server/providers/stremio/community.ts';
+import { resetCommunityCacheForTests, setCommunityFetchForTests, toCommunityAddon } from '../../src/server/providers/stremio/community.ts';
 import { discoverCommunityAddons, refreshInstalledAddons } from '../../src/server/providers/stremio/sync.ts';
-import { listAddons, saveAddon, STREMIO_ADDONS_MAX } from '../../src/server/repo/stremio-addons.ts';
+import { deleteAddon, listAddons, saveAddon, STREMIO_ADDONS_MAX } from '../../src/server/repo/stremio-addons.ts';
 import { setHostResolver } from '../../src/server/subtitles/load.ts';
 
 const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -18,6 +18,7 @@ beforeEach(() => {
 afterEach(() => {
   setAddonFetch();
   setCommunityFetchForTests();
+  resetCommunityCacheForTests();
   setHostResolver();
   resetDbForTests();
 });
@@ -57,6 +58,25 @@ describe('discoverCommunityAddons', () => {
     expect(await discoverCommunityAddons(db)).toBe(STREMIO_ADDONS_MAX);
     expect(listAddons(db)).toHaveLength(STREMIO_ADDONS_MAX);
     expect(await discoverCommunityAddons(db)).toBe(0);
+  });
+});
+
+describe('addon removido pelo usuário', () => {
+  const entry = { transportUrl: 'https://d.example.com/manifest.json', manifest: { name: 'Torrent', resources: ['stream'] } };
+
+  test('não volta no ciclo automático, mas reinstalar à mão libera de novo', async () => {
+    const db = await getDb();
+    setCommunityFetchForTests(async () => json([entry]));
+    setAddonFetch(async () => json(manifestOf('D')));
+    expect(await discoverCommunityAddons(db)).toBe(1);
+    expect(deleteAddon(db, listAddons(db)[0]?.id ?? '')).toBe(true);
+    expect(await discoverCommunityAddons(db)).toBe(0);
+    expect(listAddons(db)).toHaveLength(0);
+    saveAddon(db, { manifestUrl: entry.transportUrl, baseUrl: 'https://d.example.com', manifest: manifestOf('D') as never });
+    expect(listAddons(db)).toHaveLength(1);
+    deleteAddon(db, listAddons(db)[0]?.id ?? '');
+    saveAddon(db, { manifestUrl: entry.transportUrl, baseUrl: 'https://d.example.com', manifest: manifestOf('D') as never });
+    expect(listAddons(db)).toHaveLength(1);
   });
 });
 

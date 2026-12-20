@@ -1,6 +1,6 @@
 import type { Database } from 'bun:sqlite';
 import { getDb } from '../../db/database.ts';
-import { listAddons, saveAddon, STREMIO_ADDONS_MAX } from '../../repo/stremio-addons.ts';
+import { dismissedAddonUrls, listAddons, saveAddon, STREMIO_ADDONS_MAX } from '../../repo/stremio-addons.ts';
 import { invalidateAddonCache } from './cache.ts';
 import { communityAddonsAll } from './community.ts';
 import { fetchManifestFrom } from './protocol.ts';
@@ -41,12 +41,13 @@ export const refreshInstalledAddons = async (db: Database, log: (line: string) =
 /** Instala, só nos espaços livres, os addons da lista oficial que ainda não estão instalados. */
 export const discoverCommunityAddons = async (db: Database, log: (line: string) => void = () => undefined): Promise<number> => {
   const installed = new Set(listAddons(db).map((a) => a.manifestUrl));
+  const dismissed = dismissedAddonUrls(db);
   let free = STREMIO_ADDONS_MAX - installed.size;
   if (free <= 0) return 0;
   let added = 0;
   for (const candidate of await communityAddonsAll()) {
     if (free <= 0) break;
-    if (installed.has(candidate.manifestUrl)) continue;
+    if (installed.has(candidate.manifestUrl) || dismissed.has(candidate.manifestUrl)) continue;
     try {
       const parsed = parseAddonUrl(candidate.manifestUrl);
       const manifest = await fetchManifestFrom(parsed.manifestUrl);
