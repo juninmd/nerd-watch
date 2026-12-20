@@ -1,8 +1,10 @@
-import { Button, ProgressBar } from '@juninmd/sonido';
+import { Button, ProgressBar, Switch } from '@juninmd/sonido';
 import { type ReactNode, useId, useRef, useState } from 'react';
+import { EMBED_SANDBOX } from '../player/watch-embed.ts';
 import { mediaUrl } from '../platform/tauri.ts';
 import { Icon } from '../ui/icon.tsx';
 import { nextSlide } from './home-hero.ts';
+import { setPreviewPref, useTrailerPreview } from './use-trailer-preview.ts';
 import { type StageItem, type StageResume, shelfCounter } from './home-stage-model.ts';
 
 const calm = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,6 +22,7 @@ export function HomeStage({ header, items, resume }: { header: ReactNode; items:
   const count = items.length;
   const active = count ? Math.min(index, count - 1) : 0;
   const item = items[active];
+  const preview = useTrailerPreview(item?.trailer ?? null);
 
   const pick = (i: number) => {
     setIndex(i);
@@ -49,6 +52,18 @@ export function HomeStage({ header, items, resume }: { header: ReactNode; items:
                 />
               ) : null,
             )}
+            {preview.src && (
+              <iframe
+                key={preview.src}
+                className="nw-stage__preview"
+                src={preview.src}
+                title="Prévia muda do trailer"
+                tabIndex={-1}
+                sandbox={EMBED_SANDBOX}
+                allow="autoplay; encrypted-media"
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            )}
             {item.year && (
               <span key={item.key} className="nw-stage__year">
                 {item.year}
@@ -77,6 +92,7 @@ export function HomeStage({ header, items, resume }: { header: ReactNode; items:
                   Detalhes e fontes
                 </Button>
               )}
+              {item.trailer && <Switch label="Prévia do trailer" checked={preview.enabled} onChange={setPreviewPref} />}
             </div>
           </div>
           {resume && (

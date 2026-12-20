@@ -4,6 +4,7 @@ import { playPath } from '../player/episode-play-model.ts';
 import type { ResumeMeta } from '../player/playback-store.ts';
 import { libraryItemPath, titlePath } from '../ui/title-link.ts';
 import type { HeroSlide } from './home-hero.ts';
+import { type TrailerRef, trailerRef } from './trailer-preview.ts';
 
 /** Quantos títulos o palco projeta: mais que isso vira prateleira comprida demais para escolher de relance. */
 export const STAGE_MAX = 10;
@@ -22,6 +23,8 @@ export interface StageItem {
   play: { label: string; path: string };
   /** Ficha separada só quando o botão principal já toca (senão os dois iriam ao mesmo lugar). */
   details: string | null;
+  /** Título com trailer no catálogo (TMDB); a prévia só roda para quem tem. */
+  trailer: TrailerRef | null;
 }
 
 /**
@@ -49,6 +52,7 @@ const fromSlide = ({ item, meta, highlight, next }: HeroSlide): StageItem => {
         ? { label: 'Continuar', path: playPath(source as 'tmdb' | 'tvmaze', sourceId, next.season, next.episode) }
         : { label: source === 'archive' || source === 'manual' ? 'Assistir' : 'Ver fontes', path: details },
     details: playable ? details : null,
+    trailer: trailerRef(source, item.title.mediaType, sourceId),
   };
 };
 
@@ -62,6 +66,7 @@ const fromArchive = (m: ArchiveMovieDto): StageItem => ({
   poster: m.thumbnailUrl || null,
   play: { label: 'Assistir', path: titlePath('archive', '_', m.identifier) },
   details: null,
+  trailer: null,
 });
 
 /** Posição na prateleira com zeros à esquerda, como numeração de rolo ("03/10"). */
