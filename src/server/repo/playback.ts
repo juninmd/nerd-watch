@@ -78,19 +78,30 @@ export const parsePlaybackMeta = (raw: unknown): PlaybackMeta | null => {
   return meta;
 };
 
-/** Valida uma posição vinda de fora (PUT ou backup). `done` aceita boolean ou 0/1 (formato da linha do SQLite). */
+/**
+ * Valida uma posição vinda de fora (PUT ou backup). `done` aceita boolean ou 0/1 (formato da linha do SQLite).
+ *
+ * Com `sentAt` (relógio do aparelho na hora do envio), o `at` é trazido para o relógio do servidor: a diferença
+ * entre os dois relógios sai da conta, então um celular com a hora errada não vence nem perde para a TV por causa
+ * do relógio. Sem `sentAt` (app antigo, backup) o `at` fica como veio.
+ */
 export const parsePlaybackEntry = (key: unknown, raw: unknown, now: number = Date.now()): PlaybackEntry => {
   const k = parsePlaybackKey(key);
   if (!isPlainObject(raw)) return invalid('corpo inválido');
   if (!inRange(raw.seconds, 0, MAX_SECONDS)) return invalid('seconds fora da faixa 0..1000000');
   if (raw.duration !== undefined && raw.duration !== null && !inRange(raw.duration, 0, MAX_SECONDS)) return invalid('duration fora da faixa');
-  if (!Number.isSafeInteger(raw.at) || (raw.at as number) < 0 || (raw.at as number) > now + FUTURE_SKEW_MS) return invalid('at inválido ou no futuro');
+  const sentAt = raw.sentAt;
+  if (sentAt !== undefined && (!Number.isSafeInteger(sentAt) || (sentAt as number) < 0)) return invalid('sentAt inválido');
+  // `at` no relógio de quem mandou: com `sentAt`, "futuro" é em relação ao envio, não ao relógio do servidor.
+  const reference = typeof sentAt === 'number' ? sentAt : now;
+  if (!Number.isSafeInteger(raw.at) || (raw.at as number) < 0 || (raw.at as number) > reference + FUTURE_SKEW_MS) return invalid('at inválido ou no futuro');
+  const at = typeof sentAt === 'number' ? Math.max(0, Math.min(now, (raw.at as number) + (now - sentAt))) : (raw.at as number);
   if (raw.done !== undefined && typeof raw.done !== 'boolean' && raw.done !== 0 && raw.done !== 1) return invalid('done inválido');
   return {
     key: k,
     seconds: raw.seconds,
     duration: typeof raw.duration === 'number' ? raw.duration : null,
-    at: raw.at as number,
+    at,
     done: raw.done === true || raw.done === 1,
     meta: parsePlaybackMeta(raw.meta),
   };
@@ -107,14 +118,17 @@ const toEntry = (row: PlaybackRow): PlaybackEntry => {
 };
 
 /**
- * Last-write-wins por `at`: uma gravação mais antiga que a já guardada é ignorada (um aparelho com relógio ou
- * fila atrasada não pode regredir a posição). Devolve se a gravação foi aplicada.
+ * Last-write-wins por `at`: uma gravação mais antiga que a já guardada é ignorada (uma fila atrasada não pode
+ * regredir a posição). Devolve se a gravação foi aplicada.
+ *
+ * Linha com `at` no futuro do servidor veio de um aparelho com relógio adiantado, antes de o `at` ser corrigido no
+ * envio: ela não trava as gravações novas até aquela hora chegar.
  */
-export const upsertPlaybackEntry = (db: Database, e: PlaybackEntry): boolean =>
+export const upsertPlaybackEntry = (db: Database, e: PlaybackEntry, now: number = Date.now()): boolean =>
   db.transaction((): boolean => {
     const profile = currentProfile();
     const current = db.query<{ at: number }, [string, string]>('SELECT at FROM playback_positions WHERE profile_id = ? AND key = ?').get(profile, e.key);
-    if (current && current.at > e.at) return false;
+    if (current && current.at > e.at && current.at <= now) return false;
     db.query(
       `INSERT INTO playback_positions (profile_id, key, seconds, duration, at, done, meta)
        VALUES ($profile, $key, $seconds, $duration, $at, $done, $meta)

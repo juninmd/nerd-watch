@@ -44,15 +44,24 @@ const readLinkedProgress = async (res: Response): Promise<LinkedProgressDto | nu
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
-export const createPlaybackApi = (fetchFn: FetchLike = (input, init) => fetch(input, init)): PlaybackApi => ({
+/**
+ * O servidor guarda o `at` no relógio dele. A lista vem com o `now` do servidor e cada `at` volta para o relógio
+ * deste aparelho; o envio leva `sentAt` para o servidor fazer a conta inversa. Assim a comparação "qual é a mais
+ * nova" nunca mistura dois relógios, e um aparelho com a hora errada não joga o outro para trás.
+ */
+export const createPlaybackApi = (fetchFn: FetchLike = (input, init) => fetch(input, init), now: () => number = Date.now): PlaybackApi => ({
   async list(offset, limit) {
     const res = check(await fetchFn(`/api/playback?offset=${offset}&limit=${limit}`));
-    const data = (await res.json()) as { entries?: unknown };
+    const data = (await res.json()) as { entries?: unknown; now?: unknown };
     if (!Array.isArray(data.entries)) throw new PlaybackApiError(res.status);
-    return data.entries as RemotePosition[];
+    const entries = data.entries as RemotePosition[];
+    // Servidor antigo (sem `now`): os `at` já estão no relógio de quem gravou, como antes.
+    if (typeof data.now !== 'number' || !Number.isFinite(data.now)) return entries;
+    const offsetMs = data.now - now();
+    return entries.map((e) => ({ ...e, at: e.at - offsetMs }));
   },
   async put(key, p, opts) {
-    const body = JSON.stringify({ seconds: p.seconds, duration: p.duration, at: p.at, done: p.done === true, meta: p.meta ?? null });
+    const body = JSON.stringify({ seconds: p.seconds, duration: p.duration, at: p.at, sentAt: now(), done: p.done === true, meta: p.meta ?? null });
     const res = check(
       await fetchFn(`/api/playback/${encodeURIComponent(key)}`, {
         method: 'PUT',
