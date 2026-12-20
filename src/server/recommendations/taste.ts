@@ -8,15 +8,14 @@ export const TASTE_LIMIT = 12;
 /** Abaixo disso o perfil é palpite: poucos títulos avaliados não definem gosto. */
 export const MIN_SIGNALS = 3;
 const UNRATED_WATCHED = 0.5;
-const WANT_SIGNAL = 0.15;
 const DROPPED_SIGNAL = -0.8;
-/** Afinidade mínima para um gênero contar como "gosta": só estar na fila (palpite fraco) não basta. */
+/** Afinidade mínima para um gênero contar como "gosta". */
 const LIKED = 0.2;
 
 /** Quanto um título pesa no gosto: nota alta puxa para cima, nota baixa e abandono puxam para baixo. */
-export const signalFor = (status: WatchStatus, rating: number | null): number => {
+/** "Quero ver" não é sinal de gosto (ninguém assistiu): fica de fora do perfil e só aparece como candidato. */
+export const signalFor = (status: Exclude<WatchStatus, 'want'>, rating: number | null): number => {
   if (status === 'dropped') return DROPPED_SIGNAL;
-  if (status === 'want') return WANT_SIGNAL;
   if (rating === null) return UNRATED_WATCHED;
   return (rating - 5) / 5;
 };
@@ -30,8 +29,9 @@ export const buildAffinity = (items: readonly LibraryItem[]): Affinity => {
   for (const it of items) {
     const genres = decodeGenres(it.title.genres);
     if (!genres?.length) continue;
+    if (it.watch_status === 'want') continue;
     const s = signalFor(it.watch_status, it.rating);
-    if (it.watch_status !== 'want') signals++;
+    signals++;
     for (const g of genres) sums.set(g, (sums.get(g) ?? 0) + s);
   }
   if (signals < MIN_SIGNALS) return new Map();

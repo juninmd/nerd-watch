@@ -17,8 +17,19 @@ describe('perfil de gosto local', () => {
     expect(signalFor('watched', 5)).toBe(0);
     expect(signalFor('watched', 2)).toBeLessThan(0);
     expect(signalFor('dropped', null)).toBeLessThan(0);
-    expect(signalFor('want', null)).toBeGreaterThan(0);
-    expect(signalFor('want', null)).toBeLessThan(signalFor('watched', 8));
+    // Em andamento sem nota conta como assistido sem nota: a pessoa escolheu começar.
+    expect(signalFor('watching', null)).toBe(signalFor('watched', null));
+  });
+
+  test('"quero ver" nunca vira gosto: nem cria afinidade nem anula um abandono', () => {
+    const base = [it('watched', 6, ['Drama']), it('watched', 6, ['Comédia']), it('watched', 6, ['Ação'])];
+    // Um único Terror na fila não pode virar "gosta de Terror" depois da normalização.
+    expect(rankBacklog([...base, it('want', null, ['Terror'])])).toEqual([]);
+    // Vinte Terrors na fila não compensam dois abandonos.
+    const dropped = [it('watched', 9, ['Drama']), it('watched', 9, ['Drama']), it('watched', 9, ['Drama']), it('dropped', null, ['Terror']), it('dropped', null, ['Terror'])];
+    const queue = Array.from({ length: 20 }, () => it('want', null, ['Terror']));
+    expect(buildAffinity([...dropped, ...queue]).get('Terror')).toBeLessThan(0);
+    expect(rankBacklog([...dropped, ...queue])).toEqual([]);
   });
 
   test('poucos títulos avaliados não definem gosto (palpite com 2 filmes é ruído)', () => {
@@ -46,5 +57,26 @@ describe('perfil de gosto local', () => {
     const base = [it('watched', 9, ['Drama']), it('watched', 9, ['Drama']), it('watched', 9, ['Drama'])];
     expect(rankBacklog([...base, it('want', null, null)])).toEqual([]);
     expect(rankBacklog([])).toEqual([]);
+  });
+});
+
+describe('GET /api/recommendations/taste', () => {
+  test('sem TMDB e sem avaliações suficientes devolve lista vazia, e com gosto formado traz o motivo', async () => {
+    const { openDb, resetDbForTests, getDb } = await import('../../src/server/db/database.ts');
+    const { upsertTitle } = await import('../../src/server/repo/titles.ts');
+    const { upsertLibraryEntry } = await import('../../src/server/repo/library.ts');
+    const { recommendationRoutes } = await import('../../src/server/routes/recommendations.ts');
+    resetDbForTests(openDb(':memory:'));
+    const db = await getDb();
+    const add = (id: string, genres: string[], status: WatchStatus, rating: number | null) => {
+      const t = upsertTitle(db, { source: 'tmdb', sourceId: id, mediaType: 'movie', title: `Filme ${id}`, overview: null, posterPath: null, backdropPath: null, releaseDate: null, voteAverage: null });
+      db.run('UPDATE titles SET genres = ? WHERE id = ?', [JSON.stringify(genres), t.id]);
+      upsertLibraryEntry(db, t.id, { watchStatus: status, rating });
+    };
+    expect(await (await recommendationRoutes.request('/taste')).json()).toEqual({ items: [] });
+    for (const id of ['1', '2', '3']) add(id, ['Drama'], 'watched', 9);
+    add('9', ['Drama'], 'want', null);
+    const body = (await (await recommendationRoutes.request('/taste')).json()) as { items: Array<{ because: string; title: { title: string } }> };
+    expect(body.items.map((i) => [i.title.title, i.because])).toEqual([['Filme 9', 'Drama']]);
   });
 });
