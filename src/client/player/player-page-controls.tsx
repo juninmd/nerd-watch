@@ -1,4 +1,5 @@
 import { Button, Menu, VideoControls } from '@juninmd/sonido';
+import { openPartyDialog, usePartyActive } from '../party/party-host.tsx';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Icon } from '../ui/icon.tsx';
 import { canStep, getCast, getVideo, stepPlayer, togglePlay } from './player-dock.ts';
@@ -43,6 +44,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
   usePlayerUi();
   const segments = useSyncExternalStore(subscribeSkipSegments, getSkipSegments);
   const sources = useSyncExternalStore(subscribeSourceMenu, getSourceMenu);
+  const inParty = usePartyActive();
   const video = getVideo();
   const root = useRef<HTMLDivElement>(null);
   const [idle, setIdle] = useState(false);
@@ -205,6 +207,17 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
                 }))}
               />
             )}
+            <Button
+              className={inParty ? 'cast-active' : undefined}
+              variant="ghost"
+              size="icon"
+              aria-label="Assistir junto"
+              title="Assistir junto"
+              aria-pressed={inParty}
+              onClick={openPartyDialog}
+            >
+              <Icon name="users" />
+            </Button>
             <Button
               className={casting ? 'cast-active' : undefined}
               variant="ghost"
