@@ -1,4 +1,5 @@
 /** Barra superior da casca: letreiro, busca, menu do celular e ações. A navegação fica na cápsula ou no menu lateral. */
+import { SeasonMark } from './season-fx.tsx';
 import { AppHeader, Button, Kbd } from '@juninmd/sonido';
 import { Icon } from '../ui/icon.tsx';
 import { ThemeButton } from './theme-button.tsx';
@@ -34,6 +35,7 @@ export function TopHeader({
         <span className="nw-wordmark">
           <Icon name="reel" />
           Nerd Watch
+          <SeasonMark />
         </span>
       }
       brandIcon={<Icon name="reel" />}

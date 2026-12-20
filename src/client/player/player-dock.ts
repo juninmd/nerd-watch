@@ -26,7 +26,18 @@ export type { DockItem } from './dock-item.ts';
 export { clearContinueWatching, continueWatching } from './playback-positions.ts';
 export { removeFromContinueWatching, savedPosition } from './playback-positions.ts';
 export { subscribeEnded, subscribePlayer } from './player-events.ts';
-export { getAutoplay, getQueueOrder, type QueueOrder, setAutoplay, setQueueOrder } from './player-prefs.ts';
+export {
+  COUNTDOWN_OPTIONS,
+  getAutoplay,
+  getAutoSkip,
+  getCountdownSeconds,
+  getQueueOrder,
+  type QueueOrder,
+  setAutoplay,
+  setAutoSkip,
+  setCountdownSeconds,
+  setQueueOrder,
+} from './player-prefs.ts';
 
 /**
  * Um único `<video>` global: "page" (grande, no palco da tela) ou "dock" (barra fixa, só depois de `minimizePlayer`).
