@@ -4,6 +4,7 @@
  * A tela atual vem do store (`page`); `main.ts` resolve a rota e faz a troca dentro da transição de tela.
  * A lógica responsiva vem de `shellLayout` (app/shell-layout.ts).
  */
+import { SeasonFx, SeasonMark } from './season-fx.tsx';
 import { Button, NavRail, Sheet, Stack, Text, ToastProvider } from '@juninmd/sonido';
 import { Fragment, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
@@ -75,6 +76,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
           <Stack direction="row" gap="sm" align="center">
             <Icon name="film" />
             <Text as="span" weight="strong">Nerd Watch</Text>
+            <SeasonMark />
           </Stack>
         )
       }
@@ -83,6 +85,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
   return (
     <ToastProvider>
       <div className="nw-grain" aria-hidden />
+      <SeasonFx />
       <ToastBridge />
       {/* biome-ignore lint/a11y/useValidAnchor: skip link aponta para a região `#view` e move o foco; o onClick impede o roteador de tratar o hash como rota */}
       <a
