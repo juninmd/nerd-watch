@@ -2,6 +2,7 @@ import { config } from './config/config.ts';
 import { startTelegramBotPoller } from './telegram/bot-poller.ts';
 import { registerAllSources } from './providers/sources/index.ts';
 import { seedAddonsFromConfig } from './providers/stremio/seed.ts';
+import { startAddonSync } from './providers/stremio/sync.ts';
 import { backfillTvmazeStats } from './metadata/tvmaze-stats.ts';
 import { startMetadataRefreshJob } from './metadata/refresh-service.ts';
 import { installShutdownHandlers } from './media/process.ts';
@@ -42,6 +43,9 @@ export const startBackgroundJobs = (): void => {
       if (added > 0) console.log(`addons: ${added} instalado(s) a partir do ambiente`);
     })
     .catch((err: unknown) => console.warn('[addons] semear do ambiente falhou:', err instanceof Error ? err.name : 'erro'));
+
+  // Mantém os addons em dia: manifest novo (catálogos, versão) e, se ligado, addons novos da lista oficial.
+  startAddonSync({ refreshHours: config.addons.refreshHours, autoDiscover: config.addons.autoDiscover, log: (line) => console.warn(line) });
 
   startTraktAutoImport(config.traktAutoImportHours, { db: getDb, log: (line) => console.warn(line) });
 
