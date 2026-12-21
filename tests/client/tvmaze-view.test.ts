@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { TvmazeMoreDto } from '../../src/client/api/index.ts';
-import { backgroundOf, channelKind, episodeTypeTag, externalLinks, factsOf, groupCrew, metaByEpisode, seasonSummaryText, showAgenda, statusLabel } from '../../src/client/catalog/tvmaze-view.ts';
+import { backgroundOf, channelKind, episodeTypeTag, externalLinks, factsOf, groupCrew, metaByEpisode, seasonSummaryText, showAgenda } from '../../src/client/catalog/tvmaze-view.ts';
+import { statusLabel } from '../../src/client/catalog/status-label.ts';
 
 const person = (id: number, name: string, over: Record<string, unknown> = {}) => ({ id, name, imageUrl: null, country: null, birthday: null, deathday: null, gender: null, ...over });
 
@@ -47,7 +48,7 @@ describe('tvmaze-view', () => {
   });
 
   test('status em inglês da TVmaze e da TMDB aparece em português', () => {
-    expect(statusLabel('Ended')).toBe('encerrada');
+    expect(statusLabel('Ended')).toBe('encerrado');
     expect(statusLabel('Returning Series')).toBe('em exibição');
     expect(statusLabel('Algo Novo')).toBe('Algo Novo');
     expect(statusLabel(null)).toBeNull();

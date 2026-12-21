@@ -1,5 +1,6 @@
 import type { TvmazeCrewMember, TvmazeEpisodeMeta, TvmazeMoreDto, TvmazePerson } from '../api/index.ts';
 import { pluralize } from '../ui/pluralize.ts';
+import { statusLabel } from './status-label.ts';
 
 /** Regras puras (sem DOM) das seções extras da ficha TVmaze: testáveis direto. O desenho fica em `tvmaze-sections.tsx`. */
 
@@ -39,23 +40,6 @@ export const stampLabel = (e: TvmazeEpisodeMeta): string => {
 /** A agenda some só em série encerrada sem próximo nem último episódio. */
 export const showAgenda = (m: Pick<TvmazeMoreDto, 'nextEpisode' | 'previousEpisode' | 'status'>): boolean =>
   Boolean(m.nextEpisode || m.previousEpisode) || m.status !== 'Ended';
-
-const STATUS_PT: Record<string, string> = {
-  Running: 'em exibição',
-  Ended: 'encerrada',
-  'To Be Determined': 'a definir',
-  'In Development': 'em desenvolvimento',
-  Released: 'lançado',
-  'Returning Series': 'em exibição',
-  Canceled: 'cancelada',
-  Planned: 'planejado',
-  'In Production': 'em produção',
-  'Post Production': 'em pós-produção',
-  Rumored: 'rumor',
-};
-
-/** Status vindo da TVmaze ou da TMDB, que chega em inglês; o que não está no mapa passa como veio. */
-export const statusLabel = (status: string | null | undefined): string | null => (status ? (STATUS_PT[status] ?? status) : null);
 
 const DAYS: Record<string, string> = { Monday: 'seg', Tuesday: 'ter', Wednesday: 'qua', Thursday: 'qui', Friday: 'sex', Saturday: 'sáb', Sunday: 'dom' };
 
