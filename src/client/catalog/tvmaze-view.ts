@@ -40,6 +40,23 @@ export const stampLabel = (e: TvmazeEpisodeMeta): string => {
 export const showAgenda = (m: Pick<TvmazeMoreDto, 'nextEpisode' | 'previousEpisode' | 'status'>): boolean =>
   Boolean(m.nextEpisode || m.previousEpisode) || m.status !== 'Ended';
 
+const STATUS_PT: Record<string, string> = {
+  Running: 'em exibição',
+  Ended: 'encerrada',
+  'To Be Determined': 'a definir',
+  'In Development': 'em desenvolvimento',
+  Released: 'lançado',
+  'Returning Series': 'em exibição',
+  Canceled: 'cancelada',
+  Planned: 'planejado',
+  'In Production': 'em produção',
+  'Post Production': 'em pós-produção',
+  Rumored: 'rumor',
+};
+
+/** Status vindo da TVmaze ou da TMDB, que chega em inglês; o que não está no mapa passa como veio. */
+export const statusLabel = (status: string | null | undefined): string | null => (status ? (STATUS_PT[status] ?? status) : null);
+
 const DAYS: Record<string, string> = { Monday: 'seg', Tuesday: 'ter', Wednesday: 'qua', Thursday: 'qui', Friday: 'sex', Saturday: 'sáb', Sunday: 'dom' };
 
 /** Pares rótulo/valor da ficha técnica; só entra o que a TVmaze preencheu. */
@@ -47,7 +64,7 @@ export const factsOf = (m: TvmazeMoreDto): Array<[string, string]> => {
   const out: Array<[string, string | null]> = [
     ['Tipo', m.type],
     ['Idioma', m.language],
-    ['Status', m.status],
+    ['Status', statusLabel(m.status)],
     ['Estreia', m.premiered ? dateLabel(m.premiered) : null],
     ['Final', m.ended ? dateLabel(m.ended) : null],
     ['Duração', m.runtimeMinutes ? `${m.runtimeMinutes} min` : null],

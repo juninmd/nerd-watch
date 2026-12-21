@@ -6,6 +6,7 @@ import { refreshAllChannelLinks } from '../repo/telegram-links.ts';
 import { type BulkLibraryAction, bulkLibraryAction, listLibrary, removeLibraryEntry, rewatchLibraryEntry, upsertLibraryEntry, type LibraryItem } from '../repo/library.ts';
 import { listDiary, listLibraryHistory, parseHistoryPage } from '../repo/library-history.ts';
 import { InvalidProgressError, markProgressThrough, ProgressNotFoundError } from '../repo/library-progress.ts';
+import { getTitle } from '../repo/titles.ts';
 import { listUpNext } from '../repo/up-next.ts';
 import { parseCatalogTitle, TITLE_INPUT_ERROR, upsertCatalogTitle } from './library-title-input.ts';
 import { httpsUrlOrNull } from '../lib/catalog-text.ts';
@@ -166,6 +167,7 @@ libraryRoutes.patch('/:titleId', (c) =>
     }
     const { tags, ...rest } = body;
     const db = await getDb();
+    if (!getTitle(db, titleId)) return c.json({ error: 'título não encontrado' }, 404);
     const item = upsertLibraryEntry(db, titleId, { ...rest, tags: tags === undefined ? undefined : normalizeTags(tags as unknown[]) });
     return c.json(libraryItemResponse(item));
   }),
