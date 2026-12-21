@@ -277,8 +277,10 @@ basta apontar `SUBTITLE_ADDONS` para ela.
 
 Duas coisas que valem saber:
 
-- O protocolo só responde por **id do IMDb** (`idPrefixes: ["tt"]`), então a busca traduz o id da
-  TMDB para o do IMDb antes de perguntar (`tmdbExternalIds`).
+- O protocolo só responde por **id do IMDb** (`idPrefixes: ["tt"]`). Quando a página já sabe o IMDb
+  (séries da TVmaze, itens de addon), o player e o painel mandam esse id direto; senão a busca traduz
+  o id da TMDB (`tmdbExternalIds`, que precisa de `TMDB_API_KEY`). Sem nenhum dos dois, o menu avisa
+  "Não achamos o IMDb deste título".
 - O download passa por um **proxy do próprio app** (`/api/subtitles/file`). O cliente manda fonte +
   id, nunca a URL de destino: o servidor reencontra a legenda numa busca cacheada e só fala com
   hosts que estão em `SUBTITLE_ADDONS`. Sem isso o endpoint seria um proxy aberto.

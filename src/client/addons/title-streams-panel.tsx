@@ -223,6 +223,7 @@ export function TitleStreams({ query, title, posterUrl, playerHost }: TitleStrea
         captions={{
           query: title,
           ...(query.tmdbId ? { tmdbId: query.tmdbId } : {}),
+          ...(query.imdbId ? { imdbId: query.imdbId } : {}),
           mediaType: query.mediaType,
           season: query.season ?? null,
           episode: query.episode ?? null,

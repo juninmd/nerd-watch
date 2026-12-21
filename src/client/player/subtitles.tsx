@@ -13,6 +13,8 @@ import { Icon } from '../ui/icon.tsx';
 export interface SubtitlesPanelOptions {
   query?: string;
   tmdbId?: number;
+  /** Id do IMDb já conhecido (item de addon): as fontes buscam por ele sem depender da TMDB. */
+  imdbId?: string;
   mediaType?: 'movie' | 'tv';
   season?: number | null;
   episode?: number | null;
@@ -32,7 +34,7 @@ const downloadPayload = (
   return {
     source: result.source,
     id: result.id,
-    imdbId: imdbId ?? undefined,
+    imdbId: imdbId ?? opts.imdbId,
     tmdbId: opts.tmdbId,
     mediaType: opts.mediaType,
     season: opts.season ?? null,
@@ -111,20 +113,20 @@ type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'done'; data: Sub
 /** Busca de legendas para baixar (arquivo .srt), na lateral da página do título. */
 export function SubtitlesPanel(opts: SubtitlesPanelOptions) {
   const [state, setState] = useState<State>({ kind: 'loading' });
-  const { query, tmdbId, mediaType, season, episode } = opts;
-  const searchable = Boolean(query || tmdbId);
+  const { query, tmdbId, imdbId, mediaType, season, episode } = opts;
+  const searchable = Boolean(query || tmdbId || imdbId);
 
   useEffect(() => {
     if (!searchable) return;
     let alive = true;
     setState({ kind: 'loading' });
-    searchSubtitles({ query, tmdbId, mediaType, season, episode })
+    searchSubtitles({ query, tmdbId, imdbId, mediaType, season, episode })
       .then((data) => alive && setState({ kind: 'done', data }))
       .catch(() => alive && setState({ kind: 'error' }));
     return () => {
       alive = false;
     };
-  }, [searchable, query, tmdbId, mediaType, season, episode]);
+  }, [searchable, query, tmdbId, imdbId, mediaType, season, episode]);
 
   // Sem consulta nem id não há o que buscar: fica o esqueleto, como antes.
   if (!searchable || state.kind === 'loading') return <Skeleton rows={2} label="Buscando legendas" />;

@@ -92,7 +92,7 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
           {episodes.length > 0 && <AddonEpisodes episodes={episodes} current={current} onPick={pickEpisode} />}
           <Card>
             <h3>Legendas</h3>
-            <SubtitlesPanel query={meta.name} />
+            <SubtitlesPanel query={meta.name} {...(imdb ? { imdbId: imdb.imdbId, season: imdb.season, episode: imdb.episode } : {})} />
           </Card>
         </Stack>
       </Grid>
@@ -111,6 +111,7 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
                 playerHost={playerHost}
                 captions={{
                   query: meta.name,
+                  ...(imdb ? { imdbId: imdb.imdbId } : {}),
                   mediaType,
                   season: imdb?.season ?? null,
                   episode: imdb?.episode ?? null,

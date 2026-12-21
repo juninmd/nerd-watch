@@ -59,6 +59,7 @@ export function EpisodeStreams({ seriesTitle, ep, streams, playPath, onClose }: 
       captions={{
         query: ep.name ?? seriesTitle,
         ...(q.tmdbId ? { tmdbId: q.tmdbId } : {}),
+        ...(q.imdbId ? { imdbId: q.imdbId } : {}),
         mediaType: q.mediaType,
         season: q.season ?? null,
         episode: q.episode ?? null,
