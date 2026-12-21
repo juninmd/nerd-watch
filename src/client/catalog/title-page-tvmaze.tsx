@@ -17,7 +17,8 @@ import { TitleError, TitleSkeleton } from './title-error.tsx';
 import { TitleHero } from './title-hero.tsx';
 import { CastCard, ProgressCard, SeasonsCard, seasonRows } from './title-side-view.tsx';
 import { Agenda, Akas, Channels, Crew, ExternalLinks, Facts, Gallery } from './tvmaze-sections.tsx';
-import { backgroundOf, episodeTypeTag, metaByEpisode, seasonSummaryText, statusLabel } from './tvmaze-view.ts';
+import { backgroundOf, episodeTypeTag, metaByEpisode, seasonSummaryText } from './tvmaze-view.ts'
+import { statusLabel } from './status-label.ts';
 import { PlayTargetButton } from './play-target-button.tsx';
 import { useImdbRating } from './use-imdb-rating.ts';
 import { useLoad } from './use-load.ts';

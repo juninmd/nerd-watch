@@ -25,7 +25,7 @@ import { useImdbRating } from './use-imdb-rating.ts';
 import { useLoad } from './use-load.ts';
 import { WhereToWatch } from './where-to-watch.tsx';
 import { parseStoredTags } from '../../shared/tags.ts';
-import { statusLabel } from './tvmaze-view.ts';
+import { statusLabel } from './status-label.ts';
 
 const markerOf = (d: TmdbDetailDto): EpisodeMarker | null =>
   d.library?.current_season != null && d.library.current_episode != null

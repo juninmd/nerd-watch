@@ -110,8 +110,11 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   useEffect(() => {
     // Link "abrir visão" (paleta Ctrl K): aplica a visão assim que as visões carregarem.
     void refreshViews().then((loaded) => {
-      const view = loaded.find((v) => v.id === query.get('view'));
-      if (view && alive.current) applyView(view);
+      const wanted = query.get('view');
+      const view = loaded.find((v) => v.id === wanted);
+      if (!alive.current) return;
+      if (view) applyView(view);
+      else if (wanted) showToast('Essa visão salva não existe mais');
     });
   }, []);
 
