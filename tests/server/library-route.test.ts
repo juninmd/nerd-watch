@@ -108,6 +108,13 @@ describe('PATCH /api/library/:titleId', () => {
   });
 });
 
+describe('PATCH /api/library/:titleId com título inexistente', () => {
+  test('responde 404 em vez de estourar a chave estrangeira (500)', async () => {
+    const res = await libraryRoutes.request('/nao-existe', { method: 'PATCH', body: JSON.stringify({ watchStatus: 'watched' }) });
+    expect(res.status).toBe(404);
+  });
+});
+
 describe('DELETE /api/library/:entryId', () => {
   test('remove a entrada e devolve 204', async () => {
     const created = await (await libraryRoutes.request('/', { method: 'POST', body: JSON.stringify(addBody) })).json();

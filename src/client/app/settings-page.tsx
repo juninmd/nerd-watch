@@ -18,7 +18,7 @@ function ThemeCard() {
   useEffect(() => onThemeChange(setPref), []);
   return (
     <Card padding="md">
-      <SectionHead icon="moon" title="Tema" text={`${THEME_LABEL[DEFAULT_THEME]} é o padrão. “Sistema” acompanha o seu aparelho.`} />
+      <SectionHead icon="moon" title="Aparência" text={`${THEME_LABEL[DEFAULT_THEME]} é o padrão. “Sistema” acompanha o seu aparelho.`} />
       <RadioGroup label="Tema" options={THEME_OPTIONS.map((t) => ({ value: t.id, label: t.label }))} value={pref} onChange={setThemePref} />
     </Card>
   );

@@ -25,6 +25,7 @@ import { useImdbRating } from './use-imdb-rating.ts';
 import { useLoad } from './use-load.ts';
 import { WhereToWatch } from './where-to-watch.tsx';
 import { parseStoredTags } from '../../shared/tags.ts';
+import { statusLabel } from './tvmaze-view.ts';
 
 const markerOf = (d: TmdbDetailDto): EpisodeMarker | null =>
   d.library?.current_season != null && d.library.current_episode != null
@@ -84,7 +85,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
         title={d.title}
         posterUrl={d.posterUrl}
         backdropUrl={d.backdropUrl}
-        meta={[tv ? 'Série' : 'Filme', year ?? '–', d.voteAverage ? `⭐ ${d.voteAverage.toFixed(1)}` : null, imdb, d.cached ? 'dados salvos' : d.status]}
+        meta={[tv ? 'Série' : 'Filme', year ?? '–', d.voteAverage ? `⭐ ${d.voteAverage.toFixed(1)}` : null, imdb, d.cached ? 'dados salvos' : statusLabel(d.status)]}
         overview={d.overview}
         note={
           d.cached ? (
