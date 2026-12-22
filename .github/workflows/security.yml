@@ -11,6 +11,9 @@ on:
   schedule:
     - cron: '0 0 * * 0'
 
+permissions:
+  contents: read
+
 concurrency:
   group: security-scan-${{ github.ref }}
   cancel-in-progress: true
