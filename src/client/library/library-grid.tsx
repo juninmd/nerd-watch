@@ -1,4 +1,4 @@
-import { Button, type Column, DataTable, Grid } from '@juninmd/sonido';
+import { Button, type Column, DataTable } from '@juninmd/sonido';
 import { memo } from 'react';
 import type { LibraryItemDto } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
@@ -99,7 +99,7 @@ export function LibraryGrid({ items, layout, selecting, picked, onToggle, onPick
     );
   }
   return (
-    <Grid min="9rem" gap="md" className="nw-library-grid">
+    <div className="poster-grid">
       {items.map((item) => (
         <LibraryCard
           key={item.titleId}
@@ -109,6 +109,6 @@ export function LibraryGrid({ items, layout, selecting, picked, onToggle, onPick
           onToggle={onToggle}
         />
       ))}
-    </Grid>
+    </div>
   );
 }

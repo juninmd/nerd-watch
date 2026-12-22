@@ -1,8 +1,9 @@
-import { Button, EmptyState, PageHeader, Skeleton, Stack, Text, TextField } from '@juninmd/sonido';
+import { Button, EmptyState, Skeleton, Stack, Text, TextField } from '@juninmd/sonido';
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type AddonDto, installAddon, listAddons } from '../api/stremio.ts';
 import { showToast } from '../app/state.ts';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
 import { AddonRow } from './addon-row.tsx';
 import { CommunityAddons } from './community-addons.tsx';
 
@@ -81,7 +82,7 @@ export function AddonsPage() {
 
   return (
     <Stack gap="lg">
-      <PageHeader variant="plain" titleAs="h1"
+      <PageHead
         title="Addons do Stremio"
         description={
           <>

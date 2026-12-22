@@ -29,7 +29,7 @@ bun run seed           # catálogo fictício para ver a interface com dados
 ## Convenções
 
 - Lógica sem DOM vai em módulo próprio, com teste. O arquivo que toca o DOM só liga as pontas.
-- UI só com componentes do Sonido; o que faltar nele vai para o Sonido, não vira componente local. Dado externo nunca entra por `dangerouslySetInnerHTML`.
+- Controles (botão, campo, diálogo, menu, gráfico) vêm do Sonido. Peças de cinema (destaque, trilho, topo, barra inferior) são do app e existem **uma vez só** em `src/client/ui/` ou `src/client/app/`: antes de criar outra, use a que existe (ADR 0011). Dado externo nunca entra por `dangerouslySetInnerHTML`.
 - Arquivos curtos e de um assunto só (a maioria tem menos de 300 linhas). Passou disso, divida por responsabilidade.
 - Comentários explicam o porquê, em pt-BR. Nomes de arquivo em kebab-case; telas terminam em `-page.tsx`.
 - SQL só em `src/server/repo/`. Migração sempre idempotente (`IF NOT EXISTS` ou checagem de coluna).

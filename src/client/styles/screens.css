@@ -1,7 +1,7 @@
 /* Regras que utilities não expressam: seletores de elemento, descendentes, pseudo-elementos e markup das telas do player. */
 
 /* Cards fora da tela pulam layout na biblioteca grande. */
-#lib-list .sn-grid > .poster-card {
+#lib-list > .poster-grid > .poster-card {
   content-visibility: auto;
   contain-intrinsic-size: auto 10.5rem auto 20rem;
 }
@@ -94,20 +94,7 @@ input[type="checkbox"] {
   accent-color: var(--sn-color-accent);
 }
 
-.nw-detail-hero[data-art="wide"] .sn-hero__backdrop > img {
-  filter: none;
-  opacity: 0.7;
-  transform: none;
-}
-
-.nw-detail-hero[data-art="wide"] .sn-hero__shade {
-  background:
-    linear-gradient(90deg, var(--sn-color-surface) 8%, transparent 95%),
-    linear-gradient(0deg, var(--sn-color-surface) 9%, transparent 86%);
-}
-
-/* Contém spans .sn-visually-hidden (position: absolute) dentro do esqueleto e do trilho rolável, evitando rolagem horizontal no celular. */
-.sn-carousel__rail,
+/* Contém spans .sn-visually-hidden (position: absolute) dentro do esqueleto, evitando rolagem horizontal no celular. */
 .sn-skeleton {
   position: relative;
 }
@@ -120,4 +107,143 @@ input[type="checkbox"] {
 /* Identificadores longos sem espaço (ex.: arquivos da NASA com "_") quebram dentro do cartão. */
 .sn-poster-card__title {
   overflow-wrap: anywhere;
+}
+
+/* ——— Agenda ——— */
+.agenda-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: clamp(1.25rem, 2vw, 2rem);
+}
+
+.agenda-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.agenda-card .sn-artwork {
+  border-radius: var(--sn-radius-control);
+}
+
+.agenda-card__body {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  color: var(--sn-color-text-dim);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.agenda-card__body > * {
+  margin: 0;
+}
+
+.agenda-card h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.agenda-card .facts {
+  color: var(--sn-color-text-faint);
+  font-size: 0.8125rem;
+}
+
+.agenda-card .agenda-card__when {
+  color: var(--sn-color-accent);
+  font-weight: 650;
+}
+
+/* O botão do título cobre o cartão: um alvo só. */
+.agenda-card__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sn-color-text);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.agenda-card__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sn-radius-control);
+}
+
+.agenda-card__open:focus-visible {
+  outline: none;
+}
+
+.agenda-card__open:focus-visible::after {
+  outline: 2px solid var(--sn-color-text);
+  outline-offset: 4px;
+}
+
+.agenda-card__synopsis {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+/* ——— Reprodução (episódio e canal): vídeo à esquerda, fila à direita ——— */
+.watch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+  gap: var(--sn-space-6);
+}
+
+.watch-info {
+  display: grid;
+  justify-items: start;
+  gap: var(--sn-space-3);
+  margin-block-start: var(--sn-space-4);
+}
+
+.watch-info > * {
+  margin: 0;
+}
+
+@media (width <= 78.75rem) {
+  .watch-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Antes do vídeo: o quadro já tem o tamanho dele, com a cena do episódio ao fundo. */
+.play-placeholder {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-content: end start;
+  aspect-ratio: 16 / 9;
+  max-block-size: 74svh;
+  inline-size: 100%;
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow: hidden;
+  border-radius: var(--sn-radius);
+  background: var(--sn-color-surface);
+}
+
+.play-placeholder > img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+}
+
+@media (width < 40rem) {
+  .play-placeholder {
+    aspect-ratio: auto;
+    min-block-size: 56.25vw;
+  }
 }

@@ -1,12 +1,19 @@
 import { describe, expect, test } from 'bun:test';
 import type { AddonVideo } from '../../src/client/addons/episode-model.ts';
-import { filterEpisodes, groupEpisodes, seasonLabel } from '../../src/client/addons/episode-model.ts';
+import { filterEpisodes, groupEpisodes, seasonLabel, toEpisodeView } from '../../src/client/addons/episode-model.ts';
 
 const video = (season: number | null, episode: number | null, title: string): AddonVideo => ({
   id: `tt1:${season ?? 0}:${episode ?? 0}`,
   title,
   season,
   episode,
+});
+
+describe('episódio do addon no cartão das fichas', () => {
+  test('extra sem número nem data vira 0 e nulo, para o cartão não inventar "Ep undefined"', () => {
+    expect(toEpisodeView(video(null, null, 'Making of'))).toMatchObject({ season: 0, number: 0, name: 'Making of', airDate: null, stillUrl: null, overview: null });
+    expect(toEpisodeView({ ...video(2, 3, 'C'), thumbnail: 'https://x/t.jpg' })).toMatchObject({ season: 2, number: 3, stillUrl: 'https://x/t.jpg' });
+  });
 });
 
 describe('agrupamento de episódios do addon', () => {

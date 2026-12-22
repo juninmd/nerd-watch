@@ -1,0 +1,321 @@
+/* Destaque: um componente só para o Início e para toda ficha (título, pessoa, canal, item de addon). */
+.billboard {
+  --bb-pad: calc(var(--nw-header-height, 68px) + var(--nw-view-top));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  gap: clamp(1.25rem, 2vw, 2rem);
+  margin-inline: calc(-1 * var(--nw-gutter));
+  margin-block-start: calc(-1 * var(--bb-pad));
+  padding: calc(var(--bb-pad) + 1rem) var(--nw-gutter) clamp(1rem, 2vw, 2rem);
+}
+
+/* Com barra de abas acima (canal) o destaque não sobe por baixo do topo. */
+.section-links ~ .billboard {
+  --bb-pad: 0px;
+}
+
+/* No meio da tela (título h2) é um bloco com cantos, não a abertura da página. */
+.billboard[data-inset] {
+  --bb-pad: 0px;
+  margin-inline: 0;
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+  overflow: hidden;
+  border-radius: var(--sn-radius);
+}
+
+.billboard[data-art="wide"] {
+  min-block-size: min(76svh, 46rem);
+}
+
+.billboard[data-inset] {
+  min-block-size: 26rem;
+}
+
+.billboard[data-size="home"] {
+  min-block-size: clamp(32rem, 84svh, 54rem);
+}
+
+/* A arte ocupa a direita e se dissolve no fundo: o texto fica sobre cor sólida, sem véu por cima da imagem inteira. */
+.billboard__art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--sn-color-bg);
+}
+
+.billboard__art > img {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: min(100%, 118rem);
+  max-inline-size: none;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.billboard__art > img[data-active] {
+  opacity: 1;
+}
+
+/* Só há pôster: vira um clarão de cor, porque esticado ele aparece borrado e cortado. */
+.billboard__art > img[data-soft] {
+  filter: blur(48px) saturate(1.2);
+  scale: 1.2;
+}
+
+.billboard__art > img[data-soft][data-active] {
+  opacity: 0.42;
+}
+
+.billboard__art > iframe {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: max(100%, 177.78svh);
+  block-size: max(100%, 56.25vw);
+  border: 0;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.billboard__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, var(--sn-color-bg) 0%, color-mix(in oklab, var(--sn-color-bg) 72%, transparent) 20%, transparent 52%),
+    linear-gradient(90deg, color-mix(in oklab, var(--sn-color-bg) 86%, transparent) 0%, color-mix(in oklab, var(--sn-color-bg) 55%, transparent) 34%, transparent 66%);
+}
+
+.billboard__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+
+.billboard__main:has(> .billboard__poster) {
+  grid-template-columns: clamp(9rem, 17vw, 15rem) minmax(0, 1fr);
+}
+
+.billboard__poster {
+  overflow: hidden;
+  border-radius: var(--sn-radius);
+}
+
+.billboard__copy {
+  display: grid;
+  justify-items: start;
+  gap: clamp(0.625rem, 1vw, 0.875rem);
+  min-width: 0;
+  max-inline-size: 42rem;
+}
+
+.billboard__copy > * {
+  margin: 0;
+  max-inline-size: 100%;
+}
+
+.billboard__kicker {
+  color: var(--sn-color-accent);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.billboard__title {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.billboard__title[data-long] {
+  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
+  line-height: 1.05;
+}
+
+/* Com logo, o nome continua legível logo abaixo: letreiro nem sempre se lê, e o logo vem em inglês. */
+.billboard__title[data-logo] {
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Fatos em uma linha, separados por ponto. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  color: var(--sn-color-text-dim);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.facts > :not(:last-child)::after {
+  content: "·";
+  margin-inline: 0.5rem;
+  color: var(--sn-color-text-faint);
+}
+
+.billboard__synopsis {
+  display: -webkit-box;
+  max-inline-size: 60ch;
+  overflow: hidden;
+  color: var(--sn-color-text-dim);
+  font-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.billboard__synopsis[data-open] {
+  display: block;
+}
+
+.billboard__more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sn-color-text);
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.billboard__progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--sn-color-text-dim);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.billboard__progress > span:first-child {
+  inline-size: clamp(8rem, 18vw, 15rem);
+  block-size: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--sn-color-text) 24%, transparent);
+}
+
+.billboard__progress i {
+  display: block;
+  block-size: 100%;
+  background: var(--sn-color-accent);
+}
+
+.billboard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sn-space-2);
+  padding-block-start: 0.375rem;
+}
+
+/* ——— Escolha do destaque no Início ——— */
+.billboard__picker {
+  display: flex;
+  gap: 0.625rem;
+  margin-inline: calc(-1 * var(--nw-gutter));
+  padding: 4px var(--nw-gutter);
+  overflow-x: auto;
+  scroll-padding-inline: var(--nw-gutter);
+  scrollbar-width: none;
+}
+
+.billboard__pick {
+  position: relative;
+  flex: none;
+  inline-size: clamp(7rem, 9.4vw, 10rem);
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--sn-radius-sm);
+  background: var(--sn-color-surface-2);
+  color: var(--sn-color-text);
+  cursor: pointer;
+}
+
+.billboard__pick img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+
+.billboard__pick:is(:hover, [aria-pressed="true"]) img {
+  opacity: 1;
+}
+
+.billboard__pick[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--sn-color-bg), 0 0 0 4px var(--sn-color-text);
+}
+
+.billboard__pick-label {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.25rem 0.5rem 0.375rem;
+  overflow: hidden;
+  background: linear-gradient(0deg, color-mix(in oklab, var(--sn-color-bg) 90%, transparent), transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ——— Celular: a arte fica em cima e o texto embaixo, centrado no polegar ——— */
+@media (width < 54rem) {
+  .billboard[data-art="wide"],
+  .billboard[data-size="home"] {
+    min-block-size: 0;
+    padding-block-start: min(58vw, 46svh);
+  }
+
+  .billboard__art > img:not([data-soft]) {
+    block-size: calc(min(58vw, 46svh) + 7rem);
+    object-position: 50% 20%;
+  }
+
+  .billboard__art > iframe {
+    display: none;
+  }
+
+  .billboard__art::after {
+    background:
+      linear-gradient(180deg, color-mix(in oklab, var(--sn-color-bg) 55%, transparent), transparent 6rem),
+      linear-gradient(180deg, transparent calc(min(58vw, 46svh) - 3rem), var(--sn-color-bg) calc(min(58vw, 46svh) + 5.5rem));
+  }
+
+  .billboard__main:has(> .billboard__poster) {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+  }
+
+  .billboard__actions {
+    inline-size: 100%;
+  }
+
+  .billboard__actions > .sn-button--primary {
+    flex: 1 1 100%;
+  }
+
+  .billboard__pick {
+    inline-size: 6.5rem;
+  }
+}

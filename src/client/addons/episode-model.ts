@@ -1,4 +1,5 @@
 import type { AddonMetaDto } from '../api/stremio.ts';
+import type { EpisodeView } from '../catalog/episode-browser-model.ts';
 
 /**
  * Navegação de episódios de um addon. Uma série do IMDb chega com todos os episódios numa lista só
@@ -46,3 +47,15 @@ export const filterEpisodes = (episodes: readonly AddonVideo[], query: string): 
     return String(video.episode) === term || String(video.episode).padStart(2, '0') === term;
   });
 };
+
+/** O vídeo do addon no formato do cartão de episódio das fichas; número 0 = extra sem número. */
+export const toEpisodeView = (v: AddonVideo): EpisodeView => ({
+  season: v.season ?? 0,
+  number: v.episode ?? 0,
+  name: v.title,
+  airDate: v.released ?? null,
+  runtime: null,
+  overview: v.overview ?? null,
+  stillUrl: v.thumbnail ?? null,
+  rating: null,
+});

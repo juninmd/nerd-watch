@@ -1,4 +1,4 @@
-/* Perfis da casa: "Quem está assistindo?", botão do avatar na barra e a lista do gerenciamento. */
+/* Perfis da casa: "Quem está assistindo?" e a lista do gerenciamento. */
 
 .nw-profile-picker {
   width: min(44rem, calc(100vw - 2 * var(--sn-space-4)));
@@ -82,21 +82,6 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: var(--sn-space-3);
-}
-
-.nw-profile-trigger {
-  display: inline-grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.nw-profile-trigger:focus-visible {
-  outline: 2px solid var(--sn-color-accent, currentColor);
-  outline-offset: 2px;
 }
 
 /* O campo encolhe em vez de empurrar o diálogo para os lados. */

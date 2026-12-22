@@ -18,22 +18,22 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 
 ## 🏆 Por que usar
 
-**Prova primeiro.** Tudo abaixo foi medido em 2026-12-20 no commit `78f6cdd` (saída completa em [docs/evidence/medicoes.txt](docs/evidence/medicoes.txt); comandos para repetir no [AGENTS.md](AGENTS.md#provas-e-como-reproduzir)).
+**Prova primeiro.** Tudo abaixo foi medido em 2026-12-20 no commit `78f6cdd`, salvo onde indicado (saída completa em [docs/evidence/medicoes.txt](docs/evidence/medicoes.txt); comandos para repetir no [AGENTS.md](AGENTS.md#provas-e-como-reproduzir)).
 
 | Medida | Resultado |
 |---|---|
 | `bun run check` (lint + tipos + testes) | **3351 testes, 0 falhas**, em 8,7 s; lint e `tsc` sem erro |
 | Biblioteca com 2000 títulos (`bun run bench`) | lista inteira p50 **7 ms** · filtro por status p50 **1,8 ms** · "próximos episódios" p50 **0,7 ms** · estatísticas do ano p50 **18 ms** · gravar nota/status p50 **0,25 ms** |
-| Primeira tela | 15 requisições, **294 kB** trafegados; na revisita, 1 requisição e 0 kB (cache) |
+| Primeira tela | 19 requisições, **268 kB** trafegados; na revisita, 1 requisição e 0 kB (cache). Medido em 2026-12-22, depois do frontend refeito ([medições](docs/evidence/frontend-2026-12-22/medicoes.txt)) |
 | Seus dados | um arquivo SQLite local; nenhum servidor nosso no caminho |
 
 Os números são de um sandbox Linux, sem rede real e com banco fictício: servem para comparar entre commits, não como promessa para a sua máquina.
 
-![Início com destaque, botão Ver fontes e prateleira Em cartaz](docs/evidence/home-1280.webp)
+![Início com destaque da série em andamento e prateleira Continuar](docs/evidence/home-1280.webp)
 
 | Biblioteca | Ficha | Celular (390 px) |
 |---|---|---|
-| ![Biblioteca com abas por status, filtros e grade](docs/evidence/biblioteca-1280.webp) | ![Ficha de série com progresso de 80%](docs/evidence/ficha-1280.webp) | ![Início no celular com dock inferior](docs/evidence/home-390.webp) |
+| ![Biblioteca com abas por status, filtros e grade](docs/evidence/biblioteca-1280.webp) | ![Ficha de série com arte larga, progresso e lista de episódios](docs/evidence/ficha-1280.webp) | ![Início no celular com barra inferior de cinco destinos](docs/evidence/home-390.webp) |
 
 Capturas do banco de `bun run seed`, sem `TMDB_API_KEY`: por isso os pôsteres são gradientes com iniciais, não capas.
 
@@ -74,9 +74,10 @@ Notas de 0 a 10 da própria crítica (julgamento, não métrica): legendas 6, co
 | 📊 **Estatísticas** | `/stats` (atalho `g e`): conclusões, tempo assistido estimado, gêneros, notas, dia da semana e maior sequência de dias por ano, mais a fila "quero ver" com data de término no ritmo escolhido. **Mapa de atividade** do ano (um quadrado por dia), **composição da biblioteca** por status e **meta do ano** com anel de progresso e ritmo esperado (a meta fica só no navegador). Na tela inicial, a faixa **Seu ano** resume os números. Tempo usa a duração do catálogo (TMDB, TVmaze, AniList); o que não tem duração fica de fora e é contado. Datas seguem o fuso do navegador. **Compartilhar ano** gera um PNG no próprio navegador, só com totais. API: `GET /api/stats?year=&tz=&hpd=` |
 | 🔔 **Avisos de lançamento** | um aviso por lançamento da sua lista, por webhook ou [ntfy](docs/providers/notifications.md) (configurado no `.env`, desligado por padrão); antecedência de 0 a 7 dias |
 | 📅 **Assinar a agenda** | feed `.ics` em `/api/calendar.ics` (`?days=`, padrão 60, máx. 365) com os mesmos lançamentos; cada evento tem UID estável, então reassinar não duplica. Botão **Assinar no calendário** copia o link. Só alcança apps que rodam na mesma máquina, porque o servidor escuta em `127.0.0.1` |
-| ✨ **Animações** | troca de tela com transição (o destaque do menu desliza até o item novo), cards em cascata com inclinação 3D e brilho que segue o mouse, gráficos que crescem e números que contam, confete ao marcar como assistido. Tudo desliga com `prefers-reduced-motion` |
+| ✨ **Animações** | troca de tela com transição, destaque que troca de arte com esmaecer, zoom curto no pôster ao passar o mouse, confete ao marcar como assistido. Tudo desliga com `prefers-reduced-motion` |
 | ⌨️ **Ctrl K** | paleta de comandos (títulos, canais, ações) e atalhos `g`+letra (`?` mostra a lista) |
-| 🧭 **Menu lateral e tema** | menu vertical com seis destinos (Início, Biblioteca, Agenda, Explorar, Canais, Ajustes); telas irmãs viram abas: Biblioteca (Títulos, Listas, Diário, Estatísticas), Explorar (Buscar, Catálogos, Domínio público) e Ajustes (Geral, Conexões, Addons, Credenciais, Dados). Os atalhos `g + letra` e as rotas antigas continuam valendo. No celular o menu vira barra de abas + gaveta. Tema escuro (padrão), claro ou do sistema (botão no menu, `v` ou Ajustes); **Sair** só aparece com `ACCESS_TOKEN` |
+| 🎬 **Logo do título** | o Início e a ficha mostram o logo da série ou do filme com o nome embaixo (Cinemeta, sem chave); logo preto ou branco é pintado para não sumir no tema. A imagem vem de `images.metahub.space`. Sem logo, fica o nome |
+| 🧭 **Navegação e tema** | cinco destinos em texto no topo (Início, Explorar, Biblioteca, Agenda, Canais) e Ajustes no menu da conta; telas irmãs viram abas: Biblioteca (Títulos, Listas, Diário, Estatísticas), Explorar (Buscar, Catálogos, Domínio público) e Ajustes (Geral, Conexões, Addons, Credenciais, Dados). Os atalhos `g + letra` e as rotas antigas continuam valendo. No celular os cinco destinos ficam numa barra inferior, ao alcance do polegar. Tema escolhido em Ajustes (ou `v`, que alterna escuro, claro e do sistema); **Sair** só aparece com `ACCESS_TOKEN` |
 | 🔌 **Fontes de vídeo** | pasta local, WebDAV, S3, Dropbox, OneDrive, Jellyfin/Emby, Plex, PeerTube, YouTube e Dailymotion (embed), coleções da Internet Archive, listas IPTV (M3U) e torrent: cada pasta/biblioteca vira um canal, com a mesma fila, miniaturas e "continuar assistindo". Ver [Fontes de vídeo](#-fontes-de-vídeo) |
 | 📚 **Mais catálogos** | **TVmaze** (séries e datas de episódios no calendário) e **AniList** (anime), sem chave; **Trakt** importa o que você já assistiu (e reimporta sozinho com `TRAKT_AUTO_IMPORT_HOURS`) |
 | ☁️ **Progresso no servidor** | "continuar assistindo" também fica no SQLite: sobrevive a limpar o navegador e vai no backup |

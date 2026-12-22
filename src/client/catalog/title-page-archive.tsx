@@ -1,18 +1,17 @@
-import { Button, Grid, Text } from '@juninmd/sonido';
+import { Button, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type ArchiveDetailDto, getArchiveTitle } from '../api/index.ts';
-import { StatusActions } from '../library/status-actions.tsx';
 import { InlinePlayer } from '../player/inline-player.tsx';
 import { parkPlayer, stopIfOnPage } from '../player/player-dock.ts';
 import { SubtitlesPanel } from '../player/subtitles.tsx';
 import { TorrentPanel } from '../player/torrent-player.tsx';
-import { BackLink } from '../ui/back.tsx';
+import { EMBED_ALLOW, EMBED_SANDBOX } from '../player/watch-embed.ts';
 import { titlePath } from '../ui/title-link.ts';
+import { MyListButton, myListEntry } from './my-list-button.tsx';
 import { LinkButton, SideCard } from './side-card.tsx';
 import { TitleError, TitleSkeleton } from './title-error.tsx';
-import { TitleHero } from './title-hero.tsx';
+import { TitleScreen } from './title-screen.tsx';
 import { useLoad } from './use-load.ts';
-import { parseStoredTags } from '../../shared/tags.ts';
 
 type PlayerMode = { kind: 'app'; src: string } | { kind: 'embed'; reason: string };
 
@@ -53,7 +52,7 @@ function ArchivePlayer({ d }: { d: ArchiveDetailDto }) {
         />
       ) : (
         <div className="relative aspect-video">
-          <iframe src={d.embedUrl} allowFullScreen title={d.title} className="size-full border-0" />
+          <iframe src={d.embedUrl} allowFullScreen title={d.title} sandbox={EMBED_SANDBOX} allow={EMBED_ALLOW} className="size-full border-0" />
         </div>
       )}
       <Text as="p" tone="dim">
@@ -81,67 +80,59 @@ export function ArchiveTitle({ identifier }: { identifier: string }) {
   useEffect(() => parkPlayer(), []);
   if (error) return <TitleError onRetry={retry} />;
   if (!d) return <TitleSkeleton />;
-  const query = `${d.title} ${d.year ?? ''}`.trim();
   return (
-    <div>
-      <BackLink href="#/library" label="Voltar" useHistory />
-      <TitleHero
-        title={d.title}
-        posterUrl={d.posterUrl}
-        meta={[
-          'Domínio público',
-          d.year ? String(d.year) : null,
-          'Internet Archive',
-        ]}
-        overview={d.overview || 'Sem sinopse disponível para este item.'}
-      />
-      <Grid min="320px" max={2} gap="xl" className="xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div>
-          <Text as="h2" size="lg" weight="strong">
-            Assistir agora, dentro do app
-          </Text>
+    <TitleScreen
+      title={d.title}
+      posterUrl={d.posterUrl}
+      facts={['Domínio público', d.year ? String(d.year) : null, 'Internet Archive']}
+      synopsis={d.overview || 'Sem sinopse disponível para este item.'}
+      actions={<MyListButton titleId={d.titleId} entry={myListEntry(d.library)} onChange={reload} />}
+      stage={
+        <section className="title-stage" aria-label="Assistir agora">
           <ArchivePlayer d={d} />
-        </div>
-        <div>
-          <SideCard title="Sua lista">
-            <StatusActions
-              titleId={d.titleId}
-              entryId={d.library?.id ?? null}
-              watchStatus={d.library?.watch_status ?? null}
-              rating={d.library?.rating ?? null}
-              rewatchCount={d.library?.rewatch_count ?? 0}
-              tags={parseStoredTags(d.library?.tags ?? null)}
-              onChange={reload}
-            />
-          </SideCard>
-          <SideCard title="Baixar">
-            <LinkButton href={d.torrentUrl} icon="download" block>
-              Torrent oficial (Internet Archive)
-            </LinkButton>
-            <LinkButton href={d.detailsUrl} icon="forward" block>
-              Página no archive.org
-            </LinkButton>
-          </SideCard>
-          <SideCard title="Assistir por P2P">
-            {d.hasPlayableVideo === false ? (
-              <Text as="p" tone="dim" size="sm">
-                Este item da Archive só tem formatos que o navegador não toca (OGV/AVI). Baixe pelo torrent ao lado para
-                ver num player de vídeo.
-              </Text>
-            ) : (
-              <TorrentPanel identifier={d.identifier} title={d.title} posterUrl={d.posterUrl} />
-            )}
-          </SideCard>
-          <SideCard title="Legendas">
-            {d.subtitleUrl && (
-              <LinkButton href={d.subtitleUrl} icon="download" variant="primary" block>
-                Legenda hospedada na Archive.org
-              </LinkButton>
-            )}
-            <SubtitlesPanel query={query} />
-          </SideCard>
-        </div>
-      </Grid>
-    </div>
+        </section>
+      }
+      tabs={[
+        {
+          key: 'download',
+          label: 'Baixar e P2P',
+          content: (
+            <div className="title-details">
+              <SideCard title="Baixar">
+                <LinkButton href={d.torrentUrl} icon="download" block>
+                  Torrent oficial (Internet Archive)
+                </LinkButton>
+                <LinkButton href={d.detailsUrl} icon="forward" block>
+                  Página no archive.org
+                </LinkButton>
+              </SideCard>
+              <SideCard title="Assistir por P2P">
+                {d.hasPlayableVideo === false ? (
+                  <Text as="p" tone="dim" size="sm">
+                    Este item da Archive só tem formatos que o navegador não toca (OGV/AVI). Baixe pelo torrent para ver num player de vídeo.
+                  </Text>
+                ) : (
+                  <TorrentPanel identifier={d.identifier} title={d.title} posterUrl={d.posterUrl} />
+                )}
+              </SideCard>
+            </div>
+          ),
+        },
+        {
+          key: 'subtitles',
+          label: 'Legendas',
+          content: (
+            <>
+              {d.subtitleUrl && (
+                <LinkButton href={d.subtitleUrl} icon="download" variant="primary">
+                  Legenda hospedada na Archive.org
+                </LinkButton>
+              )}
+              <SubtitlesPanel query={`${d.title} ${d.year ?? ''}`.trim()} />
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }

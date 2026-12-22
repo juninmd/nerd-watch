@@ -1,32 +1,54 @@
-/* Cores, tipo, espaço e movimento vêm do Sonido (tokens --sn-*); sonido-theme.css mapeia o tema preto e o claro. */
+/* Tokens do app. Cores, tipo e espaço vêm do Sonido (--sn-*); aqui ficam o tema padrão, as medidas da casca e o foco.
+   Os outros temas do Sonido continuam valendo: nenhuma folha do app escreve cor fixa fora deste arquivo. */
+
+/* Sala escura: quase preto neutro, texto claro e um único âmbar, usado só para progresso e item atual. */
+:root[data-theme="sala-escura"] {
+  color-scheme: dark;
+  --sn-color-bg: #050506;
+  --sn-color-surface: #121215;
+  --sn-color-surface-2: #1b1b1f;
+  --sn-color-surface-hover: #26262b;
+  --sn-color-border: #34343b;
+  --sn-color-border-soft: #232328;
+  --sn-color-border-control: #6b6b76;
+  --sn-color-text: #f5f4f1;
+  --sn-color-text-dim: #c6c5c8;
+  --sn-color-text-faint: #9f9ea6;
+  --sn-color-accent: #ffcf70;
+  --sn-color-accent-2: #ffcf70;
+  --sn-color-accent-solid: #ffcf70;
+  --sn-color-on-accent: #17120a;
+  --sn-gradient: linear-gradient(135deg, #ffcf70, #ffb35c);
+  --sn-gradient-soft: linear-gradient(135deg, #ffcf7024, #ffb35c14);
+  --sn-color-btn-primary-bg: #f5f4f1;
+  --sn-color-btn-primary-fg: #101013;
+  --sn-color-btn-primary-border: #f5f4f1;
+  --sn-color-btn-primary-press: #d5d4d0;
+  --sn-color-btn-secondary-bg: #26262b;
+  --sn-color-btn-secondary-fg: #f5f4f1;
+  --sn-color-btn-secondary-border: #26262b;
+  --sn-color-btn-secondary-hover: #33333a;
+  --sn-color-btn-ghost-fg: #c6c5c8;
+  --sn-color-btn-ghost-hover: #1b1b1f;
+}
+
 :root {
-  /* Menu e miniplayer compartilham a largura da coluna lateral. */
-  --nw-sidebar-width: 248px;
-  --nw-sidebar-compact-width: 88px;
-}
+  --sn-font: "Inter Tight Variable", "Inter Tight", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --sn-font-display: var(--sn-font);
+  --sn-radius-sm: 6px;
+  --sn-radius-control: 8px;
+  --sn-radius: 10px;
+  --sn-radius-lg: 14px;
+  /* Superfícies chapadas: a profundidade vem do tom, não de vidro nem de sombra. */
+  --sn-shadow-card: 0 0 #0000;
+  --sn-card-inset: 0 0 #0000;
+  --sn-glass-strong: var(--sn-color-surface);
+  --sn-glass-edge: var(--sn-color-border);
 
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  /* Balões de tooltip invisíveis não podem criar rolagem horizontal; `clip` mantém o `position: sticky`. */
-  overflow-x: clip;
-}
-
-body {
-  color: var(--sn-color-text);
-  font-family: var(--sn-font);
-}
-
-button {
-  font-family: inherit;
-}
-
-img {
-  max-width: 100%;
+  /* Margem lateral única: cabeçalho, trilhos e destaque alinham na mesma linha. */
+  --nw-gutter: clamp(1rem, 4vw, 4rem);
+  --nw-view-top: clamp(1rem, 2vw, 1.75rem);
+  --nw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 :focus-visible {
@@ -34,4 +56,7 @@ img {
   outline-offset: 2px;
 }
 
-
+/* O campo da paleta ocupa o topo inteiro do diálogo e já nasce focado: o anel global desenharia uma caixa solta. */
+.sn-palette__in input:focus-visible {
+  outline: none;
+}

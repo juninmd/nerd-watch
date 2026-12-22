@@ -1,49 +1,22 @@
-import { Accordion, Artwork, Badge, Button, Card, Grid, Sparkline, Stack, StatTile, Text } from '@juninmd/sonido';
-import type { ReactNode } from 'react';
+import { Accordion, Artwork, Badge, Button, Card, Stack, Text } from '@juninmd/sonido';
 import { addonPath } from '../addons/addon-links.ts';
 import type { CalendarEntryDto, CatalogSource } from '../api/index.ts';
 import type { AddonDto } from '../api/stremio.ts';
+import { navigate } from '../app/router.ts';
 import type { YearStrip } from '../stats/insights.ts';
 import { Icon } from '../ui/icon.tsx';
-import type { IconName } from '../ui/icons.ts';
+import { pluralize } from '../ui/pluralize.ts';
+import { PosterCard } from '../ui/poster-card.tsx';
+import { Rail } from '../ui/rail.tsx';
+import { StatStrip } from '../ui/stat-strip.tsx';
 import { titlePath } from '../ui/title-link.ts';
 import type { HomeKpi, SourceRow } from './home-status.ts';
-
-export function SectionHead({
-  icon,
-  title,
-  link,
-  children,
-}: {
-  icon: IconName;
-  title: string;
-  link?: { href: string; label: string };
-  children?: ReactNode;
-}) {
-  return (
-    <Stack direction="row" align="center" justify="between" gap="sm" wrap>
-      <Text as="h2" size="lg" weight="strong">
-        <Icon name={icon} size="sm" /> {title}
-      </Text>
-      {children}
-      {link && (
-        <Button variant="link" href={link.href} iconEnd={<Icon name="forward" size="sm" />}>
-          {link.label}
-        </Button>
-      )}
-    </Stack>
-  );
-}
 
 /** Faixa de números do dia e saúde das fontes: o que fazer agora e o que falta ligar, sem sair do início. */
 export function HomeStatus({ kpis, rows }: { kpis: HomeKpi[]; rows: SourceRow[] }) {
   return (
     <Stack gap="md">
-      <Grid min="200px" gap="md">
-        {kpis.map((k) => (
-          <StatTile key={k.label} label={k.label} value={k.value} hint={k.hint} />
-        ))}
-      </Grid>
+      {kpis.length > 0 && <StatStrip items={kpis} />}
       <Accordion
         headingAs="h2"
         items={[
@@ -72,40 +45,18 @@ export function HomeStatus({ kpis, rows }: { kpis: HomeKpi[]; rows: SourceRow[] 
   );
 }
 
-/** Faixa "Seu ano": três números e as conclusões por mês, levando às estatísticas. */
+/** "Seu ano": três números do histórico, levando às estatísticas. */
 export function HomeYearStrip({ strip }: { strip: YearStrip }) {
   return (
-    <Card
-      interactive
-      padding="md"
-      href="#/stats"
-    >
-      <Stack direction="row" gap="lg" align="center" justify="between" wrap>
-        <Stack gap="sm">
-        <Text weight="strong">
-          <Icon name="chart" size="sm" /> Seu ano em {strip.year}
-        </Text>
-        <Stack direction="row" gap="lg" wrap>
-          {strip.items.map((item) => (
-            <Stack key={item.label} gap="xs">
-              <Text as="strong" size="lg" numeric>
-                {item.value}
-              </Text>
-              <Text tone="dim" size="sm">
-                {item.label}
-              </Text>
-            </Stack>
-          ))}
-        </Stack>
-        <Text tone="accent" size="sm">
-          Ver estatísticas <Icon name="forward" size="sm" />
-        </Text>
-        </Stack>
-        <div className="w-full max-w-sm min-w-48 flex-1">
-          <Sparkline data={strip.months} area fluid />
-        </div>
-      </Stack>
-    </Card>
+    <section className="rail">
+      <div className="rail__head">
+        <h2 className="block-title">Seu ano em {strip.year}</h2>
+        <Button variant="link" size="sm" href="#/stats">
+          Ver estatísticas
+        </Button>
+      </div>
+      <StatStrip items={strip.items} />
+    </section>
   );
 }
 
@@ -114,67 +65,46 @@ const entryLine = (e: CalendarEntryDto): string =>
     ? `T${e.seasonNumber} · Ep ${e.episodeNumber}${e.episodeName ? `: ${e.episodeName}` : ''}`
     : 'estreia do filme';
 
-/** "Hoje e amanhã": lançamentos dos dois dias; cada linha leva à página do título. */
+/** "Hoje e amanhã": lançamentos dos dois dias; cada cartão leva à ficha do título. */
 export function HomeUpcoming({ entries, todayIso }: { entries: CalendarEntryDto[]; todayIso: string }) {
   return (
-    <Stack gap="sm">
-      {entries.map((e) => {
-        const href = titlePath(
-          e.titleSource as CatalogSource,
-          e.titleSource === 'archive' ? '_' : e.mediaType,
-          e.titleSourceId,
-        );
-        return (
-          <Card
-            key={`${e.titleSource}:${e.titleSourceId}:${e.date}:${e.seasonNumber}:${e.episodeNumber}`}
-            interactive
-            padding="sm"
-            href={`#${href}`}
-          >
-            <Stack direction="row" align="center" gap="md">
-              <Artwork title={e.titleName} src={e.posterUrl ?? undefined} ratio="poster" />
-              <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-                <Text weight="strong" truncate>
-                  {e.titleName}
-                </Text>
-                <Text tone="dim" size="sm">
-                  {entryLine(e)}
-                </Text>
-              </Stack>
-              <Text tone="dim" size="sm">
-                {e.date === todayIso ? 'Hoje' : 'Amanhã'}
-              </Text>
-            </Stack>
-          </Card>
-        );
-      })}
-    </Stack>
+    <Rail title="Hoje e amanhã" action={<Button variant="link" size="sm" href="#/agenda">Ver agenda</Button>}>
+      {entries.map((e) => (
+        <PosterCard
+          key={`${e.titleSource}:${e.titleSourceId}:${e.date}:${e.seasonNumber}:${e.episodeNumber}`}
+          title={e.titleName}
+          posterUrl={e.posterUrl}
+          meta={`${e.date === todayIso ? 'Hoje' : 'Amanhã'} · ${entryLine(e)}`}
+          onClick={() =>
+            navigate(titlePath(e.titleSource as CatalogSource, e.titleSource === 'archive' ? '_' : e.mediaType, e.titleSourceId))
+          }
+        />
+      ))}
+    </Rail>
   );
 }
 
 /** Addon instalado: atalho para o catálogo/streams dele. */
 export function AddonTile({ addon }: { addon: AddonDto }) {
   return (
-    <Card
-      interactive
-      padding="sm"
-      href={`#${addonPath(addon.id)}`}
-    >
-      <Stack gap="xs" align="stretch">
-        <span aria-hidden="true">
+    <Card interactive padding="md" href={`#${addonPath(addon.id)}`}>
+      <Stack direction="row" gap="md" align="center">
+        <span aria-hidden="true" className="grid w-12 shrink-0 place-items-center">
           {/* O logo vem do servidor do addon: não envia o referrer. */}
           {addon.logo ? (
-            <Artwork ratio="square" title={addon.name} src={addon.logo} referrerPolicy="no-referrer" />
+            <Artwork className="w-full" ratio="square" title={addon.name} src={addon.logo} referrerPolicy="no-referrer" />
           ) : (
             <Icon name="puzzle" />
           )}
         </span>
-        <Text weight="strong" truncate>
-          {addon.name}
-        </Text>
-        <Text tone="dim" size="sm">
-          {addon.catalogs.length > 0 ? `${addon.catalogs.length} catálogo(s)` : addon.host}
-        </Text>
+        <Stack gap="xs" align="stretch">
+          <Text weight="strong" truncate>
+            {addon.name}
+          </Text>
+          <Text tone="dim" size="sm" truncate>
+            {addon.catalogs.length > 0 ? pluralize(addon.catalogs.length, 'catálogo', 'catálogos') : addon.host}
+          </Text>
+        </Stack>
       </Stack>
     </Card>
   );

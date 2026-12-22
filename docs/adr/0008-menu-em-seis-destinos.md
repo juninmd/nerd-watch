@@ -1,6 +1,6 @@
 # 0008. Menu em seis destinos com abas
 
-**Status:** aceita (2026-11-30)
+**Status:** substituída em parte pela [0011](0011-frontend-refeito.md) (o menu lateral saiu; as abas por seção continuam)
 
 ## Contexto
 O menu tinha 16 itens em 4 grupos. Conexões, Credenciais, Addons, Dados e Ajustes eram cinco entradas para "configurar"; Listas, Diário e Estatísticas eram irmãs da Biblioteca.

@@ -1,25 +1,25 @@
-import { EmptyState, Grid, SearchField, Select, Skeleton, Stack, Switch, Tabs, Text } from '@juninmd/sonido';
-import { type HTMLAttributes, type Ref, useEffect, useRef, useState } from 'react';
+import { EmptyState, SearchField, Select, Skeleton, Switch } from '@juninmd/sonido';
+import { useEffect, useRef, useState } from 'react';
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import type { EpisodeMarker } from '../library/episode-progress.ts';
+import { FilterPopover } from '../ui/filter-popover.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { EpisodeCard } from './episode-card.tsx';
 import {
-  type EpisodeLayout,
   type EpisodeSort,
   type EpisodeView,
   episodeState,
   filterEpisodes,
   hidesSpoiler,
-  seasonPicker,
+  seasonLabel,
 } from './episode-browser-model.ts';
 import { openEpisodeModal } from './episode-modal.tsx';
 
 export interface EpisodeBrowserProps {
   seriesTitle: string;
   seasons: Array<{ number: number; name: string; count: number }>;
-  /** Temporada aberta; quem chama guarda, para a linha do tempo da lateral também trocar de aba. */
+  /** Temporada aberta; quem chama guarda: ela também busca a nota da temporada. */
   season: number;
   onSeasonChange: (season: number) => void;
   /** Carrega uma temporada (TMDB busca sob demanda; TVmaze já tem tudo). */
@@ -32,31 +32,14 @@ export interface EpisodeBrowserProps {
   playPath?: (ep: EpisodeView) => string;
   /** Linha extra sob as abas (estreia, final, emissora da temporada). */
   seasonNote?: string;
-  sectionRef?: Ref<HTMLElement>;
 }
 
-const LAYOUT_KEY = 'nw.episodes.layout';
 const REVEAL_KEY = 'nw.episodes.reveal';
 const SORTS: Array<{ value: EpisodeSort; label: string }> = [
   { value: 'number', label: 'Ordem de exibição' },
   { value: 'rating', label: 'Maior nota' },
   { value: 'recent', label: 'Mais recentes primeiro' },
 ];
-
-const loadLayout = (): EpisodeLayout => {
-  try {
-    return localStorage.getItem(LAYOUT_KEY) === 'list' ? 'list' : 'grid';
-  } catch {
-    return 'grid';
-  }
-};
-const saveLayout = (v: EpisodeLayout): void => {
-  try {
-    localStorage.setItem(LAYOUT_KEY, v);
-  } catch {
-    // Preferência só deste navegador: sem armazenamento, vale até recarregar.
-  }
-};
 
 const loadReveal = (): boolean => {
   try {
@@ -101,24 +84,10 @@ const useSeason = (load: EpisodeBrowserProps['load'], season: number, loadKey: s
   }];
 };
 
-/** Episódios com abas de temporada, busca, ordem, "só não vistos" e grade/lista. Clique abre o modal do episódio. */
-/** Lista ou grade de episódios: o Sonido dá espaço e colunas. */
-const EpisodeBox = ({ list, ...props }: HTMLAttributes<HTMLElement> & { list: boolean }) =>
-  list ? (
-    // Lista: cada cartão vira duas colunas (miniatura e texto); a sinopse some no celular.
-    <Stack
-      gap="md"
-      className="*:grid *:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] max-[640px]:[&_.ep-overview]:hidden"
-      {...props}
-    />
-  ) : (
-    <Grid min="230px" gap="lg" {...props} />
-  );
-
+/** Episódios de uma temporada por vez, com busca, ordem e "só não vistos". Clique abre o modal do episódio. */
 export function EpisodeBrowser(props: EpisodeBrowserProps) {
   const { seasons, season, marker, onMark } = props;
   const real = seasons.filter((s) => s.count > 0);
-  const [layout, setLayout] = useState<EpisodeLayout>(loadLayout);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<EpisodeSort>('number');
   const [onlyUnseen, setOnlyUnseen] = useState(false);
@@ -145,89 +114,38 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
     });
 
   return (
-    <section ref={props.sectionRef} aria-labelledby="ep-heading">
-      <Stack direction="row" align="center" justify="between" gap="sm" wrap>
-        <Text as="h2" id="ep-heading" size="lg" weight="strong">
-          Episódios
-        </Text>
-        <Text as="span" tone="dim" size="sm">
-          {props.seasonNote ?? ''}
-        </Text>
-      </Stack>
-      {seasonPicker(real.length) === 'tabs' ? (
-        <Tabs
-          variant="pill"
-          label="Temporadas"
-          className="max-w-full"
-          items={real.map((s) => ({
-            key: String(s.number),
-            label: s.name,
-            badge: (
-              <Text as="span" tone="dim">
-                {s.count}
-              </Text>
-            ),
-          }))}
-          value={String(current)}
-          onChange={(k) => props.onSeasonChange(Number(k))}
-        />
-      ) : (
+    <section className="episodes" aria-label="Episódios">
+      <div className="toolbar">
         <Select
-          className="max-w-[320px]"
           label="Temporada"
-          options={real.map((s) => ({ value: String(s.number), label: `${s.name} · ${s.count} episódios` }))}
+          options={real.map((s) => ({ value: String(s.number), label: seasonLabel(s, marker) }))}
           value={String(current)}
           onChange={(k) => props.onSeasonChange(Number(k))}
         />
+        <SearchField value={query} onChange={setQuery} label="Buscar episódio" placeholder="Nome ou número" autoComplete="off" />
+        <FilterPopover active={Number(sort !== 'number') + Number(onlyUnseen)}>
+          <Select label="Ordenar episódios" options={SORTS} value={sort} onChange={(v) => setSort(v as EpisodeSort)} />
+          <Switch label="Só não vistos" checked={onlyUnseen} onChange={setOnlyUnseen} />
+          {marker && (
+            <Switch
+              label="Mostrar sinopses futuras"
+              checked={reveal}
+              onChange={(v) => {
+                setReveal(v);
+                saveReveal(v);
+              }}
+            />
+          )}
+        </FilterPopover>
+      </div>
+      {props.seasonNote && <p className="episodes__note">{props.seasonNote}</p>}
+      {res.status === 'error' && <RetryState title="Não foi possível carregar os episódios" onRetry={retrySeason} />}
+      {res.status === 'ok' && shown.length === 0 && (
+        <EmptyState title={episodes.length ? 'Nenhum episódio com esses filtros' : 'Sem episódios listados para esta temporada'} />
       )}
-      <Stack direction="row" align="end" gap="sm" wrap>
-        <SearchField
-          value={query}
-          onChange={setQuery}
-          label="Buscar episódio"
-          placeholder="Buscar episódio"
-          autoComplete="off"
-        />
-        <Select label="Ordenar episódios" options={SORTS} value={sort} onChange={(v) => setSort(v as EpisodeSort)} />
-        <Tabs
-          variant="pill"
-          label="Visualização dos episódios"
-          items={[
-            { key: 'grid', label: 'Grade', icon: <Icon name="grid" size="sm" /> },
-            { key: 'list', label: 'Lista', icon: <Icon name="list" size="sm" /> },
-          ]}
-          value={layout}
-          onChange={(v) => {
-            setLayout(v);
-            saveLayout(v);
-          }}
-        />
-      </Stack>
-      {/* Interruptores em linha própria: na mesma fileira dos campos, quebravam o alinhamento da barra. */}
-      <Stack direction="row" gap="lg" align="center" wrap>
-        <Switch label="Só não vistos" checked={onlyUnseen} onChange={setOnlyUnseen} />
-        {marker && (
-          <Switch
-            label="Mostrar sinopses futuras"
-            checked={reveal}
-            onChange={(v) => {
-              setReveal(v);
-              saveReveal(v);
-            }}
-          />
-        )}
-      </Stack>
-      <EpisodeBox list={layout === 'list'} aria-busy={res.status === 'loading' || undefined}>
+      <div className="episodes__grid" aria-busy={res.status === 'loading' || undefined}>
         {res.status === 'loading' &&
           Array.from({ length: 6 }, (_, i) => <Skeleton key={i} media rows={2} label="Carregando episódios…" />)}
-        {res.status === 'error' && (
-          <RetryState title="Não foi possível carregar os episódios" onRetry={retrySeason} />
-        )}
-        {res.status === 'ok' && shown.length === 0 && (
-          <EmptyState
-            title={episodes.length ? 'Nenhum episódio com esses filtros' : 'Sem episódios listados para esta temporada'}
-          />
-        )}
         {shown.map((ep, i) => (
           <EpisodeCard
             key={ep.number}
@@ -238,7 +156,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
             spoiler={hidesSpoiler(episodeState(marker, ep), marker, reveal)}
           />
         ))}
-      </EpisodeBox>
+      </div>
     </section>
   );
 }

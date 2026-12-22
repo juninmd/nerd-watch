@@ -19,10 +19,10 @@ const contrastRatio = (a: string, b: string): number => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-// Tokens vêm do Sonido (padrão) e do mapeamento do app (sonido-theme.css), que vence o padrão.
+// Tokens vêm do Sonido (padrão) e do mapeamento do app (tokens.css), que vence o padrão.
 const read = (path: string): string => readFileSync(join(import.meta.dir, '../../', path), 'utf8');
 const sonido = read('node_modules/@juninmd/sonido/dist/tokens.css');
-const appTheme = read('src/client/styles/sonido-theme.css');
+const appTheme = read('src/client/styles/tokens.css');
 const block = (css: string, selector: RegExp): string => css.match(selector)?.[1] ?? '';
 
 const DARK = [

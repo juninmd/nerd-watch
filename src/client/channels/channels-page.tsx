@@ -1,10 +1,11 @@
-import { Button, ConfirmButton, EmptyState, Grid, PageHeader, Section, Skeleton, Stack } from '@juninmd/sonido';
+import { Button, ConfirmButton, EmptyState, Grid, Section, Skeleton, Stack } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { bulkDeleteTelegramChannels, listTelegramChannels, refreshTelegramChannelInfo, type TelegramChannelDto } from '../api/index.ts';
 import { navigate, replaceRoute } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { originLabel } from '../connections/source-modes.ts';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
 import { PosterCard } from '../ui/poster-card.tsx';
 import { ChannelAddForm } from './channel-add-form.tsx';
 import { groupChannelList } from './channel-list-groups.ts';
@@ -96,7 +97,7 @@ export function ChannelsPage({ query }: { query: URLSearchParams }) {
 
   return (
     <>
-      <PageHeader variant="plain" titleAs="h1"
+      <PageHead
         title="Canais e pastas"
         description={
           <>

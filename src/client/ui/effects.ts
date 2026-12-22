@@ -24,10 +24,9 @@ if (typeof document !== 'undefined') {
 const SHARED = 'poster-fly';
 
 /**
- * Troca o conteúdo da tela com a View Transitions API: a tela antiga escurece e a nova abre como cortina (na
- * vertical indo, na horizontal voltando), e a arte do cartão clicado se transforma na arte da ficha. Sem suporte (ou com
- * movimento reduzido) a troca é direta. A promessa resolve quando o DOM novo já está no lugar (não espera a
- * animação terminar), então foco e rolagem não atrasam.
+ * Troca o conteúdo da tela com a View Transitions API: fusão curta, e a arte do cartão clicado se transforma na capa
+ * da ficha. Sem suporte (ou com movimento reduzido) a troca é direta. A promessa resolve quando o DOM novo já está no
+ * lugar (não espera a animação terminar), então foco e rolagem não atrasam.
  */
 export const swapView = (update: () => void, { direction = 'forward' }: SwapOptions = {}): Promise<void> => {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { updateCallbackDone: Promise<void>; ready?: Promise<void>; finished?: Promise<void> } };
@@ -43,13 +42,13 @@ export const swapView = (update: () => void, { direction = 'forward' }: SwapOpti
   const transition = doc.startViewTransition(() => {
     if (source) source.style.viewTransitionName = '';
     update();
-    document.querySelector<HTMLElement>('.nw-detail-hero .sn-hero__poster')?.style.setProperty('view-transition-name', SHARED);
+    document.querySelector<HTMLElement>('.billboard__poster')?.style.setProperty('view-transition-name', SHARED);
   });
   // Navegar de novo no meio da animação cancela a anterior: `ready`/`finished` rejeitam, e isso é esperado.
   transition.ready?.catch(() => undefined);
   transition.finished?.catch(() => undefined).finally(() => {
     delete root.dataset.vt;
-    document.querySelector<HTMLElement>('.nw-detail-hero .sn-hero__poster')?.style.removeProperty('view-transition-name');
+    document.querySelector<HTMLElement>('.billboard__poster')?.style.removeProperty('view-transition-name');
   });
   // Erro ao desenhar a tela continua aparecendo no console; só não vira promessa rejeitada sem dono.
   return transition.updateCallbackDone.catch((err: unknown) => console.error(err));

@@ -1,39 +1,11 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
-import { Accordion, Alert, CountUp, EmptyState, Grid, StatTile } from '@juninmd/sonido';
+import { Accordion, Alert, EmptyState, Grid } from '@juninmd/sonido';
 import { Icon } from '../ui/icon.tsx';
-import type { IconName } from '../ui/icons.ts';
+import { StatStrip } from '../ui/stat-strip.tsx';
 import { GoalCard } from './goal-card.tsx';
 import { LibraryCards } from './library-cards.tsx';
 import { kpiCards } from './model.ts';
 import { StatsCharts } from './stats-figures.tsx';
-
-const KPI_ICON: Record<string, IconName> = {
-  finished: 'check',
-  hours: 'clock',
-  days: 'flame',
-  rating: 'star',
-  genre: 'tag',
-  weekday: 'calendar',
-};
-
-/** Inteiros sobem de zero até o valor; acima de 999 o texto formatado tem separador de milhar e fica pronto, sem animação. */
-const countable = (n: number | undefined): n is number => n !== undefined && Number.isInteger(n) && n > 0 && n < 1000;
-
-function Kpis({ s }: { s: StatsSummary }) {
-  return (
-    <Grid min="8rem" gap="md" className="[grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--sn-grid-min)),1fr))]">
-      {kpiCards(s).map((k) => (
-        <StatTile
-          key={k.id}
-          label={k.label}
-          value={countable(k.count) ? <CountUp value={k.count} duration={700} /> : k.value}
-          hint={k.hint}
-          icon={<Icon name={KPI_ICON[k.id] ?? 'chart'} size="sm" />}
-        />
-      ))}
-    </Grid>
-  );
-}
 
 function Notes({ timezone }: { timezone: string }) {
   return (
@@ -84,7 +56,7 @@ export function StatsBody({ s, isCurrentYear }: { s: StatsSummary; isCurrentYear
           Nenhuma atividade registrada em {s.year}. Os números abaixo ficam zerados até você concluir ou revisar um título nesse ano.
         </Alert>
       )}
-      <Kpis s={s} />
+      <StatStrip items={kpiCards(s)} />
       <Grid as="section" min="16rem" gap="md" className="[grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--sn-grid-min)),1fr))]" aria-label="Meta, biblioteca e fila">
         <GoalCard s={s} />
         <LibraryCards s={s} />

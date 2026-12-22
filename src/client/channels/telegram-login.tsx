@@ -28,11 +28,6 @@ const wasConnected = (): boolean => {
   }
 };
 
-/** Avisa o resto do app (pílula da barra superior, paleta) que o estado da conexão mudou. */
-const announce = (): void => {
-  window.dispatchEvent(new Event('nw:connection-changed'));
-};
-
 type Stage =
   | { kind: 'loading' }
   | { kind: 'unavailable' }
@@ -95,7 +90,6 @@ export function TelegramLogin() {
     } else if (state.status === 'success') {
       stop();
       showToast('Telegram conectado');
-      announce();
       refresh();
     } else if (state.status === 'error') {
       stop();
@@ -133,7 +127,6 @@ export function TelegramLogin() {
           remember(true);
           return setStage({ kind: 'connected', account: s.personalAccount });
         }
-        if (wasConnected()) announce();
         if (!s.apiCredentialsConfigured) return setStage({ kind: 'credentials' });
         // Voltar à página no meio de um login: retoma o QR em vez de oferecer "entrar" (que falharia com "já em andamento").
         return getTelegramLoginStatus().then((state) => {
@@ -178,7 +171,6 @@ export function TelegramLogin() {
     return logoutTelegram().then(
       () => {
         showToast('Sessão encerrada');
-        announce();
         refresh();
       },
       (err: unknown) => {

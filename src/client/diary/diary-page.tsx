@@ -1,9 +1,10 @@
-import { Artwork, Button, Card, EmptyState, PageHeader, Section, Skeleton, Stack, Text } from '@juninmd/sonido';
+import { Artwork, Button, Card, EmptyState, Section, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { getDiary } from '../api/library.ts';
 import type { CatalogSource } from '../api/index.ts';
 import { CARD_LINK_CLASS, CARD_LINK_STYLE } from '../lists/list-card.tsx';
 import { hasMore, usePagedList } from '../library/use-paged-list.ts';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { titlePath } from '../ui/title-link.ts';
 import { dayLabel, groupByMonth, ratingLabel } from './diary-model.ts';
@@ -76,10 +77,8 @@ export function DiaryPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHead
         title="Diário"
-        titleAs="h1"
-        variant="plain"
         description="Tudo que você terminou, em ordem, com a nota que deu na hora."
       />
       {body}
