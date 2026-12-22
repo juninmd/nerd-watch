@@ -6,7 +6,7 @@ import { releaseTorrentPlayers } from './player/torrent-player.tsx';
 import { paletteKeyLabel } from './app/shortcut-keys.ts';
 import { navigate, onRouteChange, type Route } from './app/router.ts';
 import { canonicalPath, preloadPages, resolveRoute } from './app/routes.tsx';
-import { routeLabel, routeTitle } from './app/route-meta.ts';
+import { NOT_FOUND_LABEL, routeLabel, routeTitle } from './app/route-meta.ts';
 import { isRevisit, readScroll, restoreWhenRendered, stampRoute, writeScroll } from './app/scroll-memory.ts';
 import { parkPlayer, stopIfOnPage } from './player/player-dock.ts';
 import { installShortcuts } from './app/shortcuts.ts';
@@ -202,11 +202,11 @@ const bootApp = (): void => {
   let navSeq = 0;
 
   /** Depois de trocar de tela o foco vai ao título da página, e o nome da rota é anunciado a leitores de tela. */
-  const focusRouteHeading = (path: string, query: URLSearchParams) => {
+  const focusRouteHeading = (label: string) => {
     const heading = viewEl.querySelector<HTMLElement>("h1");
     if (heading) heading.tabIndex = -1;
     (heading ?? viewEl).focus({ preventScroll: true });
-    announcerEl.textContent = routeLabel(path, query);
+    announcerEl.textContent = label;
   };
 
   const dispatch = async (route: Route, key: string, revisit: boolean): Promise<void> => {
@@ -219,7 +219,9 @@ const bootApp = (): void => {
     // O vídeo só sobrevive fora da tela de reprodução se o usuário minimizou; senão encerra (e guarda a posição).
     parkPlayer();
     if (match?.def.id !== "watch") stopIfOnPage();
-    document.title = routeTitle(path, route.query);
+    // Endereço que parece de uma tela mas não abre nenhuma (parâmetro inválido) não pode levar o nome dela.
+    const label = match ? routeLabel(path, route.query) : NOT_FOUND_LABEL;
+    document.title = match ? routeTitle(path, route.query) : `${NOT_FOUND_LABEL} · nerd-watch`;
 
     const page = match ? await match.def.open(match.params).catch(() => loadErrorPage) : notFoundPage;
     if (seq !== navSeq) return;
@@ -227,7 +229,7 @@ const bootApp = (): void => {
     await swapView(() => {
       // O menu muda junto com a tela, dentro da transição: é o que faz o destaque deslizar de um item ao outro.
       commitShell(store, { activePath: path, page: page(route.query), routeKey: key });
-      focusRouteHeading(path, route.query);
+      focusRouteHeading(label);
       if (revisit) stopRestore = restoreWhenRendered(viewEl, readScroll(key));
       else window.scrollTo(0, 0);
     }, { direction: revisit ? "back" : "forward" });

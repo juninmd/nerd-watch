@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { deleteTelegramChannel, getTelegramChannel, refreshTelegramLinks, syncTelegramChannelMeta, type TelegramChannelDetailDto } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
+import { usePageTitle } from '../app/use-page-title.ts';
 import { handleLabel } from '../connections/source-modes.ts';
 import { StatusActions } from '../library/status-actions.tsx';
 import { getQueueOrder } from '../player/player-dock.ts';
@@ -71,6 +72,8 @@ export function ChannelPage({ titleId }: { titleId: string }) {
       alive.current = false;
     };
   }, [load]);
+
+  usePageTitle(d?.title);
 
   const patch = useCallback((next: Partial<ViewState>) => setView((v) => ({ ...v, ...next })), []);
   const tabs = useMemo(() => (d ? buildTopicTabs(d.items, d.topics ?? []) : []), [d]);

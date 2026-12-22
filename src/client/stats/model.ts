@@ -125,7 +125,9 @@ export const backlogView = (s: StatsSummary): BacklogView => {
   if (b.titles === 0) return { headline: 'Fila vazia', detail: 'Nenhum título marcado como "quero ver".' };
   const known = b.titles - b.missingTitles;
   const missing =
-    b.missingTitles > 0 ? ` ${formatCount(b.missingTitles)} sem duração no catálogo ficaram de fora.` : '';
+    b.missingTitles > 0
+      ? ` ${formatCount(b.missingTitles)} sem duração no catálogo ${plural(b.missingTitles, 'ficou', 'ficaram')} de fora.`
+      : '';
   if (b.etaDate === null || known === 0) {
     return {
       headline: `${formatCount(b.titles)} ${plural(b.titles, 'título', 'títulos')} na fila`,
@@ -136,6 +138,16 @@ export const backlogView = (s: StatsSummary): BacklogView => {
     headline: `Terminar até ${formatDateBr(b.etaDate)}`,
     detail: `${formatHours(b.hours)} na fila, no ritmo de ${nf(2).format(b.hoursPerDay)} h por dia.${missing}`,
   };
+};
+
+/** O que ficou fora do tempo assistido. Só cita o que existe: "0 títulos" não ajuda ninguém. */
+export const missingRuntimeText = (titles: number, episodes: number): string => {
+  const parts = [
+    titles > 0 ? `${formatCount(titles)} ${plural(titles, 'título', 'títulos')}` : null,
+    episodes > 0 ? `${formatCount(episodes)} ${plural(episodes, 'episódio', 'episódios')}` : null,
+  ].filter((p) => p !== null);
+  if (parts.length === 0) return 'Duração completa para todos os assistidos.';
+  return `${parts.join(' e ')} sem duração ${plural(titles + episodes, 'ficou', 'ficaram')} de fora.`;
 };
 
 export interface Row {

@@ -12,6 +12,7 @@ import {
 } from '../api/lists.ts';
 import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
+import { usePageTitle } from '../app/use-page-title.ts';
 import { useAlive } from '../library/use-alive.ts';
 import { BackLink } from '../ui/back.tsx';
 import { Icon } from '../ui/icon.tsx';
@@ -83,6 +84,8 @@ export function ListDetailPage({ listId }: { listId: string }) {
       .then((res) => alive.current && setData({ list: res.list, items: res.items }))
       .catch(() => alive.current && setData('error'));
   }, []);
+
+  usePageTitle(typeof data === 'object' ? data.list.name : null);
 
   // Devolve o foco ao mesmo item na nova posição (o botão recriado perderia o foco).
   useEffect(() => {

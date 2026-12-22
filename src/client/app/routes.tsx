@@ -283,11 +283,21 @@ export interface RouteMatch {
   params: string[];
 }
 
+/** Um `%` solto no link (colado pela metade, por exemplo) faz `decodeURIComponent` lançar e derrubaria a tela. */
+const isDecodable = (part: string | undefined): boolean => {
+  try {
+    decodeURIComponent(part ?? '');
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /** Rota do caminho já canônico; `null` = página não encontrada. */
 export const resolveRoute = (path: string): RouteMatch | null => {
   for (const def of ROUTES) {
     const m = path.match(def.pattern);
-    if (m) return { def, params: m.slice(1) };
+    if (m) return m.slice(1).every(isDecodable) ? { def, params: m.slice(1) } : null;
   }
   return null;
 };

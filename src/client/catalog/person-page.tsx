@@ -1,5 +1,6 @@
 import { Artwork, Card, EmptyState, Hero, Section, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { getTvmazePerson, type TvmazePersonDto } from '../api/index.ts';
+import { usePageTitle } from '../app/use-page-title.ts';
 import { BackLink } from '../ui/back.tsx';
 import { pluralize } from '../ui/pluralize.ts';
 import { titlePath } from '../ui/title-link.ts';
@@ -38,6 +39,7 @@ function Credits({ heading, credits }: { heading: string; credits: TvmazePersonD
 /** Página de uma pessoa da TVmaze: foto, dados e créditos de elenco e equipe (cada série leva à ficha dela). */
 export function TvmazePersonPage({ id }: { id: string }) {
   const { data: p, error, retry } = useLoad(() => getTvmazePerson(id), id);
+  usePageTitle(p?.name);
   if (error) return <TitleError onRetry={retry} />;
   if (!p) return <Skeleton media rows={4} label="Carregando pessoa…" />;
   const facts = personFacts(p);

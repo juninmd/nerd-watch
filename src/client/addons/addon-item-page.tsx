@@ -1,6 +1,7 @@
 import { Artwork, Button, Card, EmptyState, Grid, Hero, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import { type AddonMetaDto, getAddonMeta } from '../api/stremio.ts';
+import { usePageTitle } from '../app/use-page-title.ts';
 import { stopIfOnPage } from '../player/player-dock.ts';
 import { SubtitlesPanel } from '../player/subtitles.tsx';
 import { releaseTorrentPlayers } from '../player/torrent-player.tsx';
@@ -35,6 +36,7 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
   const [current, setCurrent] = useState(itemId);
   const [playerHost, setPlayerHost] = useState<HTMLDivElement | null>(null);
   const streamsCard = useRef<HTMLDivElement>(null);
+  usePageTitle(meta.name);
 
   const ep = episodes.find((v) => v.id === current);
   const label = ep ? `${meta.name} · ${episodeLabel(ep)}` : meta.name;
