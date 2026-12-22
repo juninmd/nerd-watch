@@ -78,10 +78,10 @@ const icsDate = (date: Date): string =>
 /** Formato de DATE-TIME UTC: `AAAAMMDDTHHMMSSZ`. */
 const icsStamp = (now: Date): string => `${now.toISOString().slice(0, 19).replace(/[-:]/g, '')}Z`;
 
-/** UID estável por título, episódio e data: reassinar o feed não duplica eventos. Partes codificadas com `encodeURIComponent` (`|` é codificado, então o separador não colide). */
-const uidOf = (entry: CalendarEntry, day: string): string => {
+/** UID estável por título e episódio, sem a data: estreia remarcada move o evento no calendário assinado em vez de duplicar. Partes codificadas com `encodeURIComponent` (`|` é codificado, então o separador não colide). */
+const uidOf = (entry: CalendarEntry): string => {
   const ref = entry.kind === 'episode' ? `S${entry.seasonNumber}E${entry.episodeNumber}` : 'movie';
-  const parts = [entry.kind, entry.titleSource, entry.titleSourceId, ref, day];
+  const parts = [entry.kind, entry.titleSource, entry.titleSourceId, ref];
   return `${parts.map((p) => encodeURIComponent(String(p))).join('|')}@nerd-watch`;
 };
 
@@ -92,7 +92,7 @@ const eventLines = (entry: CalendarEntry, stamp: string): string[] => {
   const summary = entry.kind === 'episode' ? `${entry.titleName} · T${entry.seasonNumber} Ep ${entry.episodeNumber}` : `${entry.titleName} (estreia)`;
   const lines = [
     'BEGIN:VEVENT',
-    `UID:${uidOf(entry, entry.date)}`,
+    `UID:${uidOf(entry)}`,
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${icsDate(start)}`,
     `DTEND;VALUE=DATE:${icsDate(end)}`,
