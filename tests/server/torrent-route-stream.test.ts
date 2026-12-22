@@ -17,6 +17,8 @@ const fakeClient = () => {
     name: FILE,
     path: FILE,
     length: BYTES.length,
+    select: () => undefined,
+    deselect: () => undefined,
     async *[Symbol.asyncIterator]({ start = 0, end = BYTES.length - 1 }: { start?: number; end?: number } = {}) {
       for (let at = start; at <= end && at < BYTES.length; at += 1) yield BYTES.subarray(at, at + 1);
     },

@@ -36,6 +36,8 @@ declare module 'webtorrent' {
     addUID?: boolean;
     /** `sequential` é o que permite tocar antes de baixar o arquivo inteiro. */
     strategy?: 'sequential' | 'rarest';
+    /** Começa sem nenhum pedaço selecionado (o padrão seleciona o torrent inteiro). */
+    deselect?: boolean;
   }
 
   /** `start`/`end` são inclusivos, em bytes. */
@@ -52,6 +54,9 @@ declare module 'webtorrent' {
     length: number;
     /** 0..1 do arquivo. */
     progress: number;
+    /** Põe o arquivo na fila de download. */
+    select(priority?: number): void;
+    deselect(): void;
     createReadStream(opts?: RangeOptions): Readable;
     [Symbol.asyncIterator](opts?: RangeOptions): AsyncIterator<Uint8Array>;
   }
