@@ -18,6 +18,6 @@ O visual cresceu por camadas: `projetor*.css`, `home-stage*.css`, `streaming.css
 
 ## Consequências
 - Nenhuma rota, atalho nem dado salvo mudou; voltar atrás é reverter a PR.
-- A biblioteca passa a devolver `title.overview` (campo novo e opcional) para o destaque mostrar a sinopse.
+- A biblioteca passa a devolver `title.overview` (campo novo e opcional, só no que está em andamento) para o destaque mostrar a sinopse.
 - A opção "menu no topo" dos Ajustes deixou de existir, porque só há um formato de navegação.
 - Tela nova usa as peças acima; estilo próprio só para o que for exclusivo dela, em `styles/screens.css`.

@@ -71,10 +71,14 @@ describe('GET /api/library', () => {
     expect(watching.items).toHaveLength(1);
   });
 
-  test('devolve a sinopse guardada: o destaque do início mostra ela sem buscar a ficha', async () => {
-    await libraryRoutes.request('/', { method: 'POST', body: JSON.stringify({ ...addBody, overview: 'Nove famílias disputam o trono.' }) });
-    const all = await (await libraryRoutes.request('/')).json();
-    expect(all.items[0].title.overview).toBe('Nove famílias disputam o trono.');
+  test('a sinopse vem só no que está em andamento: o destaque usa, e o resto da lista não engorda', async () => {
+    const overview = 'Nove famílias disputam o trono.';
+    await libraryRoutes.request('/', { method: 'POST', body: JSON.stringify({ ...addBody, overview, watchStatus: 'watching' }) });
+    await libraryRoutes.request('/', { method: 'POST', body: JSON.stringify({ ...addBody, sourceId: '43', overview, watchStatus: 'want' }) });
+    const { items } = await (await libraryRoutes.request('/')).json();
+    const of = (id: string) => items.find((i: { title: { sourceId: string } }) => i.title.sourceId === id).title.overview;
+    expect(of('42')).toBe(overview);
+    expect(of('43')).toBeUndefined();
   });
 
   test('rejeita status inválido na query', async () => {
