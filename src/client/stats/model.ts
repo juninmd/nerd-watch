@@ -49,8 +49,6 @@ export interface Kpi {
   label: string;
   value: string;
   hint: string;
-  /** Presente quando o valor é um número inteiro: a tela anima a contagem até ele. */
-  count?: number;
 }
 
 const watchHint = (missing: number, known: number): string => {
@@ -70,7 +68,6 @@ export const kpiCards = (s: StatsSummary): Kpi[] => {
       id: 'finished',
       label: 'Concluídos',
       value: formatCount(p.finished),
-      count: p.finished,
       hint: `${formatCount(p.rewatches)} ${plural(p.rewatches, 'revisão', 'revisões')}`,
     },
     {
@@ -83,7 +80,6 @@ export const kpiCards = (s: StatsSummary): Kpi[] => {
       id: 'days',
       label: 'Dias com atividade',
       value: formatCount(p.activeDays),
-      count: p.activeDays,
       hint: streak
         ? `Maior sequência: ${formatCount(streak.days)} ${plural(streak.days, 'dia', 'dias')}`
         : 'Nenhuma sequência ainda',

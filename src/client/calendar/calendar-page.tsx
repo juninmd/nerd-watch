@@ -1,4 +1,4 @@
-import { Button, EmptyState, Grid, PageHeader, Section, Skeleton, Stack, SubTabs, WeekStrip } from '@juninmd/sonido';
+import { Button, EmptyState, Section, Select, Skeleton, Stack, SubTabs, WeekStrip } from '@juninmd/sonido';
 import { useCallback, useEffect, useState } from 'react';
 import {
   type CalendarEntryDto,
@@ -13,7 +13,9 @@ import { DEFAULT_PROFILE, readProfile } from '../app/profile.ts';
 import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { useAbortable } from '../app/use-abortable.ts';
+import { FilterPopover } from '../ui/filter-popover.tsx';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { addDays, countByDay, localIsoDate } from '../ui/time-format.ts';
 import { titlePath } from '../ui/title-link.ts';
@@ -31,14 +33,14 @@ const RANGES: Array<{ key: Range; label: string }> = (['7', '14', '30', '60'] as
 const DISCOVER_PREVIEW = 8;
 type OriginFilter = 'serie' | 'filme' | 'anime';
 type WhereFilter = 'stream' | 'cinema';
-const ORIGIN_CHIPS: Array<{ key: OriginFilter; label: string }> = [
-  { key: 'serie', label: 'Séries' },
-  { key: 'filme', label: 'Filmes' },
-  { key: 'anime', label: 'Animes' },
+const ORIGIN_OPTIONS: Array<{ value: OriginFilter; label: string }> = [
+  { value: 'serie', label: 'Séries' },
+  { value: 'filme', label: 'Filmes' },
+  { value: 'anime', label: 'Animes' },
 ];
-const WHERE_CHIPS: Array<{ key: WhereFilter; label: string }> = [
-  { key: 'stream', label: 'Streaming' },
-  { key: 'cinema', label: 'Cinema' },
+const WHERE_OPTIONS: Array<{ value: WhereFilter; label: string }> = [
+  { value: 'stream', label: 'Streaming' },
+  { value: 'cinema', label: 'Cinema' },
 ];
 
 type Discovery = { entries: AgendaEntry[]; failed: string[] };
@@ -118,10 +120,8 @@ export function CalendarPage() {
 
   const head = (
     <>
-      <PageHeader
+      <PageHead
         title="Agenda"
-        titleAs="h1"
-        variant="plain"
         description="Próximos episódios e estreias dos títulos que você acompanha, mais as grandes estreias da semana para descobrir."
         actions={
           <Button variant="ghost" size="sm" onClick={subscribe}>
@@ -140,24 +140,26 @@ export function CalendarPage() {
           />
         </div>
 
-        <Grid min="16rem" max={3} gap="md" align="start">
+        <div className="toolbar">
           <SubTabs label="Janela de dias" items={RANGES} value={days} onChange={(range) => {
             setDays(range);
             setAllDiscover(false);
           }} />
-          <SubTabs
-            label="Filtrar por tipo"
-            items={[{ key: 'all', label: 'Tudo' }, ...ORIGIN_CHIPS]}
-            value={origin ?? 'all'}
-            onChange={(k) => setOrigin(k === 'all' ? null : k)}
-          />
-          <SubTabs
-            label="Filtrar por onde assistir"
-            items={[{ key: 'all', label: 'Qualquer lugar' }, ...WHERE_CHIPS]}
-            value={where ?? 'all'}
-            onChange={(k) => setWhere(k === 'all' ? null : k)}
-          />
-        </Grid>
+          <FilterPopover active={Number(origin !== null) + Number(where !== null)}>
+            <Select
+              label="Tipo"
+              options={[{ value: 'all', label: 'Tudo' }, ...ORIGIN_OPTIONS]}
+              value={origin ?? 'all'}
+              onChange={(k) => setOrigin(k === 'all' ? null : (k as OriginFilter))}
+            />
+            <Select
+              label="Onde assistir"
+              options={[{ value: 'all', label: 'Qualquer lugar' }, ...WHERE_OPTIONS]}
+              value={where ?? 'all'}
+              onChange={(k) => setWhere(k === 'all' ? null : (k as WhereFilter))}
+            />
+          </FilterPopover>
+        </div>
       </Stack>
     </>
   );
@@ -196,8 +198,7 @@ export function CalendarPage() {
   const groups = (list: AgendaEntry[], level: 2 | 3) =>
     Array.from(groupByDay(list).entries()).map(([date, items]) => (
       <Section key={date} title={dayLabel(date)} level={level}>
-        {/* Cartões com e sem sinopse dividem a linha: cada um tem a altura do próprio conteúdo, sem área em branco. */}
-        <Grid min="26rem" gap="md" align="start">
+        <div className="agenda-grid">
           {items.map((e) => (
             <CalendarCard
               key={`${entryKey(e)}:${e.date}:${e.seasonNumber}:${e.episodeNumber}`}
@@ -207,7 +208,7 @@ export function CalendarPage() {
               onOpen={openDetail}
             />
           ))}
-        </Grid>
+        </div>
       </Section>
     ));
 

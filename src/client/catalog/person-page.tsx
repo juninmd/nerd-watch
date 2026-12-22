@@ -1,12 +1,11 @@
-import { Artwork, Card, EmptyState, Hero, Section, Skeleton, Stack, Text } from '@juninmd/sonido';
+import { Card, EmptyState, Section, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { getTvmazePerson, type TvmazePersonDto } from '../api/index.ts';
-import { usePageTitle } from '../app/use-page-title.ts';
-import { BackLink } from '../ui/back.tsx';
 import { pluralize } from '../ui/pluralize.ts';
 import { titlePath } from '../ui/title-link.ts';
 import { groupCredits, personFacts } from './person-facts.ts';
 import { LinkButton } from './side-card.tsx';
 import { TitleError } from './title-error.tsx';
+import { TitleScreen } from './title-screen.tsx';
 import { useLoad } from './use-load.ts';
 
 function Credits({ heading, credits }: { heading: string; credits: TvmazePersonDto['cast'] }) {
@@ -20,10 +19,10 @@ function Credits({ heading, credits }: { heading: string; credits: TvmazePersonD
         </>
       }
     >
-      <Stack as="ul" gap="sm">
+      <ul className="credit-grid">
         {byShow.map((e) => (
           <Card as="li" key={e.showId} padding="sm">
-            <a href={`#${titlePath('tvmaze', 'tv', String(e.showId))}`}>
+            <a className="block" href={`#${titlePath('tvmaze', 'tv', String(e.showId))}`}>
               <Stack gap="xs">
                 <Text weight="strong">{e.name}</Text>
                 {e.roles.length > 0 && <Text tone="dim" size="sm">{e.roles.join(', ')}</Text>}
@@ -31,7 +30,7 @@ function Credits({ heading, credits }: { heading: string; credits: TvmazePersonD
             </a>
           </Card>
         ))}
-      </Stack>
+      </ul>
     </Section>
   );
 }
@@ -39,17 +38,16 @@ function Credits({ heading, credits }: { heading: string; credits: TvmazePersonD
 /** Página de uma pessoa da TVmaze: foto, dados e créditos de elenco e equipe (cada série leva à ficha dela). */
 export function TvmazePersonPage({ id }: { id: string }) {
   const { data: p, error, retry } = useLoad(() => getTvmazePerson(id), id);
-  usePageTitle(p?.name);
   if (error) return <TitleError onRetry={retry} />;
   if (!p) return <Skeleton media rows={4} label="Carregando pessoa…" />;
   const facts = personFacts(p);
   return (
     <>
-      <BackLink href="#/search" label="Voltar" useHistory />
-      <Hero
+      <TitleScreen
         title={p.name}
-        poster={<Artwork title={p.name} src={p.imageUrl ?? undefined} ratio="poster" />}
-        meta={facts.join(' · ') || 'sem dados pessoais na TVmaze'}
+        backTo="/search"
+        posterUrl={p.imageUrl}
+        facts={facts.length > 0 ? facts : ['sem dados pessoais na TVmaze']}
         actions={p.pageUrl ? <LinkButton href={p.pageUrl}>Ver na TVmaze</LinkButton> : undefined}
       />
       <Credits heading="Atuação" credits={p.cast} />

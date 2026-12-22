@@ -1,25 +1,31 @@
-import { Menu, PageHeader, SearchField, Select, SubTabs } from '@juninmd/sonido';
+import { Button, Menu, SearchField, Select, SubTabs } from '@juninmd/sonido';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SavedViewSort } from '../../server/saved-views/schema.ts';
-import type { WatchStatus } from '../../server/types.ts';
 import { bulkLibrary, type LibraryItemDto, listLibrary } from '../api/index.ts';
 import { isAbortError } from '../api/http.ts';
 import { listSavedViews, type SavedViewDto } from '../api/saved-views.ts';
 import { invalidatePaletteData } from '../app/command-palette.ts';
+import { replaceRoute } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { useAbortable } from '../app/use-abortable.ts';
+import { FilterPopover } from '../ui/filter-popover.tsx';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
 import { pluralize } from '../ui/pluralize.ts';
+import { STATUS_OPTIONS } from '../ui/poster-badges.ts';
 import { LibraryBody } from './library-body.tsx';
 import { LibraryBulkBar } from './library-bulk-bar.tsx';
 import {
   applyLibraryQuery,
   countByStatus,
+  EMPTY_LIBRARY_STATE,
   filterByName,
   filterBySource,
   filterByTag,
+  libraryPath,
+  type LibraryState,
+  readLibraryState,
   type SourceFilter,
-  type StatusFilter,
   tagCounts,
 } from './library-filter.ts';
 import { type Layout, loadLayout, saveLayout } from './library-grid.tsx';
@@ -29,21 +35,11 @@ import { openPickDialog } from './pick-dialog.tsx';
 import { SavedViewsBar } from './saved-views-bar.tsx';
 import { useAlive } from './use-alive.ts';
 
-const STATUS_CHIPS: Array<{ key: WatchStatus; label: string }> = [
-  { key: 'watching', label: 'Assistindo' },
-  { key: 'want', label: 'Quero ver' },
-  { key: 'watched', label: 'Assistido' },
-  { key: 'dropped', label: 'Abandonado' },
-];
-
-/** Biblioteca: tudo que o usuário marcou, com abas por status, filtro de origem, grade/lista e ações em lote. */
+/** Biblioteca: tudo que o usuário marcou. Status à vista; origem, tag e ordem no botão de filtros; tudo no endereço. */
 export function LibraryPage({ query }: { query: URLSearchParams }) {
   const [items, setItems] = useState<LibraryItemDto[] | 'loading' | 'error'>('loading');
-  const [status, setStatus] = useState<StatusFilter>('all');
-  const [source, setSource] = useState<SourceFilter>('all');
-  const [sort, setSort] = useState<SavedViewSort>('recent');
-  const [nameQuery, setNameQuery] = useState('');
-  const [tag, setTag] = useState('');
+  const [filters, setFilters] = useState(() => readLibraryState(query));
+  const { status, source, sort, name, tag } = filters;
   const [layout, setLayout] = useState<Layout>(loadLayout);
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -57,7 +53,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   const tags = useMemo(() => tagCounts(list), [list]);
   // A tag escolhida pode sumir (removida de todos os títulos): aí o filtro volta a "todas".
   const activeTag = tags.some((t) => t.tag === tag) ? tag : '';
-  const named = useMemo(() => filterByTag(filterByName(list, nameQuery), activeTag), [list, nameQuery, activeTag]);
+  const named = useMemo(() => filterByTag(filterByName(list, name), activeTag), [list, name, activeTag]);
   const shown = useMemo(() => applyLibraryQuery(named, { status, source, sort }), [named, status, source, sort]);
   const counts = useMemo(() => countByStatus(filterBySource(named, source)), [named, source]);
 
@@ -91,17 +87,36 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   );
 
   /** Trocar filtro muda o que é "todos"; manter a seleção de itens fora da vista deixaria o lote agir no escuro. */
-  const resetSelection = () => setPicked(new Set());
+  const resetSelection = useCallback(() => setPicked(new Set()), []);
+
+  const change = useCallback(
+    (patch: Partial<LibraryState>) => {
+      setFilters((prev) => ({ ...prev, ...patch }));
+      resetSelection();
+    },
+    [resetSelection],
+  );
+
+  const changeLayout = useCallback((next: Layout) => {
+    setLayout(next);
+    saveLayout(next);
+  }, []);
 
   /** Uma visão salva: aplica filtro, origem, ordem e layout de uma vez. */
-  const applyView = useCallback((view: Pick<SavedViewDto, 'query'>) => {
-    setStatus(view.query.status);
-    setSource(view.query.source);
-    setSort(view.query.sort);
-    setLayout(view.query.layout);
-    saveLayout(view.query.layout);
-    setPicked(new Set());
-  }, []);
+  const applyView = useCallback(
+    ({ query: view }: Pick<SavedViewDto, 'query'>) => {
+      change({ status: view.status, source: view.source, sort: view.sort });
+      changeLayout(view.layout);
+    },
+    [change, changeLayout],
+  );
+
+  // O endereço acompanha os filtros: recarregar ou voltar de uma ficha devolve a mesma vista.
+  const synced = useRef(false);
+  useEffect(() => {
+    if (synced.current) replaceRoute(libraryPath(filters));
+    synced.current = true;
+  }, [filters]);
 
   useEffect(() => {
     load();
@@ -150,90 +165,23 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
       .finally(() => alive.current && setBusy(false));
   };
 
-  const clearFilters = () => {
-    setStatus('all');
-    setSource('all');
-    setNameQuery('');
-    setTag('');
-    resetSelection();
-  };
+  const refined = [source !== 'all', activeTag !== '', sort !== 'recent'].filter(Boolean).length;
 
   return (
     <>
-      <PageHeader
+      <PageHead
         title="Biblioteca"
-        titleAs="h1"
-        variant="plain"
-        className=""
-        description={Array.isArray(items) ? `${items.length} ${items.length === 1 ? 'título salvo' : 'títulos salvos'}` : undefined}
-      />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl border border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] p-3 sm:p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <SubTabs
-            className="max-w-full flex-nowrap overflow-x-auto sm:flex-wrap sm:overflow-visible"
-            label="Filtrar por status"
-            items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_CHIPS.map((c) => ({ ...c, badge: counts[c.key] }))]}
-            value={status}
-            onChange={(v) => {
-              setStatus(v);
-              resetSelection();
-            }}
-          />
-          <div className="min-w-0 flex-[1_1_14rem]">
-            <SearchField
-              label="Filtrar por nome"
-              placeholder="Filtrar por nome"
-              value={nameQuery}
-              onChange={(v) => {
-                setNameQuery(v);
-                resetSelection();
-              }}
-            />
-          </div>
-        </div>
-        {/* Segunda linha: seletores rotulados alinhados pela base com as ações e as visões salvas. */}
-        <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
-          <Select
-            label="Origem"
-            options={SOURCES}
-            value={source}
-            onChange={(v) => {
-              setSource(v as SourceFilter);
-              resetSelection();
-            }}
-          />
-          {tags.length > 0 && (
-            <Select
-              label="Tag"
-              options={[{ value: '', label: 'Todas' }, ...tags.map((t) => ({ value: t.tag, label: `${t.tag} (${t.count})` }))]}
-              value={activeTag}
-              onChange={(v) => {
-                setTag(v);
-                resetSelection();
-              }}
-            />
-          )}
-          <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => setSort(v as SavedViewSort)} />
-          <div className="col-span-2 flex flex-wrap items-center gap-2 sm:ml-auto">
-            {/* Grade ou lista é uma escolha entre dois modos: controle segmentado, não botão que liga e desliga. */}
-            <SubTabs
-              label="Exibição"
-              items={[
-                { key: 'grid', label: 'Grade' },
-                { key: 'list', label: 'Lista' },
-              ]}
-              value={layout}
-              onChange={(next) => {
-                setLayout(next);
-                saveLayout(next);
-              }}
-            />
+        description={Array.isArray(items) ? pluralize(items.length, 'título salvo', 'títulos salvos') : undefined}
+        actions={
+          <>
+            <Button variant="secondary" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
+              O que assistir hoje
+            </Button>
             <Menu
               align="end"
               trigger="Ações"
               items={[
                 { key: 'add', label: 'Adicionar à mão', icon: <Icon name="plus" size="sm" />, onSelect: () => openManualTitleDialog() },
-                { key: 'pick', label: 'O que assistir hoje', icon: <Icon name="dice" size="sm" />, onSelect: openPickDialog },
                 {
                   key: 'select',
                   label: selecting ? 'Cancelar seleção' : 'Selecionar',
@@ -245,13 +193,42 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
                 },
               ]}
             />
-            <SavedViewsBar
-              views={views}
-              current={{ status, source, layout, sort }}
-              onApply={applyView}
-              onRefresh={refreshViews}
+          </>
+        }
+      />
+      <div className="library-filters">
+        <SubTabs
+          className="chip-row"
+          label="Filtrar por status"
+          items={[{ key: 'all', label: 'Tudo', badge: counts.all }, ...STATUS_OPTIONS.map((c) => ({ ...c, badge: counts[c.key] }))]}
+          value={status}
+          onChange={(v) => change({ status: v })}
+        />
+        <div className="toolbar">
+          <SearchField label="Filtrar por nome" placeholder="Filtrar por nome" value={name} onChange={(v) => change({ name: v })} />
+          <FilterPopover active={refined}>
+            <Select label="Origem" options={SOURCES} value={source} onChange={(v) => change({ source: v as SourceFilter })} />
+            {tags.length > 0 && (
+              <Select
+                label="Tag"
+                options={[{ value: '', label: 'Todas' }, ...tags.map((t) => ({ value: t.tag, label: `${t.tag} (${t.count})` }))]}
+                value={activeTag}
+                onChange={(v) => change({ tag: v })}
+              />
+            )}
+            <Select label="Ordenar por" options={SORTS} value={sort} onChange={(v) => change({ sort: v as SavedViewSort })} />
+            {/* Grade ou lista é uma escolha entre dois modos: controle segmentado, não botão que liga e desliga. */}
+            <SubTabs
+              label="Exibição"
+              items={[
+                { key: 'grid', label: 'Grade' },
+                { key: 'list', label: 'Lista' },
+              ]}
+              value={layout}
+              onChange={changeLayout}
             />
-          </div>
+          </FilterPopover>
+          <SavedViewsBar views={views} current={{ status, source, layout, sort }} onApply={applyView} onRefresh={refreshViews} />
         </div>
       </div>
       {selecting && (
@@ -282,7 +259,7 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
             setItems('loading');
             reload();
           }}
-          onClearFilters={clearFilters}
+          onClearFilters={() => change(EMPTY_LIBRARY_STATE)}
         />
       </div>
     </>

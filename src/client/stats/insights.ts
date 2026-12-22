@@ -1,3 +1,4 @@
+import { STATUS_LABEL } from '../ui/poster-badges.ts';
 import type { DayActivity } from '../../server/stats/period.ts';
 import type { StatsSummary } from '../../server/stats/summary.ts';
 import type { BarPart, HeatLayout } from './charts.ts';
@@ -44,14 +45,14 @@ export const heatLayout = (year: number, days: DayActivity[]): HeatLayout => {
  * foi validada nessa sequência: vizinhos distinguíveis com daltonismo no fundo escuro.
  */
 const STATUS_PARTS = [
-  { key: 'watched', label: 'Assistido', tone: 'success' },
-  { key: 'watching', label: 'Assistindo', tone: 'warning' },
-  { key: 'want', label: 'Quero ver', tone: 'info' },
-  { key: 'dropped', label: 'Abandonado', tone: 'danger' },
+  { key: 'watched', tone: 'success' },
+  { key: 'watching', tone: 'warning' },
+  { key: 'want', tone: 'info' },
+  { key: 'dropped', tone: 'danger' },
 ] as const;
 
 export const libraryParts = (s: StatsSummary): BarPart[] =>
-  STATUS_PARTS.map((p) => ({ label: p.label, value: s.library.byStatus[p.key], tone: p.tone }));
+  STATUS_PARTS.map((p) => ({ label: STATUS_LABEL[p.key], value: s.library.byStatus[p.key], tone: p.tone }));
 
 export interface GoalView {
   /** 0 a 1 para o anel; passa de 1 quando a meta foi superada (o anel satura em cheio). */
@@ -96,19 +97,14 @@ export const goalView = (finished: number, goal: number, year: number, today: st
 
 export interface YearStrip {
   year: number;
-  /** Frase única para leitor de tela (a faixa inteira é um link). */
-  label: string;
   items: Array<{ value: string; label: string }>;
-  /** Conclusões + revisões por mês (12 posições), para o mini gráfico. */
-  months: number[];
-  currentMonth: number;
 }
 
 /**
  * Resumo do ano para a tela inicial. `null` quando não há nada assistido nem atividade no ano: a faixa some em
- * vez de mostrar três zeros. `currentMonth` é o mês do navegador (0 = janeiro).
+ * vez de mostrar três zeros.
  */
-export const yearStrip = (s: StatsSummary, currentMonth: number): YearStrip | null => {
+export const yearStrip = (s: StatsSummary): YearStrip | null => {
   const p = s.period;
   if (p.finished + p.rewatches === 0 && p.activeDays === 0) return null;
   const items = [
@@ -116,11 +112,5 @@ export const yearStrip = (s: StatsSummary, currentMonth: number): YearStrip | nu
     { value: formatHours(p.watchTime.hours), label: plural(p.watchTime.hours, 'assistida', 'assistidas') },
     { value: formatCount(p.activeDays), label: plural(p.activeDays, 'dia ativo', 'dias ativos') },
   ];
-  return {
-    year: s.year,
-    label: `Seu ano em ${s.year}: ${items.map((i) => `${i.value} ${i.label}`).join(', ')}. Abrir estatísticas.`,
-    items,
-    months: p.months.map((m) => m.finished + m.rewatches),
-    currentMonth,
-  };
+  return { year: s.year, items };
 };

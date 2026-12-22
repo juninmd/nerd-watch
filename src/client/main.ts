@@ -1,6 +1,4 @@
-import { getTelegramSettings } from './api/telegram.ts';
 import { swapView } from './ui/effects.ts';
-import { startPointerFx } from './ui/pointer-fx.ts';
 import { openCommandPalette } from './app/command-palette.ts';
 import { releaseTorrentPlayers } from './player/torrent-player.tsx';
 import { paletteKeyLabel } from './app/shortcut-keys.ts';
@@ -9,13 +7,12 @@ import { canonicalPath, preloadPages, resolveRoute } from './app/routes.tsx';
 import { NOT_FOUND_LABEL, routeLabel, routeTitle } from './app/route-meta.ts';
 import { isRevisit, readScroll, restoreWhenRendered, stampRoute, writeScroll } from './app/scroll-memory.ts';
 import { parkPlayer, stopIfOnPage } from './player/player-dock.ts';
-import { installShortcuts } from './app/shortcuts.ts';
+import { installShortcuts, openShortcutHelp } from './app/shortcuts.ts';
 import { installScrollChrome } from './app/scroll-chrome.ts';
-import { readNavCompact, readNavTop, writeNavCompact, writeNavTop } from './app/nav-model.ts';
 import { createShellStore } from './app/shell-store.ts';
 import { commitShell, mountShell } from './app/shell.tsx';
 import { loadErrorPage, notFoundPage } from './app/route-fallback.tsx';
-import { getThemePref, installTheme, onThemeChange } from './app/theme.ts';
+import { installTheme } from './app/theme.ts';
 import { installSeason } from './app/season-store.ts';
 import { logout } from './app/logout.ts';
 import { health } from './api/index.ts';
@@ -24,7 +21,6 @@ import { registerShellWorker } from './pwa/register.ts';
 import { installDesktopBridge } from './platform/tauri.ts';
 import { canShareAppLink, copyCurrentScreenLink } from './app/share-link.ts';
 import { installWakeLock } from './player/wake-lock.ts';
-import { installCardPointer } from './ui/card-pointer.ts';
 import { installSpatialNav } from './ui/spatial-nav.ts';
 import { DEFAULT_PROFILE, needsPicker, PROFILE_PICKED_KEY, type Profile, readProfile, withProfileHeader, writeProfile } from './app/profile.ts';
 import { openProfilePicker, type ProfileActions } from './app/profiles-ui.tsx';
@@ -96,13 +92,7 @@ const bootApp = (): void => {
 
   const store = createShellStore({
     activePath: canonicalPath(location.hash.replace(/^#/, '').split('?')[0] || '/'),
-    drawerOpen: false,
-    compact: readNavCompact(),
-    navTop: readNavTop(),
-    theme: getThemePref(),
     showLogout: false,
-    connected: null,
-    account: null,
     profiles: [],
     profileId,
     page: null,
@@ -120,31 +110,14 @@ const bootApp = (): void => {
     refreshed: (profiles: Profile[]) => store.set({ profiles }),
   };
 
-  const setDrawer = (open: boolean): void => {
-    store.set({ drawerOpen: open });
-  };
-
   mountShell(app, {
     store,
     paletteKey: paletteKeyLabel(navigator.platform),
     // No desktop não há origem web para um link abrir: o botão sairia da tela sem ter o que copiar.
     canShare: canShareAppLink(),
     actions: {
-      navigate: (path) => {
-        setDrawer(false);
-        navigate(path);
-      },
-      toggleCompact: () => {
-        const compact = !store.get().compact;
-        writeNavCompact(compact);
-        store.set({ compact });
-      },
-      toggleNavTop: () => {
-        const navTop = !store.get().navTop;
-        writeNavTop(navTop);
-        store.set({ navTop });
-      },
-      setDrawer,
+      openSettings: () => navigate('/settings'),
+      openShortcuts: openShortcutHelp,
       logout: () => void logout(),
       openPalette: openCommandPalette,
       copyLink: copyCurrentScreenLink,
@@ -154,23 +127,10 @@ const bootApp = (): void => {
 
   const viewEl = document.getElementById('view') as HTMLElement;
 
-  onThemeChange(() => store.set({ theme: getThemePref() }));
-
   // "Sair" só aparece quando o servidor exige token (sem token não há sessão para encerrar).
   void health()
     .then((h) => store.set({ showLogout: h.accessEnabled }))
     .catch(() => undefined);
-
-  /**
-   * Status do Telegram na barra superior. Leitura barata (sem falar com o Telegram); a verificação real fica em Conexões.
-   * Outras telas avisam com `window.dispatchEvent(new Event('nw:connection-changed'))` depois de entrar/sair do Telegram. */
-  const refreshConnectionPill = (): void => {
-    getTelegramSettings()
-      .then((s) => store.set({ connected: s.personalConfigured, account: s.personalAccount }))
-      .catch(() => store.set({ connected: null, account: null }));
-  };
-  window.addEventListener('nw:connection-changed', refreshConnectionPill);
-  refreshConnectionPill();
 
   /** Perfis da casa: com mais de uma pessoa, pergunta quem está assistindo uma vez por sessão do navegador. */
   void listProfiles()
@@ -192,7 +152,6 @@ const bootApp = (): void => {
   installShortcuts();
   installWakeLock();
   installScrollChrome();
-  installCardPointer();
   installSpatialNav();
 
   const announcerEl = document.getElementById("route-announcer") as HTMLElement;
@@ -211,7 +170,6 @@ const bootApp = (): void => {
 
   const dispatch = async (route: Route, key: string, revisit: boolean): Promise<void> => {
     const seq = ++navSeq;
-    setDrawer(false);
     const path = canonicalPath(route.path);
     const match = resolveRoute(path);
     // Fecha torrents (e mata os pollers) da tela anterior antes de trocar de view.
@@ -253,7 +211,6 @@ const bootApp = (): void => {
     });
   });
 
-  startPointerFx();
   void registerShellWorker();
 };
 

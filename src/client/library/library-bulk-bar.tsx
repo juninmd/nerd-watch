@@ -2,15 +2,8 @@ import { Button, ConfirmButton, Select, Stack } from '@juninmd/sonido';
 import type { WatchStatus } from '../../server/types.ts';
 import { Icon } from '../ui/icon.tsx';
 import { pluralize } from '../ui/pluralize.ts';
+import { STATUS_OPTIONS } from '../ui/poster-badges.ts';
 import { BulkAddToList } from './library-bulk-lists.tsx';
-
-const STATUS_OPTIONS = [
-  { value: '', label: 'Mudar status…' },
-  { value: 'watching', label: 'Assistindo' },
-  { value: 'want', label: 'Quero ver' },
-  { value: 'watched', label: 'Assistido' },
-  { value: 'dropped', label: 'Abandonado' },
-];
 
 export interface LibraryBulkBarProps {
   picked: string[];
@@ -34,7 +27,7 @@ export function LibraryBulkBar({ picked, shown, busy, onToggleAll, onStatus, onR
       </Button>
       <Select
         label="Mudar status dos selecionados"
-        options={STATUS_OPTIONS}
+        options={[{ value: '', label: 'Mudar status…' }, ...STATUS_OPTIONS.map((o) => ({ value: o.key, label: o.label }))]}
         value=""
         disabled={none}
         onChange={(v) => v && onStatus(v as WatchStatus)}

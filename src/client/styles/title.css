@@ -1,0 +1,64 @@
+/* ——— Conteúdo da ficha abaixo do destaque ——— */
+.title-tabs {
+  display: grid;
+  gap: var(--sn-space-5);
+}
+
+.title-panel {
+  display: grid;
+  gap: var(--sn-space-6);
+  min-width: 0;
+}
+
+.title-panel[hidden] {
+  display: none;
+}
+
+.title-panel > section,
+.title-panel > .sn-card {
+  min-width: 0;
+}
+
+/* Fichas técnicas curtas lado a lado; as longas ocupam a própria coluna sem esticar as vizinhas. */
+.title-details {
+  columns: 22rem auto;
+  column-gap: var(--sn-space-4);
+}
+
+.title-details > * {
+  margin-block-end: var(--sn-space-4);
+  break-inside: avoid;
+}
+
+.title-manage {
+  display: grid;
+  gap: var(--sn-space-4);
+  max-block-size: min(70svh, 36rem);
+  overflow-y: auto;
+}
+
+/* "Voltar" flutua sobre a arte, logo abaixo do topo. */
+.title-back {
+  position: relative;
+  z-index: 1;
+  margin-block-end: calc(-1 * (44px + clamp(1.5rem, 2.6vw, 2.5rem)));
+  margin-inline-start: -0.75rem;
+}
+
+/* No celular o texto não escurece a arte: sem fundo próprio, "Voltar" some no céu claro. */
+@media (width < 54rem) {
+  .title-back > * {
+    background: color-mix(in oklab, var(--sn-color-bg) 62%, transparent);
+    color: var(--sn-color-text);
+  }
+}
+
+/* Sem arte larga o texto encosta no topo: abre espaço para o "Voltar". */
+.title-back + .billboard:not([data-art="wide"]) {
+  padding-block-start: calc(var(--bb-pad) + 3.5rem);
+}
+
+.title-stage:empty,
+.title-stage:not(:has(video, iframe, .stream-slot > *)) {
+  display: none;
+}

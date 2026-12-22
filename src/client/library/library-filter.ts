@@ -1,4 +1,10 @@
-import type { LibraryViewQuery, SavedViewSort } from '../../server/saved-views/schema.ts';
+import {
+  type LibraryViewQuery,
+  SAVED_VIEW_SORTS,
+  SAVED_VIEW_SOURCES,
+  SAVED_VIEW_STATUSES,
+  type SavedViewSort,
+} from '../../server/saved-views/schema.ts';
 import type { WatchStatus } from '../../server/types.ts';
 import type { LibraryItemDto } from '../api/index.ts';
 
@@ -55,4 +61,39 @@ export const tagCounts = (items: Tagged[]): Array<{ tag: string; count: number }
   return [...counts]
     .map(([tag, count]) => ({ tag, count }))
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'pt-BR'));
+};
+
+export interface LibraryState {
+  status: StatusFilter;
+  source: SourceFilter;
+  sort: SavedViewSort;
+  /** Trecho do nome; vazio = sem filtro. */
+  name: string;
+  tag: string;
+}
+
+export const EMPTY_LIBRARY_STATE: LibraryState = { status: 'all', source: 'all', sort: 'recent', name: '', tag: '' };
+
+const oneOf = <T extends string>(options: readonly T[], value: string | null, fallback: T): T =>
+  options.find((o) => o === value) ?? fallback;
+
+/** Filtros guardados no endereço: recarregar, voltar da ficha e compartilhar o link mantêm a mesma vista. */
+export const readLibraryState = (query: URLSearchParams): LibraryState => ({
+  status: oneOf<StatusFilter>(SAVED_VIEW_STATUSES, query.get('status'), 'all'),
+  source: oneOf<SourceFilter>(SAVED_VIEW_SOURCES, query.get('source'), 'all'),
+  sort: oneOf(SAVED_VIEW_SORTS, query.get('sort'), 'recent'),
+  name: query.get('q') ?? '',
+  tag: query.get('tag') ?? '',
+});
+
+/** Só o que foge do padrão entra no endereço: a biblioteca sem filtro continua `/library`. */
+export const libraryPath = (state: LibraryState): string => {
+  const params = new URLSearchParams();
+  if (state.status !== 'all') params.set('status', state.status);
+  if (state.source !== 'all') params.set('source', state.source);
+  if (state.sort !== 'recent') params.set('sort', state.sort);
+  if (state.name.trim()) params.set('q', state.name.trim());
+  if (state.tag) params.set('tag', state.tag);
+  const text = params.toString();
+  return text ? `/library?${text}` : '/library';
 };

@@ -131,9 +131,6 @@ export const listBoards = (signal?: AbortSignal): Promise<AddonBoardDto[]> =>
 export const getAddonMeta = (id: string, type: string, itemId: string): Promise<AddonMetaDto> =>
   fetch(`/api/stremio/addons/${seg(id)}/meta/${seg(type)}/${seg(itemId)}`).then((r) => json<AddonMetaDto>(r));
 
-export const getAddonStreams = (id: string, type: string, itemId: string): Promise<AddonStreamDto[]> =>
-  fetch(`/api/stremio/addons/${seg(id)}/streams/${seg(type)}/${seg(itemId)}`).then((r) => json<{ streams: AddonStreamDto[] }>(r)).then((d) => d.streams);
-
 /**
  * Abre o torrent de um stream no engine P2P local. O servidor reconsulta o addon e usa o infohash
  * que ele responder — o cliente só manda a posição na lista (e, opcionalmente, outro arquivo).

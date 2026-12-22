@@ -1,5 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { countByStatus, filterByName, filterBySource, filterByStatus, filterByTag, tagCounts } from '../../src/client/library/library-filter.ts';
+import {
+  countByStatus,
+  EMPTY_LIBRARY_STATE,
+  filterByName,
+  filterBySource,
+  filterByStatus,
+  filterByTag,
+  libraryPath,
+  readLibraryState,
+  tagCounts,
+} from '../../src/client/library/library-filter.ts';
 
 const item = (watchStatus: 'want' | 'watching' | 'watched' | 'dropped', source: 'tmdb' | 'archive' | 'telegram') => ({ watchStatus, title: { source } });
 
@@ -50,5 +60,24 @@ describe('tags na biblioteca', () => {
       { tag: 'terror', count: 2 },
       { tag: 'anime', count: 1 },
     ]);
+  });
+});
+
+describe('filtros no endereço', () => {
+  const read = (path: string) => readLibraryState(new URLSearchParams(path.split('?')[1]));
+
+  test('recarregar a página devolve a mesma vista: ida e volta preserva todos os filtros', () => {
+    const state = { status: 'watching', source: 'tvmaze', sort: 'rating', name: 'pokémon & cia', tag: 'ver com a família' } as const;
+    expect(read(libraryPath(state))).toEqual(state);
+  });
+
+  test('sem filtro o endereço continua limpo', () => {
+    expect(libraryPath(EMPTY_LIBRARY_STATE)).toBe('/library');
+    expect(read('/library')).toEqual(EMPTY_LIBRARY_STATE);
+    expect(libraryPath({ ...EMPTY_LIBRARY_STATE, name: '   ' })).toBe('/library');
+  });
+
+  test('valor inventado no link cai no padrão em vez de esconder a biblioteca inteira', () => {
+    expect(read('/library?status=xyz&source=netflix&sort=__proto__')).toEqual(EMPTY_LIBRARY_STATE);
   });
 });

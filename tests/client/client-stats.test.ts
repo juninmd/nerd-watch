@@ -211,18 +211,14 @@ describe('meta do ano', () => {
 
 describe('faixa "Seu ano" da tela inicial', () => {
   test('três números, os meses para o mini gráfico e uma frase só para leitor de tela', () => {
-    const strip = yearStrip(summary(), 5);
+    const strip = yearStrip(summary());
     expect(strip?.items.map((i) => `${i.value} ${i.label}`)).toEqual(['4 títulos concluídos', '12,5 h assistidas', '9 dias ativos']);
-    expect(strip?.months).toHaveLength(12);
-    expect(strip?.months[2]).toBe(3);
-    expect(strip?.months[5]).toBe(1);
-    expect(strip?.currentMonth).toBe(5);
-    expect(strip?.label).toBe('Seu ano em 2026: 4 títulos concluídos, 12,5 h assistidas, 9 dias ativos. Abrir estatísticas.');
+    expect(strip?.year).toBe(2026);
   });
 
   test('sem nada no ano a faixa não aparece', () => {
     const empty = summary({ period: { ...summary().period, finished: 0, rewatches: 0, activeDays: 0 } });
-    expect(yearStrip(empty, 0)).toBeNull();
+    expect(yearStrip(empty)).toBeNull();
   });
 });
 

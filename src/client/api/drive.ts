@@ -1,4 +1,4 @@
-import { json, type TelegramChannelDto } from './index.ts';
+import { json } from './index.ts';
 
 export interface DriveStatusDto {
   clientConfigured: boolean;
@@ -20,5 +20,3 @@ export const startDriveOAuth = (): Promise<{ authUrl: string }> => post('/oauth/
 export const getDriveOAuthState = (): Promise<DriveOAuthStateDto> => fetch('/api/drive/oauth/status').then((r) => json<DriveOAuthStateDto>(r));
 
 export const disconnectDrive = (): Promise<DriveStatusDto> => post('/logout').then((r) => json<DriveStatusDto>(r));
-
-export const addDriveFolder = (folder: string): Promise<TelegramChannelDto> => post('/folders', { folder }).then((r) => json<TelegramChannelDto>(r));

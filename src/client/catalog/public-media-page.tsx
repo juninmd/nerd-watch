@@ -1,4 +1,4 @@
-import { Alert, Button, Card, PageHeader, Skeleton, Stack, Text } from '@juninmd/sonido';
+import { Alert, Button, Card, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { useAbortable } from '../app/use-abortable.ts';
 import { usePageTitle } from '../app/use-page-title.ts';
@@ -7,6 +7,7 @@ import { InlinePlayer } from '../player/inline-player.tsx';
 import { parkPlayer } from '../player/player-dock.ts';
 import { BackButton } from '../ui/back.tsx';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 
 interface PublicMedia {
@@ -30,14 +31,10 @@ function MediaDetail({ media }: { media: PublicMedia }) {
   return (
     <div className="@container">
       <Stack gap="lg">
-        <PageHeader
-          variant="plain"
-          titleAs="h1"
-          className=""
-          leading={<BackButton label="Voltar" fallback="/public-domain" />}
-          title={item.title}
-          description={media.metadata}
-        />
+        <div>
+          <BackButton label="Voltar" fallback="/public-domain" />
+        </div>
+        <PageHead title={item.title} description={media.metadata} />
         <div className="grid min-w-0 items-start gap-6 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(16rem,21rem)]">
           <Stack gap="lg" className="min-w-0">
             <div className="overflow-hidden rounded-xl border border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)]">

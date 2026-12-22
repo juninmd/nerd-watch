@@ -1,0 +1,31 @@
+/* Área parecida para todo logo: largo fica baixo, quadrado fica alto. */
+.title-logo {
+  --logo-area: clamp(9rem, 15vw, 14rem);
+
+  position: relative;
+  display: block;
+  overflow: hidden;
+  inline-size: min(100%, 26rem, var(--logo-area) * sqrt(var(--logo-ratio)));
+  aspect-ratio: var(--logo-ratio);
+}
+
+.title-logo img {
+  position: absolute;
+  inset-block-start: var(--logo-y);
+  inset-inline-start: var(--logo-x);
+  inline-size: var(--logo-w);
+  block-size: var(--logo-h);
+  max-inline-size: none;
+}
+
+/* Logo da mesma cor do fundo: a imagem vira só o recorte e a tinta é a cor do texto do tema. */
+.title-logo[data-tint]::after {
+  position: absolute;
+  inset-block-start: var(--logo-y);
+  inset-inline-start: var(--logo-x);
+  inline-size: var(--logo-w);
+  block-size: var(--logo-h);
+  background: var(--sn-color-text);
+  content: "";
+  mask: var(--logo-url) 0 0 / 100% 100% no-repeat;
+}

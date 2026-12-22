@@ -1,5 +1,5 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
-import { Button, PageHeader, Select, Skeleton, Stack } from '@juninmd/sonido';
+import { Button, Select, Skeleton, Stack } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { isAbortError } from '../api/http.ts';
 import { openDialog } from '../app/open-dialog.ts';
@@ -7,6 +7,7 @@ import { navigate } from '../app/router.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { getStats } from '../api/index.ts';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { browserTimeZone } from '../ui/time-format.ts';
 import { createLatestGate } from './latest-request.ts';
@@ -82,14 +83,11 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
 
   return (
     <Stack gap="lg">
-      <PageHeader
+      <PageHead
         title="Estatísticas"
-        titleAs="h1"
-        className=""
-        variant="plain"
         description="Seu ano na lista: conclusões, tempo, gêneros e notas. Calculado no seu aparelho a partir do histórico."
       />
-      <Stack direction="row" gap="md" align="end" className="flex-wrap" role="group" aria-label="Filtros das estatísticas">
+      <section className="toolbar" aria-label="Filtros das estatísticas">
         <Select
           label="Ano"
           options={years.map((y) => ({ value: String(y), label: String(y) }))}
@@ -107,8 +105,7 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
           }}
         />
         <Button
-          variant="ghost"
-          size="sm"
+          variant="secondary"
           iconStart={<Icon name="download" size="sm" />}
           disabled={summary === null}
           onClick={() => {
@@ -117,7 +114,7 @@ export function StatsPage({ query }: { query: URLSearchParams }) {
         >
           Compartilhar ano
         </Button>
-      </Stack>
+      </section>
       <Stack gap="md" aria-live="polite" aria-busy={busy || loading}>
         {loading && <Skeleton label="Carregando estatísticas" rows={6} />}
         {load.kind === 'error' && (

@@ -17,6 +17,9 @@ export const STATUS_LABEL: Record<WatchStatus, string> = {
   dropped: 'Abandonado',
 };
 
+/** Os quatro status na ordem dos seletores: o que está na tela agora vem primeiro. */
+export const STATUS_OPTIONS = (['watching', 'want', 'watched', 'dropped'] as const).map((key) => ({ key, label: STATUS_LABEL[key] }));
+
 /**
  * Linha de fatos sob o nome do pôster ("2011 · Assistindo · ★ 8.9"). Texto corrido em vez de selos sobre a imagem:
  * o pôster fica limpo e o leitor de tela lê a mesma coisa que se vê.

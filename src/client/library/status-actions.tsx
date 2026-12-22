@@ -11,16 +11,10 @@ import {
 import { showToast } from '../app/state.ts';
 import { burst } from '@juninmd/sonido';
 import { Icon } from '../ui/icon.tsx';
+import { STATUS_OPTIONS } from '../ui/poster-badges.ts';
 import { LibraryHistory } from './library-history.tsx';
 import { TagField } from './tag-field.tsx';
 import { useAlive } from './use-alive.ts';
-
-const STATUS_OPTIONS: Array<{ key: WatchStatus; label: string }> = [
-  { key: 'want', label: 'Quero ver' },
-  { key: 'watching', label: 'Assistindo' },
-  { key: 'watched', label: 'Assistido' },
-  { key: 'dropped', label: 'Abandonei' },
-];
 
 export interface StatusActionsProps {
   titleId: string;
