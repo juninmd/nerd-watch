@@ -71,7 +71,7 @@ declare module 'webtorrent' {
     downloadSpeed: number;
     uploadSpeed: number;
     destroyed: boolean;
-    once(event: 'ready', cb: () => void): void;
+    once(event: 'ready' | 'close', cb: () => void): void;
     once(event: 'error', cb: (err: Error) => void): void;
     on(event: string, cb: (...args: never[]) => void): void;
     destroy(cb?: () => void): void;

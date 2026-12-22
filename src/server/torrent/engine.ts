@@ -1,8 +1,9 @@
 import { mkdirSync } from 'node:fs';
 import parseTorrent from 'parse-torrent';
-import WebTorrent from 'webtorrent';
+import type WebTorrent from 'webtorrent';
 import { config, torrentEnabled } from '../config/config.ts';
 import { isPlayableVideo } from '../media/playable.ts';
+import { createTorrentClient } from './client.ts';
 import { isSafeTorrentPath } from './magnet.ts';
 import { type EpisodeHint, episodeFileIndex } from './episode-file.ts';
 import { rankVideoFiles, resolveVideoIndex, type TorrentFileLike, type VideoCandidate } from './select.ts';
@@ -288,7 +289,7 @@ const getClient = (): InstanceType<typeof WebTorrent> => {
     return client;
   }
   mkdirSync(config.torrent.downloadPath, { recursive: true });
-  client = new WebTorrent({
+  client = createTorrentClient({
     maxConns: config.torrent.maxConnections,
     // Teto modesto de upload: o app é player, não seedbox. `0` bloquearia o upload de vez e os
     // peers nos chocariam (ver comentário em config.ts) — quem encerra o seeding é o sweeper.
@@ -334,6 +335,7 @@ const waitForMetadata = (torrent: Torrent, identifier: string): Promise<void> =>
       clearTimeout(timer);
       detach('ready', onReady);
       detach('error', onError);
+      detach('close', onClose);
     };
     const onReady = () => {
       cleanup();
@@ -343,6 +345,11 @@ const waitForMetadata = (torrent: Torrent, identifier: string): Promise<void> =>
       cleanup();
       reject(new TorrentUnavailableError(`${identifier}: ${err.message}`));
     };
+    // O client que cai destrói os torrents sem 'error': sem isto a pessoa esperaria o timeout e leria "nenhum peer".
+    const onClose = () => {
+      cleanup();
+      reject(new TorrentUnavailableError('o motor P2P caiu ao abrir a rede deste computador; veja o log do servidor'));
+    };
     const timer = setTimeout(() => {
       cleanup();
       reject(new TorrentUnavailableError(`metadata não chegou em ${config.torrent.metadataTimeoutMs / 1000}s (nenhum peer respondeu)`));
@@ -351,6 +358,7 @@ const waitForMetadata = (torrent: Torrent, identifier: string): Promise<void> =>
 
     torrent.once('ready', onReady);
     torrent.once('error', onError);
+    torrent.once('close', onClose);
   });
 
 export interface OpenTorrentResult {
