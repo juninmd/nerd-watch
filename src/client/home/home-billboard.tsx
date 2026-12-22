@@ -1,5 +1,6 @@
 import { Artwork, Button } from '@juninmd/sonido';
 import { useState } from 'react';
+import { useTitleLogo } from '../catalog/use-title-logo.ts';
 import { openPickDialog } from '../library/pick-dialog.tsx';
 import { mediaUrl } from '../platform/tauri.ts';
 import { EMBED_SANDBOX } from '../player/watch-embed.ts';
@@ -26,6 +27,7 @@ export function HomeBillboard({ items, fractions }: { items: readonly FeaturedIt
   const active = Math.min(index, Math.max(0, items.length - 1));
   const item = items[active];
   const preview = useTrailerPreview(item?.trailer ?? null);
+  const logo = useTitleLogo(item?.logo ?? null);
   // Reserva o espaço enquanto a lista chega: sem isso, tudo abaixo pula quando o destaque aparece.
   if (!item) return <div className="billboard" data-size="home" aria-hidden="true" />;
   const seen = fractions.get(item.key);
@@ -61,6 +63,7 @@ export function HomeBillboard({ items, fractions }: { items: readonly FeaturedIt
           key={item.key}
           titleAs="h2"
           title={item.title}
+          logo={logo}
           kicker={item.kicker}
           facts={item.facts}
           synopsis={item.synopsis}

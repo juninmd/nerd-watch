@@ -9,6 +9,7 @@
 @import "./styles/shell.css" layer(components);
 @import "./styles/cards.css" layer(components);
 @import "./styles/billboard.css" layer(components);
+@import "./styles/title-logo.css" layer(components);
 @import "./styles/title.css" layer(components);
 @import "./styles/episodes.css" layer(components);
 @import "./styles/motion.css" layer(components);

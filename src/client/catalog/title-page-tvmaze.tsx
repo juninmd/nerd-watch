@@ -19,6 +19,7 @@ import { TitleScreen } from './title-screen.tsx';
 import { Agenda, Akas, Channels, Crew, ExternalLinks, Facts, Gallery } from './tvmaze-sections.tsx';
 import { backgroundOf, episodeTypeTag, metaByEpisode, seasonSummaryText } from './tvmaze-view.ts';
 import { useImdbRating } from './use-imdb-rating.ts';
+import { logoRef, useTitleLogo } from './use-title-logo.ts';
 import { useLoad } from './use-load.ts';
 
 const CAST_PREVIEW = 12;
@@ -109,6 +110,7 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
   const more = useMore(id);
   const imdbId = more?.externals.imdb ?? null;
   const imdb = useImdbRating('tv', imdbId ?? undefined);
+  const logo = useTitleLogo(logoRef('tvmaze', id, 'tv'));
   const [marker, setMarker] = useState(() => markerOf(d));
   const [season, setSeason] = useState(
     () => markerOf(d)?.season ?? d.seasons.find((s) => s.seasonNumber > 0)?.seasonNumber ?? 1,
@@ -131,6 +133,7 @@ function TvmazeDetail({ id, d, reload }: { id: string; d: TvmazeDetailDto; reloa
   return (
     <TitleScreen
       title={d.title}
+      logo={logo}
       posterUrl={d.posterUrl}
       backdropUrl={backgroundOf(more?.images)}
       facts={[

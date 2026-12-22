@@ -20,6 +20,7 @@ import { PlayerSlot, TitleScreen, useTitleTab } from './title-screen.tsx';
 import { TrailerButton } from './trailer-button.tsx';
 import { useImdbRating } from './use-imdb-rating.ts';
 import { useLoad } from './use-load.ts';
+import { logoRef, useTitleLogo } from './use-title-logo.ts';
 import { WhereToWatch } from './where-to-watch.tsx';
 
 const markerOf = (d: TmdbDetailDto): EpisodeMarker | null =>
@@ -37,6 +38,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
   // Título de demonstração/salvo sem id numérico não tem rota de reprodução, addons nem comparação.
   const numericId = /^[1-9]\d{0,9}$/.test(id) ? Number(id) : undefined;
   const imdb = useImdbRating(mediaType, undefined, numericId);
+  const logo = useTitleLogo(logoRef('tmdb', id, mediaType));
   useEffect(() => {
     if (d) setMarker(markerOf(d));
   }, [d]);
@@ -61,6 +63,7 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
   return (
     <TitleScreen
       title={d.title}
+      logo={logo}
       posterUrl={d.posterUrl}
       backdropUrl={d.backdropUrl}
       facts={[tv ? 'Série' : 'Filme', year, score && `★ ${score}`, imdb, d.cached ? 'dados salvos' : statusLabel(d.status)]}

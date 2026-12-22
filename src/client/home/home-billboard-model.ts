@@ -1,4 +1,5 @@
 import type { ArchiveMovieDto } from '../api/index.ts';
+import { type LogoRef, logoRef } from '../catalog/use-title-logo.ts';
 import { playPath } from '../player/episode-play-model.ts';
 import { scoreLabel } from '../ui/poster-badges.ts';
 import { libraryItemPath, titlePath } from '../ui/title-link.ts';
@@ -20,6 +21,8 @@ export interface FeaturedItem {
   play: { label: string; path: string };
   /** Ficha separada só quando o botão principal já toca (senão os dois iriam ao mesmo lugar). */
   details: string | null;
+  /** De onde pedir o logo; `null` em fonte que não tem. */
+  logo: LogoRef | null;
   /** Título com trailer no catálogo (TMDB); a prévia só roda para quem tem. */
   trailer: TrailerRef | null;
 }
@@ -50,6 +53,7 @@ const fromSlide = ({ item, highlight, next }: HeroSlide): FeaturedItem => {
         ? { label: 'Continuar', path: playPath(source as 'tmdb' | 'tvmaze', sourceId, next.season, next.episode) }
         : { label: source === 'archive' || source === 'manual' ? 'Assistir' : 'Ver fontes', path: details },
     details: playable ? details : null,
+    logo: logoRef(source, sourceId, mediaType),
     trailer: trailerRef(source, mediaType, sourceId),
   };
 };
@@ -65,5 +69,6 @@ const fromArchive = (m: ArchiveMovieDto): FeaturedItem => ({
   poster: m.thumbnailUrl || null,
   play: { label: 'Assistir', path: titlePath('archive', '_', m.identifier) },
   details: null,
+  logo: null,
   trailer: null,
 });

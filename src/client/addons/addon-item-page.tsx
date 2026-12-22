@@ -4,6 +4,7 @@ import { type AddonMetaDto, getAddonMeta } from '../api/stremio.ts';
 import { TitleSkeleton } from '../catalog/title-error.tsx';
 import { PlayerSlot, TitleScreen, useTitleTab } from '../catalog/title-screen.tsx';
 import { TrailerButton } from '../catalog/trailer-button.tsx';
+import { useTitleLogo } from '../catalog/use-title-logo.ts';
 import { stopIfOnPage } from '../player/player-dock.ts';
 import { SubtitlesPanel } from '../player/subtitles.tsx';
 import { releaseTorrentPlayers } from '../player/torrent-player.tsx';
@@ -43,6 +44,8 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
   });
   const noStreams = load.status === 'ready' && load.done && !load.collected.dto.addons.some((g) => g.streams.length > 0);
 
+  const rootImdb = parseImdbEpisodeId(itemId)?.imdbId;
+  const logo = useTitleLogo(rootImdb ? { source: 'imdb', id: rootImdb, mediaType } : null);
   const { tab, onTab, jump } = useTitleTab();
   const pickEpisode = (id: string) => {
     stopIfOnPage();
@@ -54,6 +57,7 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
   return (
     <TitleScreen
       title={meta.name}
+      logo={logo}
       backTo={addonPath(addonId)}
       backdropUrl={meta.background}
       posterUrl={meta.poster}

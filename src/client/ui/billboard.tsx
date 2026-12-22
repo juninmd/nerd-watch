@@ -2,10 +2,13 @@
 import { Artwork } from '@juninmd/sonido';
 import { type ReactNode, useState } from 'react';
 import { mediaUrl } from '../platform/tauri.ts';
+import { TitleLogo, type TitleLogoImage } from './title-logo.tsx';
 
 export interface BillboardProps {
   title: string;
   titleAs?: 'h1' | 'h2';
+  /** Logo do título: entra grande, com o nome menor logo abaixo. */
+  logo?: TitleLogoImage | null;
   /** Imagem larga; sem ela o fundo é a cor do pôster e ele aparece ao lado do texto. */
   backdropUrl?: string | null;
   posterUrl?: string | null;
@@ -30,14 +33,15 @@ export function BillboardImage({ src, soft, active = true }: { src: string; soft
   return <img src={mediaUrl(src)} alt="" decoding="async" data-active={active || undefined} data-soft={soft || undefined} />;
 }
 
-export function BillboardCopy({ title, titleAs: Title = 'h1', kicker, facts, synopsis, progress, note, actions }: Omit<BillboardProps, 'backdropUrl' | 'posterUrl'>) {
+export function BillboardCopy({ title, titleAs: Title = 'h1', logo, kicker, facts, synopsis, progress, note, actions }: Omit<BillboardProps, 'backdropUrl' | 'posterUrl'>) {
   const [open, setOpen] = useState(false);
   const line = facts?.filter(Boolean) ?? [];
   const long = (synopsis?.length ?? 0) > LONG_SYNOPSIS;
   return (
     <div className="billboard__copy">
       {kicker && <p className="billboard__kicker">{kicker}</p>}
-      <Title className="billboard__title" data-long={title.length > LONG_TITLE || undefined}>
+      {logo && <TitleLogo logo={logo} />}
+      <Title className="billboard__title" data-logo={logo ? true : undefined} data-long={title.length > LONG_TITLE || undefined}>
         {title}
       </Title>
       {line.length > 0 && (

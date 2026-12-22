@@ -142,6 +142,14 @@
   line-height: 1.05;
 }
 
+/* Com logo, o nome continua legível logo abaixo: letreiro nem sempre se lê, e o logo vem em inglês. */
+.billboard__title[data-logo] {
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
 /* Fatos em uma linha, separados por ponto. */
 .facts {
   display: flex;
