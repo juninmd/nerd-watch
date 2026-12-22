@@ -9,6 +9,7 @@ import {
   type TelegramChannelRow,
   type TelegramItemRow,
   type TitleRow,
+  WATCH_STATUSES,
 } from '../types.ts';
 import { DEFAULT_PROFILE, PROFILE_ID_RE, withProfile } from '../profiles/context.ts';
 import { listProfileRows, MAX_PROFILES, parseProfileInput, type ProfileRow } from './profiles.ts';
@@ -59,6 +60,26 @@ export const exportBackup = (db: Database): BackupData => ({
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
+const MAX_REPORTED_PROBLEMS = 20;
+
+/** O schema aceita nota 99 ou texto no lugar de número: o que as rotas recusam, o backup também recusa, dizendo a linha. */
+const entryProblems = (entry: Record<string, unknown>, index: number): string[] => {
+  const intUpTo = (max: number) => (v: unknown): boolean => v === undefined || v === null || (Number.isSafeInteger(v) && (v as number) >= 0 && (v as number) <= max);
+  const text = (v: unknown): boolean => typeof v === 'string' && v !== '';
+  const rules: Record<string, (v: unknown) => boolean> = {
+    id: text,
+    title_id: text,
+    watch_status: (v) => (WATCH_STATUSES as readonly unknown[]).includes(v),
+    rating: intUpTo(10),
+    current_season: intUpTo(999),
+    current_episode: intUpTo(9999),
+  };
+  const problems = Object.entries(rules).flatMap(([field, ok]) => (ok(entry[field]) ? [] : [`libraryEntries[${index}].${field}: valor inválido`]));
+  const count = entry.rewatch_count;
+  if (count !== undefined && (!Number.isSafeInteger(count) || (count as number) < 0)) problems.push(`libraryEntries[${index}]: rewatch_count deve ser um inteiro não negativo`);
+  return problems;
+};
+
 export const validateBackup = (data: unknown): BackupData => {
   if (!isPlainObject(data) || data.version !== 1) throw new InvalidBackupError('formato de backup inválido ou versão incompatível');
   for (const key of ['titles', 'seasons', 'episodes', 'libraryEntries']) {
@@ -76,11 +97,10 @@ export const validateBackup = (data: unknown): BackupData => {
       throw new InvalidBackupError('campo "telegramItems" inválido');
     }
   }
-  for (const entry of data.libraryEntries as Record<string, unknown>[]) {
-    const count = entry.rewatch_count;
-    if (count !== undefined && (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0)) {
-      throw new InvalidBackupError('libraryEntries: rewatch_count deve ser um inteiro não negativo');
-    }
+  const problems = (data.libraryEntries as Record<string, unknown>[]).flatMap(entryProblems);
+  if (problems.length > 0) {
+    const rest = problems.length - MAX_REPORTED_PROBLEMS;
+    throw new InvalidBackupError(`${problems.slice(0, MAX_REPORTED_PROBLEMS).join('; ')}${rest > 0 ? `; e mais ${rest}` : ''}`);
   }
   if (data.libraryHistory !== undefined) {
     if (!Array.isArray(data.libraryHistory)) throw new InvalidBackupError('campo "libraryHistory" inválido');
