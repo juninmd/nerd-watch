@@ -2,7 +2,7 @@ import type { Database } from 'bun:sqlite';
 import { ValidationError } from '../../lib/validation-error.ts';
 import { getLibraryEntryByTitle, type LibraryItem, listLibrary, upsertLibraryEntry } from '../../repo/library.ts';
 import { addTitlesToList, createList, listAllLists } from '../../repo/lists.ts';
-import { findTmdbTitles, upsertTitle } from '../../repo/titles.ts';
+import { findTitleBySource, upsertTitle } from '../../repo/titles.ts';
 import type { LibraryEntryRow, MediaType, TitleRow, WatchStatus } from '../../types.ts';
 import type { RowError } from './common.ts';
 import { type ParsedLibraryRow, parseLibraryCsv } from './library-csv.ts';
@@ -62,16 +62,14 @@ interface Patch {
 }
 
 /**
- * Aplica um CSV de biblioteca. Idempotente: a chave é o tmdb_id quando a linha tem um; sem ele, casa com um título que já
- * está na biblioteca por nome+tipo+ano, e nunca cria identidade inventada. O que está no arquivo é o estado final
+ * Aplica um CSV de biblioteca. Idempotente: a chave é a identidade da linha (tmdb_id, ou source + source_id); sem ela, casa
+ * com um título que já está na biblioteca por nome+tipo+ano, e nunca cria identidade inventada. O que está no arquivo é o estado final
  * (sobrescreve status, nota, notas e progresso). A coluna "lists", quando presente, só acrescenta: cria as listas que
  * faltam e põe o título nelas, sem tirar de nenhuma outra. Linhas ruins viram erro e as boas são gravadas, numa transação só.
  */
 export const importLibraryCsv = (db: Database, text: string): LibraryImportReport => {
   const { rows, errors } = parseLibraryCsv(text);
-  const tmdbIds = [...new Set(rows.flatMap((r) => (r.tmdbId === null ? [] : [String(r.tmdbId)])))];
-  const tmdbTitles = new Map(findTmdbTitles(db, tmdbIds).map((t) => [t.source_id, t]));
-  const byName = rows.some((r) => r.tmdbId === null) ? indexByName(listLibrary(db)) : new Map<string, LibraryItem[]>();
+  const byName = rows.some((r) => r.ref === null) ? indexByName(listLibrary(db)) : new Map<string, LibraryItem[]>();
   const report: LibraryImportReport = { imported: 0, updated: 0, unchanged: 0, failed: 0, errors: [...errors] };
   const touched = new Set<string>();
   // Nome de lista normalizado -> id da primeira lista com esse nome (ordem alfabética): reusar, não duplicar lista.
@@ -84,12 +82,9 @@ export const importLibraryCsv = (db: Database, text: string): LibraryImportRepor
   db.transaction(() => {
     for (const row of rows) {
       try {
-        const title = resolveTitle(row, tmdbTitles, byName);
-        const key = title?.id ?? `tmdb:${row.tmdbId}`;
-        if (touched.has(key)) fail('linha duplicada no arquivo: a primeira ocorrência vale');
-        touched.add(key);
-
-        const target = title ?? upsertTitle(db, { source: 'tmdb', sourceId: String(row.tmdbId), mediaType: row.type, title: row.title });
+        const target = resolveTitle(db, row, byName) ?? createTitle(db, row);
+        if (touched.has(target.id)) fail('linha duplicada no arquivo: a primeira ocorrência vale');
+        touched.add(target.id);
         const patch = toPatch(row);
         const entry = getLibraryEntryByTitle(db, target.id);
         // Antes do atalho de "nada mudou": a linha pode estar igual nos campos da entrada e mesmo assim
@@ -114,12 +109,17 @@ export const importLibraryCsv = (db: Database, text: string): LibraryImportRepor
   return report;
 };
 
-/** Título já existente para a linha, ou null quando a linha cria um título TMDB novo. Recusa o que não casa com certeza. */
-const resolveTitle = (row: ParsedLibraryRow, tmdbTitles: Map<string, TitleRow>, byName: Map<string, LibraryItem[]>): TitleRow | null => {
-  if (row.tmdbId !== null) {
-    const found = tmdbTitles.get(String(row.tmdbId));
-    if (found && found.media_type !== row.type) fail('este tmdb_id já está na biblioteca como outro tipo (filme ou série)');
-    return found ?? null;
+const createTitle = (db: Database, row: ParsedLibraryRow): TitleRow => {
+  if (!row.ref) return fail('linha sem identidade de catálogo');
+  return upsertTitle(db, { ...row.ref, mediaType: row.type, title: row.title });
+};
+
+/** Título já existente para a linha, ou null quando a linha cria um título novo. Recusa o que não casa com certeza. */
+const resolveTitle = (db: Database, row: ParsedLibraryRow, byName: Map<string, LibraryItem[]>): TitleRow | null => {
+  if (row.ref) {
+    const found = findTitleBySource(db, row.ref.source, row.ref.sourceId);
+    if (found && found.media_type !== row.type) fail(`este ${row.ref.source === 'tmdb' ? 'tmdb_id' : 'source_id'} já está na biblioteca como outro tipo (filme ou série)`);
+    return found;
   }
   // Sem ano na linha, casa só pelo nome e tipo; com ano, o ano precisa bater também.
   const matches = (byName.get(nameKey(row.type, row.title)) ?? []).filter((item) => row.year === null || yearOf(item) === row.year);

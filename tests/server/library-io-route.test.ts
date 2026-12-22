@@ -22,7 +22,7 @@ describe('GET /api/library/export.csv', () => {
     // Bytes, não `text()`: o Bun 1.5 remove o BOM ao decodificar, e o BOM é o que faz o Excel abrir em UTF-8.
     const bytes = new Uint8Array(await res.arrayBuffer());
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
-    expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes).startsWith(`\ufeff${HEADER},lists\r\n`)).toBe(true);
+    expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes).startsWith(`\ufeff${HEADER.replace(',added_at', ',source,source_id,added_at')},lists\r\n`)).toBe(true);
   });
 });
 
