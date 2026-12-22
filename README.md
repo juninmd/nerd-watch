@@ -18,13 +18,13 @@ e torrent legal), calendário de lançamentos e progresso "onde parei".
 
 ## 🏆 Por que usar
 
-**Prova primeiro.** Tudo abaixo foi medido em 2026-12-20 no commit `78f6cdd` (saída completa em [docs/evidence/medicoes.txt](docs/evidence/medicoes.txt); comandos para repetir no [AGENTS.md](AGENTS.md#provas-e-como-reproduzir)).
+**Prova primeiro.** Tudo abaixo foi medido em 2026-12-20 no commit `78f6cdd`, salvo onde indicado (saída completa em [docs/evidence/medicoes.txt](docs/evidence/medicoes.txt); comandos para repetir no [AGENTS.md](AGENTS.md#provas-e-como-reproduzir)).
 
 | Medida | Resultado |
 |---|---|
 | `bun run check` (lint + tipos + testes) | **3351 testes, 0 falhas**, em 8,7 s; lint e `tsc` sem erro |
 | Biblioteca com 2000 títulos (`bun run bench`) | lista inteira p50 **7 ms** · filtro por status p50 **1,8 ms** · "próximos episódios" p50 **0,7 ms** · estatísticas do ano p50 **18 ms** · gravar nota/status p50 **0,25 ms** |
-| Primeira tela | 15 requisições, **294 kB** trafegados; na revisita, 1 requisição e 0 kB (cache) |
+| Primeira tela | 19 requisições, **268 kB** trafegados; na revisita, 1 requisição e 0 kB (cache). Medido em 2026-12-22, depois do frontend refeito ([medições](docs/evidence/frontend-2026-12-22/medicoes.txt)) |
 | Seus dados | um arquivo SQLite local; nenhum servidor nosso no caminho |
 
 Os números são de um sandbox Linux, sem rede real e com banco fictício: servem para comparar entre commits, não como promessa para a sua máquina.

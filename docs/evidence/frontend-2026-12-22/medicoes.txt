@@ -1,0 +1,21 @@
+# Medições em 57f8145 contra f9c8d17 (main), 2026-12-22, sandbox Linux sem rede TMDB, Bun 1.4.5
+
+## bun run build:client
+antes : 65 chunks JS, entrada 517.6 kB, CSS 775.9 kB, total 2208.8 kB (565.7 kB em brotli)
+depois: 71 chunks JS, entrada 495.4 kB, CSS 727.5 kB, total 2131.7 kB (524.9 kB em brotli)
+
+## bun run bench, casca na 1ª visita
+antes : 15 requisições, 307.7 kB trafegados
+depois: 19 requisições, 267.7 kB trafegados
+
+## bun run bench, GET /api/library (2000 títulos)
+antes : p50 11.61 ms, 970.2 kB
+depois: p50 12.70 ms, 1100.1 kB (sinopse só no que está em andamento: 500 títulos no banco do bench)
+
+## bun run check
+lint e tsc sem erro; 3458 testes, 3457 passam, 1 falha por tempo esgotado:
+tests/server/stremio-addon-toggle.test.ts (chama a rede; também falhou no main antes da mudança; passou sozinho nas rodadas parciais)
+
+## src/client
+f9c8d17: 31993
+HEAD: 31138
