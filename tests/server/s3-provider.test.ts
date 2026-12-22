@@ -181,6 +181,7 @@ describe('validação dos campos', () => {
     expect(validateS3Endpoint('https://chave:segredo@s3.test')).not.toBeNull();
     expect(validateS3Endpoint('https://s3.test/?x=1')).not.toBeNull();
     expect(validateS3Endpoint('http://minio.local:9000')).toBeNull();
+    expect(validateS3Endpoint('http://s3.example.com')).toContain('use https');
   });
 
   test('região, chave e segredo têm formato restrito (sem espaços nem controle)', () => {
