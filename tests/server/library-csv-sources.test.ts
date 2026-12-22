@@ -43,6 +43,12 @@ describe('CSV leva a origem do título', () => {
     expect(importLibraryCsv(origin, csv)).toMatchObject({ imported: 0, updated: 0, unchanged: TITLES.length, failed: 0 });
   });
 
+  test('título do acervo de exemplo volta para a mesma biblioteca pelo nome', () => {
+    const demo = upsertTitle(origin, { source: 'tmdb', sourceId: 'demo-codice-perdido', mediaType: 'movie', title: 'Códice Perdido' });
+    upsertLibraryEntry(origin, demo.id, { watchStatus: 'want' });
+    expect(importLibraryCsv(origin, exportLibraryCsv(listLibrary(origin)))).toMatchObject({ unchanged: TITLES.length + 1, failed: 0 });
+  });
+
   test('id que não combina com a origem e canal do Telegram viram erro da linha', () => {
     const report = importLibraryCsv(
       empty,

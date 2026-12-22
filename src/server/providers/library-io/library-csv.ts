@@ -59,6 +59,10 @@ const invalid = (message: string): never => {
   throw new RowValidationError(message);
 };
 
+/** Id que a importação aceitaria de volta. O acervo de exemplo usa `tmdb` com id "demo-…": sai vazio e volta pelo nome. */
+const exportableId = ({ source, source_id }: LibraryItem['title']): string =>
+  (SOURCE_ID_RE[source]?.test(source_id) ?? true) ? source_id : '';
+
 /** `listNames`: nomes das listas de cada título (ver `listNamesByTitle`); sem ele a coluna sai vazia. */
 export const exportLibraryCsv = (items: LibraryItem[], listNames: Map<string, string[]> = new Map()): string => {
   const rows = items.map((item) =>
@@ -71,9 +75,9 @@ export const exportLibraryCsv = (items: LibraryItem[], listNames: Map<string, st
       item.current_season === null ? '' : String(item.current_season),
       item.current_episode === null ? '' : String(item.current_episode),
       item.notes ?? '',
-      item.title.source === 'tmdb' ? item.title.source_id : '',
+      item.title.source === 'tmdb' ? exportableId(item.title) : '',
       item.title.source,
-      item.title.source_id,
+      exportableId(item.title),
       item.added_at,
       (listNames.get(item.title_id) ?? []).join(LISTS_SEPARATOR),
     ].map(guardCell),
