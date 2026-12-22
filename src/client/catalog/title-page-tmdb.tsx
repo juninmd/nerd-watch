@@ -69,8 +69,8 @@ export function TmdbTitle({ mediaType, id }: { mediaType: 'movie' | 'tv'; id: st
       note={
         d.cached ? (
           <Text as="p" tone="dim" size="sm">
-            A TMDB não respondeu; esta ficha veio do que já está salvo neste computador. Configure a{' '}
-            <a href="#/credentials">TMDB_API_KEY</a> para atualizar capa, trailer e onde assistir.
+            Esta ficha veio do que já está salvo neste computador, sem dados novos da TMDB. Se a{' '}
+            <a href="#/credentials">TMDB_API_KEY</a> ainda não foi configurada, é ela que traz capa, trailer e onde assistir.
           </Text>
         ) : null
       }
