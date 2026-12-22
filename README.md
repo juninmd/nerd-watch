@@ -542,7 +542,7 @@ Em **Conexões → Biblioteca em planilha**: baixe sua lista como CSV (abre no E
 deste formato. Dá também para importar o XML exportado do MyAnimeList.
 
 - **Exportar:** `GET /api/library/export.csv`. Título, ano, tipo, status, nota, temporada e episódio atuais,
-  notas, `tmdb_id` e data de inclusão. Células que viram fórmula na planilha recebem um apóstrofo.
+  notas, `tmdb_id`, data de inclusão, listas e a origem (`source`, `source_id`). Células que viram fórmula na planilha recebem um apóstrofo.
 - **Importar CSV:** `POST /api/library/import.csv`. Idempotente: reimportar o mesmo arquivo não duplica nada, e
   cada linha ruim vem no relatório com o número da linha. Teto de 1 MiB e 2000 linhas.
 - **Importar MyAnimeList:** `POST /api/library/import.mal`. Lê o status e a nota e casa cada id do MAL com o anime

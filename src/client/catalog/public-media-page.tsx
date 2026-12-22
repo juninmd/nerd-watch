@@ -1,6 +1,7 @@
 import { Alert, Button, Card, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { useAbortable } from '../app/use-abortable.ts';
+import { usePageTitle } from '../app/use-page-title.ts';
 import type { DockItem } from '../player/dock-item.ts';
 import { InlinePlayer } from '../player/inline-player.tsx';
 import { parkPlayer } from '../player/player-dock.ts';
@@ -26,6 +27,7 @@ type Load = 'loading' | 'error' | PublicMedia;
 function MediaDetail({ media }: { media: PublicMedia }) {
   const [unsupported, setUnsupported] = useState(false);
   const { item } = media;
+  usePageTitle(item.title);
   return (
     <div className="@container">
       <Stack gap="lg">

@@ -1,4 +1,6 @@
 import type { FetchFn } from '../oauth/client.ts';
+import { isPrivateHost } from '../../torrent/magnet.ts';
+import { readSetting } from './settings.ts';
 
 /** Miniatura: 2 MB no máximo (o `saveThumb` ainda valida jpeg/png). */
 export const THUMB_MAX_BYTES = 2 * 1024 * 1024;
@@ -69,6 +71,20 @@ export const cleanHttpUrl = (raw: string): URL | null => {
   }
   if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null;
   return url;
+};
+
+const LOCAL_NAME = /^[^.]+$|\.(local|lan|internal|home\.arpa)$/i;
+/** Faixa das VPNs de malha (Tailscale): o túnel já cifra. */
+const MESH_VPN = /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./;
+
+/**
+ * Credencial por `http:` só na rede da casa; fora dela iria em texto claro. Conferido ao salvar pela tela: quem já
+ * tem o endereço no `.env` continua funcionando. `ALLOW_INSECURE_HTTP_SOURCES=true` (só `.env`) libera.
+ */
+export const insecureHttpProblem = (url: URL): string | null => {
+  if (url.protocol !== 'http:' || isPrivateHost(url.hostname) || LOCAL_NAME.test(url.hostname) || MESH_VPN.test(url.hostname)) return null;
+  if (readSetting('ALLOW_INSECURE_HTTP_SOURCES') === 'true') return null;
+  return 'use https para endereços fora da rede local (as credenciais iriam em texto claro)';
 };
 
 export type Fetcher = (input: string | URL, init?: RequestInit) => Promise<Response>;

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { StatsSummary } from '../../src/server/stats/summary.ts';
-import { backlogView, formatDateBr, kpiCards, monthRows, yearOptions } from '../../src/client/stats/model.ts';
+import { backlogView, formatDateBr, kpiCards, missingRuntimeText, monthRows, yearOptions } from '../../src/client/stats/model.ts';
 import { shareCardModel } from '../../src/client/stats/share-model.ts';
 import { parseGoal } from '../../src/client/stats/goal.ts';
 import { goalView, heatLayout, libraryParts, yearStrip } from '../../src/client/stats/insights.ts';
@@ -108,6 +108,15 @@ describe('backlogView: "terminar até" só com duração conhecida', () => {
 
   test('data sai como DD/MM/AAAA, sem passar pelo fuso do navegador', () => {
     expect(formatDateBr('2027-01-01')).toBe('01/01/2027');
+  });
+});
+
+describe('missingRuntimeText', () => {
+  test('concorda com a quantidade e não cita o que está zerado', () => {
+    expect(missingRuntimeText(0, 0)).toBe('Duração completa para todos os assistidos.');
+    expect(missingRuntimeText(1, 0)).toBe('1 título sem duração ficou de fora.');
+    expect(missingRuntimeText(0, 2)).toBe('2 episódios sem duração ficaram de fora.');
+    expect(missingRuntimeText(1, 1)).toBe('1 título e 1 episódio sem duração ficaram de fora.');
   });
 });
 

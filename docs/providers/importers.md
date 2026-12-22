@@ -20,9 +20,9 @@ Formato RFC 4180. A exportação escreve CRLF, aspas só onde o formato exige, e
 faz o Excel ler acentos). A importação aceita CRLF ou LF, com ou sem BOM, e ignora linhas em branco.
 
 ```csv
-title,year,type,status,rating,current_season,current_episode,notes,tmdb_id,added_at
+title,year,type,status,rating,current_season,current_episode,notes,tmdb_id,source,source_id,added_at,lists
 "Filme, com vírgula",1999,movie,watched,9,,,"linha 1
-linha 2",101,2026-01-02T03:04:05.000Z
+linha 2",101,tmdb,101,2026-01-02T03:04:05.000Z,
 ```
 
 | Coluna | Valores | Obrigatória na importação |
@@ -35,6 +35,7 @@ linha 2",101,2026-01-02T03:04:05.000Z
 | `current_season` / `current_episode` | inteiros, vazio = sem progresso | não |
 | `notes` | texto, até 5000 caracteres | não |
 | `tmdb_id` | inteiro positivo | não (ver "como as linhas casam") |
+| `source` / `source_id` | origem (`tmdb`, `tvmaze`, `anilist`, `archive`, `manual`) e o id nela | não (ver "como as linhas casam") |
 | `added_at` | data ISO. Exportada, ignorada na importação | não |
 
 Nomes de coluna não diferenciam maiúsculas. Colunas extras são ignoradas. Se faltar `title`, `type` ou `status`
@@ -45,12 +46,14 @@ dessa linha.
 
 1. **Com `tmdb_id`:** o título é o de origem TMDB com esse id. Se não existir, é criado com o nome da linha, sem
    chamar a TMDB. Se o id já existir como outro tipo (filme x série), a linha é erro.
-2. **Sem `tmdb_id`:** casa com um título que **já está na sua biblioteca** pelo nome, tipo e ano (sem diferença
+2. **Com `source` e `source_id`:** mesma regra, para as outras origens. `telegram` é ignorado (depende do canal
+   cadastrado) e a linha cai no caso 3.
+3. **Sem identidade:** casa com um título que **já está na sua biblioteca** pelo nome, tipo e ano (sem diferença
    de maiúsculas, espaços nas pontas ou forma Unicode). Sem correspondência, ou com mais de uma, é erro: o app
    não cria título sem identidade.
 
-Consequência para backup: exportar e importar num banco vazio traz de volta os títulos da TMDB. Títulos de
-Internet Archive, TVmaze ou AniList não têm `tmdb_id` no arquivo, então voltam como erro de linha.
+Consequência para backup: exportar e importar num banco vazio traz de volta os títulos de todas as origens, menos
+os do Telegram. Capa, sinopse e ano não vêm no CSV; para uma cópia completa use o backup em JSON.
 
 ### Idempotência
 

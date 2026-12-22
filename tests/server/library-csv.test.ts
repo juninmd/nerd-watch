@@ -42,8 +42,8 @@ const titleCount = (db: Database): number => db.query<{ n: number }, []>('SELECT
 describe('exportLibraryCsv: formato', () => {
   test('cabeçalho com as colunas pedidas e BOM no início', () => {
     expect(exportLibraryCsv([])).toBe(`﻿${LIBRARY_CSV_COLUMNS.join(',')}\r\n`);
-    // A importação aceita o cabeçalho antigo (sem "lists"); a exportação acrescenta a coluna no fim.
-    expect(LIBRARY_CSV_COLUMNS.join(',')).toBe(`${HEADER},lists`);
+    // A importação aceita o cabeçalho antigo (sem origem nem "lists"); a exportação leva as colunas novas.
+    expect(LIBRARY_CSV_COLUMNS.join(',')).toBe(`${HEADER.replace(',added_at', ',source,source_id,added_at')},lists`);
   });
 
   test('tmdb_id só sai para títulos da TMDB; outras origens ficam vazias', () => {
@@ -101,16 +101,17 @@ describe('importLibraryCsv: ida e volta', () => {
     const target = openDb(':memory:');
     importLibraryCsv(target, exportFrom(source));
     const items = listLibrary(target);
-    expect(items.map((i) => i.title.title).sort()).toEqual(['=HYPERLINK("http://exemplo.test","x")', 'Ação, "aspas" e 🎬', 'Série 日本語'].sort());
+    expect(items.map((i) => i.title.title).sort()).toEqual(['-cmd\tcom tab', '=HYPERLINK("http://exemplo.test","x")', 'Ação, "aspas" e 🎬', 'Série 日本語'].sort());
     expect(items.find((i) => i.title.title === 'Ação, "aspas" e 🎬')?.notes).toBe('linha 1\r\nlinha 2, com vírgula');
     expect(items.find((i) => i.title.title === '=HYPERLINK("http://exemplo.test","x")')?.notes).toBe('@SUM(1+1)');
   });
 
-  test('linha de outra origem (sem tmdb_id) não entra num banco vazio e aparece como erro', () => {
+  test('linha de outra origem sem as colunas de origem (arquivo antigo) não entra num banco vazio e aparece como erro', () => {
     const source = openDb(':memory:');
     seedLibrary(source);
     const target = openDb(':memory:');
-    const report = importLibraryCsv(target, exportFrom(source));
+    const old = toCsv(parseCsv(exportFrom(source)).map((r) => r.cells.filter((_, i) => i !== 9 && i !== 10)));
+    const report = importLibraryCsv(target, old);
     expect(report.imported).toBe(3);
     expect(report.errors).toHaveLength(1);
     expect(report.errors[0]?.message).toContain('tmdb_id');

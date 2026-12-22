@@ -1,12 +1,22 @@
 import { ValidationError } from '../../lib/validation-error.ts';
 import { validateListName } from '../../lists/rules.ts';
 import type { LibraryItem } from '../../repo/library.ts';
-import { WATCH_STATUSES, type MediaType, type WatchStatus } from '../../types.ts';
+import { WATCH_STATUSES, type MediaType, type TitleSource, type WatchStatus } from '../../types.ts';
 import { CSV_MAX_ROWS, InputError, type RowError } from './common.ts';
 import { CsvError, guardCell, parseCsv, toCsv, unguardCell } from './csv.ts';
 
 /** Ordem das colunas no arquivo. Só `title`, `type` e `status` são obrigatórias na importação; as demais podem faltar. */
-export const LIBRARY_CSV_COLUMNS = ['title', 'year', 'type', 'status', 'rating', 'current_season', 'current_episode', 'notes', 'tmdb_id', 'added_at', 'lists'] as const;
+export const LIBRARY_CSV_COLUMNS = ['title', 'year', 'type', 'status', 'rating', 'current_season', 'current_episode', 'notes', 'tmdb_id', 'source', 'source_id', 'added_at', 'lists'] as const;
+
+/** Origens que a importação sabe recriar só com o id. Canal do Telegram fica de fora: depende do canal cadastrado. */
+const SOURCE_ID_RE: Partial<Record<TitleSource, RegExp>> = {
+  tmdb: /^[1-9]\d{0,9}$/,
+  tvmaze: /^[1-9]\d{0,9}$/,
+  anilist: /^[1-9]\d{0,9}$/,
+  archive: /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/,
+  manual: /^[0-9a-f-]{36}$/,
+};
+
 /** Separador dos nomes de listas na coluna "lists": a exportação junta assim e a importação separa por `|`. */
 const LISTS_SEPARATOR = ' | ';
 const REQUIRED_COLUMNS = ['title', 'type', 'status'] as const;
@@ -32,7 +42,8 @@ export interface ParsedLibraryRow {
   currentSeason?: number | null;
   currentEpisode?: number | null;
   notes?: string | null;
-  tmdbId: number | null;
+  /** Identidade no catálogo de origem (`source` + `source_id`, ou o `tmdb_id`); null = casar pelo nome. */
+  ref: { source: TitleSource; sourceId: string } | null;
   /** Nomes das listas da coluna "lists"; `undefined` quando a coluna não existe no arquivo (a importação não mexe nas listas). */
   lists?: string[];
 }
@@ -48,6 +59,10 @@ const invalid = (message: string): never => {
   throw new RowValidationError(message);
 };
 
+/** Id que a importação aceitaria de volta. O acervo de exemplo usa `tmdb` com id "demo-…": sai vazio e volta pelo nome. */
+const exportableId = ({ source, source_id }: LibraryItem['title']): string =>
+  (SOURCE_ID_RE[source]?.test(source_id) ?? true) ? source_id : '';
+
 /** `listNames`: nomes das listas de cada título (ver `listNamesByTitle`); sem ele a coluna sai vazia. */
 export const exportLibraryCsv = (items: LibraryItem[], listNames: Map<string, string[]> = new Map()): string => {
   const rows = items.map((item) =>
@@ -60,7 +75,9 @@ export const exportLibraryCsv = (items: LibraryItem[], listNames: Map<string, st
       item.current_season === null ? '' : String(item.current_season),
       item.current_episode === null ? '' : String(item.current_episode),
       item.notes ?? '',
-      item.title.source === 'tmdb' ? item.title.source_id : '',
+      item.title.source === 'tmdb' ? exportableId(item.title) : '',
+      item.title.source,
+      exportableId(item.title),
       item.added_at,
       (listNames.get(item.title_id) ?? []).join(LISTS_SEPARATOR),
     ].map(guardCell),
@@ -102,6 +119,15 @@ const parseListNames = (raw: string): string[] => {
   return names;
 };
 
+/** `tmdb_id` manda; senão vale `source` + `source_id`. Origem que não dá para recriar cai no casamento por nome. */
+const parseRef = (tmdbId: string, source: string, sourceId: string): ParsedLibraryRow['ref'] => {
+  if (tmdbId !== '') return { source: 'tmdb', sourceId: tmdbId };
+  const pattern = Object.hasOwn(SOURCE_ID_RE, source) ? SOURCE_ID_RE[source as TitleSource] : undefined;
+  if (!pattern || sourceId === '') return null;
+  if (!pattern.test(sourceId)) invalid(`source_id inválido para a origem ${source}`);
+  return { source: source as TitleSource, sourceId };
+};
+
 const parseRow = (cells: string[], col: Map<string, number>, row: number): ParsedLibraryRow => {
   const get = (name: string): string => unguardCell(cells[col.get(name) ?? -1] ?? '');
   /** Coluna ausente do arquivo: devolve undefined para o valor atual ficar como está. */
@@ -135,7 +161,7 @@ const parseRow = (cells: string[], col: Map<string, number>, row: number): Parse
     currentSeason: optional('current_season', () => optionalInt(get('current_season').trim(), 'temporada', 0, 999)),
     currentEpisode: optional('current_episode', () => optionalInt(get('current_episode').trim(), 'episódio', 0, 9999)),
     notes: optional('notes', () => (notes === '' ? null : notes)),
-    tmdbId: tmdbRaw === '' ? null : Number(tmdbRaw),
+    ref: parseRef(tmdbRaw, get('source').trim(), get('source_id').trim()),
     lists: optional('lists', () => parseListNames(get('lists'))),
   };
 };

@@ -29,10 +29,11 @@ export const CREW_PREVIEW = 3;
 
 export const episodeCodeOf = (e: Pick<TvmazeEpisodeMeta, 'season' | 'number'>): string => `T${e.season}${e.number === null ? ' especial' : `·E${e.number}`}`;
 
-export const stampLabel = (e: TvmazeEpisodeMeta): string => {
+/** Dia e hora do episódio; o ano entra só quando não é o atual ("dom., 29 de set." de 2013 parece desta semana). */
+export const stampLabel = (e: TvmazeEpisodeMeta, now = new Date()): string => {
   if (e.airstamp) {
     const d = new Date(e.airstamp);
-    if (!Number.isNaN(d.getTime())) return d.toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    if (!Number.isNaN(d.getTime())) return d.toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }), hour: '2-digit', minute: '2-digit' });
   }
   return dateLabel(e.airdate);
 };

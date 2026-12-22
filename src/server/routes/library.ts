@@ -127,7 +127,7 @@ libraryRoutes.post('/', (c) =>
 
     const db = await getDb();
     const titleRow = upsertCatalogTitle(db, input);
-    const item = upsertLibraryEntry(db, titleRow.id, { watchStatus: isWatchStatus(body.watchStatus) ? body.watchStatus : 'want' });
+    const item = upsertLibraryEntry(db, titleRow.id, { watchStatus: isWatchStatus(body.watchStatus) ? body.watchStatus : 'want' }, { recordSession: true });
     refreshAllChannelLinks(db);
     // Em segundo plano: a resposta não espera a TVmaze.
     void enrichTvmazeStats(db, titleRow);

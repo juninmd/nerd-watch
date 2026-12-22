@@ -1,5 +1,6 @@
 import { Tabs } from '@juninmd/sonido';
 import { type ReactNode, type Ref, useId, useRef, useState } from 'react';
+import { usePageTitle } from '../app/use-page-title.ts';
 import { BackLink } from '../ui/back.tsx';
 import { Billboard, type BillboardProps } from '../ui/billboard.tsx';
 
@@ -65,6 +66,7 @@ function TitleTabs({ tabs, tab, onTab }: { tabs: readonly TitleTab[]; tab: strin
 
 /** Toda ficha (título de qualquer fonte, item de addon, pessoa): voltar, destaque, palco do vídeo e abas. */
 export function TitleScreen({ backTo = '/library', stage, tabs = [], tab, onTab, synopsis, ...billboard }: TitleScreenProps) {
+  usePageTitle(billboard.title);
   const shown = tabs.filter((t): t is TitleTab => Boolean(t));
   const [own, setOwn] = useState<string | null>(null);
   const wanted = onTab ? tab : own;

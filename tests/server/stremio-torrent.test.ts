@@ -38,12 +38,16 @@ const json = (body: unknown, status = 200): Response => new Response(JSON.string
 type FileSpec = { path: string; length: number; bytes?: Uint8Array };
 const specs = new Map<string, FileSpec[]>();
 const added: string[] = [];
+/** Nomes dos arquivos na fila de download, como o webtorrent os vê. */
+const downloading = new Set<string>();
 
 const fakeFile = ({ path, length, bytes }: FileSpec) => ({
   name: path.split('/').pop() ?? path,
   path,
   length,
   progress: 0,
+  select: () => void downloading.add(path),
+  deselect: () => void downloading.delete(path),
   async *[Symbol.asyncIterator]() {
     yield bytes ?? new Uint8Array(0);
   },
@@ -125,6 +129,7 @@ afterAll(() => {
 beforeEach(() => {
   stopTorrents();
   added.length = 0;
+  downloading.clear();
   specs.clear();
   // Um arquivo não-vídeo no índice 0: o `fileIdx` do addon aponta para o 1, e trocar de arquivo é o caso do 400.
   specs.set(HASH, [
@@ -252,6 +257,20 @@ describe('POST .../streams/:type/:id/:index/open', () => {
     const bad = await open(addonId, 0, 0);
     expect(bad.status).toBe(400);
     expect((await bad.json()).error).toContain('não é um vídeo tocável');
+  });
+
+  test('só o arquivo escolhido baixa, e trocar de arquivo solta o anterior', async () => {
+    specs.set(HASH, [
+      { path: 'ep1.mp4', length: 12_000_000 },
+      { path: 'ep2.mp4', length: 12_000_001 },
+      { path: 'extras.mkv', length: 900_000_000 },
+    ]);
+    serveStreams([torrentStream]);
+    const addonId = await install();
+    await open(addonId, 0, 0);
+    expect([...downloading]).toEqual(['ep1.mp4']);
+    await open(addonId, 0, 1);
+    expect([...downloading]).toEqual(['ep2.mp4']);
   });
 
   test('índice fora da lista, stream que não é torrent e índice inválido são 400', async () => {

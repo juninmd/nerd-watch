@@ -2,6 +2,7 @@ import { Button, EmptyState, SearchField, Select, Skeleton, Stack } from '@junin
 import { useEffect, useRef, useState } from 'react';
 import { type AddonDto, type AddonItemDto, getAddonCatalog, listAddons } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
+import { usePageTitle } from '../app/use-page-title.ts';
 import { BackButton } from '../ui/back.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { PageHead } from '../ui/page-head.tsx';
@@ -49,6 +50,7 @@ function CatalogGrid({ addon, grid, onRetry }: { addon: AddonDto; grid: GridStat
 }
 
 function AddonBrowser({ addon }: { addon: AddonDto }) {
+  usePageTitle(addon.name);
   const [catalogIndex, setCatalogIndex] = useState(0);
   const [query, setQuery] = useState('');
   /** Gênero escolhido; `null` = todos. Sempre pertence ao catálogo atual. */
