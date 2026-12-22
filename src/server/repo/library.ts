@@ -140,7 +140,15 @@ const selectItem = (db: Database, titleId: string): LibraryItem => {
 };
 
 /** Grava a entrada e o histórico na mesma transação: sem evento órfão nem mudança sem evento. */
-export const upsertLibraryEntry = (db: Database, titleId: string, patch: LibraryPatch): LibraryItem => {
+export interface UpsertOptions {
+  /**
+   * A pessoa marcou agora, na tela: entrar direto como "assistido" (ou "assistindo") é uma sessão, e conta no diário e
+   * nas estatísticas. Importação não liga isto: quando a pessoa terminou não é conhecido, e não foi hoje.
+   */
+  recordSession?: boolean;
+}
+
+export const upsertLibraryEntry = (db: Database, titleId: string, patch: LibraryPatch, { recordSession = false }: UpsertOptions = {}): LibraryItem => {
   const now = new Date().toISOString();
   db.transaction(() => {
     const existing = getLibraryEntryByTitle(db, titleId);
@@ -162,6 +170,7 @@ export const upsertLibraryEntry = (db: Database, titleId: string, patch: Library
         $updatedAt: now,
       });
       recordAdded(db, titleId, now);
+      if (recordSession) recordStatusChange(db, titleId, 'want', patch.watchStatus ?? 'want', now, patch.rating ?? null);
       return;
     }
     const watchStatus = patch.watchStatus ?? existing.watch_status;
