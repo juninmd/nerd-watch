@@ -6,8 +6,8 @@ import {
   filterEpisodes,
   hidesSpoiler,
   progressFromMarker,
-  SEASON_TABS_MAX,
-  seasonPicker,
+  seasonLabel,
+  seriesProgress,
 } from '../../src/client/catalog/episode-browser-model.ts';
 
 const ep = (number: number, over: Partial<EpisodeView> = {}): EpisodeView => ({
@@ -71,7 +71,7 @@ describe('episode-browser-model', () => {
   });
 });
 
-describe('anti-spoiler e seletor de temporada', () => {
+describe('anti-spoiler', () => {
   const m = { season: 1, episode: 3 };
 
   test('esconde só o que ainda não foi visto, e só em série com marcador', () => {
@@ -84,10 +84,27 @@ describe('anti-spoiler e seletor de temporada', () => {
   test('"mostrar tudo" desliga o anti-spoiler', () => {
     expect(hidesSpoiler('unseen', m, true)).toBe(false);
   });
+});
 
-  test('abas até o limite; séries longas viram menu', () => {
-    expect(seasonPicker(SEASON_TABS_MAX)).toBe('tabs');
-    expect(seasonPicker(SEASON_TABS_MAX + 1)).toBe('select');
-    expect(seasonPicker(1)).toBe('tabs');
+describe('progresso da série na ficha', () => {
+  const seasons = [
+    { number: 1, count: 10, name: 'Temporada 1' },
+    { number: 2, count: 10, name: 'Temporada 2' },
+  ];
+
+  test('a barra diz quantos episódios faltam; sem marcador não há barra', () => {
+    expect(seriesProgress(seasons, { season: 2, episode: 4 })).toEqual({ value: 0.7, label: '14 de 20 episódios' });
+    expect(seriesProgress(seasons, null)).toBeNull();
+    expect(seriesProgress([], { season: 1, episode: 1 })).toBeNull();
+  });
+
+  test('série marcada como assistida aparece inteira, mesmo com o marcador no meio', () => {
+    expect(seriesProgress(seasons, { season: 1, episode: 3 }, 'watched')?.value).toBe(1);
+    expect(seriesProgress(seasons, null, 'watched')?.label).toBe('20 de 20 episódios');
+  });
+
+  test('o seletor mostra o visto de cada temporada quando a série está na lista', () => {
+    expect(seasons.map((s) => seasonLabel(s, { season: 2, episode: 4 }))).toEqual(['Temporada 1 · 10 de 10', 'Temporada 2 · 4 de 10']);
+    expect(seasonLabel({ number: 1, count: 10, name: 'Temporada 1' }, null)).toBe('Temporada 1 · 10 ep.');
   });
 });

@@ -1,11 +1,12 @@
-import { Artwork, Button, Card, EmptyState, Grid, Hero, Skeleton, Stack, Text } from '@juninmd/sonido';
-import { useEffect, useRef, useState } from 'react';
+import { Button, EmptyState, Text } from '@juninmd/sonido';
+import { useEffect, useState } from 'react';
 import { type AddonMetaDto, getAddonMeta } from '../api/stremio.ts';
+import { TitleSkeleton } from '../catalog/title-error.tsx';
+import { PlayerSlot, TitleScreen, useTitleTab } from '../catalog/title-screen.tsx';
+import { TrailerButton } from '../catalog/trailer-button.tsx';
 import { stopIfOnPage } from '../player/player-dock.ts';
 import { SubtitlesPanel } from '../player/subtitles.tsx';
 import { releaseTorrentPlayers } from '../player/torrent-player.tsx';
-import { TrailerFrame } from '../player/trailer-embed.tsx';
-import { BackButton } from '../ui/back.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { AddonEpisodes } from './addon-episodes.tsx';
 import { episodeLabel, isSeriesRoot, listEpisodes, parseImdbEpisodeId } from './addon-episode.ts';
@@ -19,22 +20,11 @@ interface ItemProps {
   itemId: string;
 }
 
-/** Uma linha só com o que o addon mandou: ano · duração · gêneros. */
-const metaLine = (meta: AddonMetaDto): string => [meta.year, meta.runtime, meta.genres.join(', ')].filter((x): x is string => Boolean(x)).join(' · ');
-
-const jumpToTrailer = () => {
-  const target = document.getElementById('trailer');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  target?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
-  target?.focus({ preventScroll: true });
-};
-
 function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMetaDto }) {
   const [episodes] = useState(() => listEpisodes(meta));
   /** Episódio aberto agora; começa no próprio item (filme ou raiz da série). */
   const [current, setCurrent] = useState(itemId);
   const [playerHost, setPlayerHost] = useState<HTMLDivElement | null>(null);
-  const streamsCard = useRef<HTMLDivElement>(null);
 
   const ep = episodes.find((v) => v.id === current);
   const label = ep ? `${meta.name} · ${episodeLabel(ep)}` : meta.name;
@@ -53,73 +43,70 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
   });
   const noStreams = load.status === 'ready' && load.done && !load.collected.dto.addons.some((g) => g.streams.length > 0);
 
+  const { tab, onTab, jump } = useTitleTab();
   const pickEpisode = (id: string) => {
     stopIfOnPage();
     releaseTorrentPlayers();
     setCurrent(id);
-    streamsCard.current?.scrollIntoView({ block: 'nearest' });
+    jump('streams');
   };
 
   return (
-    <>
-      <Hero
-        title={meta.name}
-        backdrop={meta.background ?? undefined}
-        poster={<Artwork title={meta.name} src={meta.poster ?? undefined} ratio="poster" />}
-        meta={
-          // Um bloco só: o meta do Hero é flex em linha, e sem o wrapper a sinopse fica ao lado da linha de fatos.
-          <div>
-            <span>{metaLine(meta)}</span>
-            <Text as="p" tone="dim">
-              {meta.description || 'Sem sinopse disponível.'}
-            </Text>
-          </div>
-        }
-        actions={
-          meta.trailerKey ? (
-            <Button variant="ghost" onClick={jumpToTrailer}>
-              Trailer
-            </Button>
-          ) : undefined
-        }
-      />
-      <Grid min="min(100%, 360px)" align="start">
-        <Stack gap="md">
-          <TrailerFrame trailerKey={meta.trailerKey} />
-          <div ref={setPlayerHost} />
-        </Stack>
-        <Stack gap="md">
-          {episodes.length > 0 && <AddonEpisodes episodes={episodes} current={current} onPick={pickEpisode} />}
-          <Card>
-            <h3>Legendas</h3>
-            <SubtitlesPanel query={meta.name} />
-          </Card>
-        </Stack>
-      </Grid>
-        <div ref={streamsCard} className="mt-6">
-          <Card>
-            <h3>{ep ? `Streams: ${episodeLabel(ep)}` : 'Streams'}</h3>
-            {isRootOfSeries && noStreams ? (
-              <Text as="p" tone="dim">Escolha um episódio abaixo para carregar os streams.</Text>
-            ) : (
-              <StreamsBrowser
-                load={load}
-                none={<Text as="p" tone="dim">Nenhum stream para este título.</Text>}
-                title={label}
-                posterUrl={meta.poster}
-                route={addonItemPath(addonId, type, itemId)}
-                playerHost={playerHost}
-                captions={{
-                  query: meta.name,
-                  mediaType,
-                  season: imdb?.season ?? null,
-                  episode: imdb?.episode ?? null,
-                }}
-              />
-            )}
-          </Card>
-        </div>
-    </>
+    <TitleScreen
+      title={meta.name}
+      backTo={addonPath(addonId)}
+      backdropUrl={meta.background}
+      posterUrl={meta.poster}
+      facts={[meta.year, meta.runtime, meta.genres.join(', ')]}
+      synopsis={meta.description ?? ''}
+      actions={
+        <>
+          <Button variant="primary" size="lg" iconStart={<Icon name="play" size="sm" />} onClick={() => jump(isRootOfSeries ? 'episodes' : 'streams')}>
+            {isRootOfSeries ? 'Escolher episódio' : 'Ver fontes'}
+          </Button>
+          <TrailerButton trailerKey={meta.trailerKey} title={meta.name} />
+        </>
+      }
+      stage={<PlayerSlot hostRef={setPlayerHost} />}
+      tab={tab}
+      onTab={onTab}
+      tabs={[
+        episodes.length > 0 && {
+          key: 'episodes',
+          label: 'Episódios',
+          content: <AddonEpisodes episodes={episodes} current={current} onPick={pickEpisode} />,
+        },
+        {
+          key: 'streams',
+          label: 'Fontes',
+          eager: true,
+          content: (
+            <section aria-label={ep ? `Fontes de ${episodeLabel(ep)}` : 'Fontes'}>
+              {ep && <h2 className="block-title">{episodeLabel(ep)}</h2>}
+              {isRootOfSeries && noStreams ? (
+                <Text as="p" tone="dim">Escolha um episódio para carregar as fontes.</Text>
+              ) : (
+                <StreamsBrowser
+                  load={load}
+                  none={<Text as="p" tone="dim">Nenhuma fonte para este título.</Text>}
+                  title={label}
+                  posterUrl={meta.poster}
+                  route={addonItemPath(addonId, type, itemId)}
+                  playerHost={playerHost}
+                  captions={{
+                    query: meta.name,
+                    mediaType,
+                    season: imdb?.season ?? null,
+                    episode: imdb?.episode ?? null,
+                  }}
+                />
+              )}
+            </section>
+          ),
+        },
+        { key: 'subtitles', label: 'Legendas', content: <SubtitlesPanel query={meta.name} /> },
+      ]}
+    />
   );
 }
 
@@ -139,18 +126,22 @@ export function AddonItemPage({ addonId, type, itemId }: ItemProps) {
     };
   }, [addonId, type, itemId]);
 
-  return (
-    <Stack gap="lg">
-      <BackButton fallback={addonPath(addonId)} />
-      {meta === 'loading' ? (
-        <Skeleton label="Carregando item…" rows={5} media />
-      ) : meta === 'error' ? (
-        <div role="alert">
-          <EmptyState icon={<Icon name="alert" />} titleAs="h1" title="Não foi possível carregar este item do addon" />
-        </div>
-      ) : (
-        <AddonItem addonId={addonId} type={type} itemId={itemId} meta={meta} />
-      )}
-    </Stack>
-  );
+  if (meta === 'loading') return <TitleSkeleton />;
+  if (meta === 'error') {
+    return (
+      <div role="alert">
+        <EmptyState
+          icon={<Icon name="alert" />}
+          titleAs="h1"
+          title="Não foi possível carregar este item do addon"
+          action={
+            <Button variant="secondary" href={`#${addonPath(addonId)}`}>
+              Voltar ao addon
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+  return <AddonItem addonId={addonId} type={type} itemId={itemId} meta={meta} />;
 }

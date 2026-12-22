@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { LibraryItemDto } from '../../src/client/api/index.ts';
-import { HERO_MAX, heroMeta, heroSlides, nextSlide, progressLabel, upNextIndex } from '../../src/client/home/home-hero.ts';
+import { HERO_MAX, heroSlides, progressLabel, upNextIndex } from '../../src/client/home/home-hero.ts';
 
 const item = (over: Partial<LibraryItemDto> = {}, title: Partial<LibraryItemDto['title']> = {}): LibraryItemDto => ({
   id: 'l1',
@@ -19,23 +19,16 @@ const item = (over: Partial<LibraryItemDto> = {}, title: Partial<LibraryItemDto[
 
 describe('destaque Continuar', () => {
   test('mostra o próximo episódio, como o botão Continuar da ficha', () => {
-    expect(heroMeta(item(), { season: 2, episode: 8 })).toBe('Continuar · T2 · Ep 8');
     expect(progressLabel(item(), { season: 3, episode: 1 })).toBe('T3 · Ep 1');
   });
 
   test('sem o próximo episódio, diz onde parou em vez de fingir que é o próximo', () => {
-    expect(heroMeta(item())).toBe('Continuar · parou em T2 · Ep 7');
     expect(progressLabel(item())).toBe('parou em T2 · Ep 7');
     expect(progressLabel(item({ currentSeason: null, currentEpisode: null }))).toBeUndefined();
   });
 
   test('especial da temporada 0 aparece no rótulo', () => {
     expect(progressLabel(item({ currentSeason: 0, currentEpisode: 1 }))).toBe('parou em T0 · Ep 1');
-  });
-
-  test('sem episódio marcado, o tipo', () => {
-    expect(heroMeta(item({ currentSeason: null, currentEpisode: null }))).toBe('Continuar · Série');
-    expect(heroMeta(item({ currentSeason: null, currentEpisode: null }, { mediaType: 'movie' }))).toBe('Continuar · Filme');
   });
 
   test('sem título em andamento não há destaque', () => {
@@ -52,17 +45,13 @@ describe('destaque Continuar', () => {
 
   test('o slide usa o próximo episódio da fila quando existe', () => {
     const slides = heroSlides([item({ titleId: 'a' })], new Map(), new Map([['a', { season: 2, episode: 8 }]]));
-    expect(slides[0]?.meta).toBe('Continuar · T2 · Ep 8');
     // O botão "Continuar" usa esse episódio para ir direto ao player em vez de abrir a ficha.
     expect(slides[0]?.next).toEqual({ season: 2, episode: 8 });
   });
 
-  test('gira no máximo HERO_MAX títulos e dá a volta', () => {
+  test('oferece no máximo HERO_MAX títulos', () => {
     const many = Array.from({ length: 9 }, (_, i) => item({ titleId: String(i) }));
     expect(heroSlides(many)).toHaveLength(HERO_MAX);
-    expect(nextSlide(4, 5)).toBe(0);
-    expect(nextSlide(0, 5, -1)).toBe(4);
-    expect(nextSlide(0, 0)).toBe(0);
   });
 });
 

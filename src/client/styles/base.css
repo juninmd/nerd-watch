@@ -1,0 +1,242 @@
+/* Base: documento, coluna da tela, títulos e superfícies. */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--sn-color-bg);
+  scroll-padding-block-start: calc(var(--nw-header-height, 0px) + var(--sn-space-2));
+}
+
+html,
+body {
+  margin: 0;
+  /* Balões de tooltip invisíveis não podem criar rolagem horizontal; `clip` mantém o `position: sticky`. */
+  overflow-x: clip;
+}
+
+body {
+  background: transparent;
+  color: var(--sn-color-text);
+  font-family: var(--sn-font);
+}
+
+button {
+  font-family: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* A tela atual: seções empilhadas com um respiro só. */
+#view {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 2.6vw, 2.5rem);
+  padding-inline: var(--nw-gutter);
+  padding-block: var(--nw-view-top) calc(var(--sn-space-7) + var(--nw-tabs-inset) + var(--nw-dock-height, 0px));
+}
+
+#view > * {
+  min-width: 0;
+}
+
+/* Troca de tela move o foco para #view; é foco programático de região, sem contorno. */
+#view:focus,
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+#view :where(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-block-end: calc(var(--nw-tabs-inset) + var(--nw-dock-height, 0px) + var(--sn-space-2));
+}
+
+/* Link de cartão, fila ou menu: quem tem classe decide a própria cara (os do Sonido já vêm prontos). */
+:where(a[class]:not([class*="sn-"])) {
+  color: inherit;
+}
+
+:where(a[class]:not(.sn-link)) {
+  text-decoration: none;
+}
+
+/* Link solto no texto (sem classe): cor do texto com sublinhado, em vez do azul do navegador. */
+:where(#view a:not([class])) {
+  color: var(--sn-color-text);
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--sn-color-text-faint);
+}
+
+/* ——— Títulos ——— */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sn-space-3) var(--sn-space-5);
+}
+
+.page-head__text {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.page-head__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.page-head__desc {
+  max-inline-size: 68ch;
+  margin: var(--sn-space-2) 0 0;
+  color: var(--sn-color-text-dim);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sn-space-2);
+}
+
+.block-title,
+#view .sn-section__title {
+  margin: 0;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+/* ——— Superfícies ——— */
+.sn-card--glass {
+  border-color: transparent;
+  background: var(--sn-color-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Gatilho de menu ao lado de botões: mesma pílula deles. */
+.sn-menu__trigger {
+  min-block-size: var(--sn-control-h);
+  padding-inline: 1.125rem;
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--sn-color-btn-secondary-bg);
+}
+
+/* Sem o filete de brilho do Sonido: a superfície já separa o cartão do fundo. */
+.sn-card::before {
+  display: none;
+}
+
+.sn-card h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sn-badge--soft {
+  background: var(--sn-color-surface-2);
+  color: var(--sn-color-text);
+}
+
+.sn-badge--soft .sn-badge__dot {
+  background: var(--sn-badge-c);
+}
+
+/* ——— Barra de filtros: busca, escolhas e botão de filtros numa linha só ——— */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sn-space-3);
+}
+
+.toolbar > :is(.sn-search, .sn-select, .sn-field) {
+  flex: 0 1 18rem;
+}
+
+.filter-panel {
+  display: grid;
+  gap: var(--sn-space-4);
+  inline-size: min(20rem, 78vw);
+}
+
+@media (width < 40rem) {
+  .toolbar > :is(.sn-search, .sn-select, .sn-field) {
+    flex: 1 1 9rem;
+  }
+}
+
+/* Fileira de abas que rola de lado no celular em vez de quebrar em duas linhas. */
+.chip-row {
+  flex-wrap: nowrap;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.library-filters {
+  display: grid;
+  justify-items: start;
+  gap: var(--sn-space-3);
+}
+
+.library-filters > .toolbar {
+  inline-size: 100%;
+}
+
+/* ——— Números lado a lado ——— */
+.stat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sn-space-4) clamp(2rem, 5vw, 4.5rem);
+  margin: 0;
+}
+
+.stat-strip > div {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+
+.stat-strip dt {
+  order: 2;
+  color: var(--sn-color-text-dim);
+  font-size: 0.875rem;
+}
+
+.stat-strip dd {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-strip .stat-strip__hint {
+  order: 3;
+  color: var(--sn-color-text-faint);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+@media (width < 40rem) {
+  .stat-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sn-space-4);
+  }
+}

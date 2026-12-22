@@ -1,4 +1,4 @@
-import { Artwork, Button, Card, ConfirmButton, EmptyState, PageHeader, Skeleton, Stack, Text, TextField } from '@juninmd/sonido';
+import { Artwork, Button, Card, ConfirmButton, EmptyState, Skeleton, Stack, Text, TextField } from '@juninmd/sonido';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { moveItem } from '../../server/lists/rules.ts';
 import {
@@ -15,6 +15,8 @@ import { showToast } from '../app/state.ts';
 import { useAlive } from '../library/use-alive.ts';
 import { BackLink } from '../ui/back.tsx';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
+import { pluralize } from '../ui/pluralize.ts';
 import { libraryItemPath } from '../ui/title-link.ts';
 
 type Data = { list: ListSummaryDto; items: ListItemDto[] } | 'loading' | 'error';
@@ -174,35 +176,33 @@ export function ListDetailPage({ listId }: { listId: string }) {
 
   return (
     <>
-      <PageHeader
+      <div>
+        <BackLink href="#/lists" label="Listas" />
+      </div>
+      <PageHead
         title={list.name}
-        titleAs="h1"
-        variant="plain"
-        leading={<BackLink href="#/lists" label="Listas" />}
-        description={list.description || undefined}
-      >
-        <Text as="p" tone="dim" size="sm">
-          {total} título{total === 1 ? '' : 's'}
-        </Text>
-        <Stack direction="row" gap="sm" align="center">
-          <Button ref={editBtn} variant="ghost" size="sm" aria-expanded={editing} onClick={() => setEditing(!editing)}>
-            Editar nome e descrição
-          </Button>
-          {/* Contorno em vez de vermelho cheio: a ação destrutiva não deve ser o que mais chama atenção na tela. */}
-          <ConfirmButton
-            variant="danger"
-            appearance="inline"
-            size="sm"
-            iconStart={<Icon name="trash" size="sm" />}
-            disabled={busy}
-            ask={`Excluir a lista "${list.name}"? Os títulos continuam na biblioteca.`}
-            confirmLabel="Excluir"
-            onConfirm={destroy}
-          >
-            Excluir lista
-          </ConfirmButton>
-        </Stack>
-      </PageHeader>
+        description={[pluralize(total, 'título', 'títulos'), list.description].filter(Boolean).join(' · ')}
+        actions={
+          <>
+            <Button ref={editBtn} variant="ghost" size="sm" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+              Editar nome e descrição
+            </Button>
+            {/* Contorno em vez de vermelho cheio: a ação destrutiva não deve ser o que mais chama atenção na tela. */}
+            <ConfirmButton
+              variant="danger"
+              appearance="inline"
+              size="sm"
+              iconStart={<Icon name="trash" size="sm" />}
+              disabled={busy}
+              ask={`Excluir a lista "${list.name}"? Os títulos continuam na biblioteca.`}
+              confirmLabel="Excluir"
+              onConfirm={destroy}
+            >
+              Excluir lista
+            </ConfirmButton>
+          </>
+        }
+      />
       {editing && (
         <ListEditForm
           list={list}

@@ -71,6 +71,12 @@ describe('GET /api/library', () => {
     expect(watching.items).toHaveLength(1);
   });
 
+  test('devolve a sinopse guardada: o destaque do início mostra ela sem buscar a ficha', async () => {
+    await libraryRoutes.request('/', { method: 'POST', body: JSON.stringify({ ...addBody, overview: 'Nove famílias disputam o trono.' }) });
+    const all = await (await libraryRoutes.request('/')).json();
+    expect(all.items[0].title.overview).toBe('Nove famílias disputam o trono.');
+  });
+
   test('rejeita status inválido na query', async () => {
     const res = await libraryRoutes.request('/?status=invalido');
     expect(res.status).toBe(400);

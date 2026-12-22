@@ -1,6 +1,6 @@
 # 0009. Paleta "Nebula Violet" no lugar do coral
 
-**Status:** aceita (2026-12-04)
+**Status:** substituída pela [0011](0011-frontend-refeito.md)
 
 ## Contexto
 O tema padrão do app, `sala-escura`, usava um acento coral (`#ff907b`) sobre uma base quase preta. O protótipo no Stitch foi refeito com uma paleta violeta e a troca foi aprovada; faltava levar a mesma paleta para o app de verdade, sem mudar layout, tipografia ou componentes.

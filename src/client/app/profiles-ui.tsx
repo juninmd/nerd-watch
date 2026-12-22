@@ -1,8 +1,8 @@
 /**
- * Perfis na tela: "Quem está assistindo?", o botão do perfil na barra superior e o diálogo para criar, renomear e
+ * Perfis na tela: "Quem está assistindo?" e o diálogo para criar, renomear e
  * apagar. Cada pessoa tem a própria lista, histórico, "continuar assistindo" e recomendações; o resto é da casa.
  */
-import { Avatar, Button, ConfirmButton, Dialog, DropdownMenu, Stack, Text, TextField } from '@juninmd/sonido';
+import { Avatar, Button, ConfirmButton, Dialog, Stack, Text, TextField } from '@juninmd/sonido';
 import { useCallback, useEffect, useState } from 'react';
 import { createProfile, deleteProfile, listProfiles, renameProfile } from '../api/profiles.ts';
 import { Icon } from '../ui/icon.tsx';
@@ -260,47 +260,3 @@ function ManagerDialog({
 export const openProfilesManager = (current: string, actions: ProfileActions): void => {
   openOverlay((close) => <ManagerDialog current={current} actions={actions} onClose={close} />);
 };
-
-/** Avatar de quem está assistindo, na barra superior: troca de pessoa e abre o gerenciamento. */
-export function ProfileButton({
-  profiles,
-  current,
-  actions,
-}: {
-  profiles: Profile[];
-  current: string;
-  actions: ProfileActions;
-}) {
-  const me = profiles.find((p) => p.id === current) ?? profiles.find((p) => p.main);
-  if (!me) return null;
-  const others = profiles.filter((p) => p.id !== me.id);
-  return (
-    <DropdownMenu>
-      <DropdownMenu.Trigger
-        className="nw-profile-trigger"
-        aria-label={`Perfil: ${me.name}. Trocar ou gerenciar perfis`}
-        title={me.name}
-      >
-        <Avatar name={me.name} size={32} />
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Content align="end">
-        <DropdownMenu.Label>Assistindo como {me.name}</DropdownMenu.Label>
-        {others.length > 0 && <DropdownMenu.Separator />}
-        {others.map((p) => (
-          <DropdownMenu.Item key={p.id} onSelect={() => actions.switchTo(p.id)}>
-            <Stack direction="row" gap="sm" align="center">
-              <span aria-hidden>
-                <Avatar name={p.name} size={24} />
-              </span>
-              <span>{p.name}</span>
-            </Stack>
-          </DropdownMenu.Item>
-        ))}
-        <DropdownMenu.Separator />
-        <DropdownMenu.Item onSelect={() => openProfilesManager(me.id, actions)}>
-          {profiles.length > 1 ? 'Gerenciar perfis' : 'Adicionar perfil'}
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
-    </DropdownMenu>
-  );
-}

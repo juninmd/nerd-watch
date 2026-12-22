@@ -137,7 +137,7 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
 
   const left = end.end?.left ?? null;
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_24rem] gap-[var(--sn-space-6)] max-[1260px]:grid-cols-[1fr]">
+    <div className="watch-grid">
       <div className="watch-main">
         <PlayerStage onStage={setStage} embedded={embed}>
           {embed && now?.item.embedUrl && (

@@ -1,4 +1,4 @@
-import { Button, EmptyState, Kbd, Select, Skeleton, Stack, Switch, Text } from '@juninmd/sonido';
+import { Button, EmptyState, Select, Skeleton, Stack, Switch, Text } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { streamFacts } from '../addons/stream-filter.ts';
 import type { AddonStreamGroup, AddonStreamItem } from '../addons/stream-lookup.ts';
@@ -7,6 +7,8 @@ import { episodeCode, type EpisodeView } from '../catalog/episode-browser-model.
 import { dateLabel } from '../catalog/tvmaze-view.ts';
 import { isEpisodeWatched } from '../library/episode-progress.ts';
 import { markThrough } from '../library/mark-progress.ts';
+import { BackLink } from '../ui/back.tsx';
+import { FilterPopover } from '../ui/filter-popover.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import {
@@ -37,7 +39,6 @@ import {
   subscribeEnded,
 } from './player-dock.ts';
 import { useEndCountdown, WatchEndCard } from './watch-end-card.tsx';
-
 
 interface PlayViewProps {
   ctx: PlayContext;
@@ -150,7 +151,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
           : 'Escolha uma opção em “Onde assistir”.';
   const left = end.end?.left ?? null;
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_24rem] gap-[var(--sn-space-6)] max-[1260px]:grid-cols-[1fr]">
+    <div className="watch-grid">
       <div className="watch-main">
         <div className="play-frame relative">
           <section
@@ -159,9 +160,9 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
             tabIndex={-1}
             aria-label="Player do stream"
           >
-            <div className="play-placeholder flex-wrap items-center gap-4 rounded-xl border border-[var(--sn-color-border-soft)] bg-[var(--sn-color-surface)] p-4">
-              {hd && <img className="aspect-video w-24 shrink-0 rounded-md object-cover sm:w-32" src={hd} alt="" />}
-              <div className="min-w-0 flex-[1_1_12rem]">
+            <div className="play-placeholder">
+              {hd && <img src={hd} alt="" />}
+              <div className="min-w-0">
                 {streams.kind === 'loading' && collect ? (
                   <SourceCollectorCard collected={collect} onPlayNow={playNow} />
                 ) : (
@@ -185,80 +186,58 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
             />
           )}
         </div>
-        <Stack gap="md">
-          <Button
-            variant="ghost"
-            size="sm"
-            href={ctx.backHref}
-            iconStart={<Icon name="back" size="sm" />}
-          >
-            {ctx.seriesTitle}
-          </Button>
-          <Text as="h1" size="lg" weight="strong">
-            {ep.name}
-          </Text>
-          <Text as="p" tone="dim">
-            {[episodeCode(ep), ep.runtime ? `${ep.runtime} min` : '', ep.airDate ? dateLabel(ep.airDate) : ''].filter(Boolean).join(' · ')}
-          </Text>
-          <Stack direction="row" gap="sm" align="stretch" className="watch-actions">
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={!prev}
-              iconStart={<Icon name="back" size="sm" />}
-              onClick={() => go(prev)}
-            >
-              Anterior
-            </Button>
-            {/* Anterior e Próximo lado a lado: no celular "Próximo" caía sozinho na linha de baixo. */}
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={!next}
-              iconEnd={<Icon name="forward" size="sm" />}
-              onClick={() => go(next)}
-            >
-              Próximo
-            </Button>
-            <Button variant="primary" size="sm" onClick={() => void mark()}>
+        <div className="watch-info">
+          <BackLink href={ctx.backHref} label={ctx.seriesTitle} />
+          <h1 className="page-head__title">{ep.name}</h1>
+          <p className="facts">
+            {[episodeCode(ep), ep.runtime ? `${ep.runtime} min` : '', ep.airDate ? dateLabel(ep.airDate) : ''].filter(Boolean).map((fact) => (
+              <span key={fact}>{fact}</span>
+            ))}
+          </p>
+          <div className="toolbar">
+            <Button variant="primary" iconStart={<Icon name="check" size="sm" />} onClick={() => void mark()}>
               Marcar visto até aqui
             </Button>
-            <Switch
-              label="Próximo episódio automático"
-              checked={autoplay}
-              onChange={(on) => {
-                setAutoplay(on);
-                setAutoplayState(on);
-              }}
-            />
-            <Switch
-              label="Pular abertura automaticamente"
-              checked={autoSkip}
-              onChange={(on) => {
-                setAutoSkip(on);
-                setAutoSkipState(on);
-              }}
-            />
-            <Select
-              label="Contagem do próximo"
-              options={COUNTDOWN_OPTIONS.map((n) => ({ value: String(n), label: `${n} s` }))}
-              value={String(countdown)}
-              onChange={(v) => {
-                setCountdownSeconds(Number(v));
-                setCountdownState(Number(v));
-              }}
-            />
-          </Stack>
+            <Button variant="secondary" size="icon" aria-label="Episódio anterior" title="Anterior (Shift+P)" disabled={!prev} onClick={() => go(prev)}>
+              <Icon name="back" size="sm" />
+            </Button>
+            <Button variant="secondary" size="icon" aria-label="Próximo episódio" title="Próximo (Shift+N)" disabled={!next} onClick={() => go(next)}>
+              <Icon name="forward" size="sm" />
+            </Button>
+            <FilterPopover active={0} label="Reprodução">
+              <Switch
+                label="Próximo episódio automático"
+                checked={autoplay}
+                onChange={(on) => {
+                  setAutoplay(on);
+                  setAutoplayState(on);
+                }}
+              />
+              <Switch
+                label="Pular abertura automaticamente"
+                checked={autoSkip}
+                onChange={(on) => {
+                  setAutoSkip(on);
+                  setAutoSkipState(on);
+                }}
+              />
+              <Select
+                label="Contagem do próximo"
+                options={COUNTDOWN_OPTIONS.map((n) => ({ value: String(n), label: `${n} s` }))}
+                value={String(countdown)}
+                onChange={(v) => {
+                  setCountdownSeconds(Number(v));
+                  setCountdownState(Number(v));
+                }}
+              />
+            </FilterPopover>
+          </div>
           {ep.overview && (
-            <Text as="p" tone="dim" className="wrap-anywhere whitespace-pre-line">
+            <Text as="p" tone="dim" className="max-w-prose wrap-anywhere whitespace-pre-line">
               {ep.overview}
             </Text>
           )}
-          <Text as="p" tone="dim">
-            <Kbd>Shift</Kbd>+<Kbd>N</Kbd> próximo · <Kbd>Shift</Kbd>+<Kbd>P</Kbd> anterior · demais teclas do player como
-            no YouTube
-          </Text>
-        </Stack>
+        </div>
       </div>
       <EpisodePlaySide
         ctx={ctx}

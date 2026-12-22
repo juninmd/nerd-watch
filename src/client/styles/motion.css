@@ -1,0 +1,76 @@
+/* Movimento: curto e com função. Troca de tela em fusão, e a capa clicada segue até a ficha. */
+::view-transition-old(root) {
+  animation: nw-fade-out 0.14s ease both;
+}
+
+::view-transition-new(root) {
+  animation: nw-fade-in 0.26s 0.06s var(--nw-ease) both;
+}
+
+/* Topo e barra inferior trocam na hora: sem fusão, o item antigo não fica aceso sobre o novo. */
+::view-transition-group(nw-topbar),
+::view-transition-group(nw-tabbar),
+::view-transition-new(nw-topbar),
+::view-transition-new(nw-tabbar) {
+  animation: none;
+}
+
+::view-transition-old(nw-topbar),
+::view-transition-old(nw-tabbar) {
+  display: none;
+}
+
+::view-transition-group(poster-fly) {
+  z-index: 10;
+  animation-duration: 0.42s;
+  animation-timing-function: var(--nw-ease);
+}
+
+::view-transition-old(poster-fly),
+::view-transition-new(poster-fly) {
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@keyframes nw-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes nw-fade-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.billboard__copy {
+  animation: nw-fade-in 0.4s var(--nw-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .billboard__copy,
+  .billboard__art > img,
+  .poster-card .sn-artwork__img,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    transition: none;
+  }
+
+  .poster-card:hover .sn-artwork__img--in {
+    transform: none;
+  }
+}
+
+/* Transparência reduzida: barras sólidas. */
+@media (prefers-reduced-transparency: reduce) {
+  .topbar::after {
+    opacity: 1;
+  }
+
+  .tabbar {
+    background: var(--sn-color-bg);
+  }
+}

@@ -1,10 +1,11 @@
-import { Button, Carousel, EmptyState, Skeleton, Stack, Text } from '@juninmd/sonido';
+import { Button, EmptyState, Skeleton, Stack, Text } from '@juninmd/sonido';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { listRecentTelegramItems, type TelegramRecentItemDto } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { Icon } from '../ui/icon.tsx';
 import { PosterCard } from '../ui/poster-card.tsx';
+import { Rail } from '../ui/rail.tsx';
 import { formatDuration } from '../ui/time-format.ts';
 import { feedSyncGate, syncAllChannels } from './feed-sync.ts';
 import { itemTitle, watchPath } from './telegram-items.ts';
@@ -89,17 +90,21 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
       <Button variant="ghost" size="sm" aria-label="Atualizar vídeos dos canais" iconStart={<Icon name="refresh" size="sm" />} loading={busy} onClick={() => void refresh(true)}>
         Atualizar
       </Button>
-      {channelsLink && <a href="#/telegram">ver canais</a>}
+      {channelsLink && <Button variant="link" size="sm" href="#/telegram">Ver canais</Button>}
     </Stack>
+  );
+
+  const head = (
+    <div className="rail__head">
+      <h2 className="block-title">{TITLE}</h2>
+      {actions}
+    </div>
   );
 
   if (items === null && failed) {
     return (
       <Stack as="section" gap="md">
-        <Stack direction="row" align="center" justify="between" gap="sm" wrap>
-          <h2>{TITLE}</h2>
-          {actions}
-        </Stack>
+        {head}
         <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar os vídeos dos canais" />
       </Stack>
     );
@@ -108,10 +113,7 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
   if (items?.length === 0) {
     return (
       <Stack as="section" gap="md">
-        <Stack direction="row" align="center" justify="between" gap="sm" wrap>
-          <h2>{TITLE}</h2>
-          {actions}
-        </Stack>
+        {head}
         <EmptyState
           icon={<Icon name="send" />}
           title="Nenhum vídeo de canal ainda"
@@ -128,7 +130,7 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
   const n = items?.length ?? 0;
   return (
     <Stack gap="sm">
-      <Carousel title={TITLE} action={actions} itemWidth={168}>
+      <Rail title={TITLE} action={actions}>
         {items === null
           ? Array.from({ length: 5 }, (_, i) => <Skeleton key={`s${i}`} media rows={1} label={i === 0 ? 'Carregando vídeos dos canais' : undefined} />)
           : items.map((item) => (
@@ -140,7 +142,7 @@ export function TelegramFeed({ limit = FEED_LIMIT, hideWhenEmpty = false, channe
                 onClick={() => navigate(watchPath(item.channelId, item.messageId))}
               />
             ))}
-      </Carousel>
+      </Rail>
       {n > 0 && (
         <Text as="p" tone="dim">
           {n} vídeo{n === 1 ? '' : 's'} mais recente{n === 1 ? '' : 's'} dos seus canais

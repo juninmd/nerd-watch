@@ -1,8 +1,7 @@
-import { Button, Card, SearchField, Select, Stack, Text } from '@juninmd/sonido';
+import { EmptyState, SearchField, Select } from '@juninmd/sonido';
 import { useState } from 'react';
-import { episodeLabel } from './addon-episode.ts';
-import { releasedLabel } from './episode-art.ts';
-import { type AddonVideo, filterEpisodes, groupEpisodes } from './episode-model.ts';
+import { EpisodeCard } from '../catalog/episode-card.tsx';
+import { type AddonVideo, filterEpisodes, groupEpisodes, toEpisodeView } from './episode-model.ts';
 
 interface AddonEpisodesProps {
   episodes: readonly AddonVideo[];
@@ -32,9 +31,8 @@ export function AddonEpisodes({ episodes, current, onPick }: AddonEpisodesProps)
   const visible = filterEpisodes(group?.episodes ?? [], filter);
 
   return (
-    <Card>
-      <h3>Episódios</h3>
-      <Stack gap="sm">
+    <section className="episodes" aria-label="Episódios">
+      <div className="toolbar">
         {/* Uma temporada só não precisa de seletor. */}
         {seasons.length > 1 && (
           <Select
@@ -44,50 +42,24 @@ export function AddonEpisodes({ episodes, current, onPick }: AddonEpisodesProps)
             onChange={(v) => setSeason(v === '' ? null : Number(v))}
           />
         )}
-        <SearchField
-          label="Filtrar episódio"
-          placeholder="filtrar episódio"
-          autoComplete="off"
-          value={filter}
-          onChange={setFilter}
-        />
-      </Stack>
-      <Stack as="ul" gap="md">
-        {visible.map((v) => (
-          <li key={v.id} className="flex min-w-0 items-start gap-3">
-            {v.thumbnail && (
-              <img
-                src={v.thumbnail}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="aspect-video w-24 shrink-0 rounded-md bg-[var(--sn-color-surface-2)] object-cover"
-              />
-            )}
-            <div className="min-w-0 flex-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-current={v.id === current ? 'true' : undefined}
-                onClick={() => onPick(v.id)}
-              >
-                {episodeLabel(v)}
-              </Button>
-              {v.released && <Text as="p" tone="dim" size="sm">{releasedLabel(v.released)}</Text>}
-              {/* Fechada por padrão: a sinopse de um episódio ainda não visto pode ter spoiler. */}
-              {v.overview && (
-                <details>
-                  <summary>Sinopse</summary>
-                  <Text as="p" tone="dim" size="sm" className="wrap-anywhere">{v.overview}</Text>
-                </details>
-              )}
-            </div>
-          </li>
-        ))}
-      </Stack>
+        <SearchField label="Buscar episódio" placeholder="Nome ou número" autoComplete="off" value={filter} onChange={setFilter} />
+      </div>
       {/* Temporada sem resultado do filtro: mensagem em vez de lista vazia sem explicação. */}
-      {visible.length === 0 && <Text as="p" tone="dim">Nenhum episódio com esse filtro.</Text>}
-    </Card>
+      {visible.length === 0 && <EmptyState title="Nenhum episódio com esse filtro" />}
+      <div className="episodes__grid">
+        {visible.map((v) => (
+          // Sinopse fechada por padrão: a de um episódio ainda não visto pode ter spoiler.
+          <EpisodeCard
+            key={v.id}
+            ep={toEpisodeView(v)}
+            state={v.id === current ? 'current' : 'unseen'}
+            currentLabel="Aberto agora"
+            spoiler={v.id !== current && Boolean(v.overview)}
+            blur={false}
+            onOpen={() => onPick(v.id)}
+          />
+        ))}
+      </div>
+    </section>
   );
 }

@@ -35,6 +35,7 @@ export interface LibraryItemDto {
     source: CatalogSource | 'telegram';
     mediaType: 'movie' | 'tv';
     title: string;
+    overview?: string | null;
     posterUrl: string | null;
     /** Imagem larga para o destaque; `null` quando a fonte não tem. */
     backdropUrl?: string | null;

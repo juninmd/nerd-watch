@@ -31,7 +31,8 @@ export function PlayTargetButton({ source, id, seasons, marker, query }: PlayTar
   return (
     <Button
       variant="primary"
-      iconStart={<Icon name="play" size="sm" />}
+      size="lg"
+      iconStart={<Icon name="play" />}
       onClick={() => navigate(playPath(source, id, target.season, target.episode))}
     >
       {target.resume ? `Continuar ${code}` : `Assistir ${code}`}

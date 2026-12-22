@@ -1,4 +1,4 @@
-import { Alert, Button, EmptyState, Grid, Kbd, OmniSearch, PageHeader, Section, Skeleton, Stack, SubTabs, Text } from '@juninmd/sonido';
+import { Alert, Button, EmptyState, Kbd, OmniSearch, Section, Skeleton, Stack, SubTabs, Text } from '@juninmd/sonido';
 import { useCallback, useEffect, useState } from 'react';
 import { SEARCH_SOURCES, searchSource, type SearchSource, suggestTitles } from '../api/catalog.ts';
 import { isAbortError } from '../api/http.ts';
@@ -8,6 +8,7 @@ import { paletteKeyLabel } from '../app/shortcut-keys.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { SearchShelves } from '../addons/search-shelves.tsx';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { countByKind, filterByKind, rankByMatch, SEARCH_KINDS, type SearchKind } from './search-filter.ts';
 import { readRecent, rememberSearch } from './search-history.ts';
@@ -58,11 +59,11 @@ function People({ query }: { query: string }) {
   if (people.length === 0) return null;
   return (
     <Section title="Pessoas">
-      <Grid min="104px" gap="lg">
+      <div className="poster-grid">
         {people.map((p) => (
           <PersonCard key={p.id} person={p} line1={p.country} line2={p.birthday ? p.birthday.slice(0, 4) : null} />
         ))}
-      </Grid>
+      </div>
     </Section>
   );
 }
@@ -84,11 +85,11 @@ function Results({ query }: { query: string }) {
         <p role="status" className="sn-visually-hidden">
           Buscando…
         </p>
-        <Grid min="clamp(8rem, 27vw, 10rem)" gap="lg" aria-hidden="true">
+        <div className="poster-grid" aria-hidden="true">
           {Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} media rows={2} label="Buscando…" />
           ))}
-        </Grid>
+        </div>
       </>
     );
   }
@@ -136,7 +137,7 @@ function Results({ query }: { query: string }) {
       {tmdbOff}
       {status}
       <SubTabs
-        className="flex-wrap"
+        className="chip-row"
         label="Tipo de resultado"
         items={SEARCH_KINDS.filter((k) => k.id === 'all' || counts[k.id] > 0).map((k) => ({
           key: k.id,
@@ -146,14 +147,14 @@ function Results({ query }: { query: string }) {
         value={kind}
         onChange={setKind}
       />
-      <Grid min="clamp(8rem, 27vw, 10rem)" gap="lg">
+      <div className="poster-grid">
         {shown.map((r) => (
           <ResultCard key={`${r.source}:${r.sourceId}`} r={r} />
         ))}
         {addonShown.map((r) => (
           <AddonHitCard key={`${r.addonId}:${r.type}:${r.id}`} r={r} />
         ))}
-      </Grid>
+      </div>
     </>
   );
 }
@@ -193,11 +194,9 @@ export function SearchPage({ query }: { query: string }) {
   const showRecent = typed.length === 0;
   return (
     <Stack gap="lg">
-      <PageHeader variant="plain"
-        className=""
-        titleAs="h1"
+      <PageHead
         title="Buscar"
-        description="Filmes, séries e novelas na TMDB, séries na TVmaze, anime no AniList, o acervo de domínio público do Internet Archive e os catálogos dos seus addons Stremio."
+        description="Filmes, séries, novelas, animes, domínio público e os catálogos dos seus addons, tudo de uma vez."
       />
       <OmniSearch
         value={text}

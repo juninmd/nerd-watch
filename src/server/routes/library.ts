@@ -50,6 +50,7 @@ export const libraryItemResponse = (item: LibraryItem) => ({
     source: item.title.source,
     mediaType: item.title.media_type,
     title: item.title.title,
+    overview: item.title.overview,
     posterUrl: posterUrlFor(item),
     backdropUrl: backdropUrl(item.title.source, item.title.backdrop_path),
     releaseDate: item.title.release_date,

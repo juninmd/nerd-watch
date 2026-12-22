@@ -1,4 +1,5 @@
-import { EmptyState, Grid, PageHeader, SearchField, Select, Skeleton } from '@juninmd/sonido';
+import { EmptyState, SearchField, Select, Skeleton } from '@juninmd/sonido';
+import { PageHead } from '../ui/page-head.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { useEffect, useState } from 'react';
 import {
@@ -117,21 +118,21 @@ function Shelf({ source, query }: { source: string; query: string }) {
         <p role="status" className="sn-visually-hidden">
           Carregando acervo…
         </p>
-        <Grid min="160px" gap="lg" aria-hidden="true">
+        <div className="poster-grid" aria-hidden="true">
           {Array.from({ length: 12 }, (_, i) => (
             <Skeleton key={i} media rows={2} label="Carregando acervo…" />
           ))}
-        </Grid>
+        </div>
       </>
     );
   }
   if (data.length === 0) return <EmptyState icon={<Icon name="search" />} title="Nada encontrado nesse acervo" />;
   return (
-    <Grid min="160px" gap="lg">
+    <div className="poster-grid">
       {data.map(({ key, ...card }) => (
         <PosterCard key={key} {...card} />
       ))}
-    </Grid>
+    </div>
   );
 }
 
@@ -168,26 +169,24 @@ export function PublicDomainPage() {
   ];
   return (
     <>
-      <PageHeader variant="plain"
-        titleAs="h1"
+      <PageHead
         title="Domínio público"
-        description="Longas, cinema mudo, film noir, animação, TV clássica, cinejornais, filmes do governo dos EUA, Prelinger, NASA e o domínio público da Wikimedia Commons. Sem chave de API; confira a licença mostrada em cada item."
+        description="Longas, cinema mudo, film noir, animação, TV clássica e NASA, de graça e sem chave. A licença aparece em cada item."
       />
       {/* Muitas fontes numa fileira de chips viram parede de botões: uma lista de opções em toda largura de tela. */}
-      <Select
-        className="max-w-[320px]"
-        label="Fonte do acervo"
-        options={sources.map((s) => ({ value: s.key, label: s.label }))}
-        value={source}
-        onChange={setSource}
-      />
-      <div>
+      <div className="toolbar">
         <SearchField
           value={text}
           onChange={setText}
           label="Buscar no acervo"
-          placeholder="Buscar no acervo (ex: Chaplin, terror, Lua)..."
+          placeholder="Chaplin, terror, Lua…"
           autoComplete="off"
+        />
+        <Select
+          label="Fonte do acervo"
+          options={sources.map((s) => ({ value: s.key, label: s.label }))}
+          value={source}
+          onChange={setSource}
         />
       </div>
       <Shelf source={source} query={query} />

@@ -1,27 +1,13 @@
 /**
- * Estado da casca (menu, gaveta, tema, status do Telegram) num store mínimo, sem DOM nem React: `main.ts` escreve,
+ * Estado da casca (rota, tela, perfis) num store mínimo, sem DOM nem React: `main.ts` escreve,
  * `shell.tsx` lê com `useSyncExternalStore`. Testável direto (tests/client/shell-store.test.ts).
  */
 import type { ReactNode } from 'react';
 import type { Profile } from './profile.ts';
-import type { ThemePref } from './theme.ts';
-
-export interface ShellAccount {
-  name: string;
-  avatarUrl: string | null;
-}
 
 export interface ShellState {
   activePath: string;
-  drawerOpen: boolean;
-  compact: boolean;
-  /** Cápsula de ícones à esquerda (padrão no desktop); falso = menu lateral com nomes. O nome é o da preferência salva. */
-  navTop: boolean;
-  theme: ThemePref;
   showLogout: boolean;
-  /** `null` = ainda não sabemos (antes da primeira leitura ou se ela falhou). */
-  connected: boolean | null;
-  account: ShellAccount | null;
   /** Perfis da casa (vazio até a primeira leitura) e o de quem está assistindo neste aparelho. */
   profiles: Profile[];
   profileId: string;

@@ -1,11 +1,13 @@
-import { Button, Carousel, EmptyState, PageHeader, Skeleton, Stack } from '@juninmd/sonido';
+import { Button, EmptyState, Skeleton, Stack } from '@juninmd/sonido';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { type AddonBoardDto, type AddonItemDto, getAddonCatalog, installAddon, listBoards } from '../api/stremio.ts';
 import { showToast } from '../app/state.ts';
 import { navigate } from '../app/router.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
 import { PosterCard } from '../ui/poster-card.tsx';
+import { Rail } from '../ui/rail.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { addonItemPath, addonPath } from './addon-links.ts';
 import { openCatalogManager } from './catalog-manager.tsx';
@@ -59,7 +61,7 @@ function FeedRail({ boards, load }: { boards: AddonBoardDto[]; load: LoadBoard }
     };
   }, [keys]);
   return (
-    <Carousel title="Meu feed" itemWidth={168}>
+    <Rail title="Meu feed">
       {items === null ? (
         <Skeleton label="Montando seu feed…" rows={2} media />
       ) : items.length === 0 ? (
@@ -67,7 +69,7 @@ function FeedRail({ boards, load }: { boards: AddonBoardDto[]; load: LoadBoard }
       ) : (
         items.map((x) => itemCard(x.addonId, x.item))
       )}
-    </Carousel>
+    </Rail>
   );
 }
 
@@ -99,13 +101,16 @@ export function DiscoverRail({ board, load }: { board: AddonBoardDto; load: Load
   else body = state.slice(0, RAIL_ITEMS).map((item) => itemCard(board.addonId, item));
 
   return (
-    <Carousel title={railTitle(board)} itemWidth={168} action={
-        <a href={`#${addonPath(board.addonId)}`} aria-label={`ver tudo: ${railTitle(board)}`}>
-          ver tudo
-        </a>
-      }>
+    <Rail
+      title={railTitle(board)}
+      action={
+        <Button variant="link" size="sm" href={`#${addonPath(board.addonId)}`} aria-label={`Ver tudo: ${railTitle(board)}`}>
+          Ver tudo
+        </Button>
+      }
+    >
       {body}
-    </Carousel>
+    </Rail>
   );
 }
 
@@ -168,7 +173,7 @@ export function DiscoverPage() {
   if (all.length === 0) {
     return (
       <>
-        <PageHeader variant="plain" titleAs="h1" title="Descobrir nos addons" />
+        <PageHead title="Descobrir nos addons" />
         <EmptyState
           icon={<Icon name="puzzle" />}
           title="Nenhum addon instalado publica catálogo"
@@ -187,7 +192,7 @@ export function DiscoverPage() {
   }
   return (
     <>
-      <PageHeader titleAs="h1"
+      <PageHead
         title="Descobrir nos addons"
         description={`${rails.length} catálogo(s) de ${groups.length} addon(s). O conteúdo é de quem publica cada addon.`}
         actions={
