@@ -145,7 +145,6 @@ body[data-scrolled="true"] .topbar::after {
 }
 
 .sn-dropdown-menu__item svg {
-  flex: none;
   color: var(--sn-color-text-dim);
 }
 
