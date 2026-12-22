@@ -92,19 +92,28 @@ export const renderTvWatchPage = (opts: TvWatchPageOptions): string => {
       v.addEventListener('pause', showHud);
       tapBtn.addEventListener('click', function () { tap.hidden = true; tryPlay(); });
       document.addEventListener('mousemove', showHud);
+      // Samsung e LG mandam as teclas de mídia só pelo número.
+      var CODES = { 10252: 'MediaPlayPause', 415: 'MediaPlay', 19: 'MediaPause', 413: 'MediaStop', 412: 'MediaRewind', 417: 'MediaFastForward' };
       document.addEventListener('keydown', function (e) {
         showHud();
-        if (e.key === ' ' || e.key === 'Enter' || e.key === 'MediaPlayPause') {
-          if (document.activeElement === tapBtn) return;
+        var key = CODES[e.keyCode] || e.key;
+        if (key === ' ' || key === 'Enter' || key === 'MediaPlayPause') {
+          if (key !== 'MediaPlayPause' && document.activeElement === tapBtn) return;
           e.preventDefault();
           if (v.paused) tryPlay(); else v.pause();
-        } else if (e.key === 'ArrowRight' || e.key === 'MediaFastForward') {
+        } else if (key === 'MediaPlay') {
+          e.preventDefault();
+          tryPlay();
+        } else if (key === 'MediaPause' || key === 'MediaStop') {
+          e.preventDefault();
+          v.pause();
+        } else if (key === 'ArrowRight' || key === 'MediaFastForward') {
           e.preventDefault();
           v.currentTime = Math.min(isFinite(v.duration) ? v.duration : v.currentTime + 10, v.currentTime + 10);
-        } else if (e.key === 'ArrowLeft' || e.key === 'MediaRewind') {
+        } else if (key === 'ArrowLeft' || key === 'MediaRewind') {
           e.preventDefault();
           v.currentTime = Math.max(0, v.currentTime - 10);
-        } else if (e.key === 'f' || e.key === 'F') {
+        } else if (key === 'f' || key === 'F') {
           if (document.fullscreenElement) document.exitFullscreen();
           else if (v.requestFullscreen) v.requestFullscreen();
         }

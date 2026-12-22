@@ -58,7 +58,7 @@ function UpNext({
         <Text tone="faint">Começa em {remaining}s</Text>
       </Stack>
       <Stack direction="row" justify="center" gap="sm" wrap>
-        <Button variant="primary" size="sm" onClick={onPlayNow}>
+        <Button variant="primary" size="sm" data-tv-autofocus="" onClick={onPlayNow}>
           Reproduzir agora
         </Button>
         <Button variant="ghost" size="sm" onClick={onCancel}>

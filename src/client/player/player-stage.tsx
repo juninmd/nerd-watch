@@ -35,6 +35,10 @@ export interface PlayerStageProps {
 const STAGE_CLASS =
   'watch-stage media-host @container relative mx-auto aspect-(--nw-video-ratio) w-[min(100%,calc(var(--nw-stage-max,78dvh)*var(--nw-video-ratio)))] overflow-hidden bg-black [&_video]:block [&_video]:size-full [&_video]:border-0 [&_video]:object-contain [&_video]:touch-manipulation [&_video[hidden]]:hidden fullscreen:size-full fullscreen:aspect-auto [&.pc-hide-cursor]:cursor-none';
 
+/* Modo TV: o palco com o vídeo enche a tela por CSS. A API de tela cheia exige um gesto que a TV nem sempre reconhece. */
+const TV_CINEMA =
+  '[[data-tv-cinema]_&:has(>video)]:fixed [[data-tv-cinema]_&:has(>video)]:inset-0 [[data-tv-cinema]_&:has(>video)]:z-40 [[data-tv-cinema]_&:has(>video)]:m-0 [[data-tv-cinema]_&:has(>video)]:aspect-auto [[data-tv-cinema]_&:has(>video)]:h-dvh [[data-tv-cinema]_&:has(>video)]:w-screen';
+
 export function PlayerStage({ className, embedded, onStage, children }: PlayerStageProps) {
   usePlayerUi();
   const [el, setEl] = useState<HTMLDivElement | null>(null);
@@ -56,13 +60,13 @@ export function PlayerStage({ className, embedded, onStage, children }: PlayerSt
   const ratio = video?.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 16 / 9;
   const style = { '--nw-video-ratio': ratio } as CSSProperties;
   return (
-    <div ref={ref} tabIndex={-1} className={className ? `${STAGE_CLASS} ${className}` : STAGE_CLASS} style={style}>
+    <div ref={ref} tabIndex={-1} className={`${STAGE_CLASS} ${TV_CINEMA}${className ? ` ${className}` : ''}`} style={style}>
       {children}
       {owns && (
         <>
           <MediaBadge />
           <PageControls stage={el} />
-          <CaptionsControl className="absolute top-[var(--sn-space-3)] right-[var(--sn-space-3)]" />
+          <CaptionsControl className="captions-control absolute top-[var(--sn-space-3)] right-[var(--sn-space-3)]" />
           <PlayerOverlays />
         </>
       )}

@@ -22,6 +22,9 @@ import { installDesktopBridge } from './platform/tauri.ts';
 import { canShareAppLink, copyCurrentScreenLink } from './app/share-link.ts';
 import { installWakeLock } from './player/wake-lock.ts';
 import { installSpatialNav } from './ui/spatial-nav.ts';
+import { installTvMode } from './tv/tv-mode.ts';
+import { enterRoute, installTvNav } from './tv/tv-nav.ts';
+import { rememberRouteFocus } from './tv/tv-focus-memory.ts';
 import { DEFAULT_PROFILE, needsPicker, PROFILE_PICKED_KEY, type Profile, readProfile, withProfileHeader, writeProfile } from './app/profile.ts';
 import { openProfilePicker, type ProfileActions } from './app/profiles-ui.tsx';
 import { listProfiles } from './api/profiles.ts';
@@ -30,6 +33,8 @@ import { mountPartyGuest } from './party/party-guest.tsx';
 
 // Tema antes de tudo: sem clarão do tema errado na primeira pintura.
 installTheme();
+// Modo TV também antes da pintura: a tela não pode nascer pequena e crescer depois.
+installTvMode();
 // Data comemorativa: marca `data-season` no <html> antes da primeira pintura.
 installSeason();
 
@@ -153,6 +158,7 @@ const bootApp = (): void => {
   installWakeLock();
   installScrollChrome();
   installSpatialNav();
+  installTvNav();
 
   const announcerEl = document.getElementById("route-announcer") as HTMLElement;
   let currentKey: string | null = null;
@@ -191,6 +197,7 @@ const bootApp = (): void => {
       if (revisit) stopRestore = restoreWhenRendered(viewEl, readScroll(key));
       else window.scrollTo(0, 0);
     }, { direction: revisit ? "back" : "forward" });
+    if (seq === navSeq) enterRoute(key, revisit);
   };
 
   let firstRoute = true;
@@ -198,7 +205,10 @@ const bootApp = (): void => {
   onRouteChange((route) => {
     const key = location.hash.replace(/^#/, "") || "/";
     const revisit = isRevisit(history.state, key);
-    if (currentKey !== null) writeScroll(currentKey, window.scrollY);
+    if (currentKey !== null) {
+      writeScroll(currentKey, window.scrollY);
+      rememberRouteFocus(currentKey);
+    }
     stampRoute(key, currentKey !== null);
     currentKey = key;
     stopRestore?.();
