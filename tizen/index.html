@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1920" />
+    <title>Nerd Watch</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <img src="icon.png" alt="" width="120" height="120" />
+      <h1>Nerd Watch</h1>
+      <p id="status" role="status"></p>
+      <form id="form" hidden>
+        <label for="address">Endereço do seu servidor</label>
+        <input id="address" type="text" inputmode="url" autocomplete="off" placeholder="192.168.0.10:7799" />
+        <button type="submit">Abrir</button>
+      </form>
+    </main>
+    <script src="address.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

@@ -195,6 +195,10 @@ atalhos (Biblioteca, Agenda, Explorar) no toque longo, tela cheia em paisagem e 
 - *Enviar para a TV*: o servidor acha TVs DLNA na rede dele e toca direto, com o celular virando controle remoto
   (pausa, salto, posição). Exige que o servidor e a TV estejam no mesmo Wi-Fi.
 - *QR Code / link*: abre o vídeo no navegador de qualquer TV.
+- *App completo na TV*: abra o endereço do servidor na TV e o **modo TV** liga sozinho: letras maiores e tudo pelo controle
+  (setas, OK, Voltar, Play/Pause), com o vídeo em tela inteira. Em TVs Samsung, instale a casca de [`tizen/`](tizen/README.md)
+  para as setas chegarem ao app. Dá para forçar em **Ajustes → Modo TV** ou com `?tv=1`. Vídeos de embed (YouTube) seguem
+  com os controles do próprio site.
 - *Espelhar a tela*: em **Smart View / Transmitir tela** do Android, a tela cheia em paisagem ocupa a TV inteira.
 
 - O service worker (`/sw.js`) guarda **só a casca** (HTML, JS, CSS e ícones). Ele é registrado apenas em

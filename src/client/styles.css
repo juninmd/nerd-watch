@@ -18,4 +18,5 @@
 @import "./styles/screens.css" layer(components);
 @import "./styles/profiles.css" layer(components);
 @import "./styles/party.css" layer(components);
+@import "./styles/tv.css" layer(components);
 @import "tailwindcss/utilities.css" layer(utilities);

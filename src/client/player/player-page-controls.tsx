@@ -91,7 +91,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
       },
       { signal },
     );
-    for (const type of ['pointermove', 'pointerdown', 'focusin', 'keydown'])
+    for (const type of ['pointermove', 'pointerdown', 'focusin', 'keydown', 'nw:wake'])
       stage.addEventListener(type, wake, { signal });
     stage.addEventListener('pointerleave', () => !getVideo()?.paused && setIdle(true), { signal });
     wake();
@@ -120,6 +120,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
         <Button
           className="absolute right-[var(--sn-space-4)] bottom-[6.5rem] pointer-events-auto [.pc-idle_&]:bottom-[var(--sn-space-6)]"
           variant="secondary"
+          data-tv-autofocus=""
           iconEnd={<Icon name="skipNext" size="sm" />}
           onClick={() => {
             video.currentTime = skip.end;

@@ -12,7 +12,7 @@ export function BackButton({ label = 'voltar', fallback = '/' }: { label?: strin
     else navigate(fallback);
   };
   return (
-    <Button variant="ghost" size="sm" iconStart={<Icon name="back" size="sm" />} onClick={back}>
+    <Button variant="ghost" size="sm" data-tv-skip="" iconStart={<Icon name="back" size="sm" />} onClick={back}>
       {label}
     </Button>
   );
@@ -26,7 +26,7 @@ export function BackLink({ href, label, useHistory = false }: { href: string; la
     history.back();
   };
   return (
-    <Button variant="ghost" size="sm" href={href} onClick={onClick} iconStart={<Icon name="back" size="sm" />}>
+    <Button variant="ghost" size="sm" data-tv-skip="" href={href} onClick={onClick} iconStart={<Icon name="back" size="sm" />}>
       {label}
     </Button>
   );

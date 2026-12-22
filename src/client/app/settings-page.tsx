@@ -8,6 +8,7 @@ import { HideCard } from './hide-card.tsx';
 import { logout } from './logout.ts';
 import { openReportIssue } from './report-issue.ts';
 import { SectionHead } from './section-head.tsx';
+import { TvCard } from '../tv/tv-card.tsx';
 import { matchSettings, notifySummary } from './settings-model.ts';
 import { seasonEnabled, setSeasonEnabled } from './season-store.ts';
 import { openShortcutHelp } from './shortcuts.ts';
@@ -151,6 +152,7 @@ export function SettingsPage() {
             <SeasonCard />
           </>
         )}
+        {shown.has('tv') && <TvCard />}
         {shown.has('shortcuts') && (
           <Card padding="md">
             <SectionHead icon="keyboard" title="Atalhos de teclado" text="Ctrl K abre a paleta; g + letra vai a uma tela; ? lista todos." />

@@ -32,6 +32,7 @@ e com terceiros. `src/shared` tem o pouco que os dois lados usam (conversão de 
 | `api/` | Cliente HTTP, um arquivo por domínio (`library.ts`, `telegram.ts`, `stats.ts`, ...). `index.ts` só reexporta. Os tipos `...Dto` espelham as respostas das rotas. |
 | `ui/` | Peças sem regra de negócio, uma de cada: destaque (`billboard.tsx`), trilho (`rail.tsx`), cabeçalho (`page-head.tsx`), painel de filtros, faixa de números, selos de pôster, ícones, confete, transição de tela e formatação de data. |
 | `home/`, `library/`, `lists/`, `catalog/`, `calendar/`, `stats/`, `channels/`, `connections/`, `addons/`, `diary/`, `credentials/`, `player/` | A feature inteira: a tela (`*-page.tsx`), suas peças e a lógica pura dela. |
+| `tv/` | Modo TV: teclas do controle, navegação por setas, foco por tela e player em tela inteira (ADR 0012). |
 | `platform/` | Ponte do desktop (Tauri): IPC, versão instalada e aviso de release nova; no navegador vira no-op. |
 | `pwa/` | Service worker, manifesto e ícone. |
 | `styles/` | CSS por área, importado por `styles.css` e empacotado num arquivo só no build. `tokens.css` tem as variáveis. |
