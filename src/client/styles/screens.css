@@ -29,15 +29,7 @@
   pointer-events: none;
 }
 
-/* O tamanho intrínseco das ações não deve alargar o painel em telas estreitas. */
-.sn-dialog__panel {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.sn-dialog__footer {
-  flex-wrap: wrap;
-}
-
+/* Rótulo maior que a tela: o botão do Sonido não quebra linha por padrão. */
 .sn-dialog__footer .sn-button {
   white-space: normal;
   overflow-wrap: anywhere;
@@ -97,16 +89,6 @@ input[type="checkbox"] {
 /* Contém spans .sn-visually-hidden (position: absolute) dentro do esqueleto, evitando rolagem horizontal no celular. */
 .sn-skeleton {
   position: relative;
-}
-
-/* URLs longas sem espaço dentro de accordions quebram linha em vez de serem cortadas. */
-.sn-accordion__inner {
-  overflow-wrap: anywhere;
-}
-
-/* Identificadores longos sem espaço (ex.: arquivos da NASA com "_") quebram dentro do cartão. */
-.sn-poster-card__title {
-  overflow-wrap: anywhere;
 }
 
 /* ——— Agenda ——— */

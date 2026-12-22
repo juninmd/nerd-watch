@@ -89,9 +89,10 @@ describe('casca e player em tela estreita', () => {
   });
 
   test('URLs em accordions e identificadores longos em pôsteres quebram linha sem cortar', () => {
-    const css = source('styles/screens.css');
-    expect(css).toMatch(/\.sn-accordion__inner\s*\{\s*overflow-wrap:\s*anywhere;/);
-    expect(css).toMatch(/\.sn-poster-card__title\s*\{\s*overflow-wrap:\s*anywhere;/);
+    // Quem garante é o Sonido (3.22.3 em diante): se uma versão perder a regra, o corte volta sem ninguém tocar no app.
+    const sonido = (name: string): string => readFileSync(join(import.meta.dir, `../../node_modules/@juninmd/sonido/dist/css/${name}.css`), 'utf8');
+    expect(sonido('Accordion')).toMatch(/\.sn-accordion__inner\s*\{[^}]*overflow-wrap:\s*anywhere/);
+    expect(sonido('PosterCard')).toMatch(/\.sn-poster-card__title\s*\{[^}]*overflow-wrap:\s*anywhere/);
   });
 
   test('cartão de addon no Início estica o título para truncar dentro do padding', () => {

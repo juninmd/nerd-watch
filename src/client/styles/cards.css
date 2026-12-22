@@ -206,9 +206,3 @@
 .home-section:not(:has(> *)) {
   display: none;
 }
-
-/* Selo sobre pôster claro: o fundo translúcido do Sonido some na arte. */
-.sn-poster-card__badge > * {
-  background: color-mix(in oklab, var(--sn-color-bg) 86%, transparent);
-  color: var(--sn-color-text);
-}
