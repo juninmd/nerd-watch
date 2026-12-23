@@ -28,7 +28,8 @@ export const posterPathOf = (r: SearchResultDto): string | null | undefined =>
 
 /** Cartão de resultado do catálogo, com "adicionar" sem sair da busca. */
 export function ResultCard({ r }: { r: SearchResultDto }) {
-  const [state, setState] = useState<AddActionState>('idle');
+  // Já na biblioteca: começa como "adicionado", então o botão não oferece de novo o que a pessoa já tem.
+  const [state, setState] = useState<AddActionState>(r.libraryStatus ? 'added' : 'idle');
   const year = r.releaseDate?.slice(0, 4);
   const action = addAction(year ? `${r.title} (${year})` : r.title, state);
   const add = () => {
@@ -60,6 +61,7 @@ export function ResultCard({ r }: { r: SearchResultDto }) {
         title={r.title}
         posterUrl={r.posterUrl}
         meta={resultMeta(r)}
+        status={r.libraryStatus}
         score={r.voteAverage}
         isPublicDomain={r.source === 'archive'}
         onClick={() => navigate(titlePath(r.source, r.source === 'archive' ? '_' : r.mediaType, r.sourceId))}

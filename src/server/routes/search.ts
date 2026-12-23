@@ -1,3 +1,4 @@
+import type { Database } from 'bun:sqlite';
 import { Hono } from 'hono';
 import { archiveSearchPublicDomain } from '../providers/archive.ts';
 import { anilistSearch } from '../providers/anilist.ts';
@@ -5,6 +6,7 @@ import { getDb } from '../db/database.ts';
 import { isKidsProfile, kidsSafeTmdb, kidsSafeTvmaze } from '../profiles/kids.ts';
 import { hasControlChar } from '../lib/text-guards.ts';
 import { searchAddons } from '../providers/stremio/search.ts';
+import { catalogKey, libraryStatusByKey } from '../repo/library-status.ts';
 import { listEnabledAddons } from '../repo/stremio-addons.ts';
 import { tmdbEnabled, tmdbImageUrl, tmdbSearchMulti } from '../providers/tmdb.ts';
 import { tvmazeSearchShows } from '../providers/tvmaze.ts';
@@ -80,6 +82,19 @@ const TITLE_PARTS: Record<Exclude<SearchSource, 'addons'>, (q: string, kids?: bo
   anilist: anilistPart,
 };
 
+/**
+ * Marca o que já está na biblioteca: o cartão mostra "Assistido"/"Quero ver" e o botão vira "já está na lista", em
+ * vez de oferecer "adicionar" para o que a pessoa já tem. Consulta local, só com os ids desta resposta.
+ */
+const withLibraryStatus = (db: Database, results: SearchResult[]): SearchResult[] => {
+  if (results.length === 0) return results;
+  const status = libraryStatusByKey(db, results);
+  return results.map((r) => {
+    const s = status.get(catalogKey(r));
+    return s ? { ...r, libraryStatus: s } : r;
+  });
+};
+
 const readQuery = (raw: string | undefined): string | { error: string } => {
   const query = raw?.trim() ?? '';
   if (!query) return { error: 'parâmetro "q" é obrigatório' };
@@ -106,14 +121,15 @@ searchRoutes.get('/', async (c) => {
   const source = c.req.query('source');
   if (source !== undefined && !(SEARCH_SOURCES as readonly string[]).includes(source))
     return c.json({ error: `source deve ser um de: ${SEARCH_SOURCES.join(', ')}` }, 400);
-  const kids = isKidsProfile(await getDb());
+  const db = await getDb();
+  const kids = isKidsProfile(db);
   if (source !== undefined) {
     const selected = source as SearchSource;
     if (kids && !KIDS_SOURCES.has(selected)) return c.json({ results: [], addonResults: [], tmdbEnabled: tmdbEnabled(), kids });
     try {
       const [results, addonResults] = selected === 'addons'
         ? [[], await addonsPart(query)]
-        : [await TITLE_PARTS[selected](query, kids), []];
+        : [withLibraryStatus(db, await TITLE_PARTS[selected](query, kids)), []];
       return c.json({ results, addonResults, tmdbEnabled: tmdbEnabled(), kids });
     } catch {
       return c.json({ error: 'fonte de busca indisponível' }, 502);
@@ -126,5 +142,5 @@ searchRoutes.get('/', async (c) => {
     Promise.all(parts.map(([, part]) => part(query, kids).catch(() => []))),
     kids ? Promise.resolve([]) : addonsPart(query).catch(() => []),
   ]);
-  return c.json({ results: titleParts.flat(), addonResults, tmdbEnabled: tmdbEnabled(), kids });
+  return c.json({ results: withLibraryStatus(db, titleParts.flat()), addonResults, tmdbEnabled: tmdbEnabled(), kids });
 });
