@@ -12,6 +12,8 @@ import { TopicTabs } from './channel-side.tsx';
 import { ALL, type TopicTab } from './channel-topics.ts';
 import { VideoItem } from './channel-video-item.tsx';
 import { setListMode } from './list-mode.ts';
+import type { LoadAllControls } from './use-load-all.ts';
+import { isLoadingAll, videoCountLabel } from './video-count.ts';
 import { DURATION_OPTIONS, type DurationRange, hasFilters } from './video-filters.ts';
 
 /** Quantos cards aparecem de cada vez: milhares de vídeos carregados não viram milhares de nós no DOM. */
@@ -25,7 +27,7 @@ export interface ViewState {
   /** Aba de subgrupo ativa (`ALL` = todos agrupados). */
   topic: string;
   order: QueueOrder;
-  /** Faixa de duração e "só não assistidos": valem para os vídeos carregados e não ficam salvos. */
+  /** Faixa de duração e "só não assistidos": valem para a lista inteira do canal (lida página por página) e não ficam salvos. */
   duration: DurationRange;
   unwatched: boolean;
 }
@@ -42,9 +44,11 @@ interface ChannelVideosProps {
   onPlayItem: (item: TelegramItemDto) => void;
   onShowPins: () => void;
   reload: () => void;
+  /** Leitura do canal inteiro (página por página): estado, continuar e pausar. */
+  loader: LoadAllControls;
 }
 
-export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPlayItem, onShowPins, reload }: ChannelVideosProps) {
+export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPlayItem, onShowPins, reload, loader }: ChannelVideosProps) {
   const [text, setText] = useState(view.q);
   const [refreshing, setRefreshing] = useState(false);
   const [accepting, setAccepting] = useState(false);
@@ -87,10 +91,9 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPl
 
   const total = d.items.length;
   const visible = list.matches.slice(0, view.shown);
-  const plural = total === 1 ? '' : 's';
   const filtered = view.q.trim() !== '' || hasFilters(view);
-  // Filtro ligado: o total diz "carregados" porque o que ainda não veio do Telegram não entra na conta.
-  const count = filtered ? `${list.matches.length} de ${total} vídeo${plural} carregado${plural}` : total > visible.length ? `mostrando ${visible.length} de ${total}` : '';
+  const loadingAll = isLoadingAll(loader.status);
+  const count = videoCountLabel({ total, matches: list.matches.length, visible: visible.length, filtered, incomplete: d.canLoadMore, status: loader.status });
   const suggested = d.items.filter((i) => i.link?.status === 'suggested').length;
   const groups = groupByHeading(visible, list.headings);
 
@@ -197,14 +200,14 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPl
           ) : list.matches.length === 0 && view.q.trim() ? (
             <EmptyState
               icon={<span aria-hidden="true">🔎</span>}
-              title={`Nenhum vídeo com “${view.q.trim()}” entre os ${total} carregados`}
-              description={remote ? 'Use o botão abaixo para procurar no canal inteiro' : undefined}
+              title={d.canLoadMore ? `Nenhum vídeo com “${view.q.trim()}” entre os ${total} carregados` : `Nenhum vídeo com “${view.q.trim()}” nesse canal`}
+              description={loadingAll ? 'O canal ainda está carregando: o resultado cresce conforme os vídeos chegam' : remote && d.canLoadMore ? 'Use o botão abaixo para procurar no canal inteiro' : undefined}
             />
           ) : list.matches.length === 0 ? (
             <EmptyState
               icon={<span aria-hidden="true">🔎</span>}
-              title={`Nenhum vídeo com esse filtro entre os ${total} carregados`}
-              description={d.canLoadMore ? 'Carregue vídeos mais antigos abaixo para procurar mais' : undefined}
+              title={d.canLoadMore ? `Nenhum vídeo com esse filtro entre os ${total} carregados` : 'Nenhum vídeo com esse filtro nesse canal'}
+              description={loadingAll ? 'O canal ainda está carregando: o resultado cresce conforme os vídeos chegam' : d.canLoadMore ? 'Continue carregando o canal abaixo para procurar mais' : undefined}
               action={
                 <Button variant="ghost" size="sm" onClick={() => patch({ duration: 'any', unwatched: false, shown: PAGE_SIZE })}>
                   Limpar filtros
@@ -217,6 +220,7 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPl
             matches={list.matches.length}
             visible={visible.length}
             query={view.q}
+            loader={loader}
             onShowMore={() => patch({ shown: view.shown + PAGE_SIZE })}
             onLoaded={(added) => {
               patch({ shown: view.shown + added });

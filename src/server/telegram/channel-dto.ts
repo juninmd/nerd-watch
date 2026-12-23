@@ -6,6 +6,7 @@ import { HISTORY_END } from '../repo/telegram.ts';
 import type { ChannelKind } from '../repo/telegram-kind.ts';
 import { type LinkedTitleInfo, itemLinkFromRow } from '../repo/telegram-links.ts';
 import type { TelegramItemRow } from '../types.ts';
+import { itemMediaDto } from './item-dto.ts';
 import { hasHistory } from './history.ts';
 import type { TelegramChannel } from '../repo/telegram.ts';
 
@@ -46,3 +47,17 @@ export const itemLinkDto = (row: TelegramItemRow, titles: Map<string, LinkedTitl
   const title = titles.get(link.titleId);
   return { ...link, title: title?.title ?? null, posterUrl: title ? posterUrl(title.source, title.posterPath) : null };
 };
+
+/** Um vídeo do canal como a API devolve: o detalhe do canal e cada página de "carregar mais antigos" usam o mesmo formato. */
+export const itemDto = (channel: TelegramChannel, row: TelegramItemRow, titles: Map<string, LinkedTitleInfo>) => ({
+  topicId: row.topic_id,
+  link: itemLinkDto(row, titles),
+  messageId: row.message_id,
+  caption: row.caption,
+  durationSeconds: row.duration_seconds,
+  thumbnailUrl: row.thumbnail_url,
+  postedAt: row.posted_at,
+  ...itemMediaDto(row),
+  embedUrl: itemEmbedUrl(channel, row.file_ref),
+  hls: itemHls(channel, row.file_ref),
+});

@@ -396,11 +396,14 @@ Sem a interface, dá para preencher `TELEGRAM_API_ID` e `TELEGRAM_API_HASH` no `
   O app guarda o canal como `c/<id>` e mostra o nome real. Grupos antigos (os que ainda não viraram
   supergrupo) não têm esse link e ficam de fora. Links de convite (`t.me/+…`) não servem: entre no canal pelo
   Telegram primeiro.
-- **Histórico e busca:** ao importar, o app traz os 100 vídeos mais recentes (na prévia pública, a página que o t.me mostra). Na página
-  do canal, **carregar vídeos mais antigos** lê a próxima página do Telegram, até o começo do histórico. O
-  campo de busca filtra pelo título e pela descrição dos vídeos já carregados (sem diferenciar maiúsculas nem
-  acentos); **buscar “…” no Telegram** procura no canal inteiro e acrescenta os achados à lista, no lugar
-  certo pela data. Vale para conta pessoal e canal público; o modo bot só recebe o que for postado dali em diante.
+- **Histórico e busca:** ao importar, o app traz os 100 vídeos mais recentes (na prévia pública, a página que o t.me mostra). Ao abrir
+  a página do canal, o app lê sozinho as páginas mais antigas, uma por vez e com pausa entre elas, até o começo do
+  histórico ("Carregando… 340 vídeos"); a lista já funciona enquanto isso, e **pausar carregamento** para. Cada página
+  fica guardada no banco: sair no meio continua de onde parou na próxima visita, e um canal completo não pede nada de
+  novo ao Telegram (o **Atualizar** só traz o que é mais novo). Se o Telegram pedir espera (FLOOD_WAIT), o app espera
+  sozinho até 2 min; acima disso para e diz quanto falta. Ordem (nome, episódios, duração…), busca e filtros valem
+  para o canal inteiro (sem diferenciar maiúsculas nem acentos); com o canal pela metade, **buscar “…” no Telegram**
+  procura no canal inteiro e acrescenta os achados à lista, no lugar certo pela data. Vale para conta pessoal e canal público; o modo bot só recebe o que for postado dali em diante.
 - O **modo bot** é opcional: crie um bot com o @BotFather, cole o token em **Conexões → Telegram → Modo bot**
   e adicione o bot como admin do canal. Ele só vê posts de depois que foi adicionado.
 

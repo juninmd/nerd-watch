@@ -89,11 +89,43 @@ export interface LoadMoreResultDto {
   added: number;
   total: number;
   exhausted: boolean;
+  /** Os vídeos desta página, do mais novo pro mais antigo, já com miniatura local. */
+  items: TelegramItemDto[];
 }
 
-/** Lê do Telegram a próxima página de vídeos mais antigos do canal. */
-export const loadMoreTelegramHistory = (titleId: string): Promise<LoadMoreResultDto> =>
-  fetch(`/api/telegram/channels/${titleId}/load-more`, { method: 'POST' }).then((r) => json<LoadMoreResultDto>(r));
+/** O Telegram pediu para esperar (FLOOD_WAIT, ou 429 da prévia pública): o servidor repassa o tempo em `Retry-After`. */
+export class TelegramRetryLaterError extends Error {
+  readonly seconds: number;
+  constructor(message: string, seconds: number) {
+    super(message);
+    this.name = 'TelegramRetryLaterError';
+    this.seconds = seconds;
+  }
+}
+
+/** Outra leitura do mesmo canal ainda está em andamento no servidor (409): é só esperar ela acabar. */
+export class TelegramChannelBusyError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'TelegramChannelBusyError';
+  }
+}
+
+/** Sem cabeçalho legível o servidor ainda disse 429: espera meio minuto, o teto que ele mesmo aguenta numa requisição. */
+const RETRY_AFTER_FALLBACK_SECONDS = 30;
+
+/** Lê do Telegram a próxima página de vídeos mais antigos do canal. 429 e 409 viram erros próprios para quem quer esperar e seguir. */
+export const loadMoreTelegramHistory = async (titleId: string, signal?: AbortSignal): Promise<LoadMoreResultDto> => {
+  const res = await fetch(`/api/telegram/channels/${titleId}/load-more`, { method: 'POST', ...(signal ? { signal } : {}) });
+  if (res.status === 429 || res.status === 409) {
+    const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+    const message = typeof body?.error === 'string' ? body.error : `erro ${res.status}`;
+    if (res.status === 409) throw new TelegramChannelBusyError(message);
+    const header = Number(res.headers.get('Retry-After'));
+    throw new TelegramRetryLaterError(message, Number.isFinite(header) && header > 0 ? header : RETRY_AFTER_FALLBACK_SECONDS);
+  }
+  return json<LoadMoreResultDto>(res);
+};
 
 export interface SearchChannelResultDto {
   found: number;

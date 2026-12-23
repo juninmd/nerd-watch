@@ -66,28 +66,58 @@ export const pickNextChannel = <T extends { titleId: string; itemCount: number }
 
 export type ItemOrder = 'newest' | 'oldest' | 'name' | 'name-desc' | 'episodes' | 'shortest' | 'longest';
 
+/** Um comparador só para a lista toda: `localeCompare` com opções monta um por chamada, e o sort chama milhares de vezes. */
+const nameCollator = new Intl.Collator('pt-BR', { numeric: true });
+
+/**
+ * Chaves de ordenação guardadas por objeto de vídeo: com o canal inteiro chegando em páginas a lista é reordenada várias
+ * vezes, e só os vídeos novos precisam ser calculados (os que já estavam são os mesmos objetos). Os objetos da API não são
+ * alterados depois de criados; um vídeo atualizado chega como objeto novo e ganha chave nova.
+ */
+const nameKeys = new WeakMap<object, string>();
+const episodeKeys = new WeakMap<object, EpisodeKey | null>();
+const captionKeys = new WeakMap<object, string>();
+
+const cached = <K extends object, V>(store: WeakMap<object, V>, item: K, make: (item: K) => V): V => {
+  if (store.has(item)) return store.get(item) as V;
+  const value = make(item);
+  store.set(item, value);
+  return value;
+};
+
+type OrderableItem = { messageId: string; postedAt?: string | null; caption?: string | null; fileName?: string | null; durationSeconds?: number | null };
+
+const nameKey = (i: OrderableItem): string => cached(nameKeys, i, (x) => normalizeSearch(itemTitle({ ...x, caption: x.caption ?? null })));
+
+/** Data de postagem em ms; sem data (ou inválida) é null e cai para o id da mensagem, que cresce com o tempo. */
+const postedTime = (i: OrderableItem): number | null => {
+  const t = i.postedAt ? Date.parse(i.postedAt) : Number.NaN;
+  return Number.isFinite(t) ? t : null;
+};
+
+/** Mais antigos primeiro. A data de cada vídeo é lida uma vez, não a cada comparação. */
+const byPosted = <T extends OrderableItem>(items: readonly T[]): T[] =>
+  items
+    .map((item) => ({ item, t: postedTime(item), id: Number(item.messageId) }))
+    .sort((a, b) => (a.t !== null && b.t !== null && a.t !== b.t ? a.t - b.t : a.id - b.id))
+    .map((e) => e.item);
+
 /**
  * Ordena por data de postagem (`postedAt`; sem data cai para o id da mensagem, que cresce com o tempo) ou por nome
  * (título, sem acento, com números naturais) ou por episódio (temporada/episódio lidos da legenda; empate e vídeo
  * sem número seguem por nome e, por fim, do mais antigo ao mais novo) ou por duração (sem duração vai pro fim). Não altera
  * a lista original.
  */
-export const orderItems = <
-  T extends { messageId: string; postedAt?: string | null; caption?: string | null; fileName?: string | null; durationSeconds?: number | null },
->(
-  items: T[],
-  order: ItemOrder,
-): T[] => {
-  const name = (i: T) => normalizeSearch(itemTitle({ ...i, caption: i.caption ?? null }));
+export const orderItems = <T extends OrderableItem>(items: T[], order: ItemOrder): T[] => {
   if (order === 'name' || order === 'name-desc') {
-    const sorted = [...items].sort((a, b) => name(a).localeCompare(name(b), 'pt-BR', { numeric: true }) || Number(a.messageId) - Number(b.messageId));
+    const sorted = [...items].sort((a, b) => nameCollator.compare(nameKey(a), nameKey(b)) || Number(a.messageId) - Number(b.messageId));
     return order === 'name' ? sorted : sorted.reverse();
   }
   if (order === 'shortest' || order === 'longest') {
     const sign = order === 'shortest' ? 1 : -1;
     const secs = (i: T) => (i.durationSeconds && i.durationSeconds > 0 ? i.durationSeconds : null);
     // Empate e vídeo sem duração ficam na ordem de postagem (sort estável sobre "mais antigos primeiro").
-    return orderItems(items, 'oldest').sort((a, b) => {
+    return byPosted(items).sort((a, b) => {
       const da = secs(a);
       const db = secs(b);
       if (da === null || db === null) return da === db ? 0 : da === null ? 1 : -1;
@@ -95,22 +125,11 @@ export const orderItems = <
     });
   }
   if (order === 'episodes') {
-    // Chave calculada uma vez por vídeo: o sort compara cada um várias vezes.
-    const keys = new Map<T, { ep: EpisodeKey | null; name: string }>(items.map((i) => [i, { ep: episodeKeyOf(i), name: name(i) }]));
-    const k = (i: T) => keys.get(i) ?? { ep: null, name: '' };
+    const ep = (i: T) => cached(episodeKeys, i, episodeKeyOf);
     // Parte do "mais antigos primeiro": o sort é estável, então o empate final fica na ordem de postagem.
-    return orderItems(items, 'oldest').sort((a, b) => compareEpisodeKeys(k(a).ep, k(b).ep) || k(a).name.localeCompare(k(b).name, 'pt-BR', { numeric: true }));
+    return byPosted(items).sort((a, b) => compareEpisodeKeys(ep(a), ep(b)) || nameCollator.compare(nameKey(a), nameKey(b)));
   }
-  const time = (i: T) => {
-    const t = i.postedAt ? Date.parse(i.postedAt) : Number.NaN;
-    return Number.isFinite(t) ? t : null;
-  };
-  const sorted = [...items].sort((a, b) => {
-    const ta = time(a);
-    const tb = time(b);
-    if (ta !== null && tb !== null && ta !== tb) return ta - tb;
-    return Number(a.messageId) - Number(b.messageId);
-  });
+  const sorted = byPosted(items);
   return order === 'newest' ? sorted.reverse() : sorted;
 };
 
@@ -122,7 +141,7 @@ export const filterItems = <T extends { caption: string | null }>(items: T[], qu
   const words = normalizeSearch(query).split(' ').filter(Boolean);
   if (words.length === 0) return items;
   return items.filter((item) => {
-    const text = normalizeSearch(item.caption ?? '');
+    const text = cached(captionKeys, item, (x) => normalizeSearch(x.caption ?? ''));
     return words.every((word) => text.includes(word));
   });
 };

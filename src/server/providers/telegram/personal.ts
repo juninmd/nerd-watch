@@ -13,7 +13,7 @@ import { withFloodWait } from './flood-wait.ts';
  * fica só no .env, nunca é aceita por HTTP.
  *
  * Histórico: `fetchPersonalVideoPage` pagina pra trás (`before`) e busca por texto (`query`); o app importa a página mais recente
- * e o usuário carrega as mais antigas sob demanda (`POST /channels/:id/load-more`).
+ * e a tela do canal lê as mais antigas uma por vez (`POST /channels/:id/load-more`) até o começo do histórico.
  */
 export class TelegramPersonalNotConfiguredError extends Error {
   constructor() {
