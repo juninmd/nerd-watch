@@ -226,3 +226,44 @@ describe('ida e volta: exportar, importar num banco vazio, listas de volta', () 
     expect(listSummaries(target, { limit: 10, offset: 0, containsTitleId: null }).total).toBe(2);
   });
 });
+
+describe('nome de lista com "|" (o separador da coluna)', () => {
+  test('ida e volta: a lista "Marvel | DC" volta como uma lista só, com o mesmo nome', () => {
+    const { db, movieId } = setup();
+    const nome = 'Marvel | DC';
+    const outra = createList(db, { name: 'Noite', description: null });
+    const list = createList(db, { name: nome, description: null });
+    addTitlesToList(db, list.id, [movieId]);
+    addTitlesToList(db, outra.id, [movieId]);
+
+    const target = openDb(':memory:');
+    const report = importLibraryCsv(target, exportWithLists(db));
+    expect(report.errors).toEqual([]);
+    expect(listNamesOf(target, 'Filme')).toEqual([nome, 'Noite']);
+    expect(listSummaries(target, { limit: 10, offset: 0, containsTitleId: null }).items.map((l) => l.name)).toEqual([nome, 'Noite']);
+    // Reexportar reproduz a mesma célula.
+    expect(rowFor(exportWithLists(target), 'Filme')?.at(-1)).toBe(rowFor(exportWithLists(db), 'Filme')?.at(-1));
+  });
+
+  test('barra invertida no nome também volta igual', () => {
+    const { db, movieId } = setup();
+    const nome = 'AC\\DC \\| fim\\';
+    const list = createList(db, { name: nome, description: null });
+    addTitlesToList(db, list.id, [movieId]);
+    const target = openDb(':memory:');
+    expect(importLibraryCsv(target, exportWithLists(db)).errors).toEqual([]);
+    expect(listNamesOf(target, 'Filme')).toEqual([nome]);
+  });
+
+  test('"\\|" escrito à mão numa planilha é um "|" literal; "|" solto continua separando', () => {
+    const report = parseLibraryCsv(csvWithLists([['Filme', 'movie', 'want', '1', 'Marvel \\| DC | Noite']]));
+    expect(report.errors).toEqual([]);
+    expect(report.rows[0]?.lists).toEqual(['Marvel | DC', 'Noite']);
+  });
+
+  test('arquivo exportado antes do escape: barra invertida solta continua sendo texto', () => {
+    const report = parseLibraryCsv(csvWithLists([['Filme', 'movie', 'want', '1', 'AC\\DC | fim\\']]));
+    expect(report.errors).toEqual([]);
+    expect(report.rows[0]?.lists).toEqual(['AC\\DC', 'fim\\']);
+  });
+});
