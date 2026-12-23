@@ -18,6 +18,7 @@ import { type ListItemRow, type ListsBackupFields, importListsBackup, validateLi
 import type { ListRow } from './lists.ts';
 import type { SavedViewRow } from './saved-views.ts';
 import { ValidationError } from '../lib/validation-error.ts';
+import { rowProblems } from './backup-schema.ts';
 
 export interface BackupData extends ListsBackupFields {
   version: 1;
@@ -97,7 +98,11 @@ export const validateBackup = (data: unknown): BackupData => {
       throw new InvalidBackupError('campo "telegramItems" inválido');
     }
   }
-  const problems = (data.libraryEntries as Record<string, unknown>[]).flatMap(entryProblems);
+  const rows = (key: string) => (Array.isArray(data[key]) ? (data[key] as Record<string, unknown>[]) : []);
+  const problems = [
+    ...['titles', 'seasons', 'episodes', 'telegramChannels', 'telegramItems'].flatMap((key) => rowProblems(key, rows(key))),
+    ...(data.libraryEntries as Record<string, unknown>[]).flatMap(entryProblems),
+  ];
   if (problems.length > 0) {
     const rest = problems.length - MAX_REPORTED_PROBLEMS;
     throw new InvalidBackupError(`${problems.slice(0, MAX_REPORTED_PROBLEMS).join('; ')}${rest > 0 ? `; e mais ${rest}` : ''}`);
