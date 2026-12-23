@@ -173,3 +173,21 @@ describe('POST /api/library/bulk', () => {
     expect((await (await libraryRoutes.request('/')).json()).items).toHaveLength(1);
   });
 });
+
+describe('GET /api/library/search', () => {
+  test('devolve os ids que batem com a busca', async () => {
+    await libraryRoutes.request('/', { method: 'POST', body: JSON.stringify({ ...addBody, overview: 'Um mistério no farol.' }) });
+    const res = await libraryRoutes.request('/search?q=misterio');
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.titleIds).toHaveLength(1);
+  });
+
+  test('rejeita q vazio, longo demais e limit fora da faixa', async () => {
+    expect((await libraryRoutes.request('/search')).status).toBe(400);
+    expect((await libraryRoutes.request(`/search?q=${'a'.repeat(201)}`)).status).toBe(400);
+    expect((await libraryRoutes.request('/search?q=a&limit=0')).status).toBe(400);
+    expect((await libraryRoutes.request('/search?q=a&limit=501')).status).toBe(400);
+    expect((await libraryRoutes.request('/search?q=a&limit=2')).status).toBe(200);
+  });
+});

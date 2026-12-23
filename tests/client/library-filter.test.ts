@@ -3,6 +3,7 @@ import {
   countByStatus,
   EMPTY_LIBRARY_STATE,
   filterByName,
+  filterByQuery,
   filterBySource,
   filterByStatus,
   filterByTag,
@@ -35,6 +36,26 @@ describe('filtros', () => {
     const tmdb = filterBySource(items, 'tmdb');
     expect(countByStatus(tmdb).all).toBe(2);
     expect(filterByStatus(tmdb, 'watching')).toEqual([item('watching', 'tmdb')]);
+  });
+});
+
+describe('filterByQuery', () => {
+  const items = [
+    { titleId: 'a', title: { title: 'Pokémon' } },
+    { titleId: 'b', title: { title: 'O Último Farol' } },
+  ];
+
+  test('sem resposta do servidor, fica só o filtro por nome', () => {
+    expect(filterByQuery(items, 'poke', null).map((i) => i.titleId)).toEqual(['a']);
+  });
+
+  test('soma o que o servidor achou (gênero, sinopse) ao que bate pelo nome, na ordem da lista', () => {
+    expect(filterByQuery(items, 'poke', new Set(['b'])).map((i) => i.titleId)).toEqual(['a', 'b']);
+    expect(filterByQuery(items, 'misterio', new Set(['b'])).map((i) => i.titleId)).toEqual(['b']);
+  });
+
+  test('busca vazia devolve tudo', () => {
+    expect(filterByQuery(items, ' ', new Set())).toBe(items);
   });
 });
 

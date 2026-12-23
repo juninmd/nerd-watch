@@ -28,6 +28,20 @@ export const filterByName = <T extends { title: { title: string } }>(items: T[],
   return q ? items.filter((i) => fold(i.title.title).includes(q)) : items;
 };
 
+/**
+ * Busca por nome somada à busca do servidor (gênero, sinopse, ano). `serverIds` nulo = o servidor
+ * ainda não respondeu (ou falhou): fica só o filtro por nome, que é instantâneo.
+ */
+export const filterByQuery = <T extends { titleId: string; title: { title: string } }>(
+  items: T[],
+  query: string,
+  serverIds: ReadonlySet<string> | null,
+): T[] => {
+  if (!query.trim() || !serverIds) return filterByName(items, query);
+  const byName = new Set(filterByName(items, query));
+  return items.filter((i) => byName.has(i) || serverIds.has(i.titleId));
+};
+
 type Sortable = { rating: number | null; title: { title: string } };
 
 /** "recentes" é a ordem que o servidor já manda (atividade). Os demais ordenam uma cópia; empate fica na ordem original. */
