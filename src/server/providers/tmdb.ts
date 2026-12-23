@@ -72,6 +72,8 @@ export interface TmdbSearchItem {
   release_date?: string;
   first_air_date?: string;
   vote_average: number;
+  /** Gêneros da TMDB; o perfil infantil filtra por eles. */
+  genre_ids?: number[];
 }
 
 export const tmdbSearchMulti = withCache(15 * MINUTES, async (query: string): Promise<TmdbSearchItem[]> => {

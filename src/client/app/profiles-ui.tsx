@@ -2,9 +2,9 @@
  * Perfis na tela: "Quem está assistindo?" e o diálogo para criar, renomear e
  * apagar. Cada pessoa tem a própria lista, histórico, "continuar assistindo" e recomendações; o resto é da casa.
  */
-import { Avatar, Button, ConfirmButton, Dialog, Stack, Text, TextField } from '@juninmd/sonido';
+import { Avatar, Badge, Button, ConfirmButton, Dialog, Stack, Switch, Text, TextField } from '@juninmd/sonido';
 import { useCallback, useEffect, useState } from 'react';
-import { createProfile, deleteProfile, listProfiles, renameProfile } from '../api/profiles.ts';
+import { createProfile, deleteProfile, listProfiles, renameProfile, setProfileKids } from '../api/profiles.ts';
 import { Icon } from '../ui/icon.tsx';
 import { openOverlay } from '../ui/overlay.tsx';
 import { showToast } from './state.ts';
@@ -60,6 +60,7 @@ function PickerDialog({
               <Text as="span" weight="strong">
                 {p.name}
               </Text>
+              {p.kids && <Badge tone="info">Infantil</Badge>}
             </button>
           </li>
         ))}
@@ -89,12 +90,14 @@ function ProfileRow({
   current,
   busy,
   onRename,
+  onKids,
   onDelete,
 }: {
   profile: Profile;
   current: string;
   busy: boolean;
   onRename: (name: string) => void;
+  onKids: (kids: boolean) => void;
   onDelete: () => void;
 }) {
   const [name, setName] = useState(profile.name);
@@ -122,6 +125,17 @@ function ProfileRow({
       >
         Salvar
       </Button>
+      {!profile.main && (
+        <div className="nw-profile-row__kids">
+          <Switch
+            label="Infantil"
+            description="A busca mostra só títulos de família e infantis."
+            checked={profile.kids === true}
+            disabled={busy}
+            onChange={onKids}
+          />
+        </div>
+      )}
       {!profile.main && (
         <div className="nw-profile-row__danger">
           <ConfirmButton
@@ -225,6 +239,9 @@ function ManagerDialog({
               current={current}
               busy={busy}
               onRename={(name) => run(() => renameProfile(p.id, name), 'Nome salvo')}
+              onKids={(kids) =>
+                run(() => setProfileKids(p.id, kids), kids ? `${p.name} agora é um perfil infantil` : `${p.name} não é mais infantil`)
+              }
               onDelete={() => remove(p)}
             />
           ))}

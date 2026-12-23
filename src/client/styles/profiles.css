@@ -70,6 +70,11 @@
   padding-bottom: 2px;
 }
 
+/* Infantil fica embaixo do nome, na largura do campo. */
+.nw-profile-row__kids {
+  grid-column: 2 / -1;
+}
+
 /* Apagar fica numa linha só dele: a pergunta de confirmação tem espaço e não espreme o campo do nome. */
 .nw-profile-row__danger {
   grid-column: 2 / -1;

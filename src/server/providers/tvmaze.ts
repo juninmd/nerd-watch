@@ -74,6 +74,8 @@ export interface TvmazeShowSummary {
   overview: string | null;
   imageUrl: string | null;
   rating: number | null;
+  /** Gêneros do show (o perfil infantil filtra por eles). */
+  genres?: string[];
 }
 
 const toSummary = (show: Record<string, unknown>): TvmazeShowSummary => {
@@ -87,6 +89,7 @@ const toSummary = (show: Record<string, unknown>): TvmazeShowSummary => {
     overview: htmlToText(typeof show.summary === 'string' ? show.summary : null),
     imageUrl: imageOf(show.image),
     rating,
+    genres: Array.isArray(show.genres) ? show.genres.filter((g): g is string => typeof g === 'string') : [],
   };
 };
 

@@ -19,6 +19,8 @@ export interface Profile {
   id: string;
   name: string;
   main: boolean;
+  /** Perfil infantil: a busca mostra só títulos de família e infantis. */
+  kids?: boolean;
 }
 
 type ReadStorage = Pick<Storage, 'getItem'>;
