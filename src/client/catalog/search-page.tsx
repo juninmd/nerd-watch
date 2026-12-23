@@ -12,6 +12,7 @@ import { PageHead } from '../ui/page-head.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { countByKind, filterByKind, rankByMatch, SEARCH_KINDS, type SearchKind } from './search-filter.ts';
 import { readRecent, rememberSearch } from './search-history.ts';
+import { DidYouMean } from './did-you-mean.tsx';
 import { addPart, mergedResponse, SOURCE_LABEL, type SearchProgress, startProgress } from './search-progress.ts';
 import { AddonHitCard, ResultCard } from './search-results.tsx';
 import { PersonCard } from './tvmaze-sections.tsx';
@@ -130,8 +131,10 @@ function Results({ query }: { query: string }) {
             icon={<Icon name="search" />}
             title={`Nada encontrado para "${query}"`}
             description="Confira a grafia ou tente o nome original do título"
+            action={<DidYouMean query={query} />}
           />
         )}
+        {status && !waiting && <DidYouMean query={query} />}
       </>
     );
   }

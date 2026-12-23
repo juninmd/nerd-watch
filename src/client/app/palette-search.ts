@@ -18,7 +18,7 @@ export const normalize = (s: string): string =>
     .toLowerCase();
 
 /** Damerau-Levenshtein com transposição: "alat" e "alta" ficam a uma edição, não a duas. */
-const withinDistance = (a: string, b: string, max: number): boolean => {
+export const withinDistance = (a: string, b: string, max: number): boolean => {
   if (Math.abs(a.length - b.length) > max) return false;
   let prevPrev: number[] = [];
   let prev: number[] = Array.from({ length: b.length + 1 }, (_, i) => i);
