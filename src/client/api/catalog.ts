@@ -1,3 +1,4 @@
+import type { WatchStatus } from '../../server/types.ts';
 import type { LibraryEntryDto } from './library.ts';
 import { getJson, json } from './http.ts';
 
@@ -13,6 +14,8 @@ export interface SearchResultDto {
   posterUrl: string | null;
   releaseDate: string | null;
   voteAverage: number | null;
+  /** Status na sua biblioteca; ausente quando o título ainda não está nela. */
+  libraryStatus?: WatchStatus;
 }
 
 /** Item achado em um catálogo de addon Stremio; abre na tela do addon (`/addons/<id>/<type>/<itemId>`). */

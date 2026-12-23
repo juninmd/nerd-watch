@@ -119,4 +119,6 @@ export interface SearchResult {
   posterUrl: string | null;
   releaseDate: string | null;
   voteAverage: number | null;
+  /** Status na biblioteca do perfil atual; ausente quando o título não está nela. */
+  libraryStatus?: WatchStatus;
 }
