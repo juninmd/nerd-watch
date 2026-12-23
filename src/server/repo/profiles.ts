@@ -50,7 +50,7 @@ export const parseProfilePatch = (raw: Record<string, unknown>): Partial<Profile
 
 /** O principal primeiro, depois na ordem em que foram criados. */
 export const listProfileRows = (db: Database): ProfileRow[] =>
-  db.query<ProfileRow, [string]>('SELECT * FROM profiles ORDER BY id <> ?, created_at, id').all(DEFAULT_PROFILE);
+  db.query<ProfileRow, [string]>('SELECT id, name, created_at, kids FROM profiles ORDER BY id <> ?, created_at, id').all(DEFAULT_PROFILE);
 
 export const profileExists = (db: Database, id: string): boolean => db.query('SELECT 1 FROM profiles WHERE id = ?').get(id) !== null;
 
@@ -72,7 +72,7 @@ export const createProfile = (db: Database, input: ProfileInput): ProfileRow =>
   })();
 
 export const renameProfile = (db: Database, id: string, input: Partial<ProfileInput>): ProfileRow | null => {
-  const current = db.query<ProfileRow, [string]>('SELECT * FROM profiles WHERE id = ?').get(id);
+  const current = db.query<ProfileRow, [string]>('SELECT id, name, created_at, kids FROM profiles WHERE id = ?').get(id);
   if (!current) return null;
   const next: ProfileRow = { ...current, name: input.name ?? current.name, kids: input.kids === undefined ? current.kids : input.kids ? 1 : 0 };
   db.query('UPDATE profiles SET name = ?, kids = ? WHERE id = ?').run(next.name, next.kids, id);

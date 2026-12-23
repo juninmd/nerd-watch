@@ -9,6 +9,9 @@ import { Icon } from '../ui/icon.tsx';
 import { openOverlay } from '../ui/overlay.tsx';
 import { showToast } from './state.ts';
 import { DEFAULT_PROFILE, type Profile } from './profile.ts';
+import { housePinSet, unlockedPin } from './house-pin.ts';
+import { HousePinSection } from './house-pin-section.tsx';
+import { askHousePin } from './pin-dialog.tsx';
 
 /** Igual ao teto do servidor (`MAX_PROFILES`): o botão de criar some antes de o servidor recusar. */
 export const MAX_PROFILES = 5;
@@ -246,6 +249,7 @@ function ManagerDialog({
             />
           ))}
         </ul>
+        <HousePinSection />
         {full ? (
           <Text tone="dim">A casa já tem {MAX_PROFILES} perfis. Apague um para criar outro.</Text>
         ) : (
@@ -274,6 +278,15 @@ function ManagerDialog({
   );
 }
 
-export const openProfilesManager = (current: string, actions: ProfileActions): void => {
+const showManager = (current: string, actions: ProfileActions): void => {
   openOverlay((close) => <ManagerDialog current={current} actions={actions} onClose={close} />);
+};
+
+/** Com PIN da casa, mexer nos perfis pede o PIN antes (uma vez por aba). */
+export const openProfilesManager = (current: string, actions: ProfileActions): void => {
+  if (!housePinSet() || unlockedPin()) {
+    showManager(current, actions);
+    return;
+  }
+  void askHousePin('Para mexer nos perfis, digite o PIN da casa.').then((ok) => ok && showManager(current, actions));
 };
