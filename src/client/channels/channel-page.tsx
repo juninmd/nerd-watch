@@ -6,7 +6,7 @@ import { showToast } from '../app/state.ts';
 import { usePageTitle } from '../app/use-page-title.ts';
 import { handleLabel } from '../connections/source-modes.ts';
 import { StatusActions } from '../library/status-actions.tsx';
-import { getQueueOrder } from '../player/player-dock.ts';
+import { getQueueOrder, savedPosition } from '../player/player-dock.ts';
 import { BackLink } from '../ui/back.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { ChannelSkeleton } from './channel-card.tsx';
@@ -34,6 +34,8 @@ export function ChannelPage({ titleId }: { titleId: string }) {
     shown: PAGE_SIZE,
     topic: ALL,
     order: getQueueOrder(),
+    duration: 'any',
+    unwatched: false,
   }));
   const loadSeq = useRef(0);
   // Já tentou sincronizar tópicos/fixadas nesta visita: não repete a cada recarregamento.
@@ -78,7 +80,11 @@ export function ChannelPage({ titleId }: { titleId: string }) {
   const patch = useCallback((next: Partial<ViewState>) => setView((v) => ({ ...v, ...next })), []);
   const tabs = useMemo(() => (d ? buildTopicTabs(d.items, d.topics ?? []) : []), [d]);
   const topic = view.topic !== ALL && !tabs.some((t) => t.id === view.topic) ? ALL : view.topic;
-  const list = useMemo(() => buildChannelList(d?.items ?? [], view.order, topic, tabs, view.q), [d, view.order, topic, tabs, view.q]);
+  const list = useMemo(() => {
+    // "Visto" é a marca de fim salva por vídeo (a mesma do selo no card).
+    const watched = (messageId: string) => (d ? savedPosition(`${d.titleId}:${messageId}`)?.done === true : false);
+    return buildChannelList(d?.items ?? [], view.order, topic, tabs, view.q, { duration: view.duration, unwatched: view.unwatched }, watched);
+  }, [d, view.order, topic, tabs, view.q, view.duration, view.unwatched]);
 
   const pins = useMemo(() => d?.pins ?? [], [d]);
   const pinned = useMemo(() => pinnedVideos(d?.items ?? [], pins), [d, pins]);

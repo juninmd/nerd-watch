@@ -3,7 +3,7 @@ import { getQueueOrder, QUEUE_ORDER_OPTIONS, setQueueOrder } from '../../src/cli
 
 describe('ordem da fila', () => {
   test('o menu oferece episódios e a escolha fica gravada; valor desconhecido volta ao padrão', () => {
-    expect(QUEUE_ORDER_OPTIONS.map((o) => o.value)).toEqual(['newest', 'oldest', 'episodes', 'name', 'name-desc']);
+    expect(QUEUE_ORDER_OPTIONS.map((o) => o.value)).toEqual(['newest', 'oldest', 'episodes', 'name', 'name-desc', 'shortest', 'longest']);
     const saved = new Map<string, string>();
     const original = globalThis.localStorage;
     globalThis.localStorage = { getItem: (k: string) => saved.get(k) ?? null, setItem: (k: string, v: string) => void saved.set(k, v) } as Storage;
