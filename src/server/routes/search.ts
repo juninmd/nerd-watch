@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { archiveSearchPublicDomain } from '../providers/archive.ts';
 import { anilistSearch } from '../providers/anilist.ts';
 import { getDb } from '../db/database.ts';
+import { isKidsProfile, kidsSafeTmdb, kidsSafeTvmaze } from '../profiles/kids.ts';
 import { hasControlChar } from '../lib/text-guards.ts';
 import { searchAddons } from '../providers/stremio/search.ts';
 import { listEnabledAddons } from '../repo/stremio-addons.ts';
@@ -18,10 +19,10 @@ export const searchRoutes = new Hono();
 export const SEARCH_SOURCES = ['tmdb', 'archive', 'tvmaze', 'anilist', 'addons'] as const;
 type SearchSource = (typeof SEARCH_SOURCES)[number];
 
-const tmdbPart = async (query: string): Promise<SearchResult[]> => {
+const tmdbPart = async (query: string, kids = false): Promise<SearchResult[]> => {
   if (!tmdbEnabled()) return [];
   const rows = await tmdbSearchMulti(query);
-  return rows.map((r) => ({
+  return rows.filter((r) => !kids || kidsSafeTmdb(r.genre_ids)).map((r) => ({
     source: 'tmdb',
     sourceId: String(r.id),
     mediaType: r.media_type as 'movie' | 'tv',
@@ -45,8 +46,8 @@ const archivePart = async (query: string): Promise<SearchResult[]> =>
     voteAverage: null,
   }));
 
-const tvmazePart = async (query: string): Promise<SearchResult[]> =>
-  (await tvmazeSearchShows(query)).map((s) => ({
+const tvmazePart = async (query: string, kids = false): Promise<SearchResult[]> =>
+  (await tvmazeSearchShows(query)).filter((s) => !kids || kidsSafeTvmaze(s.genres)).map((s) => ({
     source: 'tvmaze',
     sourceId: String(s.id),
     mediaType: 'tv',
@@ -72,7 +73,7 @@ const anilistPart = async (query: string): Promise<SearchResult[]> =>
 const addonsPart = (query: string) =>
   getDb().then((db) => searchAddons(listEnabledAddons(db), query));
 
-const TITLE_PARTS: Record<Exclude<SearchSource, 'addons'>, (q: string) => Promise<SearchResult[]>> = {
+const TITLE_PARTS: Record<Exclude<SearchSource, 'addons'>, (q: string, kids?: boolean) => Promise<SearchResult[]>> = {
   tmdb: tmdbPart,
   archive: archivePart,
   tvmaze: tvmazePart,
@@ -86,10 +87,15 @@ const readQuery = (raw: string | undefined): string | { error: string } => {
   return query;
 };
 
+/** Fontes que o perfil infantil usa: só as que dizem o gênero de cada título. */
+const KIDS_SOURCES: ReadonlySet<SearchSource> = new Set(['tmdb', 'tvmaze']);
+
 /** Até 8 nomes para o campo de busca enquanto se digita (TMDB com chave; sem ela, TVmaze). */
 searchRoutes.get('/suggest', async (c) => {
   const query = readQuery(c.req.query('q'));
   if (typeof query !== 'string') return c.json(query, 400);
+  // As sugestões não trazem gênero: no perfil infantil elas mostrariam nomes de qualquer título.
+  if (isKidsProfile(await getDb())) return c.json({ suggestions: [], kids: true });
   // Sugestão é ajuda, não resultado: fonte fora do ar vira lista vazia (e a próxima tecla tenta de novo).
   return c.json({ suggestions: await searchSuggestions(query).catch(() => []) });
 });
@@ -100,22 +106,25 @@ searchRoutes.get('/', async (c) => {
   const source = c.req.query('source');
   if (source !== undefined && !(SEARCH_SOURCES as readonly string[]).includes(source))
     return c.json({ error: `source deve ser um de: ${SEARCH_SOURCES.join(', ')}` }, 400);
+  const kids = isKidsProfile(await getDb());
   if (source !== undefined) {
     const selected = source as SearchSource;
+    if (kids && !KIDS_SOURCES.has(selected)) return c.json({ results: [], addonResults: [], tmdbEnabled: tmdbEnabled(), kids });
     try {
       const [results, addonResults] = selected === 'addons'
         ? [[], await addonsPart(query)]
-        : [await TITLE_PARTS[selected](query), []];
-      return c.json({ results, addonResults, tmdbEnabled: tmdbEnabled() });
+        : [await TITLE_PARTS[selected](query, kids), []];
+      return c.json({ results, addonResults, tmdbEnabled: tmdbEnabled(), kids });
     } catch {
       return c.json({ error: 'fonte de busca indisponível' }, 502);
     }
   }
 
   // A busca agregada mantém os resultados das fontes que responderam.
+  const parts = Object.entries(TITLE_PARTS).filter(([name]) => !kids || KIDS_SOURCES.has(name as SearchSource));
   const [titleParts, addonResults] = await Promise.all([
-    Promise.all(Object.values(TITLE_PARTS).map((part) => part(query).catch(() => []))),
-    addonsPart(query).catch(() => []),
+    Promise.all(parts.map(([, part]) => part(query, kids).catch(() => []))),
+    kids ? Promise.resolve([]) : addonsPart(query).catch(() => []),
   ]);
-  return c.json({ results: titleParts.flat(), addonResults, tmdbEnabled: tmdbEnabled() });
+  return c.json({ results: titleParts.flat(), addonResults, tmdbEnabled: tmdbEnabled(), kids });
 });

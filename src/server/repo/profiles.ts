@@ -9,6 +9,8 @@ export interface ProfileRow {
   id: string;
   name: string;
   created_at: string;
+  /** 1 = perfil infantil (busca só com títulos de família e infantis). */
+  kids: number;
 }
 
 /** Cinco perfis por casa: o bastante para uma família e pouco para a tela de escolha virar rolagem. */
@@ -17,13 +19,33 @@ const NAME_MAX = 30;
 
 export interface ProfileInput {
   name: string;
+  /** Ausente = não muda (no PATCH) ou adulto (na criação). */
+  kids?: boolean;
 }
+
+const parseName = (raw: unknown): string => {
+  const name = typeof raw === 'string' ? raw.trim() : '';
+  if (!name || name.length > NAME_MAX || hasControlChar(name)) throw new ValidationError(`nome do perfil precisa ter de 1 a ${NAME_MAX} caracteres`);
+  return name;
+};
+
+const parseKids = (raw: unknown): boolean | undefined => {
+  if (raw !== undefined && typeof raw !== 'boolean') throw new ValidationError('kids precisa ser true ou false');
+  return raw;
+};
 
 /** Valida o nome: 1 a 30 caracteres, sem caractere de controle. Lança `ValidationError`. A cor do avatar sai do nome. */
 export const parseProfileInput = (raw: Record<string, unknown>): ProfileInput => {
-  const name = typeof raw.name === 'string' ? raw.name.trim() : '';
-  if (!name || name.length > NAME_MAX || hasControlChar(name)) throw new ValidationError(`nome do perfil precisa ter de 1 a ${NAME_MAX} caracteres`);
-  return { name };
+  const name = parseName(raw.name);
+  const kids = parseKids(raw.kids);
+  return kids === undefined ? { name } : { name, kids };
+};
+
+/** No PATCH cada campo é opcional, mas pelo menos um vem. */
+export const parseProfilePatch = (raw: Record<string, unknown>): Partial<ProfileInput> => {
+  if (raw.name === undefined && raw.kids === undefined) throw new ValidationError('mande name ou kids');
+  const kids = parseKids(raw.kids);
+  return { ...(raw.name === undefined ? {} : { name: parseName(raw.name) }), ...(kids === undefined ? {} : { kids }) };
 };
 
 /** O principal primeiro, depois na ordem em que foram criados. */
@@ -43,16 +65,17 @@ export const createProfile = (db: Database, input: ProfileInput): ProfileRow =>
       id: crypto.randomUUID().slice(0, 8),
       name: input.name,
       created_at: new Date().toISOString(),
+      kids: input.kids ? 1 : 0,
     };
-    db.query('INSERT INTO profiles (id, name, created_at) VALUES (?, ?, ?)').run(row.id, row.name, row.created_at);
+    db.query('INSERT INTO profiles (id, name, created_at, kids) VALUES (?, ?, ?, ?)').run(row.id, row.name, row.created_at, row.kids);
     return row;
   })();
 
-export const renameProfile = (db: Database, id: string, input: ProfileInput): ProfileRow | null => {
+export const renameProfile = (db: Database, id: string, input: Partial<ProfileInput>): ProfileRow | null => {
   const current = db.query<ProfileRow, [string]>('SELECT * FROM profiles WHERE id = ?').get(id);
   if (!current) return null;
-  const next: ProfileRow = { ...current, name: input.name };
-  db.query('UPDATE profiles SET name = ? WHERE id = ?').run(next.name, id);
+  const next: ProfileRow = { ...current, name: input.name ?? current.name, kids: input.kids === undefined ? current.kids : input.kids ? 1 : 0 };
+  db.query('UPDATE profiles SET name = ?, kids = ? WHERE id = ?').run(next.name, next.kids, id);
   return next;
 };
 

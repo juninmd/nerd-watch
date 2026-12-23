@@ -30,6 +30,8 @@ export interface SearchResponse {
   results: SearchResultDto[];
   addonResults: AddonSearchHitDto[];
   tmdbEnabled: boolean;
+  /** Perfil infantil: o servidor só devolveu títulos de família e infantis. */
+  kids?: boolean;
 }
 
 export const search = (q: string, signal?: AbortSignal): Promise<SearchResponse> =>

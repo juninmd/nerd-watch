@@ -117,7 +117,7 @@ export const validateBackup = (data: unknown): BackupData => {
     const valid = (row: unknown): boolean => {
       if (!isPlainObject(row) || typeof row.id !== 'string' || !PROFILE_ID_RE.test(row.id) || typeof row.created_at !== 'string') return false;
       try {
-        parseProfileInput(row as Record<string, unknown>);
+        parseProfileInput({ name: (row as Record<string, unknown>).name });
         return true;
       } catch {
         return false;
@@ -227,8 +227,8 @@ export const importBackup = (db: Database, backup: BackupData): ImportCounts => 
   // e o backup inteiro é revertido. O backup é a fonte da verdade: a versão atual (e o que
   // cascadeia dela) dá lugar à versão restaurada.
   const insertProfile = db.query(
-    `INSERT INTO profiles (id, name, created_at) VALUES ($id, $name, $created_at)
-     ON CONFLICT (id) DO UPDATE SET name = excluded.name`,
+    `INSERT INTO profiles (id, name, created_at, kids) VALUES ($id, $name, $created_at, $kids)
+     ON CONFLICT (id) DO UPDATE SET name = excluded.name, kids = excluded.kids`,
   );
   const deleteConflictingTitle = db.query('DELETE FROM titles WHERE source = $source AND source_id = $source_id AND id <> $id');
 
@@ -284,7 +284,7 @@ export const importBackup = (db: Database, backup: BackupData): ImportCounts => 
     if (union.size > MAX_PROFILES) {
       throw new InvalidBackupError(`com este backup a casa ficaria com ${union.size} perfis; o limite é ${MAX_PROFILES}. Apague perfis antes de importar`);
     }
-    for (const p of data.profiles ?? []) insertProfile.run({ $id: p.id, $name: p.name, $created_at: p.created_at });
+    for (const p of data.profiles ?? []) insertProfile.run({ $id: p.id, $name: p.name, $created_at: p.created_at, $kids: p.kids === 1 && p.id !== DEFAULT_PROFILE ? 1 : 0 });
     const known = new Set(listProfileRows(db).map((p) => p.id));
     const owner = (id: unknown): string => (typeof id === 'string' && known.has(id) ? id : DEFAULT_PROFILE);
     // Entrada de perfil que o backup não lista vai para o principal; se o principal já tem o título neste backup,

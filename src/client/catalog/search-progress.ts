@@ -47,6 +47,7 @@ export const mergedResponse = (p: SearchProgress): SearchResponse => {
     results: dedupeResults(parts.flatMap((x) => x.results)),
     addonResults: parts.flatMap((x) => x.addonResults ?? []),
     tmdbEnabled: parts.length ? parts.some((x) => x.tmdbEnabled) : true,
+    kids: parts.some((x) => x.kids === true),
   };
 };
 

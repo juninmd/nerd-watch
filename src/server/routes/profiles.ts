@@ -9,6 +9,7 @@ import {
   deleteProfile,
   listProfileRows,
   parseProfileInput,
+  parseProfilePatch,
   profileExists,
   renameProfile,
 } from '../repo/profiles.ts';
@@ -31,13 +32,17 @@ export const profileScope: MiddlewareHandler = async (c, next) => {
   return withProfile(raw, next);
 };
 
-const FIELDS = ['name'] as const;
+const FIELDS = ['name', 'kids'] as const;
 
 const profileResponse = (row: ProfileRow) => ({
   id: row.id,
   name: row.name,
   main: row.id === DEFAULT_PROFILE,
+  kids: row.kids === 1,
 });
+
+/** O principal é de quem cuida da casa: não vira infantil, senão ninguém mais destrava as fontes. */
+const MAIN_NOT_KIDS = 'o perfil principal não pode ser infantil';
 
 /** Perfis da casa. Montado em /api/profiles. */
 export const profilesRoutes = new Hono();
@@ -62,7 +67,9 @@ profilesRoutes.patch('/:id', (c) =>
   guardInput(c, async () => {
     const body = await readJsonObject(c);
     assertKnownKeys(body, FIELDS);
-    const row = renameProfile(await getDb(), c.req.param('id'), parseProfileInput(body));
+    const input = parseProfilePatch(body);
+    if (c.req.param('id') === DEFAULT_PROFILE && input.kids) return c.json({ error: MAIN_NOT_KIDS }, 400);
+    const row = renameProfile(await getDb(), c.req.param('id'), input);
     if (!row) return c.json({ error: 'perfil não encontrado' }, 404);
     return c.json(profileResponse(row));
   }),

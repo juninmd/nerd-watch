@@ -102,6 +102,11 @@ function Results({ query }: { query: string }) {
       <a href="#/credentials">Configure a TMDB_API_KEY</a> para pôsteres, trailers e streams por IMDb.
     </Text>
   );
+  const kidsNote = data.kids && (
+    <Text as="p" tone="dim" size="sm">
+      Perfil infantil: a busca mostra só títulos de família e infantis.
+    </Text>
+  );
   const status = waiting ? (
     <Text as="p" tone="dim" size="sm" aria-live="polite">
       Ainda buscando em {progress.pending.map((x) => SOURCE_LABEL[x]).join(', ')}…
@@ -118,6 +123,7 @@ function Results({ query }: { query: string }) {
   if (empty) {
     return (
       <>
+        {kidsNote}
         {tmdbOff}
         {status ?? (
           <EmptyState
@@ -134,6 +140,7 @@ function Results({ query }: { query: string }) {
   const addonShown = kind === 'all' || kind === 'addon' ? addonHits : [];
   return (
     <>
+      {kidsNote}
       {tmdbOff}
       {status}
       <SubTabs

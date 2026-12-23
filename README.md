@@ -55,7 +55,7 @@ Capturas do banco de `bun run seed`, sem `TMDB_API_KEY`: por isso os pôsteres s
 | Legendas | liga sozinha no idioma do aparelho, sincroniza pelas falas do áudio (no aparelho, sem serviço pago), segunda legenda para estudar idiomas, addons + OpenSubtitles por release | Netflix e HBO Max não mostram duas legendas ao mesmo tempo; sincronia pelas falas provada com vídeo de teste num Chrome real, não com filme de verdade |
 | Perfis | até 5 pessoas por casa, cada uma com a própria lista, histórico, "continuar assistindo" e sugestões; "Quem está assistindo?" ao abrir | Netflix, Plex e Jellyfin têm perfis |
 | Assistir junto | link de convite que abre só o vídeo da sala: play, pausa e pulo de qualquer um valem para todos, com chat ao lado | comparação com o mercado não conferida nesta rodada. Testado com duas telas no mesmo navegador numa bancada, não entre duas casas |
-| **Não faz ainda** | perfil infantil e controle parental · baixar para ver offline · bitrate adaptativo (HLS) · busca local com FTS5 e dedupe entre fontes · pré-carga do próximo episódio | Netflix, Plex, Jellyfin e Infuse têm download |
+| **Não faz ainda** | controle parental com PIN e classificação indicativa · baixar para ver offline · bitrate adaptativo (HLS) · busca local com FTS5 e dedupe entre fontes · pré-carga do próximo episódio | Netflix, Plex, Jellyfin e Infuse têm download |
 
 Notas de 0 a 10 da própria crítica (julgamento, não métrica): legendas 6, continuar 7, busca 4, playback 4, recomendações 3, offline 1, perfis 0. Quem quer "play e esquece" com perfis e offline hoje ainda está melhor servido pelos grandes; o nerd-watch vale se a sua fila está espalhada por várias fontes e você quer tudo num lugar só seu.
 
@@ -326,8 +326,12 @@ visões salvas continuam sendo da casa toda.
 - **Agenda no calendário:** o link de assinatura copiado na Agenda leva o perfil (`?profile=`), então cada pessoa
   assina a própria.
 - **Backup** leva a casa inteira, com os perfis (até 5 somando os que já existem).
-- **Não é login:** quem abre o app escolhe o perfil, sem senha, como na TV da sala. Perfil infantil com
-  classificação indicativa ficou de fora: as fontes abertas não trazem classificação confiável.
+- **Perfil infantil:** marque "Infantil" em Gerenciar perfis. A busca desse perfil mostra só o que a TMDB ou a
+  TVmaze marcam como família ou infantil (terror, crime, suspense e guerra saem mesmo assim), deixa de fora as fontes
+  sem gênero (AniList, Internet Archive, addons) e não sugere nomes enquanto se digita. O principal não pode ser
+  infantil. Ainda não filtra Explorar, os catálogos dos addons nem a tela inicial.
+- **Não é login:** quem abre o app escolhe o perfil, sem senha, como na TV da sala. Classificação indicativa ficou
+  de fora: as fontes abertas não trazem classificação confiável.
 
 ### Assistir junto
 
