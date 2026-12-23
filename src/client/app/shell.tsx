@@ -5,6 +5,8 @@
  */
 import { ToastProvider } from '@juninmd/sonido';
 import { Fragment, useSyncExternalStore } from 'react';
+import { KidsLocked, kidsLockedPath } from './kids-lock.tsx';
+import { activeProfile } from './profile.ts';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { PartyDock } from '../party/party-host.tsx';
@@ -37,6 +39,7 @@ export interface ShellOptions {
 
 function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
   const s = useSyncExternalStore(store.subscribe, store.get);
+  const locked = activeProfile(s.profiles, s.profileId)?.kids === true && kidsLockedPath(s.activePath);
   return (
     <ToastProvider>
       <SeasonFx />
@@ -68,7 +71,7 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
       <OfflineBanner />
       <main id="view" tabIndex={-1}>
         <SectionTabs activePath={s.activePath} />
-        <Fragment key={s.routeKey}>{s.page}</Fragment>
+        <Fragment key={s.routeKey}>{locked ? <KidsLocked /> : s.page}</Fragment>
       </main>
       <div id="route-announcer" aria-live="polite" className="sr-only" />
       <TabBar activePath={s.activePath} />

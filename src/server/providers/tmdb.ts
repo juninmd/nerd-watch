@@ -236,6 +236,8 @@ export interface TmdbRecommendation {
   vote_average: number;
   release_date?: string;
   first_air_date?: string;
+  /** Gêneros da TMDB; o perfil infantil filtra por eles. */
+  genre_ids?: number[];
 }
 
 /** "Quem viu isto também viu" da própria TMDB: uma página basta para semear o trilho. */
