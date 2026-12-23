@@ -64,14 +64,17 @@ export const pickNextChannel = <T extends { titleId: string; itemCount: number }
   return null;
 };
 
-export type ItemOrder = 'newest' | 'oldest' | 'name' | 'name-desc' | 'episodes';
+export type ItemOrder = 'newest' | 'oldest' | 'name' | 'name-desc' | 'episodes' | 'shortest' | 'longest';
 
 /**
  * Ordena por data de postagem (`postedAt`; sem data cai para o id da mensagem, que cresce com o tempo) ou por nome
  * (título, sem acento, com números naturais) ou por episódio (temporada/episódio lidos da legenda; empate e vídeo
- * sem número seguem por nome e, por fim, do mais antigo ao mais novo). Não altera a lista original.
+ * sem número seguem por nome e, por fim, do mais antigo ao mais novo) ou por duração (sem duração vai pro fim). Não altera
+ * a lista original.
  */
-export const orderItems = <T extends { messageId: string; postedAt?: string | null; caption?: string | null; fileName?: string | null }>(
+export const orderItems = <
+  T extends { messageId: string; postedAt?: string | null; caption?: string | null; fileName?: string | null; durationSeconds?: number | null },
+>(
   items: T[],
   order: ItemOrder,
 ): T[] => {
@@ -79,6 +82,17 @@ export const orderItems = <T extends { messageId: string; postedAt?: string | nu
   if (order === 'name' || order === 'name-desc') {
     const sorted = [...items].sort((a, b) => name(a).localeCompare(name(b), 'pt-BR', { numeric: true }) || Number(a.messageId) - Number(b.messageId));
     return order === 'name' ? sorted : sorted.reverse();
+  }
+  if (order === 'shortest' || order === 'longest') {
+    const sign = order === 'shortest' ? 1 : -1;
+    const secs = (i: T) => (i.durationSeconds && i.durationSeconds > 0 ? i.durationSeconds : null);
+    // Empate e vídeo sem duração ficam na ordem de postagem (sort estável sobre "mais antigos primeiro").
+    return orderItems(items, 'oldest').sort((a, b) => {
+      const da = secs(a);
+      const db = secs(b);
+      if (da === null || db === null) return da === db ? 0 : da === null ? 1 : -1;
+      return sign * (da - db);
+    });
   }
   if (order === 'episodes') {
     // Chave calculada uma vez por vídeo: o sort compara cada um várias vezes.

@@ -1,4 +1,4 @@
-import { Button, EmptyState, Grid, SearchField, Section, Select, Stack, Text } from '@juninmd/sonido';
+import { Button, EmptyState, Grid, SearchField, Section, Select, Stack, Switch, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { acceptTelegramSuggestions, refreshTelegramChannel, type TelegramChannelDetailDto, type TelegramItemDto } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
@@ -12,6 +12,7 @@ import { TopicTabs } from './channel-side.tsx';
 import { ALL, type TopicTab } from './channel-topics.ts';
 import { VideoItem } from './channel-video-item.tsx';
 import { setListMode } from './list-mode.ts';
+import { DURATION_OPTIONS, type DurationRange, hasFilters } from './video-filters.ts';
 
 /** Quantos cards aparecem de cada vez: milhares de vídeos carregados não viram milhares de nós no DOM. */
 export const PAGE_SIZE = 60;
@@ -24,6 +25,9 @@ export interface ViewState {
   /** Aba de subgrupo ativa (`ALL` = todos agrupados). */
   topic: string;
   order: QueueOrder;
+  /** Faixa de duração e "só não assistidos": valem para os vídeos carregados e não ficam salvos. */
+  duration: DurationRange;
+  unwatched: boolean;
 }
 
 interface ChannelVideosProps {
@@ -84,7 +88,9 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPl
   const total = d.items.length;
   const visible = list.matches.slice(0, view.shown);
   const plural = total === 1 ? '' : 's';
-  const count = view.q.trim() ? `${list.matches.length} de ${total} vídeo${plural} carregado${plural}` : total > visible.length ? `mostrando ${visible.length} de ${total}` : '';
+  const filtered = view.q.trim() !== '' || hasFilters(view);
+  // Filtro ligado: o total diz "carregados" porque o que ainda não veio do Telegram não entra na conta.
+  const count = filtered ? `${list.matches.length} de ${total} vídeo${plural} carregado${plural}` : total > visible.length ? `mostrando ${visible.length} de ${total}` : '';
   const suggested = d.items.filter((i) => i.link?.status === 'suggested').length;
   const groups = groupByHeading(visible, list.headings);
 
@@ -135,6 +141,17 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPl
           )}
           <Stack gap="xs">
             <SearchField label="Buscar nos vídeos deste canal" placeholder="buscar nos vídeos" autoComplete="off" value={text} onChange={setText} />
+            {total > 1 && (
+              <Stack direction="row" align="end" gap="md" wrap>
+                <Select
+                  label="Duração"
+                  options={[...DURATION_OPTIONS]}
+                  value={view.duration}
+                  onChange={(v) => patch({ duration: v as DurationRange, shown: PAGE_SIZE })}
+                />
+                <Switch label="Só não assistidos" checked={view.unwatched} onChange={(on) => patch({ unwatched: on, shown: PAGE_SIZE })} />
+              </Stack>
+            )}
             <Text as="span" tone="dim" role="status" aria-live="polite">
               {count}
             </Text>
@@ -177,11 +194,22 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPl
                 d.mode === 'bot' ? 'Nenhum vídeo ainda: o bot precisa estar adicionado como admin do canal, e só grava o que for postado a partir de agora' : 'Nenhum vídeo encontrado nesse canal ainda'
               }
             />
-          ) : list.matches.length === 0 ? (
+          ) : list.matches.length === 0 && view.q.trim() ? (
             <EmptyState
               icon={<span aria-hidden="true">🔎</span>}
               title={`Nenhum vídeo com “${view.q.trim()}” entre os ${total} carregados`}
               description={remote ? 'Use o botão abaixo para procurar no canal inteiro' : undefined}
+            />
+          ) : list.matches.length === 0 ? (
+            <EmptyState
+              icon={<span aria-hidden="true">🔎</span>}
+              title={`Nenhum vídeo com esse filtro entre os ${total} carregados`}
+              description={d.canLoadMore ? 'Carregue vídeos mais antigos abaixo para procurar mais' : undefined}
+              action={
+                <Button variant="ghost" size="sm" onClick={() => patch({ duration: 'any', unwatched: false, shown: PAGE_SIZE })}>
+                  Limpar filtros
+                </Button>
+              }
             />
           ) : null}
           <VideosFooter

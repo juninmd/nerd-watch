@@ -1,5 +1,6 @@
 import { ALL, groupByTab, itemsInTab, type TopicTab } from './channel-topics.ts';
 import { filterItems, type ItemOrder, orderItems } from './telegram-items.ts';
+import { applyVideoFilters, NO_FILTERS, type VideoFilters } from './video-filters.ts';
 
 type ListItem = {
   messageId: string;
@@ -7,6 +8,7 @@ type ListItem = {
   postedAt?: string | null;
   fileName?: string | null;
   topicId?: string | null;
+  durationSeconds?: number | null;
 };
 
 export interface ChannelList<T> {
@@ -16,9 +18,20 @@ export interface ChannelList<T> {
   headings: Map<string, string>;
 }
 
-/** Lista de vídeos do canal: em "Todos" os vídeos saem agrupados por subgrupo; cada aba mostra só o seu. */
-export const buildChannelList = <T extends ListItem>(items: T[], order: ItemOrder, topic: string, tabs: readonly TopicTab[], q: string): ChannelList<T> => {
-  const inTab = itemsInTab(orderItems(items, order), topic);
+/**
+ * Lista de vídeos do canal: em "Todos" os vídeos saem agrupados por subgrupo; cada aba mostra só o seu. Duração e
+ * "não assistidos" filtram antes de agrupar, para o cabeçalho de cada subgrupo contar só o que aparece.
+ */
+export const buildChannelList = <T extends ListItem>(
+  items: T[],
+  order: ItemOrder,
+  topic: string,
+  tabs: readonly TopicTab[],
+  q: string,
+  filters: VideoFilters = NO_FILTERS,
+  isWatched: (messageId: string) => boolean = () => false,
+): ChannelList<T> => {
+  const inTab = applyVideoFilters(itemsInTab(orderItems(items, order), topic), filters, isWatched);
   const grouped = topic === ALL && tabs.length > 0 ? groupByTab(inTab, tabs) : null;
   const headings = new Map<string, string>();
   for (const g of grouped ?? []) {
