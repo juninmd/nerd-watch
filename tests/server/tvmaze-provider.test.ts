@@ -69,6 +69,7 @@ describe('tvmazeSearchShows', () => {
       overview: 'Uma cidade fechada.\nFim.',
       imageUrl: 'https://static.example.test/m.jpg',
       rating: 6.6,
+      genres: [],
     });
   });
 

@@ -117,6 +117,6 @@ describe('GET /api/tvmaze/search', () => {
   test('devolve resultados mapeados', async () => {
     globalThis.fetch = (async () => json([{ score: 1, show: { id: 9105, name: 'Busca Rota', premiered: '2019-05-05', image: null, rating: { average: null } } }])) as unknown as typeof fetch;
     const body = await (await tvmazeRoutes.request('/search?q=busca-rota-tvmaze-9105')).json();
-    expect(body.results).toEqual([{ id: 9105, name: 'Busca Rota', year: '2019', status: null, overview: null, imageUrl: null, rating: null }]);
+    expect(body.results).toEqual([{ id: 9105, name: 'Busca Rota', year: '2019', status: null, overview: null, imageUrl: null, rating: null, genres: [] }]);
   });
 });
