@@ -173,7 +173,8 @@ export const streamDriveFile = async (fileId: string, range: string | undefined)
   const url = api(`/files/${fileId}`, { alt: 'media' });
   const rangeHeader = safeRange(range);
   const call = async () =>
-    fetchHeaders(driveFetch, url, { headers: { Authorization: `Bearer ${await getAccessToken()}`, ...(rangeHeader ? { Range: rangeHeader } : {}) } }, 30_000);
+    // `follow` explícito: o `fetchHeaders` comum é manual por padrão, e aqui o comportamento de antes (seguir) fica igual.
+    fetchHeaders(driveFetch, url, { redirect: 'follow', headers: { Authorization: `Bearer ${await getAccessToken()}`, ...(rangeHeader ? { Range: rangeHeader } : {}) } }, 30_000);
   let upstream = await call();
   if (upstream.status === 401) {
     await upstream.body?.cancel().catch(() => undefined);

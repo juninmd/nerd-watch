@@ -1,4 +1,6 @@
 import type { FetchFn } from '../oauth/client.ts';
+import { readBodyCapped } from '../../net/capped.ts';
+import { fetchHeaders } from '../../net/fetch.ts';
 import { isPrivateHost } from '../../torrent/magnet.ts';
 import { readSetting } from './settings.ts';
 
@@ -26,39 +28,10 @@ export const isHttpsUrl = (value: string): boolean => {
   }
 };
 
-/** Lê o corpo até `maxBytes`; passou do teto ou caiu no meio, cancela e devolve null (nunca guarda um arquivo grande na memória). */
+/** Lê o corpo até `maxBytes`; passou do teto, veio vazio ou caiu no meio, devolve null (nunca guarda um arquivo grande na memória). */
 export const readCapped = async (res: Response, maxBytes: number): Promise<Uint8Array | null> => {
-  const declared = Number(res.headers.get('content-length'));
-  if (declared > maxBytes || !res.body) {
-    await res.body?.cancel().catch(() => undefined);
-    return null;
-  }
-  const reader = res.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > maxBytes) {
-        await reader.cancel().catch(() => undefined);
-        return null;
-      }
-      chunks.push(value);
-    }
-  } catch {
-    await reader.cancel().catch(() => undefined);
-    return null;
-  }
-  if (total === 0) return null;
-  const out = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    out.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return out;
+  const bytes = await readBodyCapped(res, maxBytes).catch(() => null);
+  return bytes && bytes.byteLength > 0 ? bytes : null;
 };
 
 /** Só `http:`/`https:`, sem `usuário:senha@` na URL (a credencial vai no campo próprio, nunca na URL). Devolve null se inválida. */
@@ -89,47 +62,11 @@ export const insecureHttpProblem = (url: URL): string | null => {
 
 export type Fetcher = (input: string | URL, init?: RequestInit) => Promise<Response>;
 
-/**
- * Timeout só até os cabeçalhos: um vídeo grande leva minutos para terminar de transmitir e não pode ser cortado
- * no meio. Depois que a resposta chega o temporizador é desarmado.
- */
-export const fetchHeaders = async (doFetch: Fetcher, url: string | URL, init: RequestInit, ms: number): Promise<Response> => {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
-  try {
-    return await doFetch(url, { ...init, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-};
+export { fetchHeaders };
 
 /** Lê o corpo como texto com teto de bytes: um servidor que manda gigabytes de XML não derruba o processo. */
 export const readTextLimited = async (res: Response, maxBytes: number): Promise<string> => {
-  const declaredHeader = res.headers.get('content-length');
-  const declared = declaredHeader === null ? Number.NaN : Number(declaredHeader);
-  if (Number.isFinite(declared) && declared > maxBytes) {
-    await res.body?.cancel().catch(() => undefined);
-    throw new Error('resposta grande demais');
-  }
-  if (!res.body) return '';
-  const reader = res.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    for (let reads = 0; reads < 100_000; reads++) {
-      const { done, value } = await reader.read();
-      if (done) return new TextDecoder().decode(Buffer.concat(chunks));
-      total += value.byteLength;
-      if (total > maxBytes) {
-        await reader.cancel().catch(() => undefined);
-        throw new Error('resposta grande demais');
-      }
-      chunks.push(value);
-    }
-    await reader.cancel().catch(() => undefined);
-    throw new Error('resposta com chunks demais');
-  } catch (err) {
-    await reader.cancel().catch(() => undefined);
-    throw err;
-  }
+  const bytes = await readBodyCapped(res, maxBytes, 100_000);
+  if (bytes === null) throw new Error('resposta grande demais');
+  return new TextDecoder().decode(bytes);
 };

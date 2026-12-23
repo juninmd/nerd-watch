@@ -1,8 +1,9 @@
 import { hasControlChar } from '../../lib/text-guards.ts';
-import { readTextLimited, safeRange } from './http.ts';
+import { readCapped, readTextLimited, safeRange } from './http.ts';
 import { SourceError } from './types.ts';
 
-export { safeRange };
+// `readCapped` agora mora em `http.ts` (mesma semântica: null para vazio, teto ou queda); o re-export mantém quem importa daqui.
+export { readCapped, safeRange };
 
 /** Servidor de mídia da casa (Jellyfin, Plex): quem responde e como chamamos o segredo nas mensagens. */
 export interface Service {
@@ -114,41 +115,6 @@ export const getStream = async (service: Service, url: URL, headers: Record<stri
   } finally {
     clearTimeout(timer);
   }
-};
-
-/** Lê o corpo com teto de bytes: passou do limite (ou caiu no meio), para de ler e devolve null. */
-export const readCapped = async (res: Response, max: number): Promise<Uint8Array | null> => {
-  const declared = Number(res.headers.get('content-length'));
-  const reader = res.body?.getReader();
-  if (!reader || declared > max) {
-    await reader?.cancel().catch(() => undefined);
-    return null;
-  }
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    let chunk = await reader.read();
-    while (!chunk.done) {
-      total += chunk.value.byteLength;
-      if (total > max) {
-        await reader.cancel().catch(() => undefined);
-        return null;
-      }
-      chunks.push(chunk.value);
-      chunk = await reader.read();
-    }
-  } catch {
-    await reader.cancel().catch(() => undefined);
-    return null;
-  }
-  if (total === 0) return null;
-  const out = new Uint8Array(total);
-  let offset = 0;
-  for (const part of chunks) {
-    out.set(part, offset);
-    offset += part.byteLength;
-  }
-  return out;
 };
 
 /** Miniatura (jpeg/png validado depois por `saveThumb`). Qualquer falha vira null: capa é enriquecimento, não bloqueia a importação. */
