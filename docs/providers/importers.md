@@ -37,6 +37,12 @@ linha 2",101,tmdb,101,2026-01-02T03:04:05.000Z,
 | `tmdb_id` | inteiro positivo | não (ver "como as linhas casam") |
 | `source` / `source_id` | origem (`tmdb`, `tvmaze`, `anilist`, `archive`, `manual`) e o id nela | não (ver "como as linhas casam") |
 | `added_at` | data ISO. Exportada, ignorada na importação | não |
+| `lists` | nomes das listas do título, separados por barra vertical (a exportação usa espaço, barra, espaço). Ver "Coluna lists" abaixo | não (ausente = não mexe nas listas) |
+
+Coluna `lists`: a importação cria as listas que faltam e põe o título nelas, sem tirar de nenhuma outra. Um nome
+de lista pode conter a própria barra vertical ("Marvel | DC"): na célula ela vai escapada com barra invertida
+(`Marvel \| DC`), e uma barra invertida do nome vai dobrada (`\\`). Qualquer outra barra invertida é texto, então
+arquivos exportados antes desse escape continuam lendo igual.
 
 Nomes de coluna não diferenciam maiúsculas. Colunas extras são ignoradas. Se faltar `title`, `type` ou `status`
 no cabeçalho, o arquivo inteiro é recusado (400). Linha com número de colunas diferente do cabeçalho vira erro

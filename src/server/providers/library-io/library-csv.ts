@@ -19,6 +19,35 @@ const SOURCE_ID_RE: Partial<Record<TitleSource, RegExp>> = {
 
 /** Separador dos nomes de listas na coluna "lists": a exportação junta assim e a importação separa por `|`. */
 const LISTS_SEPARATOR = ' | ';
+
+/**
+ * Nome de lista pode ter `|` ("Marvel | DC"): sem escape, a importação o partiria em duas listas e o backup não
+ * voltaria igual. Na célula, `|` do nome vira `\|` e `\` vira `\\`.
+ */
+const escapeListName = (name: string): string => name.replace(/[\\|]/g, (ch) => `\\${ch}`);
+
+/**
+ * Separa a célula nos `|` sem escape. Só `\|` e `\\` são escapes: qualquer outra barra invertida é texto, então
+ * arquivos exportados antes do escape (e planilhas feitas à mão) continuam lendo como antes.
+ */
+const splitListNames = (raw: string): string[] => {
+  const parts: string[] = [];
+  let current = '';
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i] as string;
+    const next = raw[i + 1];
+    if (ch === '\\' && (next === '|' || next === '\\')) {
+      current += next;
+      i++;
+    } else if (ch === '|') {
+      parts.push(current);
+      current = '';
+    } else current += ch;
+  }
+  parts.push(current);
+  return parts;
+};
+
 const REQUIRED_COLUMNS = ['title', 'type', 'status'] as const;
 
 /** Excel precisa do BOM para ler acentos corretamente; o leitor o remove. */
@@ -79,7 +108,7 @@ export const exportLibraryCsv = (items: LibraryItem[], listNames: Map<string, st
       item.title.source,
       exportableId(item.title),
       item.added_at,
-      (listNames.get(item.title_id) ?? []).join(LISTS_SEPARATOR),
+      (listNames.get(item.title_id) ?? []).map(escapeListName).join(LISTS_SEPARATOR),
     ].map(guardCell),
   );
   return BOM + toCsv([[...LIBRARY_CSV_COLUMNS], ...rows]);
@@ -93,14 +122,14 @@ const optionalInt = (raw: string, name: string, min: number, max: number): numbe
 };
 
 /**
- * Coluna "lists": nomes separados por `|` (a exportação usa ` | `), aparados, sem vazios nem repetidos
+ * Coluna "lists": nomes separados por `|` (a exportação usa ` | `; `\|` é um `|` do próprio nome), aparados, sem vazios nem repetidos
  * (a primeira forma vale, sem diferenciar caixa). Nome fora da regra de listas ou nome demais recusa a
  * linha inteira, como título e notas; o resto do arquivo continua.
  */
 const parseListNames = (raw: string): string[] => {
   const names: string[] = [];
   const seen = new Set<string>();
-  for (const part of raw.split('|')) {
+  for (const part of splitListNames(raw)) {
     const trimmed = part.trim();
     if (trimmed === '') continue;
     let name: string;
