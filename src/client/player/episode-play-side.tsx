@@ -76,6 +76,7 @@ export function EpisodePlaySide({ ctx, list, ep, marker, streams, hd, host, onPi
             captions={{
               query: ep.name,
               ...(query.tmdbId ? { tmdbId: query.tmdbId } : {}),
+              ...(query.imdbId ? { imdbId: query.imdbId } : {}),
               mediaType: query.mediaType,
               season: ep.season,
               episode: ep.number,

@@ -53,7 +53,7 @@ export const resultOption = (r: SubtitleResultDto, imdbId: string | null, forCtx
         : {
             source: r.source,
             id: r.id,
-            imdbId: imdbId ?? undefined,
+            imdbId: imdbId ?? forCtx.imdbId,
             tmdbId: forCtx.tmdbId,
             mediaType: forCtx.mediaType,
             season: forCtx.season ?? null,

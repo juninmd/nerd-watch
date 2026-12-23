@@ -16,6 +16,11 @@ export interface CaptionContext {
   query?: string;
   /** Id da TMDB: a busca por addon converte para IMDb. */
   tmdbId?: number;
+  /**
+   * Id do IMDb (`tt…`), quando a página já sabe (séries da TVmaze, addons). As fontes de legenda só respondem por ele,
+   * e sem chave da TMDB o servidor não consegue traduzir o `tmdbId`: mandar o id pronto é o que faz a busca achar algo.
+   */
+  imdbId?: string;
   mediaType?: 'movie' | 'tv';
   season?: number | null;
   episode?: number | null;
@@ -36,7 +41,7 @@ export const LOCAL_OPTION = 'local';
 /** Opção de legenda de busca: uma por idioma, a primeira da lista (já ordenada pela preferência do servidor). */
 export const languageOption = (code: string): string => `lang:${code}`;
 
-export const canSearch = (ctx: CaptionContext | null): boolean => Boolean(ctx && (ctx.query || ctx.tmdbId));
+export const canSearch = (ctx: CaptionContext | null): boolean => Boolean(ctx && (ctx.query || ctx.tmdbId || ctx.imdbId));
 
 /** Uma legenda por idioma: a busca traz várias versões (releases) do mesmo idioma, e o menu lista idioma. */
 export const firstPerLanguage = <T extends { languageCode: string }>(results: T[]): T[] => {

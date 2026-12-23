@@ -18,6 +18,7 @@ export const searchCaptionOptions = async (ctx: CaptionContext): Promise<SearchO
     data = await searchSubtitles({
       query: ctx.query,
       tmdbId: ctx.tmdbId,
+      imdbId: ctx.imdbId,
       mediaType: ctx.mediaType,
       season: ctx.season ?? null,
       episode: ctx.episode ?? null,

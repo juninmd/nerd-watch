@@ -99,6 +99,7 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
                   playerHost={playerHost}
                   captions={{
                     query: meta.name,
+                    ...(imdb ? { imdbId: imdb.imdbId } : {}),
                     mediaType,
                     season: imdb?.season ?? null,
                     episode: imdb?.episode ?? null,
@@ -108,7 +109,7 @@ function AddonItem({ addonId, type, itemId, meta }: ItemProps & { meta: AddonMet
             </section>
           ),
         },
-        { key: 'subtitles', label: 'Legendas', content: <SubtitlesPanel query={meta.name} /> },
+        { key: 'subtitles', label: 'Legendas', content: <SubtitlesPanel query={meta.name} {...(imdb ? { imdbId: imdb.imdbId, season: imdb.season, episode: imdb.episode } : {})} /> },
       ]}
     />
   );
