@@ -20,6 +20,7 @@ import {
   trackOption,
 } from './player-captions-options.ts';
 import { createOffsetStore, offsetKey } from './player-captions-offset-store.ts';
+import { autoLanguageFor, createTitleCaptionStore, titleCaptionKey } from './player-captions-title-store.ts';
 import { type SearchState, searchCaptionOptions } from './player-captions-search.ts';
 import { createSecondCaption } from './player-captions-second.ts';
 import { applyCaptionStyle, createTrackSlot } from './player-captions-track.ts';
@@ -50,6 +51,9 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
   /** WebVTT da legenda em exibição, sem o atraso: é com ele que a sincronia automática compara. */
   let currentVtt = '';
   const offsets = createOffsetStore(storage);
+  const byTitle = createTitleCaptionStore(storage);
+  /** Idioma para ligar sozinha neste vídeo: o escolhido para o título vence a preferência geral. */
+  const autoLanguage = (): string | null => autoLanguageFor(byTitle.get(titleCaptionKey(ctx)), () => captionPrefs.autoLanguage(deviceLanguage()));
   let busy = false;
   let token = 0;
   let style: CaptionStyle = captionPrefs.style();
@@ -126,7 +130,10 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
       speech.setCues(null);
       second.hide();
       // Desligar pelo menu ou pela tecla vale para os próximos vídeos: a legenda não volta sozinha.
-      if (byUser) captionPrefs.setAutoOff(true);
+      if (byUser) {
+        captionPrefs.setAutoOff(true);
+        byTitle.set(titleCaptionKey(ctx), 'off');
+      }
       announce('Legendas desligadas');
       paint();
       return;
@@ -163,7 +170,10 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     // Só a escolha da pessoa vira preferência: uma escolha automática por aproximação (pt no lugar de pt-BR) não pode
     // trocar o idioma guardado.
     if (byUser) {
-      if (option.code) captionPrefs.setLanguage(option.code);
+      if (option.code) {
+        captionPrefs.setLanguage(option.code);
+        byTitle.set(titleCaptionKey(ctx), option.code);
+      }
       captionPrefs.setAutoOff(false);
     }
     speech.setCues(cueSpans(vtt));
@@ -285,7 +295,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     slot.drop();
     resetState(next);
     paint();
-    const language = captionPrefs.autoLanguage(deviceLanguage());
+    const language = autoLanguage();
     if (next && canSearch(next) && language) {
       void runSearch().then(() => {
         // Se o usuário escolheu outra coisa, ou o vídeo mudou, a preferência não passa por cima.
@@ -309,7 +319,7 @@ export const createCaptions = (opts: { video(): HTMLVideoElement | null }): Capt
     rebuild();
     paint();
     // Só liga sozinha se há preferência de idioma e o usuário ainda não escolheu nada.
-    const language = captionPrefs.autoLanguage(deviceLanguage());
+    const language = autoLanguage();
     const id = language && current === OFF && lastChoice === null && !busy ? preferredOption(fresh.map((t) => ({ id: t.id, code: t.lang })), language) : null;
     if (id) void select(id);
   };
