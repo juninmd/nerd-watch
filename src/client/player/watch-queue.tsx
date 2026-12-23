@@ -45,7 +45,7 @@ function NextRow({ item, onPlay }: { item: DockItem; onPlay(): void }) {
 }
 
 const earlierHeading = (order: QueueOrder): string =>
-  order === 'newest' ? 'Mais recentes' : order === 'oldest' ? 'Mais antigos' : 'Anteriores na lista';
+  order === 'newest' ? 'Mais recentes' : order === 'oldest' ? 'Mais antigos' : order === 'episodes' ? 'Episódios anteriores' : 'Anteriores na lista';
 
 export interface WatchQueueProps {
   queue: DockItem[];

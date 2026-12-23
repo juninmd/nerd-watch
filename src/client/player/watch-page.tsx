@@ -21,6 +21,7 @@ import {
   getVideo,
   minimizePlayer,
   playIndex,
+  QUEUE_ORDER_OPTIONS,
   type QueueOrder,
   savedPosition,
   setAutoplay,
@@ -37,13 +38,6 @@ import { WatchInfo } from './watch-info.tsx';
 import { WatchQueue } from './watch-queue.tsx';
 
 const NEXT_CHANNEL_COUNTDOWN = 8;
-
-const ORDER_OPTIONS = [
-  { value: 'newest', label: 'Mais recentes primeiro' },
-  { value: 'oldest', label: 'Mais antigos primeiro' },
-  { value: 'name', label: 'Nome (A–Z)' },
-  { value: 'name-desc', label: 'Nome (Z–A)' },
-];
 
 interface WatchViewProps {
   d: TelegramChannelDetailDto;
@@ -193,7 +187,7 @@ function WatchView({ d, channels, messageId, startAt }: WatchViewProps) {
         <Select
           label="Ordem"
           aria-label="Ordem da fila de vídeos"
-          options={ORDER_OPTIONS}
+          options={[...QUEUE_ORDER_OPTIONS]}
           value={order}
           onChange={changeOrder}
         />
