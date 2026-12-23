@@ -1,7 +1,7 @@
 import type { StatsSummary } from '../../server/stats/summary.ts';
 import { Card, SegmentedBar, Text } from '@juninmd/sonido';
 import { libraryParts } from './insights.ts';
-import { backlogView, formatCount, formatHours, plural } from './model.ts';
+import { backlogView, formatCount, formatHours, missingRuntimeText, plural } from './model.ts';
 import { StatLabel } from './stat-label.tsx';
 import { NumbersTable } from './stats-figures.tsx';
 
@@ -11,10 +11,7 @@ export function LibraryCards({ s }: { s: StatsSummary }) {
   const wt = lib.watchTime;
   const b = backlogView(s);
   const parts = libraryParts(s);
-  const missing =
-    wt.missingTitles > 0 || wt.episodesWithoutRuntime > 0
-      ? `${formatCount(wt.missingTitles)} ${plural(wt.missingTitles, 'título', 'títulos')} sem duração e ${formatCount(wt.episodesWithoutRuntime)} ${plural(wt.episodesWithoutRuntime, 'episódio', 'episódios')} sem duração ficaram de fora.`
-      : 'Duração completa para todos os assistidos.';
+  const missing = missingRuntimeText(wt.missingTitles, wt.episodesWithoutRuntime);
   return (
     <>
       <Card padding="md">

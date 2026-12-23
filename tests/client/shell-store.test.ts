@@ -3,13 +3,7 @@ import { createShellStore, type ShellState } from '../../src/client/app/shell-st
 
 const initial: ShellState = {
   activePath: '/',
-  drawerOpen: false,
-  compact: false,
-  navTop: true,
-  theme: 'dark',
   showLogout: false,
-  connected: null,
-  account: null,
   profiles: [],
   profileId: 'default',
   page: null,
@@ -32,7 +26,7 @@ describe('createShellStore', () => {
     const before = store.get();
     let calls = 0;
     store.subscribe(() => calls++);
-    store.set({ activePath: '/', drawerOpen: false });
+    store.set({ activePath: '/', showLogout: false });
     expect(calls).toBe(0);
     expect(store.get()).toBe(before);
   });
@@ -42,7 +36,7 @@ describe('createShellStore', () => {
     let calls = 0;
     const off = store.subscribe(() => calls++);
     off();
-    store.set({ compact: true });
+    store.set({ showLogout: true });
     expect(calls).toBe(0);
   });
 });

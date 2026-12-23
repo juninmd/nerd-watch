@@ -1,4 +1,4 @@
-import { EmptyState, Grid, PageHeader, Skeleton, Stack, Text } from '@juninmd/sonido';
+import { EmptyState, Grid, Skeleton, Stack, Text } from '@juninmd/sonido';
 
 import { useEffect, useState } from 'react';
 import { type HealthResponse, health } from '../api/index.ts';
@@ -9,6 +9,7 @@ import { TelegramLogin } from '../channels/telegram-login.tsx';
 import { resolveVersionStatus, type VersionStatus } from '../platform/version-info.ts';
 import { versionLabel } from '../platform/version.ts';
 import type { IconName } from '../ui/icons.ts';
+import { PageHead } from '../ui/page-head.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { ConnCard } from './conn-card.tsx';
 import { DriveConnect } from './drive-connect.tsx';
@@ -119,7 +120,7 @@ export function ConnectionsPage({ query }: { query: URLSearchParams }) {
 
   return (
     <>
-      <PageHeader variant="plain" titleAs="h1" title="Conexões" description="Tudo que o app usa de fora, num lugar só: o que está ligado, o que falta e como resolver." />
+      <PageHead title="Conexões" description="Tudo que o app usa de fora, num lugar só: o que está ligado, o que falta e como resolver." />
       <Stack gap="xl">
         <section aria-labelledby="account-connections">
           <Stack gap="md">

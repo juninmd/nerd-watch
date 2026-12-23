@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { TvmazeMoreDto } from '../../src/client/api/index.ts';
-import { backgroundOf, channelKind, episodeTypeTag, externalLinks, factsOf, groupCrew, metaByEpisode, seasonSummaryText, showAgenda, statusLabel } from '../../src/client/catalog/tvmaze-view.ts';
+import { backgroundOf, channelKind, episodeTypeTag, externalLinks, factsOf, groupCrew, metaByEpisode, seasonSummaryText, showAgenda, stampLabel } from '../../src/client/catalog/tvmaze-view.ts';
+import { statusLabel } from '../../src/client/catalog/status-label.ts';
 
 const person = (id: number, name: string, over: Record<string, unknown> = {}) => ({ id, name, imageUrl: null, country: null, birthday: null, deathday: null, gender: null, ...over });
 
@@ -9,6 +10,16 @@ const MORE = (over: Partial<TvmazeMoreDto> = {}): TvmazeMoreDto => ({
   scheduleTime: '21:00', scheduleDays: ['Sunday'], weight: 90, updatedAt: null, channels: [], externals: { imdb: null, thetvdb: null, tvrage: null },
   akas: [], cast: [], crew: [], images: [], seasons: [], episodes: [], nextEpisode: null, previousEpisode: null,
   attribution: { name: 'TVmaze', url: 'https://www.tvmaze.com/' }, ...over,
+});
+
+describe('stampLabel', () => {
+  const episode = (airstamp: string) => ({ airstamp, airdate: airstamp.slice(0, 10) }) as unknown as Parameters<typeof stampLabel>[0];
+
+  test('episódio de outro ano mostra o ano; o deste ano não', () => {
+    const now = new Date('2026-06-15T12:00:00Z');
+    expect(stampLabel(episode('2013-09-29T12:00:00Z'), now)).toContain('2013');
+    expect(stampLabel(episode('2026-06-20T12:00:00Z'), now)).not.toContain('2026');
+  });
 });
 
 describe('tvmaze-view', () => {
@@ -47,7 +58,7 @@ describe('tvmaze-view', () => {
   });
 
   test('status em inglês da TVmaze e da TMDB aparece em português', () => {
-    expect(statusLabel('Ended')).toBe('encerrada');
+    expect(statusLabel('Ended')).toBe('encerrado');
     expect(statusLabel('Returning Series')).toBe('em exibição');
     expect(statusLabel('Algo Novo')).toBe('Algo Novo');
     expect(statusLabel(null)).toBeNull();

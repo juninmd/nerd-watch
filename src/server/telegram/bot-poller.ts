@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import { config } from '../config/config.ts';
 import { getDb } from '../db/database.ts';
 import { getTelegramChannelByHandle, upsertTelegramItems } from '../repo/telegram.ts';
 import { getChannelPostUpdates, telegramBotEnabled, type TgVideoMessage } from '../providers/telegram/bot.ts';
@@ -9,20 +10,18 @@ import { getChannelPostUpdates, telegramBotEnabled, type TgVideoMessage } from '
  * Offset não é persistido entre restarts (fica em memória); reprocessar updates antigos é inofensivo porque
  * `upsertTelegramItems` é idempotente por (channel_id, message_id).
  */
-let offset = 0;
-let running = false;
-let backoffTimer: ReturnType<typeof setTimeout> | null = null;
-let wakeBackoff: (() => void) | null = null;
+let current: { token: string | undefined; stop: AbortController } | null = null;
 
-const sleepBackoff = (ms: number): Promise<void> =>
+const sleepBackoff = (ms: number, signal: AbortSignal): Promise<void> =>
   new Promise((resolve) => {
-    wakeBackoff = resolve;
-    backoffTimer = setTimeout(() => {
-      backoffTimer = null;
-      wakeBackoff = null;
+    const done = (): void => {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', done);
       resolve();
-    }, ms);
-    backoffTimer.unref?.();
+    };
+    const timer = setTimeout(done, ms);
+    timer.unref?.();
+    signal.addEventListener('abort', done);
   });
 
 const storePost = (db: Database, post: TgVideoMessage): void => {
@@ -47,39 +46,45 @@ const storePost = (db: Database, post: TgVideoMessage): void => {
   );
 };
 
-const loop = async (): Promise<void> => {
+/** O offset é do loop, não do módulo: ele só vale para o bot que emitiu os updates. */
+const loop = async (signal: AbortSignal): Promise<void> => {
+  let offset = 0;
   try {
     const db = await getDb();
-    while (running) {
+    while (!signal.aborted) {
       try {
-        const { nextOffset, posts } = await getChannelPostUpdates(offset);
+        const { nextOffset, posts } = await getChannelPostUpdates(offset, signal);
+        if (signal.aborted) return;
         offset = nextOffset;
         for (const post of posts) storePost(db, post);
       } catch (err) {
+        if (signal.aborted) return;
         // Token revogado, 409 de outro consumidor do getUpdates, falha de rede: sem log isso é um poller
         // morto e silencioso — canais em modo bot simplesmente param de ganhar vídeos, sem nenhum sinal em lugar nenhum.
         console.error('[telegram bot-poller] falhou:', err instanceof Error ? err.message : err);
-        if (running) await sleepBackoff(5000);
+        await sleepBackoff(5000, signal);
       }
     }
   } finally {
-    running = false;
+    if (current?.stop.signal === signal) current = null;
   }
 };
 
+/**
+ * Um loop por vez: dois `getUpdates` juntos rendem 409 do Telegram. Parar cancela o long polling em voo, e
+ * trocar o token do bot recomeça o loop do zero.
+ */
 export const startTelegramBotPoller = (): void => {
-  if (!telegramBotEnabled() || running) return;
-  running = true;
-  void loop();
+  if (!telegramBotEnabled()) return;
+  const token = config.telegram.botToken;
+  if (current?.token === token) return;
+  stopTelegramBotPoller();
+  const stop = new AbortController();
+  current = { token, stop };
+  void loop(stop.signal);
 };
 
 export const stopTelegramBotPoller = (): void => {
-  running = false;
-  if (backoffTimer) {
-    clearTimeout(backoffTimer);
-    backoffTimer = null;
-  }
-  const wake = wakeBackoff;
-  wakeBackoff = null;
-  wake?.();
+  current?.stop.abort();
+  current = null;
 };

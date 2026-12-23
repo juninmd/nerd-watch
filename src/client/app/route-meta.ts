@@ -19,6 +19,8 @@ const EXACT_LABELS: Record<string, string> = {
   '/descobrir': 'Descobrir',
 };
 
+export const NOT_FOUND_LABEL = 'Página não encontrada';
+
 const MAX_QUERY_IN_TITLE = 60;
 
 export const routeLabel = (path: string, query: URLSearchParams): string => {
@@ -36,7 +38,7 @@ export const routeLabel = (path: string, query: URLSearchParams): string => {
   if (path.startsWith('/person/')) return 'Pessoa';
   if (path.startsWith('/addons/')) return 'Addon do Stremio';
   if (path.startsWith('/commons/')) return 'Wikimedia Commons';
-  return 'Página não encontrada';
+  return NOT_FOUND_LABEL;
 };
 
 export const routeTitle = (path: string, query: URLSearchParams): string => `${routeLabel(path, query)} · nerd-watch`;

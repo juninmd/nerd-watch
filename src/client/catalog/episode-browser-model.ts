@@ -1,3 +1,5 @@
+import type { WatchStatus } from '../../server/types.ts';
+import { pluralize } from '../ui/pluralize.ts';
 import { type EpisodeMarker, isEpisodeWatched } from '../library/episode-progress.ts';
 
 /** Episódio no formato comum das fichas (TMDB e TVmaze): a tela de episódios não sabe de onde veio. */
@@ -15,7 +17,6 @@ export interface EpisodeView {
 }
 
 export type EpisodeSort = 'number' | 'rating' | 'recent';
-export type EpisodeLayout = 'grid' | 'list';
 
 export interface EpisodeFilter {
   query: string;
@@ -46,19 +47,41 @@ export const filterEpisodes = (episodes: EpisodeView[], filter: EpisodeFilter, m
   return out.sort((a, b) => a.number - b.number);
 };
 
-/** Quantos episódios vão até o marcador (inclusive) e o total, para o anel de progresso. */
-export const progressFromMarker = (seasons: Array<{ number: number; count: number }>, marker: EpisodeMarker | null): { watched: number; total: number } => {
-  let watched = 0;
-  let total = 0;
-  for (const s of seasons) {
-    if (s.number <= 0) continue;
-    total += s.count;
-    if (!marker) continue;
-    if (s.number < marker.season) watched += s.count;
-    else if (s.number === marker.season) watched += Math.min(s.count, Math.max(0, marker.episode));
-  }
-  return { watched, total };
+interface SeasonCount {
+  number: number;
+  count: number;
+}
+
+/** Episódios vistos de uma temporada pelo marcador: anteriores completas, a do marcador até ele, posteriores zero. */
+export const seasonWatched = ({ number, count }: SeasonCount, marker: EpisodeMarker | null): number => {
+  if (!marker || number > marker.season) return 0;
+  return number < marker.season ? count : Math.min(count, Math.max(0, marker.episode));
 };
+
+/** Total visto da série; especiais (temporada 0) ficam fora da conta. */
+export const progressFromMarker = (seasons: readonly SeasonCount[], marker: EpisodeMarker | null): { watched: number; total: number } =>
+  seasons
+    .filter((s) => s.number > 0)
+    .reduce((sum, s) => ({ watched: sum.watched + seasonWatched(s, marker), total: sum.total + s.count }), { watched: 0, total: 0 });
+
+/**
+ * Barra "24 de 73 episódios" do destaque; sem marcador (ou sem episódios) não há barra. Série marcada como assistida
+ * conta inteira, mesmo que o marcador tenha ficado no meio.
+ */
+export const seriesProgress = (
+  seasons: readonly SeasonCount[],
+  marker: EpisodeMarker | null,
+  status?: WatchStatus | null,
+): { value: number; label: string } | null => {
+  const { watched: upToMarker, total } = progressFromMarker(seasons, marker);
+  const watched = status === 'watched' ? total : upToMarker;
+  if (watched === 0 || total === 0) return null;
+  return { value: watched / total, label: `${watched} de ${pluralize(total, 'episódio', 'episódios')}` };
+};
+
+/** Nome da temporada no seletor, com o que já foi visto: "Temporada 2 · 4 de 10". */
+export const seasonLabel = (season: SeasonCount & { name: string }, marker: EpisodeMarker | null): string =>
+  marker ? `${season.name} · ${seasonWatched(season, marker)} de ${season.count}` : `${season.name} · ${season.count} ep.`;
 
 /** `T2 · E07`: código curto usado nos cartões e no modal. */
 export const episodeCode = (ep: Pick<EpisodeView, 'season' | 'number'>): string => `T${ep.season} · E${String(ep.number).padStart(2, '0')}`;
@@ -69,7 +92,3 @@ export const episodeCode = (ep: Pick<EpisodeView, 'season' | 'number'>): string 
  */
 export const hidesSpoiler = (state: EpisodeState, marker: EpisodeMarker | null, reveal: boolean): boolean =>
   !reveal && marker !== null && state === 'unseen';
-
-/** Até este número de temporadas cabem abas; séries longas (novelas, One Piece) viram menu suspenso. */
-export const SEASON_TABS_MAX = 8;
-export const seasonPicker = (count: number): 'tabs' | 'select' => (count > SEASON_TABS_MAX ? 'select' : 'tabs');

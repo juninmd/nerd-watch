@@ -27,8 +27,11 @@ describe('grades que cedem em tela estreita', () => {
     expect(source('connections/data-page.tsx')).toMatch(/<Grid min="340px"/);
   });
 
-  test('grade de pôsteres: usa o Grid do Sonido, cujo trilho mínimo cede quando não cabe', () => {
-    expect(source('library/library-grid.tsx')).toMatch(/<Grid min="9rem"/);
+  test('grade de pôsteres: a trilha mínima cede quando não cabe e o celular fica com três colunas', () => {
+    expect(source('library/library-grid.tsx')).toContain('className="poster-grid"');
+    const css = source('styles/cards.css');
+    expect(css).toMatch(/\.poster-grid \{[^}]*minmax\(min\(100%, [\d.]+rem\), 1fr\)/);
+    expect(css).toMatch(/\.poster-grid \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
   });
 
   test('grade de vídeos do canal: usa o Grid do Sonido, cujo trilho mínimo cede quando não cabe', () => {
@@ -55,14 +58,13 @@ describe('casca e player em tela estreita', () => {
     expect(dock).toMatch(/max-\[1120px\]:order-1/);
   });
 
-  test('dock usa o espaço ocupado pelo menu e pelas abas móveis apenas quando aparecem', () => {
+  test('dock ocupa a largura toda e sobe só quando a barra do celular aparece', () => {
     const dock = source('player/player-dock-bar.tsx');
-    const layout = source('styles/layout.css');
-    expect(dock).toContain('left-[var(--nw-dock-start)]');
+    const shell = source('styles/shell.css');
+    expect(dock).toContain('inset-x-0');
     expect(dock).toContain('bottom-[var(--nw-tabs-inset)]');
-    expect(layout).toContain('--nw-dock-start: 0px');
-    expect(layout).toContain('#app:has(.shell-sidebar[data-compact="true"])');
-    expect(layout).toContain('#app:has(.shell-quick-nav)');
+    expect(shell).toContain('--nw-tabs-inset: 0px');
+    expect(shell).toMatch(/#app:has\(\.tabbar\) \{\s*--nw-tabs-inset: calc\(/);
   });
 
   test('controles do player quebram em vez de sair do palco (a fileira da barra não é nowrap)', () => {
@@ -70,8 +72,9 @@ describe('casca e player em tela estreita', () => {
   });
 
   test('o player e os próximos vídeos empilham antes de espremer o palco', () => {
-    expect(source('player/watch-page.tsx')).toMatch(/max-\[1260px\]:grid-cols-\[1fr\]/);
-    expect(source('player/episode-play-page.tsx')).toMatch(/max-\[1260px\]:grid-cols-\[1fr\]/);
+    expect(source('player/watch-page.tsx')).toContain('className="watch-grid"');
+    expect(source('player/episode-play-page.tsx')).toContain('className="watch-grid"');
+    expect(source('styles/screens.css')).toMatch(/@media \(width <= 78\.75rem\) \{\s*\.watch-grid \{\s*grid-template-columns: minmax\(0, 1fr\)/);
   });
 
   test('ações do cartão "continuar assistindo" têm 44 px no toque', () => {
@@ -81,13 +84,15 @@ describe('casca e player em tela estreita', () => {
 
   test('esqueletos e trilhos do carrossel contêm spans visually-hidden sem criar rolagem horizontal', () => {
     const css = source('styles/screens.css');
-    expect(css).toMatch(/\.sn-carousel__rail,\s*\.sn-skeleton\s*\{\s*position:\s*relative;/);
+    expect(css).toMatch(/\.sn-skeleton\s*\{\s*position:\s*relative;/);
+    expect(source('styles/cards.css')).toMatch(/\.rail__track \{\s*position: relative;/);
   });
 
   test('URLs em accordions e identificadores longos em pôsteres quebram linha sem cortar', () => {
-    const css = source('styles/screens.css');
-    expect(css).toMatch(/\.sn-accordion__inner\s*\{\s*overflow-wrap:\s*anywhere;/);
-    expect(css).toMatch(/\.sn-poster-card__title\s*\{\s*overflow-wrap:\s*anywhere;/);
+    // Quem garante é o Sonido (3.22.3 em diante): se uma versão perder a regra, o corte volta sem ninguém tocar no app.
+    const sonido = (name: string): string => readFileSync(join(import.meta.dir, `../../node_modules/@juninmd/sonido/dist/css/${name}.css`), 'utf8');
+    expect(sonido('Accordion')).toMatch(/\.sn-accordion__inner\s*\{[^}]*overflow-wrap:\s*anywhere/);
+    expect(sonido('PosterCard')).toMatch(/\.sn-poster-card__title\s*\{[^}]*overflow-wrap:\s*anywhere/);
   });
 
   test('cartão de addon no Início estica o título para truncar dentro do padding', () => {

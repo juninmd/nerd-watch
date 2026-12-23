@@ -49,7 +49,11 @@ const streamAndCatalog = [
 
 const searchable = [{ type: 'movie', id: 'top', name: 'Top', extra: [{ name: 'search' }] }];
 
+const originalFetch = globalThis.fetch;
+
 beforeEach(() => {
+  // A busca também consulta TVmaze, Archive e outros: sem isto o teste dependia da internet e estourava o tempo.
+  globalThis.fetch = (async () => json({}, 503)) as unknown as typeof fetch;
   resetDbForTests(openDb(':memory:'));
   setHostResolver(async () => ['93.184.216.34']);
   setAddonFetch(async (url) => {
@@ -65,6 +69,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  globalThis.fetch = originalFetch;
   setAddonFetch();
   setHostResolver();
   resetDbForTests();

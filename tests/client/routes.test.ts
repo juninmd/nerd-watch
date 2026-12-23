@@ -48,6 +48,13 @@ describe('resolveRoute', () => {
     }
   });
 
+  test('parâmetro com % solto é página não encontrada, não uma exceção na tela', () => {
+    for (const path of ['/title/tvmaze/tv/%E0%A4%A', '/lists/100%', '/telegram/%', '/addons/a/movie/%zz']) {
+      expect(idOf(path)).toBeNull();
+    }
+    expect(idOf('/lists/100%25')).toBe('listDetail');
+  });
+
   test('cada tela aparece uma vez na tabela', () => {
     const ids = ROUTES.map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);

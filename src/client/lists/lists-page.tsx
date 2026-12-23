@@ -1,4 +1,4 @@
-import { Button, EmptyState, Grid, PageHeader, Section, Skeleton, Stack, TextField } from '@juninmd/sonido';
+import { Button, EmptyState, Grid, Section, Skeleton, Stack, TextField } from '@juninmd/sonido';
 import { type FormEvent, useEffect, useState } from 'react';
 import { createList, listLists } from '../api/lists.ts';
 import { listSavedViews, listSmartCounts } from '../api/saved-views.ts';
@@ -8,6 +8,7 @@ import { useAbortable } from '../app/use-abortable.ts';
 import { useAlive } from '../library/use-alive.ts';
 import { hasMore, usePagedList } from '../library/use-paged-list.ts';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { ListCard } from './list-card.tsx';
 import { type SmartList, smartLists } from './smart-lists.ts';
@@ -86,10 +87,8 @@ export function ListsPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHead
         title="Listas"
-        titleAs="h1"
-        variant="plain"
         description="Coleções suas, só neste computador. Um título pode estar em várias listas."
       />
       <Stack as="form" gap="sm" className="items-start sm:flex-row sm:items-end" onSubmit={create}>

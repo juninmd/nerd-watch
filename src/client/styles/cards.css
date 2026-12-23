@@ -1,0 +1,208 @@
+/* Trilho e cartão de título: os únicos do app. Início, Explorar, Canais e ficha usam os mesmos. */
+.rail {
+  display: grid;
+  gap: var(--sn-space-3);
+  min-width: 0;
+}
+
+.rail__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sn-space-3);
+  min-block-size: 36px;
+}
+
+.rail__head > :nth-child(2) {
+  margin-inline-start: auto;
+}
+
+/* A confirmação "Limpar tudo" quebra a linha em vez de espremer o título. */
+.rail__head:has(.sn-confirm) {
+  flex-wrap: wrap;
+}
+
+.rail__nav {
+  display: flex;
+  gap: 2px;
+}
+
+/* O trilho vai até a borda da tela, mas o primeiro cartão alinha com o título. */
+.rail__track {
+  position: relative;
+  display: grid;
+  grid-auto-columns: var(--rail-item, 10.5rem);
+  grid-auto-flow: column;
+  gap: clamp(0.625rem, 1vw, 1rem);
+  margin-inline: calc(-1 * var(--nw-gutter));
+  padding: 6px var(--nw-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--nw-gutter);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.rail__track > * {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.rail[data-shape="wide"] {
+  --rail-item: clamp(15rem, 22vw, 20rem);
+}
+
+.rail[data-shape="poster"] {
+  --rail-item: clamp(8.25rem, 11.4vw, 12rem);
+}
+
+@media (width < 54rem) {
+  .rail[data-shape="poster"] {
+    --rail-item: 30vw;
+  }
+
+  .rail[data-shape="wide"] {
+    --rail-item: 68vw;
+  }
+}
+
+@media (pointer: coarse) {
+  .rail__nav {
+    display: none;
+  }
+}
+
+/* ——— Cartão ——— */
+.poster-card .sn-poster-card__art,
+.poster-card.sn-poster-card__frame .sn-poster-card__art {
+  overflow: hidden;
+  border-radius: var(--sn-radius-control);
+  background: var(--sn-color-surface-2);
+}
+
+.poster-card .sn-artwork {
+  background: var(--sn-color-surface-2);
+}
+
+/* Sem arte: superfície neutra com as iniciais, em vez do arco-íris por título. */
+.sn-artwork__placeholder {
+  background: linear-gradient(160deg, var(--sn-color-surface-hover), var(--sn-color-surface));
+}
+
+.sn-artwork__initials {
+  color: var(--sn-color-text-faint);
+  text-shadow: none;
+}
+
+.poster-card .sn-artwork__img {
+  transition:
+    opacity 0.3s ease,
+    transform 0.5s var(--nw-ease);
+}
+
+.poster-card .sn-poster-card__progress {
+  inset-inline: 0;
+  inset-block-end: 0;
+  border-radius: 0;
+}
+
+.poster-card .sn-poster-card__title {
+  font-size: 0.875rem;
+  text-wrap: pretty;
+  -webkit-line-clamp: 1;
+}
+
+.poster-card .sn-poster-card__meta {
+  font-size: 0.8125rem;
+  color: var(--sn-color-text-faint);
+  -webkit-line-clamp: 1;
+}
+
+.poster-card .sn-badge {
+  border-radius: 5px;
+}
+
+@media (hover: hover) {
+  .sn-poster-card.poster-card:is(a, button):hover .sn-poster-card__art,
+  .poster-card .sn-poster-card:is(a, button):hover .sn-poster-card__art {
+    transform: none;
+    box-shadow: 0 0 0 2px var(--sn-color-text);
+  }
+
+  .poster-card:hover .sn-artwork__img--in {
+    transform: scale(1.045);
+  }
+}
+
+@media (width < 36rem) {
+  .poster-card .sn-poster-card__title {
+    font-size: 0.8125rem;
+  }
+
+  .poster-card .sn-poster-card__meta {
+    font-size: 0.75rem;
+  }
+}
+
+/* "Continuar assistindo": as ações flutuam sobre a arte e aparecem com cursor ou foco; no toque ficam embaixo. */
+.continue-watching-card {
+  position: relative;
+}
+
+@media (hover: hover) {
+  .continue-watching-card .sn-poster-card__actions {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-end: 6px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .continue-watching-card .sn-poster-card__actions .sn-button {
+    background: color-mix(in oklab, var(--sn-color-bg) 82%, transparent);
+    color: var(--sn-color-text);
+  }
+
+  .continue-watching-card:is(:hover, :focus-within) .sn-poster-card__actions {
+    opacity: 1;
+  }
+}
+
+/* ——— Grade de cartões ——— */
+.poster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.25rem), 1fr));
+  gap: clamp(1rem, 1.6vw, 1.5rem) clamp(0.625rem, 1vw, 1rem);
+}
+
+@media (width < 36rem) {
+  .poster-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.person-card {
+  display: block;
+}
+
+.person-card .sn-artwork {
+  border-radius: var(--sn-radius-control);
+}
+
+.credit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--sn-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Seção do Início que pode trazer dois trilhos (ou nenhum: ela some sem deixar vão). */
+.home-section {
+  display: grid;
+  gap: clamp(1.5rem, 2.6vw, 2.5rem);
+}
+
+.home-section:not(:has(> *)) {
+  display: none;
+}

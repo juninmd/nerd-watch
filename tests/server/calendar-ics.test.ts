@@ -149,11 +149,14 @@ describe('buildCalendarIcs', () => {
     expect(unfold(second)).toContain('DTSTAMP:20270601T083000Z');
   });
 
-  test('UID distingue episódios e datas diferentes do mesmo título', () => {
+  test('UID distingue episódios do mesmo título', () => {
     const ep1 = uidOf(build([episode({ episodeNumber: 1 })]));
     const ep2 = uidOf(build([episode({ episodeNumber: 2 })]));
-    const otherDate = uidOf(build([episode({ date: '2026-11-12' })]));
-    expect(new Set([ep1, ep2, otherDate]).size).toBe(3);
+    expect(ep1).not.toBe(ep2);
+  });
+
+  test('estreia remarcada mantém o UID: o evento muda de dia no calendário em vez de duplicar', () => {
+    expect(uidOf(build([episode({ date: '2026-11-12' })]))).toBe(uidOf(build([episode()])));
   });
 
   test('UID de títulos com fontes diferentes e ids com caracteres especiais não colide', () => {

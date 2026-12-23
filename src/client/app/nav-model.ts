@@ -1,8 +1,8 @@
 import type { IconName } from '../ui/icons.ts';
 
 /**
- * Modelo do menu lateral: grupos por intenção, itens, atalhos e qual item está ativo. Sem DOM, para
- * testar direto (tests/client/nav-model.test.ts). `app/shell.tsx` só desenha o que sai daqui.
+ * Modelo da navegação: destinos, abas de cada destino, atalhos e qual item está ativo. Sem DOM, para testar direto
+ * (tests/client/nav-model.test.ts). `topbar.tsx`, `tab-bar.tsx` e `section-tabs.tsx` só desenham o que sai daqui.
  */
 export interface NavItem {
   path: string;
@@ -10,42 +10,25 @@ export interface NavItem {
   icon: IconName;
   /** Letra do atalho "g + letra" (o mesmo mapa vive em shortcut-keys.ts). */
   key: string;
-  /** Rótulo curto para a barra de abas quando o nome completo não cabe. */
-  shortLabel?: string;
-}
-
-export interface NavGroup {
-  label: string;
-  items: NavItem[];
 }
 
 /**
- * Seis destinos no menu. Telas irmãs (Listas, Diário, Conexões…) viraram abas dentro do destino: o menu diz
- * "onde estou", as abas dizem "qual parte". Os caminhos antigos continuam valendo, só ganharam uma família.
+ * Destinos do dia a dia, na mesma ordem no topo e na barra do celular. Telas irmãs (Listas, Diário, Conexões…) são
+ * abas dentro do destino: a navegação diz "onde estou", as abas dizem "qual parte".
  */
-export const NAV_GROUPS: readonly NavGroup[] = [
-  {
-    label: 'Meu espaço',
-    items: [
-      { path: '/', label: 'Início', icon: 'home', key: 'h' },
-      { path: '/library', label: 'Biblioteca', icon: 'library', key: 'b' },
-      { path: '/agenda', label: 'Agenda', icon: 'calendar', key: 'a' },
-    ],
-  },
-  {
-    label: 'Descobrir',
-    items: [
-      { path: '/search', label: 'Explorar', icon: 'search', key: 's' },
-      { path: '/telegram', label: 'Canais', icon: 'send', key: 't' },
-    ],
-  },
-  {
-    label: 'Sistema',
-    items: [{ path: '/settings', label: 'Ajustes', icon: 'sliders', key: 'j' }],
-  },
+export const PRIMARY_NAV: readonly NavItem[] = [
+  { path: '/', label: 'Início', icon: 'home', key: 'h' },
+  { path: '/search', label: 'Explorar', icon: 'search', key: 's' },
+  { path: '/library', label: 'Biblioteca', icon: 'library', key: 'b' },
+  { path: '/agenda', label: 'Agenda', icon: 'calendar', key: 'a' },
+  { path: '/telegram', label: 'Canais', icon: 'send', key: 't' },
 ];
 
-export const NAV_ITEMS: readonly NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+/** Ajustes não é lugar de assistir: mora no menu da conta, com atalho e abas próprias. */
+export const NAV_ITEMS: readonly NavItem[] = [
+  ...PRIMARY_NAV,
+  { path: '/settings', label: 'Ajustes', icon: 'sliders', key: 'j' },
+];
 
 export interface SectionTab {
   path: string;
@@ -90,10 +73,10 @@ const underPath = (path: string, base: string): boolean => path === base || path
 /** Família de cada destino: caminhos (e filhos) que acendem o item do menu. */
 const FAMILY: Readonly<Record<string, readonly string[]>> = {
   '/': [],
-  '/library': ['/library', '/title', '/lists', '/diary', '/stats'],
+  '/library': ['/library', '/title', '/play', '/lists', '/diary', '/stats'],
   '/agenda': ['/agenda'],
   '/search': ['/search', '/descobrir', '/public-domain', '/commons', '/nasa', '/peertube', '/person'],
-  '/telegram': ['/telegram', '/watch', '/play'],
+  '/telegram': ['/telegram', '/watch'],
   '/settings': ['/settings', '/connections', '/credentials', '/data'],
 };
 
@@ -115,16 +98,6 @@ export const sectionFor = (activePath: string): { label: string; tabs: readonly 
   return null;
 };
 
-/**
- * Abas da barra inferior no celular: quatro destinos cabem com alvo de toque confortável; Canais e Ajustes
- * ficam em "Mais", que abre a gaveta completa.
- */
-const MOBILE_TAB_PATHS = ['/', '/search', '/library', '/agenda'] as const;
-
-export const MOBILE_TABS: readonly NavItem[] = MOBILE_TAB_PATHS.map(
-  (path) => NAV_ITEMS.find((item) => item.path === path) as NavItem,
-);
-
 /** Todo destino alcançável por "g + letra": os do menu e os das abas, com a tela a que levam. */
 export const GO_TARGETS: readonly { key: string; path: string; label: string }[] = [
   ...NAV_ITEMS.map((i) => ({ key: i.key, path: i.path, label: i.label })),
@@ -138,48 +111,4 @@ export const goKeys = (): Record<string, string> => {
   const keys: Record<string, string> = { i: '/', x: '/connections' };
   for (const target of GO_TARGETS) keys[target.key] = target.path;
   return keys;
-};
-
-const COMPACT_KEY = 'nw:nav-compact';
-
-/** Preferência de menu compacto (só ícones). Sem localStorage (modo privado), vale só a sessão. */
-export const readNavCompact = (storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): boolean => {
-  try {
-    return storage?.getItem(COMPACT_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-
-export const writeNavCompact = (
-  value: boolean,
-  storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage,
-): void => {
-  try {
-    storage?.setItem(COMPACT_KEY, value ? '1' : '0');
-  } catch {
-    /* preferência dura só a sessão */
-  }
-};
-
-const TOP_KEY = 'nw:nav-top';
-
-/** Navegação no topo (padrão) ou menu lateral. Sem localStorage (modo privado), vale só a sessão. */
-export const readNavTop = (storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): boolean => {
-  try {
-    return storage?.getItem(TOP_KEY) !== '0';
-  } catch {
-    return true;
-  }
-};
-
-export const writeNavTop = (
-  value: boolean,
-  storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage,
-): void => {
-  try {
-    storage?.setItem(TOP_KEY, value ? '1' : '0');
-  } catch {
-    /* preferência dura só a sessão */
-  }
 };

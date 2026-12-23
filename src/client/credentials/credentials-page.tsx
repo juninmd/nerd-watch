@@ -1,9 +1,10 @@
-import { Grid, PageHeader, Skeleton } from '@juninmd/sonido';
+import { Grid, Skeleton } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { listCredentials } from '../api/credentials.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { ConnCard } from '../connections/conn-card.tsx';
 import type { IconName } from '../ui/icons.ts';
+import { PageHead } from '../ui/page-head.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { CredentialField } from './credential-field.tsx';
 import { type CredentialSection, groupCredentials } from './credentials-model.ts';
@@ -24,7 +25,7 @@ export function CredentialsPage() {
 
   return (
     <>
-      <PageHeader variant="plain" titleAs="h1"
+      <PageHead
         title="Credenciais"
         description={
           <>

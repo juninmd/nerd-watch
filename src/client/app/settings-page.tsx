@@ -1,12 +1,14 @@
-import { Badge, Button, Card, EmptyState, Grid, PageHeader, RadioGroup, SearchField, Stack, Text } from '@juninmd/sonido';
+import { Badge, Button, Card, EmptyState, Grid, SearchField, Select, Stack, Switch, Text } from '@juninmd/sonido';
 import { useEffect, useState } from 'react';
 import { type HealthResponse, health } from '../api/index.ts';
 import { resolveVersionStatus, type VersionStatus } from '../platform/version-info.ts';
 import { Icon } from '../ui/icon.tsx';
+import { PageHead } from '../ui/page-head.tsx';
 import { HideCard } from './hide-card.tsx';
 import { logout } from './logout.ts';
 import { openReportIssue } from './report-issue.ts';
 import { SectionHead } from './section-head.tsx';
+import { TvCard } from '../tv/tv-card.tsx';
 import { matchSettings, notifySummary } from './settings-model.ts';
 import { seasonEnabled, setSeasonEnabled } from './season-store.ts';
 import { openShortcutHelp } from './shortcuts.ts';
@@ -14,12 +16,12 @@ import { DEFAULT_THEME, getThemePref, onThemeChange, setThemePref, THEME_LABEL, 
 
 function ThemeCard() {
   const [pref, setPref] = useState<ThemePref>(getThemePref);
-  // O botão de tema da barra superior também muda a preferência: o cartão acompanha.
+  // "Sistema" troca sozinho quando o aparelho muda: o cartão acompanha.
   useEffect(() => onThemeChange(setPref), []);
   return (
     <Card padding="md">
       <SectionHead icon="moon" title="Aparência" text={`${THEME_LABEL[DEFAULT_THEME]} é o padrão. “Sistema” acompanha o seu aparelho.`} />
-      <RadioGroup label="Tema" options={THEME_OPTIONS.map((t) => ({ value: t.id, label: t.label }))} value={pref} onChange={setThemePref} />
+      <Select label="Tema" options={THEME_OPTIONS.map((t) => ({ value: t.id, label: t.label }))} value={pref} onChange={(v) => setThemePref(v as ThemePref)} />
     </Card>
   );
 }
@@ -29,16 +31,12 @@ function SeasonCard() {
   return (
     <Card padding="md">
       <SectionHead icon="star" title="Datas comemorativas" text="Natal, Ano Novo, Carnaval, Halloween e outros feriados ganham um emoji na marca e uma chuva leve de enfeites." />
-      <RadioGroup
-        label="Datas comemorativas"
-        options={[
-          { value: 'on', label: 'Ligadas' },
-          { value: 'off', label: 'Desligadas' },
-        ]}
-        value={on ? 'on' : 'off'}
-        onChange={(v) => {
-          setSeasonEnabled(v === 'on');
-          setOn(v === 'on');
+      <Switch
+        label="Mostrar enfeites"
+        checked={on}
+        onChange={(next) => {
+          setSeasonEnabled(next);
+          setOn(next);
         }}
       />
     </Card>
@@ -141,9 +139,7 @@ export function SettingsPage() {
 
   return (
     <Stack gap="lg">
-      <PageHeader
-        variant="plain"
-        titleAs="h1"
+      <PageHead
         title="Ajustes e avisos"
         description="Aparência, atalhos e o estado dos avisos de lançamento."
       />
@@ -156,6 +152,7 @@ export function SettingsPage() {
             <SeasonCard />
           </>
         )}
+        {shown.has('tv') && <TvCard />}
         {shown.has('shortcuts') && (
           <Card padding="md">
             <SectionHead icon="keyboard" title="Atalhos de teclado" text="Ctrl K abre a paleta; g + letra vai a uma tela; ? lista todos." />

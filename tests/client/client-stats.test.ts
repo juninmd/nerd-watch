@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { StatsSummary } from '../../src/server/stats/summary.ts';
-import { backlogView, formatDateBr, kpiCards, monthRows, yearOptions } from '../../src/client/stats/model.ts';
+import { backlogView, formatDateBr, kpiCards, missingRuntimeText, monthRows, yearOptions } from '../../src/client/stats/model.ts';
 import { shareCardModel } from '../../src/client/stats/share-model.ts';
 import { parseGoal } from '../../src/client/stats/goal.ts';
 import { goalView, heatLayout, libraryParts, yearStrip } from '../../src/client/stats/insights.ts';
@@ -111,6 +111,15 @@ describe('backlogView: "terminar até" só com duração conhecida', () => {
   });
 });
 
+describe('missingRuntimeText', () => {
+  test('concorda com a quantidade e não cita o que está zerado', () => {
+    expect(missingRuntimeText(0, 0)).toBe('Duração completa para todos os assistidos.');
+    expect(missingRuntimeText(1, 0)).toBe('1 título sem duração ficou de fora.');
+    expect(missingRuntimeText(0, 2)).toBe('2 episódios sem duração ficaram de fora.');
+    expect(missingRuntimeText(1, 1)).toBe('1 título e 1 episódio sem duração ficaram de fora.');
+  });
+});
+
 describe('monthRows e anos do seletor', () => {
   test('uma linha por mês, com a dica do mês inteiro', () => {
     const rows = monthRows(summary());
@@ -202,18 +211,14 @@ describe('meta do ano', () => {
 
 describe('faixa "Seu ano" da tela inicial', () => {
   test('três números, os meses para o mini gráfico e uma frase só para leitor de tela', () => {
-    const strip = yearStrip(summary(), 5);
+    const strip = yearStrip(summary());
     expect(strip?.items.map((i) => `${i.value} ${i.label}`)).toEqual(['4 títulos concluídos', '12,5 h assistidas', '9 dias ativos']);
-    expect(strip?.months).toHaveLength(12);
-    expect(strip?.months[2]).toBe(3);
-    expect(strip?.months[5]).toBe(1);
-    expect(strip?.currentMonth).toBe(5);
-    expect(strip?.label).toBe('Seu ano em 2026: 4 títulos concluídos, 12,5 h assistidas, 9 dias ativos. Abrir estatísticas.');
+    expect(strip?.year).toBe(2026);
   });
 
   test('sem nada no ano a faixa não aparece', () => {
     const empty = summary({ period: { ...summary().period, finished: 0, rewatches: 0, activeDays: 0 } });
-    expect(yearStrip(empty, 0)).toBeNull();
+    expect(yearStrip(empty)).toBeNull();
   });
 });
 

@@ -16,17 +16,8 @@ video::cue(.nw-second),
   font-size: calc(var(--nw-cue-scale, 1) * 0.95rem);
 }
 
-.play-placeholder {
-  display: flex;
-}
-
 /* Somente um slot com conteúdo ocupa o palco. O portal vazio não esconde o estado da fonte. */
 .play-host > .stream-slot:empty,
 .play-host:has(> .stream-slot:not(:empty)) > .play-placeholder {
   display: none;
-}
-
-/* Carrossel da home: a confirmação "Limpar tudo" quebra a linha em vez de espremer o título. */
-.sn-carousel__head:has(.sn-confirm) {
-  flex-wrap: wrap;
 }

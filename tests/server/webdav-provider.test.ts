@@ -111,6 +111,20 @@ describe('configuração', () => {
     expect(validateWebdavUrl('ftp://nas.test/dav')).not.toBeNull();
     expect(validateWebdavUrl('https://nas.test/dav?x=1')).not.toBeNull();
     expect(validateWebdavUrl('http://192.168.0.10:8080/dav')).toBeNull();
+    // Senha por http só na rede da casa (ou na VPN de malha, que já cifra).
+    for (const host of ['localhost:8080', 'nas', 'nas.local', '172.16.0.1', '172.31.255.255', '[::1]', '[fd00::1]', '100.101.102.103']) {
+      expect(validateWebdavUrl(`http://${host}/dav`)).toBeNull();
+    }
+    for (const host of ['dav.example.com', '172.15.0.1', '172.32.0.1', '100.128.0.1', '8.8.8.8']) {
+      expect(validateWebdavUrl(`http://${host}/dav`)).toContain('use https');
+      expect(validateWebdavUrl(`https://${host}/dav`)).toBeNull();
+    }
+    process.env.ALLOW_INSECURE_HTTP_SOURCES = 'true';
+    try {
+      expect(validateWebdavUrl('http://dav.example.com/dav')).toBeNull();
+    } finally {
+      delete process.env.ALLOW_INSECURE_HTTP_SOURCES;
+    }
   });
 
   test('sem variável obrigatória a fonte diz o que falta, sem tocar na rede', async () => {

@@ -98,12 +98,14 @@ const callApi = async (params: Record<string, string>): Promise<RawPage[]> => {
     await res.body?.cancel();
     throw new Error(`Wikimedia Commons respondeu ${res.status}`);
   }
-  let data: { query?: { pages?: RawPage[] } };
+  let data: { error?: { code?: string }; query?: { pages?: RawPage[] } };
   try {
-    data = JSON.parse(await readTextLimited(res, MAX_JSON_BYTES)) as { query?: { pages?: RawPage[] } };
+    data = JSON.parse(await readTextLimited(res, MAX_JSON_BYTES)) as typeof data;
   } catch {
     throw new Error('Wikimedia Commons devolveu uma resposta inesperada');
   }
+  // A API do MediaWiki responde erro (limite de uso, busca fora do ar) com HTTP 200: sem isto ele virava "nenhum resultado" em cache.
+  if (data.error) throw new Error(`Wikimedia Commons recusou a consulta (${data.error.code ?? 'sem código'})`);
   return data.query?.pages ?? [];
 };
 

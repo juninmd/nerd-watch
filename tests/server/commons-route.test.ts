@@ -28,6 +28,15 @@ const mock = (pages: unknown[], calls: string[] = []) => {
 };
 
 describe('GET /api/commons/search', () => {
+  test('erro da API com HTTP 200 vira 502 e não fica em cache como "nenhum resultado"', async () => {
+    globalThis.fetch = (async () => Response.json({ error: { code: 'ratelimited' } })) as unknown as typeof fetch;
+    expect((await commonsRoutes.request('/search?q=erro-com-200')).status).toBe(502);
+
+    mock([page('File:Lua.webm', 'video/webm')]);
+    const res = await commonsRoutes.request('/search?q=erro-com-200');
+    expect((await res.json()).results).toHaveLength(1);
+  });
+
   test('mapeia só vídeos, com licença e autor sem HTML', async () => {
     const calls: string[] = [];
     mock([page('File:Big_Buck_Bunny.webm', 'video/webm'), page('File:Foto.jpg', 'image/jpeg')], calls);

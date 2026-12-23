@@ -1,8 +1,9 @@
 import { mkdirSync } from 'node:fs';
 import parseTorrent from 'parse-torrent';
-import WebTorrent from 'webtorrent';
+import type WebTorrent from 'webtorrent';
 import { config, torrentEnabled } from '../config/config.ts';
 import { isPlayableVideo } from '../media/playable.ts';
+import { createTorrentClient } from './client.ts';
 import { isSafeTorrentPath } from './magnet.ts';
 import { type EpisodeHint, episodeFileIndex } from './episode-file.ts';
 import { rankVideoFiles, resolveVideoIndex, type TorrentFileLike, type VideoCandidate } from './select.ts';
@@ -263,6 +264,8 @@ interface Handle {
   identifier: string;
   torrent: Torrent;
   fileIndex: number;
+  /** Falso até o primeiro arquivo ser escolhido; antes disso nada é baixado. */
+  picked: boolean;
   lastAccess: number;
   /** Leituras em andamento. Enquanto houver uma, o handle não pode ser destruído. */
   activeStreams: number;
@@ -288,7 +291,7 @@ const getClient = (): InstanceType<typeof WebTorrent> => {
     return client;
   }
   mkdirSync(config.torrent.downloadPath, { recursive: true });
-  client = new WebTorrent({
+  client = createTorrentClient({
     maxConns: config.torrent.maxConnections,
     // Teto modesto de upload: o app é player, não seedbox. `0` bloquearia o upload de vez e os
     // peers nos chocariam (ver comentário em config.ts) — quem encerra o seeding é o sweeper.
@@ -334,6 +337,7 @@ const waitForMetadata = (torrent: Torrent, identifier: string): Promise<void> =>
       clearTimeout(timer);
       detach('ready', onReady);
       detach('error', onError);
+      detach('close', onClose);
     };
     const onReady = () => {
       cleanup();
@@ -343,6 +347,11 @@ const waitForMetadata = (torrent: Torrent, identifier: string): Promise<void> =>
       cleanup();
       reject(new TorrentUnavailableError(`${identifier}: ${err.message}`));
     };
+    // O client que cai destrói os torrents sem 'error': sem isto a pessoa esperaria o timeout e leria "nenhum peer".
+    const onClose = () => {
+      cleanup();
+      reject(new TorrentUnavailableError('o motor P2P caiu ao abrir a rede deste computador; veja o log do servidor'));
+    };
     const timer = setTimeout(() => {
       cleanup();
       reject(new TorrentUnavailableError(`metadata não chegou em ${config.torrent.metadataTimeoutMs / 1000}s (nenhum peer respondeu)`));
@@ -351,6 +360,7 @@ const waitForMetadata = (torrent: Torrent, identifier: string): Promise<void> =>
 
     torrent.once('ready', onReady);
     torrent.once('error', onError);
+    torrent.once('close', onClose);
   });
 
 export interface OpenTorrentResult {
@@ -368,6 +378,15 @@ export interface OpenTorrentResult {
 const streamUrlFor = (infoHash: string, fileIndex: number, convert = false): string =>
   `/api/torrent/${infoHash}/${convert ? 'live' : 'stream'}/${fileIndex}`;
 
+/** Baixa só o arquivo escolhido. O anterior é solto; quem ainda o lê segura os próprios pedaços pelo stream. */
+const pickFile = (handle: Handle, index: number): void => {
+  if (handle.picked && handle.fileIndex === index) return;
+  if (handle.picked) handle.torrent.files[handle.fileIndex]?.deselect();
+  handle.torrent.files[index]?.select();
+  handle.fileIndex = index;
+  handle.picked = true;
+};
+
 /** Troca o derivado de um handle já aberto (ou só descreve o atual, se `fileIndex` for omitido). */
 const applyFileIndex = (handle: Handle, fileIndex: number | undefined): OpenTorrentResult => {
   const opts = { convert: handle.convert };
@@ -377,7 +396,7 @@ const applyFileIndex = (handle: Handle, fileIndex: number | undefined): OpenTorr
   const selected = resolveVideoIndex(filesOf(handle.torrent), fileIndex, opts);
   if (!selected) throw new TorrentBadFileIndexError(fileIndex ?? -1);
 
-  handle.fileIndex = selected.index;
+  pickFile(handle, selected.index);
   handle.lastAccess = Date.now();
   return {
     infoHash: handle.infoHash,
@@ -405,6 +424,8 @@ const openFresh = async (torrentId: string | Buffer, identifier: string, require
     destroyStoreOnDestroy: true,
     // Pasta própria por torrent: destruir apaga arquivo por nome, e o nome vem de terceiros (ou já existe na pasta do usuário).
     addUID: true,
+    // Sem isto o webtorrent baixa o torrent inteiro: 661 MB para tocar um arquivo de 44 MB. Quem escolhe é `pickFile`.
+    deselect: true,
   });
 
   try {
@@ -430,6 +451,7 @@ const openFresh = async (torrentId: string | Buffer, identifier: string, require
     identifier,
     torrent,
     fileIndex: 0,
+    picked: false,
     lastAccess: Date.now(),
     activeStreams: 0,
     convert,
@@ -560,7 +582,8 @@ export const torrentStatus = (infoHash: string): TorrentStatus | null => {
     progress: file.progress,
     downloadSpeed: handle.torrent.downloadSpeed,
     numPeers: handle.torrent.numPeers,
-    downloaded: handle.torrent.downloaded,
+    // Do arquivo, como `totalLength`: o contador do torrent soma sobras e dava "281 MB de 43.8 MB".
+    downloaded: Math.round(file.progress * file.length),
     totalLength: file.length,
     streamUrl: streamUrlFor(infoHash, handle.fileIndex, handle.convert && !isPlayableVideo(file.name)),
   };

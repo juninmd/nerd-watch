@@ -24,9 +24,8 @@
     "desktop:build": "bun run build:client && bun run build:server && tauri build"
   },
   "dependencies": {
-    "@fontsource-variable/big-shoulders-display": "5.3.1",
     "@fontsource-variable/inter-tight": "5.3.1",
-    "@juninmd/sonido": "^3.21.1",
+    "@juninmd/sonido": "^3.22.3",
     "@tauri-apps/api": "2.13.0",
     "hls.js": "1.7.5",
     "hono": "5.0.3",

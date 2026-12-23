@@ -1,4 +1,4 @@
-/* Datas comemorativas: emoji na marca, brilho no topo e chuva leve de emojis. Sem data, nada disso aparece. */
+/* Datas comemorativas: emoji na marca e chuva leve de emojis. Sem data, nada disso aparece. */
 .nw-season-mark {
   font-size: 0.9em;
   line-height: 1;
@@ -6,12 +6,7 @@
   animation: nw-season-bob 3.2s ease-in-out infinite;
 }
 
-html[data-season] .topbar {
-  box-shadow: 0 10px 40px -24px var(--nw-season-tint);
-}
-
-html[data-season] .nw-wordmark svg,
-html[data-season] .topbar .sn-appheader__icon svg {
+html[data-season] .topbar__brand > svg {
   color: var(--nw-season-tint);
 }
 
@@ -28,7 +23,7 @@ html[data-season] .topbar .sn-appheader__icon svg {
   inset-block-start: -2rem;
   inset-inline-start: var(--x);
   font-size: var(--s);
-  opacity: 0.4;
+  opacity: 0.22;
   animation: nw-season-fall var(--d) linear var(--delay) infinite;
 }
 

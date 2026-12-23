@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://github.com/juninmd/nerd-watch" version="1.0.0" viewmodes="maximized">
+  <tizen:application id="NerdWatch1.nerdwatch" package="NerdWatch1" required_version="6.0"/>
+  <name>Nerd Watch</name>
+  <content src="index.html"/>
+  <icon src="icon.png"/>
+  <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+  <access origin="*" subdomains="true"/>
+  <!-- O endereço é o que a pessoa digita: não dá para listar aqui o servidor da casa dela. -->
+  <tizen:allow-navigation>*</tizen:allow-navigation>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:profile name="tv-samsung"/>
+  <!-- Sem ponteiro: as setas chegam como tecla, que é o que o modo TV usa. -->
+  <tizen:setting screen-orientation="landscape" context-menu="disable" pointing-device-support="disable" hwkey-event="enable"/>
+</widget>

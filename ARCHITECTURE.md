@@ -27,11 +27,12 @@ e com terceiros. `src/shared` tem o pouco que os dois lados usam (conversão de 
 
 | Pasta | O que tem |
 |---|---|
-| `main.ts` | Monta a casca (`app/shell.tsx`, React + Sonido: menu, barra superior) e o player fixo, e despacha a rota. Não conhece nenhuma tela. |
+| `main.ts` | Monta a casca (`app/shell.tsx`: topo em texto, barra inferior no celular, abas da seção) e o player fixo, e despacha a rota. Não conhece nenhuma tela. |
 | `app/` | Roteador de hash, **tabela de rotas** (`routes.tsx`), títulos de rota, memória de rolagem, atalhos, paleta `Ctrl K`, estado global pequeno (toast). |
 | `api/` | Cliente HTTP, um arquivo por domínio (`library.ts`, `telegram.ts`, `stats.ts`, ...). `index.ts` só reexporta. Os tipos `...Dto` espelham as respostas das rotas. |
-| `ui/` | Peças sem regra de negócio: card, carrossel, ícones, efeitos (confete, tilt, transição de tela), formatação de data. |
+| `ui/` | Peças sem regra de negócio, uma de cada: destaque (`billboard.tsx`), trilho (`rail.tsx`), cabeçalho (`page-head.tsx`), painel de filtros, faixa de números, selos de pôster, ícones, confete, transição de tela e formatação de data. |
 | `home/`, `library/`, `lists/`, `catalog/`, `calendar/`, `stats/`, `channels/`, `connections/`, `addons/`, `diary/`, `credentials/`, `player/` | A feature inteira: a tela (`*-page.tsx`), suas peças e a lógica pura dela. |
+| `tv/` | Modo TV: teclas do controle, navegação por setas, foco por tela e player em tela inteira (ADR 0012). |
 | `platform/` | Ponte do desktop (Tauri): IPC, versão instalada e aviso de release nova; no navegador vira no-op. |
 | `pwa/` | Service worker, manifesto e ícone. |
 | `styles/` | CSS por área, importado por `styles.css` e empacotado num arquivo só no build. `tokens.css` tem as variáveis. |
@@ -79,7 +80,7 @@ Não há DOM nos testes: por isso a lógica fica em módulos puros.
 ## Receitas
 
 **Nova tela.** Crie `src/client/<feature>/<nome>-page.tsx`; acrescente em `PAGES` e `ROUTES` (`app/routes.tsx`);
-rótulo em `app/route-meta.ts`; se for item de menu, `NAV_GROUPS` em `app/nav-model.ts`; caso em `tests/client/routes.test.ts`.
+rótulo em `app/route-meta.ts`; se for item de menu, `PRIMARY_NAV` (topo e barra inferior) ou `SECTIONS` (aba) em `app/nav-model.ts`; caso em `tests/client/routes.test.ts`.
 
 **Novo endpoint.** `src/server/routes/<recurso>.ts` (validação + DTO) → SQL em `src/server/repo/<recurso>.ts` →
 registre em `src/server/app.ts` → função tipada em `src/client/api/<domínio>.ts` → teste de rota em

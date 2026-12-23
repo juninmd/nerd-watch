@@ -15,22 +15,11 @@ export const progressLabel = (item: LibraryItemDto, next?: EpisodeRef): string |
   return season !== null && episode !== null ? `parou em T${season} · Ep ${episode}` : undefined;
 };
 
-/** Texto do destaque "Continuar": o próximo episódio ("Continuar · T2 · Ep 8"); sem episódio, o tipo. */
-export const heroMeta = (item: LibraryItemDto, next?: EpisodeRef): string => {
-  if (next) return `Continuar · T${next.season} · Ep ${next.episode}`;
-  const where = progressLabel(item);
-  if (where) return `Continuar · ${where}`;
-  return item.title.mediaType === 'tv' ? 'Continuar · Série' : 'Continuar · Filme';
-};
-
-/** Quantos títulos o destaque gira (stream-goat usa os primeiros do 1º catálogo). */
+/** Quantos títulos em andamento o destaque oferece para escolher. */
 export const HERO_MAX = 5;
-/** Tempo de cada slide do destaque, em ms. */
-export const HERO_INTERVAL_MS = 9000;
 
 export interface HeroSlide {
   item: LibraryItemDto;
-  meta: string;
   /** Novidade do título ("3 episódios novos"); sem episódio novo, nada: posição na fila não é informação. */
   highlight?: string;
   /** Próximo episódio da fila: o botão "Continuar" pode ir direto a ele em vez de abrir a ficha. */
@@ -50,14 +39,10 @@ export const heroSlides = (
   ranked.sort((a, b) => Number(b.fresh > 0) - Number(a.fresh > 0) || a.rank - b.rank);
   return ranked.slice(0, HERO_MAX).map(({ item, fresh }) => ({
     item,
-    meta: heroMeta(item, nextEpisode.get(item.titleId)),
     next: nextEpisode.get(item.titleId),
     highlight: fresh > 0 ? (fresh === 1 ? '1 episódio novo' : `${fresh} episódios novos`) : undefined,
   }));
 };
-
-/** Próximo slide com volta ao início; lista vazia fica em 0. */
-export const nextSlide = (index: number, count: number, dir: 1 | -1 = 1): number => (count ? (index + dir + count) % count : 0);
 
 interface UpNextLike {
   titleId: string;
