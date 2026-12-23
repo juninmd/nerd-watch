@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
 import { getDb } from '../db/database.ts';
-import { guardInput, readJsonObject } from '../http/json-body.ts';
+import { guardInput, parsePage, readJsonObject } from '../http/json-body.ts';
 import { enrichTvmazeStats } from '../metadata/tvmaze-stats.ts';
 import { refreshAllChannelLinks } from '../repo/telegram-links.ts';
-import { type BulkLibraryAction, bulkLibraryAction, listLibrary, removeLibraryEntry, rewatchLibraryEntry, upsertLibraryEntry, type LibraryItem } from '../repo/library.ts';
+import { type BulkLibraryAction, bulkLibraryAction, listLibrary, listLibraryPage, removeLibraryEntry, rewatchLibraryEntry, upsertLibraryEntry, type LibraryItem } from '../repo/library.ts';
 import { listDiary, listLibraryHistory, parseHistoryPage } from '../repo/library-history.ts';
 import { InvalidProgressError, markProgressThrough, ProgressNotFoundError } from '../repo/library-progress.ts';
 import { getTitle } from '../repo/titles.ts';
@@ -59,13 +59,30 @@ export const libraryItemResponse = (item: LibraryItem) => ({
   },
 });
 
-libraryRoutes.get('/', async (c) => {
-  const statusParam = c.req.query('status');
-  if (statusParam && !isWatchStatus(statusParam)) return c.json({ error: 'status inválido' }, 400);
-  const db = await getDb();
-  const items = listLibrary(db, statusParam as WatchStatus | undefined);
-  return c.json({ items: items.map(libraryItemResponse) });
-});
+export const LIBRARY_PAGE_MAX = 200;
+const LIBRARY_PAGE_DEFAULT = 60;
+
+/**
+ * Sem `limit` nem `offset` devolve tudo, como antes: a tela da Biblioteca filtra, ordena e conta no navegador.
+ * Com um deles pagina (`limit` 1..200, padrão 60). `total` vem sempre e respeita `status`.
+ */
+libraryRoutes.get('/', (c) =>
+  guardInput(c, async () => {
+    const statusParam = c.req.query('status');
+    if (statusParam && !isWatchStatus(statusParam)) return c.json({ error: 'status inválido' }, 400);
+    const status = statusParam as WatchStatus | undefined;
+    const limitRaw = c.req.query('limit');
+    const offsetRaw = c.req.query('offset');
+    const db = await getDb();
+    if (limitRaw === undefined && offsetRaw === undefined) {
+      const items = listLibrary(db, status);
+      return c.json({ items: items.map(libraryItemResponse), total: items.length });
+    }
+    const { limit, offset } = parsePage(limitRaw, offsetRaw, LIBRARY_PAGE_MAX, LIBRARY_PAGE_DEFAULT);
+    const page = listLibraryPage(db, { status, limit, offset });
+    return c.json({ items: page.items.map(libraryItemResponse), total: page.total, limit, offset });
+  }),
+);
 
 const UP_NEXT_LIMIT_MAX = 50;
 

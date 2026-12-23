@@ -47,6 +47,8 @@ export interface LibraryItemDto {
 
 export interface LibraryListResponse {
   items: LibraryItemDto[];
+  /** Quantas entradas o filtro de status pega no servidor (com `limit`, mais do que `items`). */
+  total: number;
 }
 
 export const listLibrary = (status?: WatchStatus, signal?: AbortSignal): Promise<LibraryListResponse> =>
