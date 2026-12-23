@@ -1,5 +1,6 @@
 import { type TelegramItemDto, telegramPlayUrl } from '../api/index.ts';
 import type { DockItem } from '../player/player-dock.ts';
+import { compareEpisodeKeys, type EpisodeKey, episodeKeyOf } from './episode-key.ts';
 
 /**
  * Telegram não tem campo de título — usa a 1ª linha da legenda como título e o resto como descrição.
@@ -63,20 +64,28 @@ export const pickNextChannel = <T extends { titleId: string; itemCount: number }
   return null;
 };
 
-export type ItemOrder = 'newest' | 'oldest' | 'name' | 'name-desc';
+export type ItemOrder = 'newest' | 'oldest' | 'name' | 'name-desc' | 'episodes';
 
 /**
  * Ordena por data de postagem (`postedAt`; sem data cai para o id da mensagem, que cresce com o tempo) ou por nome
- * (título, sem acento, com números naturais). Não altera a lista original.
+ * (título, sem acento, com números naturais) ou por episódio (temporada/episódio lidos da legenda; empate e vídeo
+ * sem número seguem por nome e, por fim, do mais antigo ao mais novo). Não altera a lista original.
  */
 export const orderItems = <T extends { messageId: string; postedAt?: string | null; caption?: string | null; fileName?: string | null }>(
   items: T[],
   order: ItemOrder,
 ): T[] => {
+  const name = (i: T) => normalizeSearch(itemTitle({ ...i, caption: i.caption ?? null }));
   if (order === 'name' || order === 'name-desc') {
-    const key = (i: T) => normalizeSearch(itemTitle({ ...i, caption: i.caption ?? null }));
-    const sorted = [...items].sort((a, b) => key(a).localeCompare(key(b), 'pt-BR', { numeric: true }) || Number(a.messageId) - Number(b.messageId));
+    const sorted = [...items].sort((a, b) => name(a).localeCompare(name(b), 'pt-BR', { numeric: true }) || Number(a.messageId) - Number(b.messageId));
     return order === 'name' ? sorted : sorted.reverse();
+  }
+  if (order === 'episodes') {
+    // Chave calculada uma vez por vídeo: o sort compara cada um várias vezes.
+    const keys = new Map<T, { ep: EpisodeKey | null; name: string }>(items.map((i) => [i, { ep: episodeKeyOf(i), name: name(i) }]));
+    const k = (i: T) => keys.get(i) ?? { ep: null, name: '' };
+    // Parte do "mais antigos primeiro": o sort é estável, então o empate final fica na ordem de postagem.
+    return orderItems(items, 'oldest').sort((a, b) => compareEpisodeKeys(k(a).ep, k(b).ep) || k(a).name.localeCompare(k(b).name, 'pt-BR', { numeric: true }));
   }
   const time = (i: T) => {
     const t = i.postedAt ? Date.parse(i.postedAt) : Number.NaN;

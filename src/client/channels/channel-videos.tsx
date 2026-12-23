@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { acceptTelegramSuggestions, refreshTelegramChannel, type TelegramChannelDetailDto, type TelegramItemDto } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
 import { canRefreshMode } from '../connections/source-modes.ts';
-import { type QueueOrder, setQueueOrder } from '../player/player-dock.ts';
+import { QUEUE_ORDER_OPTIONS, type QueueOrder, setQueueOrder } from '../player/player-dock.ts';
 import { Icon } from '../ui/icon.tsx';
 import { VideosFooter } from './channel-footer.tsx';
 import type { ChannelList } from './channel-list.ts';
@@ -25,13 +25,6 @@ export interface ViewState {
   topic: string;
   order: QueueOrder;
 }
-
-const ORDER_OPTIONS = [
-  { value: 'newest', label: 'Mais recentes primeiro' },
-  { value: 'oldest', label: 'Mais antigos primeiro' },
-  { value: 'name', label: 'Nome (A–Z)' },
-  { value: 'name-desc', label: 'Nome (Z–A)' },
-];
 
 interface ChannelVideosProps {
   d: TelegramChannelDetailDto;
@@ -104,7 +97,7 @@ export function ChannelVideos({ d, tabs, view, patch, list, onPlay, pinned, onPl
             {total > 1 && (
               <Select
                 label="Ordem dos vídeos"
-                options={ORDER_OPTIONS}
+                options={[...QUEUE_ORDER_OPTIONS]}
                 value={view.order}
                 onChange={(v) => {
                   setQueueOrder(v as QueueOrder);

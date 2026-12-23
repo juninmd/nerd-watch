@@ -33,6 +33,7 @@ export {
   getAutoSkip,
   getCountdownSeconds,
   getQueueOrder,
+  QUEUE_ORDER_OPTIONS,
   type QueueOrder,
   setAutoplay,
   setAutoSkip,

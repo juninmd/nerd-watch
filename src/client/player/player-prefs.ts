@@ -7,14 +7,22 @@ const SPEED_KEY = 'nw.player.speed';
 const AUTOPLAY_KEY = 'nw.player.autoplay';
 const ORDER_KEY = 'nw.player.order';
 
-/** Ordem em que o canal é listado e enfileirado: do mais recente ao mais antigo (padrão) ou o contrário. */
-export type QueueOrder = 'newest' | 'oldest' | 'name' | 'name-desc';
-const ORDERS: readonly string[] = ['newest', 'oldest', 'name', 'name-desc'];
+/** Ordem em que o canal é listado e enfileirado: data (mais recente é o padrão), nome ou episódio lido da legenda. */
+export type QueueOrder = 'newest' | 'oldest' | 'name' | 'name-desc' | 'episodes';
+const ORDERS: readonly string[] = ['newest', 'oldest', 'name', 'name-desc', 'episodes'];
 export const getQueueOrder = (): QueueOrder => {
   const v = storage.getItem(ORDER_KEY);
   return ORDERS.includes(v ?? '') ? (v as QueueOrder) : 'newest';
 };
 export const setQueueOrder = (order: QueueOrder): void => storage.setItem(ORDER_KEY, order);
+/** Opções do menu de ordem, iguais na tela do canal e na fila do player. */
+export const QUEUE_ORDER_OPTIONS: readonly { value: QueueOrder; label: string }[] = [
+  { value: 'newest', label: 'Mais recentes primeiro' },
+  { value: 'oldest', label: 'Mais antigos primeiro' },
+  { value: 'episodes', label: 'Episódios (1 → N)' },
+  { value: 'name', label: 'Nome (A–Z)' },
+  { value: 'name-desc', label: 'Nome (Z–A)' },
+];
 export const getAutoplay = (): boolean => storage.getItem(AUTOPLAY_KEY) !== '0';
 export const setAutoplay = (on: boolean): void => storage.setItem(AUTOPLAY_KEY, on ? '1' : '0');
 
