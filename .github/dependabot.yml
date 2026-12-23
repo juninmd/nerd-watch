@@ -19,3 +19,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+
+  # Imagem base do Dockerfile fixada por digest (issue #40): sem isto o digest envelhece parado.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
