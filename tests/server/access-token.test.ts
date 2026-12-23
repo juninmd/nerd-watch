@@ -63,12 +63,14 @@ describe('sessionValue', () => {
   const GEN = 'fake-generation-aaaa';
 
   test('é derivado por HMAC: determinístico, muda com token ou geração e não contém o token', () => {
-    const value = sessionValue(TOKEN, GEN);
-    expect(value).toBe(sessionValue(TOKEN, GEN));
-    expect(value).not.toBe(sessionValue(`${TOKEN}x`, GEN));
-    expect(value).not.toBe(sessionValue(TOKEN, 'fake-generation-bbbb'));
+    const AT = 1_800_000_000_000;
+    const value = sessionValue(TOKEN, GEN, AT);
+    expect(value).toBe(sessionValue(TOKEN, GEN, AT));
+    expect(value).not.toBe(sessionValue(`${TOKEN}x`, GEN, AT));
+    expect(value).not.toBe(sessionValue(TOKEN, 'fake-generation-bbbb', AT));
+    expect(value).not.toBe(sessionValue(TOKEN, GEN, AT + 1));
     expect(value).not.toContain(TOKEN);
-    expect(value).toMatch(/^[A-Za-z0-9_-]+$/); // cabe em cookie sem escape
+    expect(value).toMatch(/^[0-9a-z]+\.[A-Za-z0-9_-]+$/); // cabe em cookie sem escape
   });
 });
 

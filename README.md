@@ -426,8 +426,11 @@ Como funciona, com `ACCESS_TOKEN` definido:
 - Exceção do [Assistir junto](#assistir-junto): com o segredo do convite, o convidado entra na sala e recebe uma
   chave e um cookie que abrem só as rotas daquela sala e o caminho exato do vídeo dela. Nada mais do `/api`.
 - No navegador, `/login` recebe o token uma vez e grava um cookie `HttpOnly; SameSite=Strict; Path=/`. O valor do
-  cookie é um HMAC derivado do token, não o token. Nada vai para o `localStorage`. O `<video>` e os pedidos de
-  `Range` (streaming) usam o mesmo cookie.
+  cookie é a data de expiração mais um HMAC do token sobre essa data, não o token. Nada vai para o `localStorage`.
+  O `<video>` e os pedidos de `Range` (streaming) usam o mesmo cookie.
+- O login vale 7 dias (`ACCESS_SESSION_DAYS`, de 1 a 90) e se renova sozinho quando falta menos de 1/4 do prazo e
+  o app está em uso. Em HTTPS o cookie se chama `__Host-nerd_watch_session`, que um subdomínio vizinho não consegue
+  sobrescrever. Quem atualizar a partir de uma versão anterior precisa fazer login de novo uma vez.
 - Scripts mandam `Authorization: Bearer <token>`.
 - Uma chamada `/api` que volta 401 no navegador leva para `/login`.
 - Tentativas falhas (formulário ou Bearer) são limitadas a 10 a cada 15 minutos, por processo. Durante o bloqueio

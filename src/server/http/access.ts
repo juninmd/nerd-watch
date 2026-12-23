@@ -35,14 +35,41 @@ export const safeEqual = (a: string, b: string): boolean => timingSafeEqual(dige
 /** Geração aleatória por processo: reinício e logout trocam a geração e invalidam todas as sessões antigas. */
 export const newGeneration = (): string => randomBytes(32).toString('base64url');
 
-const SESSION_CONTEXT = 'nerd-watch:session:v1:';
+const SESSION_CONTEXT = 'nerd-watch:session:v2:';
+const DAY_MS = 86_400_000;
+export const DEFAULT_SESSION_DAYS = 7;
+const MAX_SESSION_DAYS = 90;
+
+/** `ACCESS_SESSION_DAYS`: inteiro de 1 a 90. Qualquer outra coisa volta para 7 dias. */
+export const parseSessionDays = (raw: string | undefined): number => {
+  const value = raw?.trim() ?? '';
+  if (!/^\d{1,2}$/.test(value)) return DEFAULT_SESSION_DAYS;
+  const days = Number(value);
+  return days >= 1 && days <= MAX_SESSION_DAYS ? days : DEFAULT_SESSION_DAYS;
+};
+
+export const sessionTtlMs = (days: number): number => days * DAY_MS;
+
+const sessionMac = (token: string, generation: string, expiresAt: number): string =>
+  createHmac('sha256', token).update(`${SESSION_CONTEXT}${generation}:${expiresAt}`).digest('base64url');
 
 /**
- * Valor do cookie de sessão: HMAC do token com a geração como mensagem. O cookie nunca carrega o token, e
- * sem a geração (que nunca sai do processo) não dá para montá-lo.
+ * Valor do cookie de sessão: `<expira em, base 36>.<HMAC do token sobre geração e expiração>`. O cookie nunca
+ * carrega o token; sem a geração (que nunca sai do processo) não dá para montá-lo, e mudar a data quebra a assinatura.
  */
-export const sessionValue = (token: string, generation: string): string =>
-  createHmac('sha256', token).update(`${SESSION_CONTEXT}${generation}`).digest('base64url');
+export const sessionValue = (token: string, generation: string, expiresAt: number): string =>
+  `${expiresAt.toString(36)}.${sessionMac(token, generation, expiresAt)}`;
+
+/** Quando a sessão expira, se o valor é desta geração, está assinado e ainda vale; `null` em qualquer outro caso. */
+export const sessionExpiry = (token: string, generation: string, value: string | undefined, now: number): number | null => {
+  if (!value || value.length > 200) return null;
+  const dot = value.indexOf('.');
+  if (dot <= 0) return null;
+  const expiresAt = Number.parseInt(value.slice(0, dot), 36);
+  if (!Number.isSafeInteger(expiresAt) || expiresAt.toString(36) !== value.slice(0, dot)) return null;
+  if (!safeEqual(value, sessionValue(token, generation, expiresAt))) return null;
+  return expiresAt > now ? expiresAt : null;
+};
 
 /** `/api` e tudo abaixo dele, sem diferenciar caixa: quem não casar com a allowlist cai no guard. */
 export const isApiPath = (p: string): boolean => p === '/api' || p.toLowerCase().startsWith('/api/');

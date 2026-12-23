@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Hono } from 'hono';
 import { serveStatic } from '@hono/bun';
-import { createAccess, SESSION_COOKIE } from '../../src/server/http/access-guard.ts';
+import { createAccess, SECURE_SESSION_COOKIE, SESSION_COOKIE } from '../../src/server/http/access-guard.ts';
 import { serveFile } from '../../src/server/providers/local/range.ts';
 import { requestAllowed } from '../../src/server/http/security.ts';
 
@@ -52,7 +52,7 @@ const loginForm = (token: string, headers: Record<string, string> = {}, base = `
   });
 
 const sessionCookieFrom = (res: Response): string => {
-  const line = res.headers.getSetCookie().find((c) => c.startsWith(`${SESSION_COOKIE}=`));
+  const line = res.headers.getSetCookie().find((c) => c.startsWith(`${SESSION_COOKIE}=`) || c.startsWith(`${SECURE_SESSION_COOKIE}=`));
   if (!line) throw new Error('sem cookie de sessão');
   return line;
 };
@@ -141,8 +141,9 @@ describe('login por formulário', () => {
     expect(cookie).toContain('HttpOnly');
     expect(cookie).toContain('SameSite=Strict');
     expect(cookie).toContain('Path=/');
-    // HMAC-SHA256 em base64url: 43 caracteres, nunca o token em claro.
-    expect(cookie).toMatch(new RegExp(`^${SESSION_COOKIE}=[A-Za-z0-9_-]{43};`));
+    // Expiração em base 36, ponto e HMAC-SHA256 em base64url (43 caracteres); nunca o token em claro.
+    expect(cookie).toMatch(new RegExp(`^${SESSION_COOKIE}=[0-9a-z]+\\.[A-Za-z0-9_-]{43};`));
+    expect(cookie).toContain('Max-Age=604800');
     expect(cookie).not.toContain(TOKEN);
   });
 
@@ -158,6 +159,7 @@ describe('login por formulário', () => {
     expect(sessionCookieFrom(await app.request(loginForm(TOKEN)))).not.toContain('Secure');
     const secure = await app.request(loginForm(TOKEN, {}, `https://${HOST}`));
     expect(sessionCookieFrom(secure)).toContain('Secure');
+    expect(sessionCookieFrom(secure)).toStartWith(`${SECURE_SESSION_COOKIE}=`);
   });
 
   test('X-Forwarded-Proto=https só marca Secure com ACCESS_TRUST_PROXY ligado', async () => {
