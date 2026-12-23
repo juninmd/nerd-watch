@@ -199,6 +199,10 @@ export const pruneTelegramItems = (db: Database, channelId: string, keepMessageI
 export const getTelegramItem = (db: Database, channelId: string, messageId: string): TelegramItemRow | null =>
   db.query<TelegramItemRow, [string, string]>('SELECT * FROM telegram_items WHERE channel_id = ? AND message_id = ?').get(channelId, messageId);
 
+/** Maior id de mensagem guardado do canal (o vídeo mais novo que o app já conhece); `null` sem nenhum. */
+export const maxTelegramMessageId = (db: Database, channelId: string): number | null =>
+  db.query<{ id: number | null }, [string]>('SELECT MAX(CAST(message_id AS INTEGER)) AS id FROM telegram_items WHERE channel_id = ?').get(channelId)?.id ?? null;
+
 export const listTelegramItems = (db: Database, channelId: string): TelegramItemRow[] =>
   db
     .query<TelegramItemRow, [string]>(

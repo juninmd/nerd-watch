@@ -12,6 +12,8 @@ import { getTelegramChannel } from '../repo/telegram.ts';
 import { setChannelKind } from '../repo/telegram-kind.ts';
 import { getChannelMeta, replaceChannelMeta } from '../repo/telegram-topics.ts';
 import { hasHistory, loadMoreHistory, searchHistory } from '../telegram/history.ts';
+import { itemDto } from '../telegram/channel-dto.ts';
+import { loadLinkedTitles } from '../repo/telegram-links.ts';
 
 export const SEARCH_MAX_CHARS = 100;
 
@@ -33,7 +35,12 @@ telegramHistoryRoutes.post('/:id/load-more', async (c) => {
   if (channel.mode === 'personal' && !telegramPersonalEnabled()) return c.json({ error: 'conta pessoal do Telegram não configurada — entre com o QR code em Conexões' }, 501);
   try {
     const outcome = await loadMoreHistory(db, channel);
-    return outcome.ok ? c.json(outcome.value) : c.json({ error: outcome.error }, outcome.status);
+    if (!outcome.ok) return c.json({ error: outcome.error }, outcome.status);
+    const { rows, ...counts } = outcome.value;
+    const titles = loadLinkedTitles(db, rows.flatMap((r) => (r.title_id ? [r.title_id] : [])));
+    // Mais recente primeiro, como no detalhe do canal (a prévia pública vem na ordem contrária da conta pessoal).
+    const newestFirst = [...rows].sort((a, b) => Number(b.message_id) - Number(a.message_id));
+    return c.json({ ...counts, items: newestFirst.map((r) => itemDto(channel, r, titles)) });
   } catch (err) {
     if (err instanceof TelegramFloodWaitError) return floodWaitResponse(c, err);
     const { error, status } = failure(err);

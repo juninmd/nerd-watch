@@ -1,6 +1,6 @@
 import { Badge, Card, ConfirmButton, EmptyState, Grid, Stack, Tabs } from '@juninmd/sonido';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { deleteTelegramChannel, getTelegramChannel, refreshTelegramLinks, syncTelegramChannelMeta, type TelegramChannelDetailDto } from '../api/index.ts';
+import { deleteTelegramChannel, getTelegramChannel, refreshTelegramLinks, syncTelegramChannelMeta, type TelegramChannelDetailDto, type TelegramItemDto } from '../api/index.ts';
 import { navigate } from '../app/router.ts';
 import { showToast } from '../app/state.ts';
 import { usePageTitle } from '../app/use-page-title.ts';
@@ -17,6 +17,9 @@ import { pinnedVideos, topicPlaylists } from './channel-sections.ts';
 import { ALL, buildTopicTabs } from './channel-topics.ts';
 import { ChannelVideos, PAGE_SIZE, type ViewState } from './channel-videos.tsx';
 import { getListMode } from './list-mode.ts';
+import { mergeOlderItems } from './load-all.ts';
+import { useLoadAll } from './use-load-all.ts';
+import { isLoadingAll } from './video-count.ts';
 import { watchPath } from './telegram-items.ts';
 import { parseStoredTags } from '../../shared/tags.ts';
 
@@ -41,6 +44,7 @@ export function ChannelPage({ titleId }: { titleId: string }) {
   // Já tentou sincronizar tópicos/fixadas nesta visita: não repete a cada recarregamento.
   const metaTried = useRef(false);
   const alive = useRef(true);
+  const loadingAll = useRef(false);
 
   const load = useCallback(() => {
     const seq = ++loadSeq.current;
@@ -50,7 +54,12 @@ export function ChannelPage({ titleId }: { titleId: string }) {
       .then(() => getTelegramChannel(titleId, { fillThumbs: true }))
       .then((detail) => {
         if (!alive.current || seq !== loadSeq.current) return;
-        setD(detail);
+        // Lendo o canal inteiro: o detalhe pode ter saído antes das últimas páginas chegarem; junta em vez de perder o que já veio.
+        setD((prev) =>
+          loadingAll.current && prev?.titleId === detail.titleId
+            ? { ...detail, items: mergeOlderItems(prev.items, detail.items), canLoadMore: prev.canLoadMore && detail.canLoadMore }
+            : detail,
+        );
         // Tópicos e fixadas vêm do Telegram: busca uma vez por visita (conta pessoal) e redesenha só se algo mudou.
         if (detail.mode === 'personal' && !detail.syncedAt && !metaTried.current) {
           metaTried.current = true;
@@ -76,6 +85,17 @@ export function ChannelPage({ titleId }: { titleId: string }) {
   }, [load]);
 
   usePageTitle(d?.title);
+
+  // Páginas do canal inteiro chegando: junta à lista (o servidor já guardou cada uma no banco).
+  const applyLoaded = useCallback((items: TelegramItemDto[], exhausted: boolean) => {
+    setD((prev) => {
+      if (!prev) return prev;
+      const merged = mergeOlderItems(prev.items, items);
+      return { ...prev, items: merged, itemCount: merged.length, canLoadMore: exhausted ? false : prev.canLoadMore };
+    });
+  }, []);
+  const loader = useLoadAll(d ? { titleId: d.titleId, mode: d.mode, canLoadMore: d.canLoadMore } : null, applyLoaded);
+  loadingAll.current = isLoadingAll(loader.status);
 
   const patch = useCallback((next: Partial<ViewState>) => setView((v) => ({ ...v, ...next })), []);
   const tabs = useMemo(() => (d ? buildTopicTabs(d.items, d.topics ?? []) : []), [d]);
@@ -138,7 +158,19 @@ export function ChannelPage({ titleId }: { titleId: string }) {
         <Stack gap="md">
           {sections.length > 1 && <Tabs items={sections} value={current} onChange={setSection} label="Seções do canal" />}
           {current === 'videos' && (
-            <ChannelVideos d={d} tabs={tabs} view={{ ...view, topic }} patch={patch} list={list} onPlay={play} pinned={pinned} onPlayItem={playItem} onShowPins={() => setSection('pins')} reload={load} />
+            <ChannelVideos
+              d={d}
+              tabs={tabs}
+              view={{ ...view, topic }}
+              patch={patch}
+              list={list}
+              onPlay={play}
+              pinned={pinned}
+              onPlayItem={playItem}
+              onShowPins={() => setSection('pins')}
+              reload={load}
+              loader={loader}
+            />
           )}
           {current === 'topics' && <TopicsSection lists={playlists} onOpen={openTopic} />}
           {current === 'pins' && <PinnedSection channelId={d.titleId} handle={d.handle} items={d.items} pins={pins} onPlay={playItem} />}

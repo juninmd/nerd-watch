@@ -3,7 +3,9 @@ import { fetchPersonalVideoPage } from '../providers/telegram/personal.ts';
 import { fetchPublicChannelPage } from '../providers/telegram/public.ts';
 import {
   countTelegramItems,
+  getTelegramItem,
   HISTORY_END,
+  maxTelegramMessageId,
   type NewTelegramItem,
   type TelegramChannel,
   updateChannelCursor,
@@ -68,13 +70,22 @@ export interface LoadMoreResult {
   added: number;
   total: number;
   exhausted: boolean;
+  /**
+   * Linhas desta página já com a miniatura local: o cliente que lê o canal inteiro junta só elas à lista que tem,
+   * em vez de pedir o canal todo de novo a cada página (com milhares de vídeos isso seria quadrático).
+   */
+  rows: TelegramItemRow[];
 }
+
+/** Relê as linhas da página depois das miniaturas: `localizeThumbs` grava a URL local no banco, não no objeto em memória. */
+const freshRows = (db: Database, channelId: string, page: HistoryPage): TelegramItemRow[] =>
+  page.items.flatMap((i) => getTelegramItem(db, channelId, i.messageId) ?? []);
 
 /** Lê a próxima página de vídeos mais antigos e avança o cursor. */
 export const loadMoreHistory = (db: Database, channel: TelegramChannel): Promise<HistoryOutcome<LoadMoreResult>> =>
   exclusive(channel.id, async () => {
     const stored = countTelegramItems(db, channel.id);
-    if (channel.cursor === HISTORY_END) return { added: 0, total: stored, exhausted: true };
+    if (channel.cursor === HISTORY_END) return { added: 0, total: stored, exhausted: true, rows: [] };
 
     // Sem cursor (canal antigo) começa do topo: reler a página mais nova é inofensivo, partir do menor id guardado
     // pularia o meio quando uma busca já tiver guardado achados antigos.
@@ -84,7 +95,7 @@ export const loadMoreHistory = (db: Database, channel: TelegramChannel): Promise
     await localizeThumbs(db, channel, pageRows(saved, page));
     const cursor = nextCursor(page, before);
     updateChannelCursor(db, channel.id, cursor);
-    return { added: saved.length - stored, total: saved.length, exhausted: cursor === HISTORY_END };
+    return { added: saved.length - stored, total: saved.length, exhausted: cursor === HISTORY_END, rows: freshRows(db, channel.id, page) };
   });
 
 export interface SearchResult {
@@ -105,3 +116,38 @@ export const searchHistory = (db: Database, channel: TelegramChannel, query: str
     await localizeThumbs(db, channel, pageRows(saved, page));
     return { found: page.items.length, added: saved.length - stored, total: saved.length };
   });
+
+/** Teto de páginas por "Atualizar": acima disso a lacuna fica para a próxima atualização, sem segurar a requisição. */
+export const REFRESH_MAX_PAGES = 10;
+/** Pausa entre páginas da mesma atualização: o Telegram pune rajadas com FLOOD_WAIT. */
+export const REFRESH_PAGE_DELAY_MS = 500;
+
+const sleepMs = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Vídeos novos desde a última leitura: lê do topo e só continua pra trás enquanto a página não encosta no que já está
+ * guardado. Com o histórico já no banco, uma visita depois só pede ao Telegram o que é mais novo (normalmente 1 página),
+ * e mais de uma página nova entre duas atualizações não abre buraco no meio da lista. Canal vazio lê só o topo:
+ * o histórico mais antigo é do cursor (`loadMoreHistory`).
+ */
+export const fetchNewerItems = async (
+  db: Database,
+  channel: Pick<TelegramChannel, 'id' | 'mode' | 'handle'>,
+  opts: { sleep?: (ms: number) => Promise<void>; maxPages?: number } = {},
+): Promise<NewTelegramItem[]> => {
+  const sleep = opts.sleep ?? sleepMs;
+  const maxPages = opts.maxPages ?? REFRESH_MAX_PAGES;
+  const known = maxTelegramMessageId(db, channel.id);
+  const found: NewTelegramItem[] = [];
+  let before: string | undefined;
+  for (let n = 0; n < maxPages; n++) {
+    if (n > 0) await sleep(REFRESH_PAGE_DELAY_MS);
+    const page = await fetchHistoryPage(channel, before ? { before } : {});
+    found.push(...page.items);
+    const reachedKnown = known === null || page.oldestId === null || Number(page.oldestId) <= known;
+    if (reachedKnown || page.exhausted || (before !== undefined && Number(page.oldestId) >= Number(before))) break;
+    before = page.oldestId ?? undefined;
+  }
+  return found;
+};
+

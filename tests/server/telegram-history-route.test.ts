@@ -76,7 +76,11 @@ describe('POST /channels/:id/load-more — conta pessoal', () => {
     const page = fakePage(ids(100, 71));
     const res = await post(channel.id, 'load-more');
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ added: 30, total: 60, exhausted: false });
+    const body = (await res.json()) as { added: number; total: number; exhausted: boolean; items: Array<{ messageId: string; thumbnailUrl: string | null }> };
+    expect({ added: body.added, total: body.total, exhausted: body.exhausted }).toEqual({ added: 30, total: 60, exhausted: false });
+    // A página volta inteira, do mais novo pro mais antigo e já com miniatura local: o cliente só junta, não relê o canal.
+    expect(body.items.map((i) => i.messageId)).toEqual(ids(100, 71).map(String));
+    expect(body.items.every((i) => i.thumbnailUrl?.startsWith('/api/telegram/channels/'))).toBe(true);
     expect(page.mock.calls[0]).toEqual(['c/2675951342', { before: '101' }]);
     expect(listTelegramItems(db, channel.id)).toHaveLength(60);
     expect(getTelegramChannel(db, channel.id)?.cursor).toBe('71');
@@ -133,9 +137,9 @@ describe('POST /channels/:id/load-more — conta pessoal', () => {
   test('página curta marca o fim do histórico e a chamada seguinte nem pergunta ao Telegram', async () => {
     const { db, channel } = setup('personal', 'cine_ch', [10], '10');
     const page = fakePage([9, 8], { exhausted: true });
-    expect(await (await post(channel.id, 'load-more')).json()).toEqual({ added: 2, total: 3, exhausted: true });
+    expect(await (await post(channel.id, 'load-more')).json()).toMatchObject({ added: 2, total: 3, exhausted: true });
     expect(getTelegramChannel(db, channel.id)?.cursor).toBe('end');
-    expect(await (await post(channel.id, 'load-more')).json()).toEqual({ added: 0, total: 3, exhausted: true });
+    expect(await (await post(channel.id, 'load-more')).json()).toEqual({ added: 0, total: 3, exhausted: true, items: [] });
     expect(page).toHaveBeenCalledTimes(1);
   });
 

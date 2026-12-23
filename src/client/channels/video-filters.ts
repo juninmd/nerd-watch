@@ -1,7 +1,7 @@
 /**
  * Filtros da lista de vídeos do canal além da busca: faixa de duração e "só não assistidos". Valem para os vídeos já
  * carregados no app; a API do Telegram não filtra por duração nem sabe o que foi assistido aqui, então não há versão
- * no servidor. Os mais antigos entram pelo botão "Carregar vídeos mais antigos".
+ * no servidor. A tela do canal lê o histórico inteiro sozinha (`load-all.ts`), então o filtro acaba valendo para tudo.
  */
 export type DurationRange = 'any' | 'short' | 'medium' | 'long';
 

@@ -19,18 +19,18 @@ import {
 } from '../repo/telegram.ts';
 import { channelKinds, isChannelKind, setChannelKind } from '../repo/telegram-kind.ts';
 import { getLibraryEntryByTitle } from '../repo/library.ts';
-import { TelegramChannelNotFoundError, fetchPublicChannelItems, fetchPublicChannelPage, resolvePublicPlayUrl } from '../providers/telegram/public.ts';
+import { TelegramChannelNotFoundError, fetchPublicChannelPage, resolvePublicPlayUrl } from '../providers/telegram/public.ts';
 import { TelegramBotNotConfiguredError, resolveBotFileUrl, telegramBotEnabled } from '../providers/telegram/bot.ts';
 import { PrivateChannelNotFoundError } from '../providers/telegram/peer.ts';
 import { listPersonalChannels } from '../providers/telegram/personal-channels.ts';
-import { TelegramPersonalNotConfiguredError, fetchPersonalChannelItems, streamPersonalItem, telegramPersonalEnabled } from '../providers/telegram/personal.ts';
+import { TelegramPersonalNotConfiguredError, streamPersonalItem, telegramPersonalEnabled } from '../providers/telegram/personal.ts';
 import { TelegramFloodWaitError, floodWaitResponse } from '../providers/telegram/flood-wait.ts';
 import { parseTelegramRef } from '../providers/telegram/ref.ts';
 import { getChannelMeta } from '../repo/telegram-topics.ts';
 import { loadLinkedTitles } from '../repo/telegram-links.ts';
 import { fetchPersonalVideoPage } from '../providers/telegram/personal.ts';
 import { itemMediaDto } from '../telegram/item-dto.ts';
-import { nextCursor, publicHistoryExhausted } from '../telegram/history.ts';
+import { fetchNewerItems, nextCursor, publicHistoryExhausted } from '../telegram/history.ts';
 import { telegramHistoryRoutes } from './telegram-history.ts';
 import { telegramLinkRoutes } from './telegram-links.ts';
 import { getSource } from '../providers/sources/registry.ts';
@@ -38,7 +38,7 @@ import { playSourceItem, refreshSourceChannel } from '../providers/sources/servi
 import type { TelegramChannel } from '../repo/telegram.ts';
 import { applyPublicInfo, syncChannelInfo } from '../telegram/channel-info.ts';
 import { ensureThumbs, localizeThumbs, needsThumb } from '../telegram/item-thumbs.ts';
-import { itemEmbedUrl, itemHls, itemLinkDto, toChannelResponse } from '../telegram/channel-dto.ts';
+import { itemDto, toChannelResponse } from '../telegram/channel-dto.ts';
 import { readPhoto, readThumb } from '../telegram/photos.ts';
 import type { TelegramChannelMode } from '../types.ts';
 
@@ -183,18 +183,7 @@ telegramRoutes.get('/channels/:id', async (c) => {
     ...toChannelResponse(channel, items.length),
     library: getLibraryEntryByTitle(db, channel.id),
     ...getChannelMeta(db, channel.id),
-    items: items.map((i) => ({
-      topicId: i.topic_id,
-      link: itemLinkDto(i, linkedTitles),
-      messageId: i.message_id,
-      caption: i.caption,
-      durationSeconds: i.duration_seconds,
-      thumbnailUrl: i.thumbnail_url,
-      postedAt: i.posted_at,
-      ...itemMediaDto(i),
-      embedUrl: itemEmbedUrl(channel, i.file_ref),
-      hls: itemHls(channel, i.file_ref),
-    })),
+    items: items.map((i) => itemDto(channel, i, linkedTitles)),
   });
 });
 
@@ -278,34 +267,8 @@ telegramRoutes.post('/channels/:id/refresh', async (c) => {
   }
 
   try {
-    const saved =
-      channel.mode === 'public'
-        ? upsertTelegramItems(
-            db,
-            channel.id,
-            (await fetchPublicChannelItems(channel.handle)).map((i) => ({
-              messageId: i.messageId,
-              caption: i.caption,
-              durationSeconds: i.durationSeconds,
-              thumbnailUrl: i.thumbnailUrl,
-              postedAt: i.postedAt,
-            })),
-          )
-        : upsertTelegramItems(
-            db,
-            channel.id,
-            (await fetchPersonalChannelItems(channel.handle)).map((i) => ({
-              messageId: i.messageId,
-              caption: i.caption,
-              durationSeconds: i.durationSeconds,
-              postedAt: i.postedAt,
-              width: i.width,
-              height: i.height,
-              supportsStreaming: i.supportsStreaming,
-              fileName: i.fileName,
-              topicId: i.topicId,
-            })),
-          );
+    // Só o que é mais novo que o último vídeo guardado (lendo pra trás até encostar nele): o histórico já está no banco.
+    const saved = upsertTelegramItems(db, channel.id, await fetchNewerItems(db, channel));
     await syncChannelInfo(db, channel);
     await localizeThumbs(db, channel, saved);
     return c.json({ itemCount: saved.length });

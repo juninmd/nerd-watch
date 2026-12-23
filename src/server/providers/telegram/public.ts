@@ -7,6 +7,7 @@
  */
 import { withCache } from '../../lib/cache.ts';
 import { readTextLimited } from '../sources/http.ts';
+import { TelegramFloodWaitError } from './flood-wait.ts';
 
 const BASE = 'https://t.me';
 const USER_AGENT = 'Mozilla/5.0 (compatible; nerd-watch/0.1)';
@@ -118,6 +119,14 @@ export const oldestPostId = (html: string, handle: string): string | null => {
   return ids.length ? String(Math.min(...ids)) : null;
 };
 
+/** Sem `Retry-After` legível (ou com data em vez de segundos), espera um minuto: melhor esperar demais que insistir. */
+export const PUBLIC_DEFAULT_RETRY_SECONDS = 60;
+
+export const publicRetryAfter = (header: string | null): number => {
+  const seconds = header && /^\d+$/.test(header.trim()) ? Number(header.trim()) : Number.NaN;
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : PUBLIC_DEFAULT_RETRY_SECONDS;
+};
+
 export interface TelegramPublicPage {
   info: TelegramChannelInfo;
   items: TelegramPublicItem[];
@@ -133,6 +142,9 @@ export const fetchPublicChannelPage = async (handle: string, opts: { before?: st
   const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(15000) });
   if (!res.ok) {
     await res.body?.cancel();
+    // 429 da prévia é o "espere" do Telegram para quem lê rápido demais: vira o mesmo erro do FLOOD_WAIT da conta pessoal,
+    // e a rota responde 429 com Retry-After para o cliente pausar em vez de insistir.
+    if (res.status === 429) throw new TelegramFloodWaitError(publicRetryAfter(res.headers.get('Retry-After')));
     throw new Error(`t.me respondeu ${res.status}`);
   }
   const html = await readTextLimited(res, MAX_PAGE_BYTES);
