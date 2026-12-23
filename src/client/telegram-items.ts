@@ -1,8 +1,8 @@
 import { type TelegramItemDto, telegramPlayUrl } from './api.ts';
-import type { DockItem } from './components/player-dock.ts';
+import type { DockItem, QueueOrder } from './components/player-dock.ts';
 
 /** Telegram não tem campo de título — usa a 1ª linha da legenda como título e o resto como descrição. */
-export const itemTitle = (item: Pick<TelegramItemDto, 'caption' | 'messageId'>, maxLen = 80): string => {
+export const itemTitle = (item: { messageId: string; caption?: string | null }, maxLen = 80): string => {
   const firstLine = item.caption?.split('\n').find((l) => l.trim().length > 0);
   return firstLine ? firstLine.trim().slice(0, maxLen) : `Vídeo — mensagem ${item.messageId}`;
 };
@@ -46,8 +46,52 @@ export const pickNextChannel = <T extends { titleId: string; itemCount: number }
   return null;
 };
 
-/** Ordena pelo id da mensagem (cresce com o tempo): `newest` = mais recente primeiro. Não altera a lista original. */
-export const orderItems = <T extends { messageId: string }>(items: T[], order: 'newest' | 'oldest'): T[] => {
+const NATURAL = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+const SEASON_EP_RE = /\b[ST]0*(\d{1,3})[\s._-]*E0*(\d{1,4})\b/i;
+const X_EP_RE = /\b0*(\d{1,2})x0*(\d{1,4})\b/i;
+const SEASON_ONLY_RE = /\b(?:temporada|season|temp\.?)\s*0*(\d{1,3})\b/i;
+const EP_WORD_RE = /\b(?:epis[oó]dio|episode|ep\.?|cap[ií]tulo|cap\.?|aula|parte|part|pt\.?)\s*#?\s*0*(\d{1,4})\b/i;
+const E_SHORT_RE = /\bE0*(\d{1,4})\b/i;
+const BRACKET_OR_HASH_RE = /(?:^|\s)[#[](?:ep\.?\s*)?0*(\d{1,4})(?:\]|\b)/i;
+const LEADING_NUM_RE = /^0*(\d{1,3})\s*[-–—.):]\s/;
+
+export interface EpisodeKey {
+  season: number;
+  episode: number;
+}
+
+/** Extrai (temporada, episódio) da legenda para ordenar séries/animes mesmo quando postados fora de ordem no Telegram. */
+export const parseEpisodeKey = (caption: string): EpisodeKey | null => {
+  const firstLine = caption.split('\n').find((l) => l.trim().length > 0)?.trim() ?? '';
+  const se = SEASON_EP_RE.exec(caption) ?? X_EP_RE.exec(caption);
+  if (se) return { season: Number(se[1]), episode: Number(se[2]) };
+
+  const seasonMatch = SEASON_ONLY_RE.exec(caption);
+  const season = seasonMatch ? Number(seasonMatch[1]) : 1;
+  const ep =
+    EP_WORD_RE.exec(caption) ??
+    E_SHORT_RE.exec(caption) ??
+    BRACKET_OR_HASH_RE.exec(caption) ??
+    LEADING_NUM_RE.exec(firstLine);
+  return ep ? { season, episode: Number(ep[1]) } : null;
+};
+
+const compareEpisodes = <T extends { messageId: string; caption?: string | null }>(a: T, b: T): number => {
+  const ka = a.caption ? parseEpisodeKey(a.caption) : null;
+  const kb = b.caption ? parseEpisodeKey(b.caption) : null;
+  if (ka && kb) {
+    if (ka.season !== kb.season) return ka.season - kb.season;
+    if (ka.episode !== kb.episode) return ka.episode - kb.episode;
+  } else if (ka || kb) {
+    return ka ? -1 : 1;
+  }
+  const titleCmp = a.caption && b.caption ? NATURAL.compare(itemTitle(a), itemTitle(b)) : 0;
+  return titleCmp !== 0 ? titleCmp : Number(a.messageId) - Number(b.messageId);
+};
+
+/** Ordena por episódio (legenda + ordem natural) ou pelo id da mensagem (`newest` / `oldest`). Não altera a lista original. */
+export const orderItems = <T extends { messageId: string; caption?: string | null }>(items: T[], order: QueueOrder): T[] => {
+  if (order === 'episodes') return [...items].sort(compareEpisodes);
   const sorted = [...items].sort((a, b) => Number(a.messageId) - Number(b.messageId));
   return order === 'newest' ? sorted.reverse() : sorted;
 };

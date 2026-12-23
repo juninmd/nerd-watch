@@ -39,10 +39,13 @@ export const savedPosition = (key: string): StoredPosition | undefined => store.
 export const continueWatching = (limit?: number) => store.inProgress(limit);
 
 const metaOf = (item: DockItem): ResumeMeta => ({ title: item.title, subtitle: item.subtitle, poster: item.poster, channelId: item.channelId, messageId: item.messageId, route: item.route });
-/** Ordem em que o canal é listado e enfileirado: do mais recente ao mais antigo (padrão) ou o contrário. */
-export type QueueOrder = 'newest' | 'oldest';
+/** Ordem em que o canal é listado e enfileirado: mais recente primeiro (padrão), mais antigo primeiro ou ordem de episódios. */
+export type QueueOrder = 'episodes' | 'newest' | 'oldest';
 const ORDER_KEY = 'nw.player.order';
-export const getQueueOrder = (): QueueOrder => (storage.getItem(ORDER_KEY) === 'oldest' ? 'oldest' : 'newest');
+export const getQueueOrder = (): QueueOrder => {
+  const saved = storage.getItem(ORDER_KEY);
+  return saved === 'oldest' || saved === 'episodes' ? saved : 'newest';
+};
 export const setQueueOrder = (order: QueueOrder): void => storage.setItem(ORDER_KEY, order);
 export const getAutoplay = (): boolean => storage.getItem(AUTOPLAY_KEY) !== '0';
 export const setAutoplay = (on: boolean): void => storage.setItem(AUTOPLAY_KEY, on ? '1' : '0');
