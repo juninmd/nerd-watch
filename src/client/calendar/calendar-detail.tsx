@@ -5,7 +5,7 @@ import { TrailerFrame } from '../player/trailer-embed.tsx';
 import { Icon } from '../ui/icon.tsx';
 import { openOverlay } from '../ui/overlay.tsx';
 import { CalendarBadges, ExtLink } from './calendar-card.tsx';
-import { type AgendaEntry, dayLabel, episodeLine } from './calendar-model.ts';
+import { type AgendaEntry, calendarEventIcsPath, dayLabel, episodeLine } from './calendar-model.ts';
 
 function Providers({ info }: { info: CalendarInfoDto }) {
   return (
@@ -73,15 +73,24 @@ function CalendarDetail({
       title={entry.titleName}
       description={`${episodeLine(entry)} · ${dayLabel(entry.date)}`}
       footer={
-        <Button
-          variant="secondary"
-          onClick={() => {
-            onClose();
-            onOpenTitle();
-          }}
-        >
-          Abrir no nerd-watch
-        </Button>
+        <Stack direction="row" gap="sm" wrap>
+          <Button
+            variant="secondary"
+            href={calendarEventIcsPath(entry)}
+            iconStart={<Icon name="download" size="sm" />}
+          >
+            Baixar .ics
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              onClose();
+              onOpenTitle();
+            }}
+          >
+            Abrir no nerd-watch
+          </Button>
+        </Stack>
       }
     >
       {info ? (

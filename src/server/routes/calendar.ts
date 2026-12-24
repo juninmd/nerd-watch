@@ -6,6 +6,7 @@ import { CatalogRequestError } from '../lib/catalog-text.ts';
 import { TmdbNotConfiguredError, TmdbRequestError } from '../providers/tmdb.ts';
 import { discoverUpcoming } from '../calendar/discover.ts';
 import { buildCalendarIcs } from '../calendar/ics.ts';
+import { parseCalendarEventQuery } from '../calendar/event-query.ts';
 import { getDb } from '../db/database.ts';
 import { listUpcoming } from '../repo/calendar.ts';
 import { tmdbImageUrl } from '../providers/tmdb.ts';
@@ -55,6 +56,18 @@ calendarRoutes.get('/detail', async (c) => {
     if (err instanceof TmdbRequestError) return c.json({ error: err.message }, err.status === 404 ? 404 : 502);
     throw err;
   }
+});
+
+/** Um único lançamento no formato `.ics` (botão "Baixar .ics" no detalhe da Agenda). Não depende do banco: vale também para estreias descobertas. */
+calendarRoutes.get('/event.ics', (c) => {
+  const entry = parseCalendarEventQuery(new URL(c.req.url).searchParams);
+  if (typeof entry === 'string') return c.json({ error: entry }, 400);
+  const body = buildCalendarIcs([entry], { now: new Date() });
+  return c.body(body, 200, {
+    'Content-Type': 'text/calendar; charset=utf-8',
+    'Content-Disposition': 'attachment; filename="nerd-watch-evento.ics"',
+    'Cache-Control': 'no-cache',
+  });
 });
 
 /** Feed .ics para assinar no calendário: mesmos dados e validação de `days` do JSON. Montado em `/api` como `/api/calendar.ics`. */
