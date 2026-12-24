@@ -16,6 +16,18 @@ video::cue(.nw-second),
   font-size: calc(var(--nw-cue-scale, 1) * 0.95rem);
 }
 
+/* Menus da barra do player: sem moldura e abrindo para cima, porque a barra fica no rodapé do palco/da tela. */
+.player-menu-bar .sn-menu__trigger {
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.player-menu-bar .sn-menu__list {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
 /* Somente um slot com conteúdo ocupa o palco. O portal vazio não esconde o estado da fonte. */
 .play-host > .stream-slot:empty,
 .play-host:has(> .stream-slot:not(:empty)) > .play-placeholder {
