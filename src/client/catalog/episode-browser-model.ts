@@ -83,6 +83,20 @@ export const seriesProgress = (
 export const seasonLabel = (season: SeasonCount & { name: string }, marker: EpisodeMarker | null): string =>
   marker ? `${season.name} · ${seasonWatched(season, marker)} de ${season.count}` : `${season.name} · ${season.count} ep.`;
 
+/**
+ * Último episódio da temporada para "marcar temporada como vista": `null` quando não há episódios ou quando o
+ * marcador já cobre esse episódio. Usa o maior número carregado, então nunca aponta para um episódio fora da lista.
+ */
+export const seasonCompletionTarget = <T extends Pick<EpisodeView, 'season' | 'number'>>(
+  episodes: readonly T[],
+  marker: EpisodeMarker | null,
+): T | null => {
+  let last: T | null = null;
+  for (const ep of episodes) if (!last || ep.number > last.number) last = ep;
+  if (!last || isEpisodeWatched(marker, last.season, last.number)) return null;
+  return last;
+};
+
 /** `T2 · E07`: código curto usado nos cartões e no modal. */
 export const episodeCode = (ep: Pick<EpisodeView, 'season' | 'number'>): string => `T${ep.season} · E${String(ep.number).padStart(2, '0')}`;
 
