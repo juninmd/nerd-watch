@@ -46,6 +46,7 @@ export const SECTIONS: Readonly<Record<string, { label: string; tabs: readonly S
       { path: '/lists', label: 'Listas', key: 'l' },
       { path: '/diary', label: 'Diário', key: 'r' },
       { path: '/stats', label: 'Estatísticas', key: 'e' },
+      { path: '/sessao', label: 'Sessão' },
     ],
   },
   '/search': {
@@ -73,7 +74,7 @@ const underPath = (path: string, base: string): boolean => path === base || path
 /** Família de cada destino: caminhos (e filhos) que acendem o item do menu. */
 const FAMILY: Readonly<Record<string, readonly string[]>> = {
   '/': [],
-  '/library': ['/library', '/title', '/play', '/lists', '/diary', '/stats'],
+  '/library': ['/library', '/title', '/play', '/lists', '/diary', '/stats', '/sessao'],
   '/agenda': ['/agenda'],
   '/search': ['/search', '/descobrir', '/public-domain', '/commons', '/nasa', '/peertube', '/person'],
   '/telegram': ['/telegram', '/watch'],

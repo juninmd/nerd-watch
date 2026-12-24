@@ -79,6 +79,9 @@ export function HomeBillboard({ items, fractions }: { items: readonly FeaturedIt
                 </Button>
               )}
               <PickButton />
+              <Button variant="ghost" size="lg" iconStart={<Icon name="clock" size="sm" />} href="#/sessao">
+                Cabe no meu tempo
+              </Button>
               {item.trailer && (
                 <Button
                   variant="ghost"
