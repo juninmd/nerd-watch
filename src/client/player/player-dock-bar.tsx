@@ -20,6 +20,7 @@ import { isBuffering } from './player-buffering.ts';
 import { seekVideo } from './player-keyboard.ts';
 import { canPip, togglePip } from './player-pip.ts';
 import { PlayerOverlays } from './player-overlays.tsx';
+import { SleepTimerControl } from './sleep-timer-control.tsx';
 import { MAX_SPEED, MIN_SPEED, nextSpeed, SEEK_SECONDS } from './player-seek.ts';
 import { MediaBadge } from './player-stage.tsx';
 import { usePlayerUi } from './player-ui-store.ts';
@@ -166,6 +167,7 @@ export function PlayerDock() {
           {video ? timeLabel(video, d) : ''}
         </Text>
         <Stack direction="row" gap="xs" align="stretch" wrap={false}>
+          {docked && <SleepTimerControl />}
           <Button
             className={casting ? 'cast-active' : undefined}
             variant="ghost"

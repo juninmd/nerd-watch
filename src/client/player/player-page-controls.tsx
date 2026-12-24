@@ -10,6 +10,7 @@ import { canPip, togglePip } from './player-pip.ts';
 import { SEEK_SECONDS, SPEED_STEPS } from './player-seek.ts';
 import { sourceTriggerLabel } from '../addons/stream-switch.ts';
 import { getSourceMenu, subscribeSourceMenu } from './player-sources.ts';
+import { PLAYER_MENU_BAR, SleepTimerControl } from './sleep-timer-control.tsx';
 import { usePlayerUi } from './player-ui-store.ts';
 import { activeSegment, getSkipSegments, SKIP_LABEL, subscribeSkipSegments } from './skip-segments.ts';
 
@@ -20,9 +21,6 @@ const hitTargets = (sel: string): string =>
   ['pointer-coarse', 'max-[640px]']
     .flatMap((v) => [`${v}:[&_${sel}]:min-h-[var(--sn-hit)]`, `${v}:[&_${sel}]:min-w-[var(--sn-hit)]`])
     .join(' ');
-/* Menus da barra: gatilho sem moldura e a lista abre para cima, porque a barra fica no rodapé do palco. */
-const MENU_BAR =
-  '[&_.sn-menu__trigger]:border-0 [&_.sn-menu__trigger]:bg-transparent [&_.sn-menu__trigger]:text-[color:inherit] [&_.sn-menu__list]:top-auto [&_.sn-menu__list]:bottom-[calc(100%_+_6px)]';
 
 const bufferedEnd = (v: HTMLVideoElement): number => {
   for (let i = 0; i < v.buffered.length; i += 1) {
@@ -196,7 +194,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
           <>
             {sources && (
               <Menu
-                className={MENU_BAR}
+                className={PLAYER_MENU_BAR}
                 align="end"
                 trigger={<span>{sourceTriggerLabel(sources.options)}</span>}
                 triggerLabel="Fonte e qualidade"
@@ -208,6 +206,7 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
                 }))}
               />
             )}
+            <SleepTimerControl />
             <Button
               className={inParty ? 'cast-active' : undefined}
               variant="ghost"
