@@ -66,7 +66,7 @@ Notas de 0 a 10 da própria crítica (julgamento, não métrica): legendas 6, co
 | | |
 |---|---|
 | 🗂️ **Biblioteca** | quero ver / assistindo / assistido / abandonado, nota de 0 a 10, notas livres; abas com contagem, filtro por origem, grade ou lista e ações em lote |
-| 🔖 **Onde você parou** | temporada e episódio atual por série, marcado com um clique |
+| 🔖 **Onde você parou** | temporada e episódio atual por série, marcado com um clique; na lista de episódios, "Marcar temporada como vista" avança até o último episódio, com Desfazer |
 | 🔗 **Links internos** | na versão web, o botão `link` da barra superior copia a URL da tela atual (`#/...`). Na reprodução, no canal e em "Continuar assistindo" o link leva o segundo (`?t=`) e abre o vídeo no ponto salvo. O endereço é o que está na barra: para abrir em outro aparelho use o endereço de rede do servidor (o padrão escuta só em `127.0.0.1`). O desktop embute o cliente e não tem origem web, então os botões de link ficam ocultos |
 | ⏭️ **Próximos episódios** | no início, o próximo episódio não visto de cada série em andamento, pela última atividade (carrega até 12; posição de vídeo de canal segue em "Continuar assistindo") |
 | 🕘 **Histórico e revisão** | cada mudança de status e de progresso fica registrada (lista recolhível na página do título, no backup também); **Rever** volta um título assistido para "assistindo" e conta as revisões ("Visto N vezes") |

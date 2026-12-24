@@ -10,6 +10,10 @@
   font-size: 0.875rem;
 }
 
+.episodes__complete {
+  margin-inline-start: auto;
+}
+
 .episodes__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));

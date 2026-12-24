@@ -6,6 +6,7 @@ import {
   filterEpisodes,
   hidesSpoiler,
   progressFromMarker,
+  seasonCompletionTarget,
   seasonLabel,
   seriesProgress,
 } from '../../src/client/catalog/episode-browser-model.ts';
@@ -83,6 +84,31 @@ describe('anti-spoiler', () => {
 
   test('"mostrar tudo" desliga o anti-spoiler', () => {
     expect(hidesSpoiler('unseen', m, true)).toBe(false);
+  });
+});
+
+describe('marcar temporada como vista', () => {
+  test('aponta para o último episódio carregado mesmo fora de ordem, sem alterar a lista', () => {
+    const out = [ep(3), ep(1), ep(4), ep(2)];
+    expect(seasonCompletionTarget(out, { season: 1, episode: 2 })?.number).toBe(4);
+    expect(out.map((e) => e.number)).toEqual([3, 1, 4, 2]);
+  });
+
+  test('sem marcador ou com marcador anterior: marca a temporada inteira', () => {
+    expect(seasonCompletionTarget(ALL, null)?.number).toBe(4);
+    expect(seasonCompletionTarget(ALL, { season: 1, episode: 1 })?.number).toBe(4);
+  });
+
+  test('temporada já vista (marcador nela ou em outra depois) não oferece a ação', () => {
+    expect(seasonCompletionTarget(ALL, { season: 1, episode: 4 })).toBeNull();
+    expect(seasonCompletionTarget(ALL, { season: 2, episode: 1 })).toBeNull();
+  });
+
+  test('temporada vazia não oferece ação; especiais seguem a própria trilha', () => {
+    expect(seasonCompletionTarget([], null)).toBeNull();
+    const specials = [ep(1, { season: 0 }), ep(2, { season: 0 })];
+    expect(seasonCompletionTarget(specials, { season: 1, episode: 1 })?.number).toBe(2);
+    expect(seasonCompletionTarget(specials, { season: 0, episode: 2 })).toBeNull();
   });
 });
 

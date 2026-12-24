@@ -1,4 +1,4 @@
-import { EmptyState, SearchField, Select, Skeleton, Switch } from '@juninmd/sonido';
+import { Button, EmptyState, SearchField, Select, Skeleton, Switch } from '@juninmd/sonido';
 import { useEffect, useRef, useState } from 'react';
 import type { StreamsQueryResolver } from '../addons/episode-streams.ts';
 import type { EpisodeMarker } from '../library/episode-progress.ts';
@@ -12,6 +12,7 @@ import {
   episodeState,
   filterEpisodes,
   hidesSpoiler,
+  seasonCompletionTarget,
   seasonLabel,
 } from './episode-browser-model.ts';
 import { openEpisodeModal } from './episode-modal.tsx';
@@ -92,6 +93,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
   const [sort, setSort] = useState<EpisodeSort>('number');
   const [onlyUnseen, setOnlyUnseen] = useState(false);
   const [reveal, setReveal] = useState(loadReveal);
+  const [completing, setCompleting] = useState(false);
   const current = real.some((s) => s.number === season) ? season : (real[0]?.number ?? 1);
   const [res, retrySeason] = useSeason(props.load, current, props.loadKey ?? '');
   // O modal vive fora desta árvore: lê o marcador mais novo por aqui ao repintar depois de marcar.
@@ -102,6 +104,16 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
 
   const episodes = res.status === 'ok' ? res.episodes : [];
   const shown = filterEpisodes(episodes, { query, onlyUnseen, sort }, marker);
+  const currentSeason = real.find((s) => s.number === current);
+  const completion = onMark && res.status === 'ok' ? seasonCompletionTarget(res.episodes, marker) : null;
+  const completeSeason = () => {
+    if (!completion || !onMark || completing) return;
+    setCompleting(true);
+    // Sucesso repinta com o marcador novo e some o botão; só a falha precisa reabilitar.
+    onMark(completion)
+      .catch(() => undefined)
+      .finally(() => setCompleting(false));
+  };
   const open = (i: number) =>
     openEpisodeModal({
       seriesTitle: props.seriesTitle,
@@ -137,6 +149,19 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
             />
           )}
         </FilterPopover>
+        {completion && (
+          <Button
+            className="episodes__complete"
+            variant="secondary"
+            size="sm"
+            loading={completing}
+            iconStart={<Icon name="check" size="sm" />}
+            aria-label={`Marcar todos os episódios de ${currentSeason?.name ?? `Temporada ${current}`} como vistos`}
+            onClick={completeSeason}
+          >
+            Marcar temporada como vista
+          </Button>
+        )}
       </div>
       {props.seasonNote && <p className="episodes__note">{props.seasonNote}</p>}
       {res.status === 'error' && <RetryState title="Não foi possível carregar os episódios" onRetry={retrySeason} />}
