@@ -6,6 +6,7 @@ const EXACT_LABELS: Record<string, string> = {
   '/agenda': 'Agenda',
   '/calendar': 'Agenda',
   '/stats': 'Estatísticas',
+  '/sessao': 'Sessão agora',
   '/diary': 'Diário',
   '/telegram': 'Canais',
   '/connections': 'Conexões',

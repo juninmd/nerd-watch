@@ -22,6 +22,7 @@ const PAGES = {
   listDetail: () => import('../lists/list-detail-page.tsx'),
   calendar: () => import('../calendar/calendar-page.tsx'),
   stats: () => import('../stats/stats-page.tsx'),
+  session: () => import('../session/session-page.tsx'),
   diary: () => import('../diary/diary-page.tsx'),
   channels: () => import('../channels/channels-page.tsx'),
   channel: () => import('../channels/channel-page.tsx'),
@@ -133,6 +134,14 @@ export const ROUTES: readonly RouteDef[] = [
     open: async () => {
       const { StatsPage } = await PAGES.stats();
       return (query) => <StatsPage query={query} />;
+    },
+  },
+  {
+    id: 'session',
+    pattern: /^\/sessao$/,
+    open: async () => {
+      const { SessionPage } = await PAGES.session();
+      return () => <SessionPage />;
     },
   },
   {

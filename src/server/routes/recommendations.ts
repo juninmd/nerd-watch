@@ -1,8 +1,9 @@
 import { Hono } from 'hono';
 import { getDb } from '../db/database.ts';
 import { tmdbEnabled, tmdbImageUrl, tmdbRecommendations } from '../providers/tmdb.ts';
-import { libraryItemResponse } from './library.ts';
+import { libraryItemResponse, posterUrl } from './library.ts';
 import { listLibrary } from '../repo/library.ts';
+import { loadSessionCandidates } from '../repo/session.ts';
 import { rankBacklog } from '../recommendations/taste.ts';
 import { libraryTmdbKeys, pickSeeds, rankForYou } from '../recommendations/for-you.ts';
 
@@ -13,6 +14,26 @@ export const recommendationRoutes = new Hono();
 recommendationRoutes.get('/taste', async (c) => {
   const db = await getDb();
   return c.json({ items: rankBacklog(listLibrary(db)).map(({ item, because }) => ({ ...libraryItemResponse(item), because })) });
+});
+
+/** "Sessão agora": filmes em "quero ver" e próximo episódio das séries em andamento, com duração e gêneros. */
+recommendationRoutes.get('/session', async (c) => {
+  const items = loadSessionCandidates(await getDb()).map((r) => ({
+    kind: r.episode ? 'episode' : 'movie',
+    titleId: r.titleId,
+    source: r.source,
+    sourceId: r.sourceId,
+    mediaType: r.mediaType,
+    title: r.title,
+    posterUrl: posterUrl(r.source, r.posterPath),
+    releaseDate: r.releaseDate,
+    voteAverage: r.voteAverage,
+    overview: r.overview,
+    genres: r.genres ?? [],
+    runtimeMinutes: r.runtimeMinutes,
+    episode: r.episode,
+  }));
+  return c.json({ items });
 });
 
 recommendationRoutes.get('/', async (c) => {

@@ -12,6 +12,7 @@ describe('resolveRoute', () => {
       '/lists': 'lists',
       '/agenda': 'calendar',
       '/stats': 'stats',
+      '/sessao': 'session',
       '/public-domain': 'publicDomain',
       '/telegram': 'channels',
       '/connections': 'connections',
