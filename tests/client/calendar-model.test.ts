@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { type AgendaEntry, originOf, whereLabel } from '../../src/client/calendar/calendar-model.ts';
+import { type AgendaEntry, calendarEventIcsPath, originOf, whereLabel } from '../../src/client/calendar/calendar-model.ts';
 import type { CalendarInfoDto } from '../../src/client/api/index.ts';
 
 const entry = (over: Partial<AgendaEntry> = {}): AgendaEntry => ({
@@ -42,5 +42,28 @@ describe('agenda: regras do cartão', () => {
     expect(whereLabel(null)).toBe('');
     expect(whereLabel(info())).toBe('Streaming · Netflix');
     expect(whereLabel(info({ where: 'cinema', providers: [] }))).toBe('Nos cinemas');
+  });
+
+  test('link do .ics individual codifica os campos e só inclui temporada/episódio quando é episódio', () => {
+    const url = new URL(calendarEventIcsPath(entry({ episodeName: 'Piloto & Ação' })), 'http://local');
+    expect(url.pathname).toBe('/api/calendar/event.ics');
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      kind: 'episode',
+      source: 'tvmaze',
+      sourceId: '1',
+      mediaType: 'tv',
+      title: 'Show <script>',
+      date: '2026-11-20',
+      season: '2',
+      episode: '1',
+      episodeName: 'Piloto & Ação',
+    });
+    const movie = new URL(
+      calendarEventIcsPath(entry({ kind: 'movie', mediaType: 'movie', seasonNumber: null, episodeNumber: null })),
+      'http://local',
+    );
+    expect(movie.searchParams.has('season')).toBe(false);
+    expect(movie.searchParams.has('episode')).toBe(false);
+    expect(movie.searchParams.get('kind')).toBe('movie');
   });
 });

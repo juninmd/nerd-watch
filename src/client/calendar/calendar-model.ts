@@ -25,6 +25,24 @@ export const whereLabel = (info?: CalendarInfoDto | null): string => {
 
 export const entryKey = (e: AgendaEntry): string => `${e.titleSource}:${e.mediaType}:${e.titleSourceId}`;
 
+/** Link do `.ics` de um único lançamento: o detalhe da Agenda baixa o evento sem assinar o feed inteiro. */
+export const calendarEventIcsPath = (e: AgendaEntry): string => {
+  const params = new URLSearchParams({
+    kind: e.kind,
+    source: e.titleSource,
+    sourceId: e.titleSourceId,
+    mediaType: e.mediaType,
+    title: e.titleName,
+    date: e.date,
+  });
+  if (e.kind === 'episode' && e.seasonNumber !== null && e.episodeNumber !== null) {
+    params.set('season', String(e.seasonNumber));
+    params.set('episode', String(e.episodeNumber));
+    if (e.episodeName) params.set('episodeName', e.episodeName);
+  }
+  return `/api/calendar/event.ics?${params.toString()}`;
+};
+
 export const episodeLine = (e: AgendaEntry): string =>
   e.kind === 'episode'
     ? `T${e.seasonNumber} · Ep ${e.episodeNumber}${e.episodeName ? `: ${e.episodeName}` : ''}`
