@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { canRefreshMode, MODE_INFO, originLabel } from '../../src/client/connections/source-modes.ts';
+import { parseEpisodeKey } from '../../src/client/channels/episode-key.ts';
 import { itemDescription, itemFileName, itemTitle, needsTitleLink, orderItems, pickNextChannel, toDockItem, watchPath } from '../../src/client/channels/telegram-items.ts';
 
 describe('itemTitle / itemDescription', () => {
@@ -93,6 +94,33 @@ describe('orderItems', () => {
   test('não muda a lista original', () => {
     orderItems(items, 'oldest');
     expect(items.map((i) => i.messageId)).toEqual(['20', '3', '100']);
+  });
+
+  test('modo episodes ordena por temporada e episódio mesmo com messageId fora de ordem', () => {
+    const outOfOrder = [
+      { messageId: '101', caption: 'S01E10 - Final' },
+      { messageId: '105', caption: 'S01E02 - Segundo' },
+      { messageId: '102', caption: 'S02E01 - Nova temporada' },
+      { messageId: '103', caption: 'S01E01 - Piloto' },
+      { messageId: '104', caption: 'Aviso do canal' },
+    ];
+    expect(orderItems(outOfOrder, 'episodes').map((i) => i.messageId)).toEqual(['103', '105', '101', '102', '104']);
+  });
+
+  test('modo episodes reconhece Ep/Episódio/1x02/#03/numeração inicial e desempata por ordem natural', () => {
+    const mixed = [
+      { messageId: '10', caption: 'Episódio 10 [1080p]' },
+      { messageId: '11', caption: 'Ep. 2 - Continuação' },
+      { messageId: '12', caption: '01 - Abertura' },
+      { messageId: '13', caption: 'Temporada 2\nEp 1' },
+    ];
+    expect(orderItems(mixed, 'episodes').map((i) => i.messageId)).toEqual(['12', '11', '10', '13']);
+  });
+
+  test('parseEpisodeKey ignora resoluções e anos no início do título', () => {
+    expect(parseEpisodeKey('Trailer 1080p 720x480')).toBeNull();
+    expect(parseEpisodeKey('2026 - Resumo do ano')).toBeNull();
+    expect(parseEpisodeKey('1x05 - Episódio')).toEqual({ season: 1, episode: 5, part: 0 });
   });
 });
 
