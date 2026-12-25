@@ -224,11 +224,28 @@ export const removeLibraryEntry = (db: Database, id: string): void => {
   db.query('DELETE FROM library_entries WHERE id = ? AND profile_id = ?').run(id, currentProfile());
 };
 
+// `le.id` desempata quem tem o mesmo `updated_at` (ações em massa e importação gravam o mesmo instante): sem ele, páginas vizinhas podiam repetir ou pular itens.
+const LIBRARY_ORDER = 'ORDER BY le.updated_at DESC, le.id';
+
+const statusFilter = (status?: WatchStatus): { where: string; params: string[] } =>
+  status ? { where: 'WHERE le.profile_id = ? AND le.watch_status = ?', params: [currentProfile(), status] } : { where: 'WHERE le.profile_id = ?', params: [currentProfile()] };
+
+/** A biblioteca inteira do perfil: para quem precisa de tudo (exportar CSV, visões salvas, recomendações, importação). */
 export const listLibrary = (db: Database, status?: WatchStatus): LibraryItem[] => {
-  const rows = status
-    ? db.query<JoinedRow, [string, string]>(`${JOIN_SELECT} WHERE le.profile_id = ? AND le.watch_status = ? ORDER BY le.updated_at DESC`).all(currentProfile(), status)
-    : db.query<JoinedRow, [string]>(`${JOIN_SELECT} WHERE le.profile_id = ? ORDER BY le.updated_at DESC`).all(currentProfile());
-  return rows.map(toLibraryItem);
+  const { where, params } = statusFilter(status);
+  return db.query<JoinedRow, string[]>(`${JOIN_SELECT} ${where} ${LIBRARY_ORDER}`).all(...params).map(toLibraryItem);
+};
+
+export const countLibrary = (db: Database, status?: WatchStatus): number => {
+  const { where, params } = statusFilter(status);
+  return db.query<{ n: number }, string[]>(`SELECT COUNT(*) AS n FROM library_entries le ${where}`).get(...params)?.n ?? 0;
+};
+
+/** Uma página da biblioteca, na mesma ordem de `listLibrary`; `total` conta tudo que o filtro de status pega. */
+export const listLibraryPage = (db: Database, page: { status?: WatchStatus; limit: number; offset: number }): { items: LibraryItem[]; total: number } => {
+  const { where, params } = statusFilter(page.status);
+  const rows = db.query<JoinedRow, (string | number)[]>(`${JOIN_SELECT} ${where} ${LIBRARY_ORDER} LIMIT ? OFFSET ?`).all(...params, page.limit, page.offset);
+  return { items: rows.map(toLibraryItem), total: countLibrary(db, page.status) };
 };
 
 export type BulkLibraryAction = { type: 'status'; watchStatus: WatchStatus } | { type: 'remove' };
