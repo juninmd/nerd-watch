@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { calendarRoutes } from '../../src/server/routes/calendar.ts';
+import { calendarEventIcsPath } from '../../src/client/calendar/calendar-model.ts';
 import { parseCalendarEventQuery } from '../../src/server/calendar/event-query.ts';
 
 const unfold = (ics: string): string[] => ics.replace(/\r\n[ \t]/g, '').split('\r\n');
@@ -61,9 +62,18 @@ describe('parseCalendarEventQuery', () => {
     expect(parseCalendarEventQuery(new URLSearchParams(episodeQuery({ title: 'x'.repeat(201) })))).toBe('title inválido');
     expect(parseCalendarEventQuery(new URLSearchParams(episodeQuery({ title: 'Série\r\nBEGIN:VALARM' })))).toBe('title inválido');
     expect(parseCalendarEventQuery(new URLSearchParams(episodeQuery({ date: '2026-02-30' })))).toBe('date inválido');
-    expect(parseCalendarEventQuery(new URLSearchParams(episodeQuery({ season: '0' })))).toBe('season e episode inválidos');
+    for (const season of ['-1', '00', '01', '1.5', '10000', '']) {
+      expect(parseCalendarEventQuery(new URLSearchParams(episodeQuery({ season })))).toBe('season e episode inválidos');
+    }
     expect(parseCalendarEventQuery(new URLSearchParams(episodeQuery({ episode: 'abc' })))).toBe('season e episode inválidos');
     expect(parseCalendarEventQuery(new URLSearchParams(episodeQuery({ episodeName: 'a\nb' })))).toBe('episodeName inválido');
+  });
+
+  test('aceita especial (temporada 0) e episódio 0, como a TMDB numera', () => {
+    const special = parseCalendarEventQuery(new URLSearchParams(episodeQuery({ season: '0', episode: '3' })));
+    expect(special).toMatchObject({ seasonNumber: 0, episodeNumber: 3 });
+    const pilot = parseCalendarEventQuery(new URLSearchParams(episodeQuery({ season: '1', episode: '0' })));
+    expect(pilot).toMatchObject({ seasonNumber: 1, episodeNumber: 0 });
   });
 
   test('episodeName vazio vira nulo', () => {
@@ -88,6 +98,26 @@ describe('GET /api/calendar/event.ics', () => {
     expect(lines).toContain('SUMMARY:Horizonte Vermelho · T2 Ep 5');
     expect(lines).toContain('DESCRIPTION:Resposta 5');
     expect(lines).toContain('END:VCALENDAR');
+  });
+
+  test('o link que a Agenda monta para um especial baixa o evento', async () => {
+    const path = calendarEventIcsPath({
+      kind: 'episode',
+      titleSource: 'tmdb',
+      titleSourceId: 'demo-horizonte-vermelho',
+      titleName: 'Horizonte Vermelho',
+      mediaType: 'tv',
+      posterUrl: null,
+      date: '2026-12-30',
+      seasonNumber: 0,
+      episodeNumber: 1,
+      episodeName: 'Especial de Natal',
+    });
+    const res = await calendarRoutes.request(path.replace('/api/calendar', ''));
+    expect(res.status).toBe(200);
+    const lines = unfold(await res.text());
+    expect(lines).toContain('UID:episode|tmdb|demo-horizonte-vermelho|S0E1@nerd-watch');
+    expect(lines).toContain('SUMMARY:Horizonte Vermelho · T0 Ep 1');
   });
 
   test('filme vira evento de estreia de dia inteiro', async () => {
