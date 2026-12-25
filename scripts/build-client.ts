@@ -56,8 +56,9 @@ await Bun.write(join(OUT, 'index.html'), html);
 
 await copyFile('src/client/pwa/manifest.webmanifest', join(OUT, 'manifest.webmanifest'));
 await copyFile('src/client/pwa/icon.svg', join(OUT, 'icon.svg'));
-// O Chrome do Android só oferece "Instalar app" com ícone 192 e 512 em PNG; o maskable evita o recorte branco.
-for (const icon of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) await copyFile(join('src/client/pwa', icon), join(OUT, icon));
+// O Chrome do Android só oferece "Instalar app" com ícone 192 e 512 em PNG; o maskable evita o recorte branco. O iOS
+// ignora o manifesto e o SVG: sem o apple-touch-icon, a tela inicial ganha uma miniatura da página.
+for (const icon of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']) await copyFile(join('src/client/pwa', icon), join(OUT, icon));
 
 // Pré-compressão: só texto que o navegador pede na carga (mapas de fonte ficam de fora, ninguém os baixa em uso normal).
 const COMPRESSIBLE = /\.(js|css|html|svg|webmanifest)$/;
