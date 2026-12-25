@@ -13,15 +13,19 @@ import { RetryState } from '../ui/retry-state.tsx';
 import { addDays, localIsoDate } from '../ui/time-format.ts';
 import { libraryItemPath, titlePath } from '../ui/title-link.ts';
 import { ForYouRail } from './for-you-rail.tsx';
-import { HomeBillboard, PickButton } from './home-billboard.tsx';
+import { HomeBillboard } from './home-billboard.tsx';
 import { FEATURED_MAX, featuredItems } from './home-billboard-model.ts';
 import { greetingFor, homeDigest, todayLabel } from './home-greeting.ts';
 import { heroSlides, progressLabel, upNextIndex } from './home-hero.ts';
 import { type HomeSectionKey, homeSectionOrder, readHomeLayout, saveHomeLayout } from './home-layout.ts';
 import { openHomeLayoutManager } from './home-layout-manager.tsx';
+import { HomePrompt } from './home-prompt.tsx';
 import { AddonTile, HomeStatus, HomeUpcoming, HomeYearStrip } from './home-sections.tsx';
 import { homeKpis, sourceRows } from './home-status.ts';
+import { shortFilms } from './short-films.ts';
+import { ShortFilmsRail, TrendingRail } from './showcase-rails.tsx';
 import { TopTitlesRail } from './top-titles-rail.tsx';
+import { interleave, trendingLabels } from './trending-model.ts';
 import { upNextPath } from './up-next-path.ts';
 import { useHomeData } from './use-home-data.ts';
 import { resumeRoutes, useResumeEntries, watchingFraction } from './watching-progress.ts';
@@ -44,17 +48,23 @@ export function HomePage() {
   const upNext = list(data.upNext);
   const { fresh: newByTitle, next: nextByTitle } = useMemo(() => upNextIndex(upNext), [data.upNext]);
   const slides = heroSlides(watching, newByTitle, nextByTitle);
-  const featured = featuredItems(slides, list(archive));
+  const { trending } = data;
+  const labels = trendingLabels(trending?.period ?? 'popular');
+  const hot = useMemo(() => (trending ? interleave(trending.shows, trending.movies) : []), [trending]);
+  // Sem nada em andamento, o destaque espera o "Em alta" para não trocar de título na frente da pessoa.
+  const waitingTrending = trending === null && slides.length === 0;
+  const featured = waitingTrending ? [] : featuredItems(slides, list(archive), hot, labels.kicker);
+  const films = shortFilms(data.session);
   const fractions = new Map(
     watching.flatMap((item) => {
       const seen = watchingFraction(resumeEntries, resumeRoutes(item, nextByTitle.get(item.titleId)));
       return seen === undefined ? [] : [[item.titleId, seen] as const];
     }),
   );
-  const loadingFeatured = data.watching === 'loading' || (watching.length === 0 && archive === 'loading');
+  const loadingFeatured = data.watching === 'loading' || waitingTrending || (featured.length === 0 && archive === 'loading');
   const hasBillboard = featured.length > 0 || loadingFeatured;
   // Sem nada em andamento o destaque mostra o acervo: a prateleira continua de onde ele parou.
-  const archiveFrom = slides.length === 0 ? FEATURED_MAX : 0;
+  const archiveFrom = slides.length === 0 && !featured.some((f) => f.trending) ? FEATURED_MAX : 0;
   // Quem já está em "Em andamento" não se repete em "Próximos episódios".
   const watchingIds = new Set(watching.map((w) => w.titleId));
   const upNextOnly = upNext.filter((u) => !watchingIds.has(u.titleId));
@@ -63,11 +73,6 @@ export function HomePage() {
 
   const watchingSection = (
     <>
-      <div hidden={resumeCount === 0}>
-        <Rail title="Continuar assistindo" shape="wide" action={<ClearContinueWatchingButton />}>
-          <ContinueWatchingCards onCountChange={setResumeCount} />
-        </Rail>
-      </div>
       {watching.length > 0 && (
         <Rail title="Em andamento" action={<Button variant="link" size="sm" href="#/library">Ver biblioteca</Button>}>
           {watching.map((item) => (
@@ -103,6 +108,16 @@ export function HomePage() {
 
   /** Só o que tem conteúdo entra; seção vazia ocupa espaço sem dizer nada. */
   const sections: Record<HomeSectionKey, ReactNode> = {
+    resume: (
+      <div hidden={resumeCount === 0}>
+        <Rail title="Continuar assistindo" shape="wide" action={<ClearContinueWatchingButton />}>
+          <ContinueWatchingCards onCountChange={setResumeCount} />
+        </Rail>
+      </div>
+    ),
+    short: films.length > 0 && <ShortFilmsRail films={films} />,
+    topmovies: trending && trending.movies.length > 0 && <TrendingRail title={labels.movies} items={trending.movies} />,
+    topshows: trending && trending.shows.length > 0 && <TrendingRail title={labels.shows} items={trending.shows} />,
     watching: watchingSection,
     upnext:
       data.upNext === 'error' ? (
@@ -179,8 +194,8 @@ export function HomePage() {
             {Array.isArray(data.watching) && Array.isArray(data.upNext) && ` · ${homeDigest(watching.length, upNext.length)}`}
           </p>
         </div>
-        {!hasBillboard && <PickButton />}
       </header>
+      <HomePrompt />
       {hasBillboard && <HomeBillboard items={featured} fractions={fractions} />}
       {homeSectionOrder(layout)
         .filter((key) => sections[key])

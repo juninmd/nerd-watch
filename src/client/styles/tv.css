@@ -29,7 +29,7 @@ html[data-tv][data-tv-pointer] .rail__nav {
 }
 
 /* "Ver tudo" encostado no título: na outra ponta da tela, ↑ a partir do primeiro cartão nunca o alcançaria. */
-html[data-tv] .rail__head > :nth-child(2) {
+html[data-tv] .rail__action {
   margin-inline-start: 0;
 }
 

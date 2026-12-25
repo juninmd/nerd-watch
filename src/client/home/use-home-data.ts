@@ -14,9 +14,13 @@ import {
   type UpNextItemDto,
 } from '../api/index.ts';
 import type { StatsResponse } from '../api/stats.ts';
+import { type SessionOptionDto, listSessionOptions } from '../api/recommendations.ts';
 import { type AddonDto, listAddons } from '../api/stremio.ts';
+import { getTrending, type TrendingDto } from '../api/trending.ts';
 import { useAbortable } from '../app/use-abortable.ts';
 import { browserTimeZone } from '../ui/time-format.ts';
+
+const NO_TRENDING: TrendingDto = { period: 'popular', movies: [], shows: [] };
 
 /** A biblioteca, a fila e o acervo chegam no próprio ritmo. Uma falha de integração não vira uma lista vazia. */
 export function useHomeData(year: number) {
@@ -27,6 +31,9 @@ export function useHomeData(year: number) {
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [addons, setAddons] = useState<AddonDto[]>([]);
   const [healthInfo, setHealthInfo] = useState<HealthResponse | null>(null);
+  const [session, setSession] = useState<SessionOptionDto[]>([]);
+  // `null` = ainda chegando: o destaque espera, para não trocar de título na frente da pessoa.
+  const [trending, setTrending] = useState<TrendingDto | null>(null);
   const [probes, setProbes] = useState<SourceProbeDto[]>([]);
   const { signal: watchingSignal, reload: reloadWatching } = useAbortable();
   const { signal: archiveSignal, reload: reloadArchive } = useAbortable();
@@ -57,6 +64,10 @@ export function useHomeData(year: number) {
   useEffect(() => {
     void getCalendar(2, signal).then((result) => !signal.aborted && setEntries(result.entries)).catch(() => undefined);
     void listAddons(signal).then((result) => !signal.aborted && setAddons(result)).catch(() => undefined);
+    void listSessionOptions(signal).then((result) => !signal.aborted && setSession(result.items)).catch(() => undefined);
+    void getTrending(signal)
+      .then((result) => !signal.aborted && setTrending(result))
+      .catch(() => !signal.aborted && setTrending(NO_TRENDING));
     void health(signal).then((result) => !signal.aborted && setHealthInfo(result)).catch(() => undefined);
     void healthSources(signal).then((result) => !signal.aborted && setProbes(result.sources)).catch(() => undefined);
     void getStats({ year, tz: browserTimeZone(), hpd: 1 }, signal)
@@ -64,5 +75,5 @@ export function useHomeData(year: number) {
       .catch(() => undefined);
   }, [signal, year]);
 
-  return { watching, archive, upNext, entries, stats, addons, healthInfo, probes, reloadWatching, reloadArchive, reloadQueue };
+  return { watching, archive, upNext, entries, stats, addons, session, trending, healthInfo, probes, reloadWatching, reloadArchive, reloadQueue };
 }

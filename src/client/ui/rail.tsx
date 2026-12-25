@@ -4,8 +4,10 @@ import { Icon } from './icon.tsx';
 
 export interface RailProps {
   title: string;
-  /** `wide` = arte 16:9 (continuar assistindo, addons); `poster` = capa 2:3. */
-  shape?: 'poster' | 'wide';
+  /** `wide` = arte 16:9 (continuar assistindo, addons); `poster` = capa 2:3; `ranked` = capa com o número da posição ao lado. */
+  shape?: 'poster' | 'wide' | 'ranked';
+  /** Ao lado do título, em tom apagado: de onde vem a lista. */
+  hint?: string;
   /** À direita do título: "Ver tudo", "Limpar"… */
   action?: ReactNode;
   children: ReactNode;
@@ -14,7 +16,7 @@ export interface RailProps {
 const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Trilho horizontal com encaixe: o dedo e o teclado rolam; no mouse, setas que somem quando não há o que rolar. */
-export function Rail({ title, shape = 'poster', action, children }: RailProps) {
+export function Rail({ title, shape = 'poster', hint, action, children }: RailProps) {
   const id = useId();
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
@@ -51,7 +53,8 @@ export function Rail({ title, shape = 'poster', action, children }: RailProps) {
         <h2 id={id} className="block-title">
           {title}
         </h2>
-        {action && <div>{action}</div>}
+        {hint && <p className="rail__hint">{hint}</p>}
+        {action && <div className="rail__action">{action}</div>}
         {!(edges.start && edges.end) && (
           <div className="rail__nav">
             <Button variant="ghost" size="icon" aria-label={`${title}: anteriores`} disabled={edges.start} onClick={() => move(-1)}>

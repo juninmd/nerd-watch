@@ -16,8 +16,12 @@ export interface PosterCardProps {
   score?: number | null;
   /** Episódios novos: destacados antes dos fatos. */
   flag?: PosterFlag | null;
-  /** Posição no Top 10: selo sobre a arte. */
+  /** Posição no Top 10: número grande ao lado da capa (dentro de um `Rail` com `shape="ranked"`). */
   rank?: number;
+  /** Selo no canto da capa (duração). */
+  badge?: string;
+  /** Só a capa, como numa vitrine: o nome fica para o leitor de tela. Sem capa, o nome volta a aparecer. */
+  bare?: boolean;
   /** Progresso de reprodução (0–1), desenhado sobre a base da arte. */
   progress?: number;
   progressLabel?: string;
@@ -39,6 +43,8 @@ export function PosterCard({
   score,
   flag,
   rank,
+  badge,
+  bare,
   progress,
   progressLabel,
   className,
@@ -59,13 +65,14 @@ export function PosterCard({
     facts || undefined
   );
   const card = {
-    className: className ? `poster-card ${className}` : 'poster-card',
+    className: ['poster-card', bare && posterUrl && 'poster-card--bare', className].filter(Boolean).join(' '),
     title,
     src: posterUrl ?? undefined,
     ratio,
     meta: line,
     watched: status === 'watched',
-    badge: rank !== undefined ? `#${rank}` : undefined,
+    badge,
+    rank,
     progress,
     progressLabel: progressLabel ?? (progress !== undefined ? `${Math.round(progress * 100)}% assistido` : undefined),
     watchedLabel: status === 'watched' ? 'Já assistido' : undefined,

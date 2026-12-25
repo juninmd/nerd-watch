@@ -1,19 +1,37 @@
 import { Artwork, Button } from '@juninmd/sonido';
 import { useState } from 'react';
+import { addToLibrary, type AddToLibraryInput } from '../api/library.ts';
+import { invalidatePaletteData } from '../app/command-palette.ts';
+import { showToast } from '../app/state.ts';
 import { useTitleLogo } from '../catalog/use-title-logo.ts';
-import { openPickDialog } from '../library/pick-dialog.tsx';
 import { mediaUrl } from '../platform/tauri.ts';
 import { EMBED_SANDBOX } from '../player/watch-embed.ts';
 import { BillboardCopy, BillboardImage } from '../ui/billboard.tsx';
 import { Icon } from '../ui/icon.tsx';
 import type { FeaturedItem } from './home-billboard-model.ts';
+import { trendingToLibrary } from './trending-model.ts';
 import { setPreviewPref, useTrailerPreview } from './use-trailer-preview.ts';
 
-/** Sorteio da própria lista: é a resposta para "não sei o que ver", então fica ao lado do botão de assistir. */
-export function PickButton() {
+/** Guarda um título em alta em "quero ver" sem sair do Início. */
+function MyListButton({ input }: { input: AddToLibraryInput }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'added'>('idle');
+  const add = () => {
+    setState('busy');
+    addToLibrary(input)
+      .then(() => {
+        invalidatePaletteData();
+        setState('added');
+        showToast(`${input.title} entrou na sua lista`);
+      })
+      .catch((err: unknown) => {
+        setState('idle');
+        showToast(err instanceof Error ? err.message : 'Não foi possível adicionar');
+      });
+  };
+  // `aria-disabled` em vez de `disabled`: o botão que acabou de ser clicado não pode perder o foco.
   return (
-    <Button variant="ghost" size="lg" iconStart={<Icon name="dice" size="sm" />} onClick={openPickDialog}>
-      O que assistir hoje
+    <Button variant="secondary" size="lg" aria-disabled={state !== 'idle' || undefined} iconStart={<Icon name={state === 'added' ? 'check' : 'plus'} size="sm" />} onClick={state === 'idle' ? add : undefined}>
+      {state === 'added' ? 'Na sua lista' : 'Minha lista'}
     </Button>
   );
 }
@@ -31,6 +49,7 @@ export function HomeBillboard({ items, fractions }: { items: readonly FeaturedIt
   // Reserva o espaço enquanto a lista chega: sem isso, tudo abaixo pula quando o destaque aparece.
   if (!item) return <div className="billboard" data-size="home" aria-hidden="true" />;
   const seen = fractions.get(item.key);
+  const toList = item.trending ? trendingToLibrary(item.trending) : null;
   return (
     <section className="billboard" data-size="home" data-art={item.backdrop ? 'wide' : 'poster'} aria-label="Em destaque">
       <div className="billboard__art" aria-hidden="true">
@@ -64,7 +83,12 @@ export function HomeBillboard({ items, fractions }: { items: readonly FeaturedIt
           titleAs="h2"
           title={item.title}
           logo={logo}
-          kicker={item.kicker}
+          kicker={
+            <>
+              {item.trending && <Icon name="flame" size="sm" />}
+              {item.kicker}
+            </>
+          }
           facts={item.facts}
           synopsis={item.synopsis}
           progress={seen ? { value: seen, label: `${Math.round(seen * 100)}% deste episódio` } : null}
@@ -78,10 +102,7 @@ export function HomeBillboard({ items, fractions }: { items: readonly FeaturedIt
                   Detalhes
                 </Button>
               )}
-              <PickButton />
-              <Button variant="ghost" size="lg" iconStart={<Icon name="clock" size="sm" />} href="#/sessao">
-                Cabe no meu tempo
-              </Button>
+              {toList && <MyListButton input={toList} />}
               {item.trailer && (
                 <Button
                   variant="ghost"

@@ -29,7 +29,7 @@ export class TmdbRequestError extends Error {
 
 const TMDB_IMAGE_PATH_RE = /^\/[A-Za-z0-9._-]{1,120}$/;
 
-export const tmdbImageUrl = (path: string | null | undefined, size: 'w342' | 'w500' | 'w780' = 'w500'): string | null =>
+export const tmdbImageUrl = (path: string | null | undefined, size: 'w342' | 'w500' | 'w780' | 'w1280' = 'w500'): string | null =>
   path && TMDB_IMAGE_PATH_RE.test(path) && !path.includes('..') ? `${IMG_BASE}/${size}${path}` : null;
 
 const call = async <T>(path: string, params: Record<string, string | number> = {}): Promise<T> => {
@@ -243,5 +243,16 @@ export interface TmdbRecommendation {
 /** "Quem viu isto também viu" da própria TMDB: uma página basta para semear o trilho. */
 export const tmdbRecommendations = withCache(6 * 60 * MINUTES, async (mediaType: MediaType, id: number): Promise<TmdbRecommendation[]> => {
   const data = await call<{ results: TmdbRecommendation[] }>(`/${mediaType}/${id}/recommendations`);
+  return data.results;
+});
+
+export interface TmdbTrendingItem extends TmdbRecommendation {
+  overview?: string;
+  backdrop_path: string | null;
+}
+
+/** Os 20 títulos mais vistos da semana, já na ordem da TMDB: é o "Top 10 da semana" do Início. */
+export const tmdbTrendingWeek = withCache(3 * 60 * MINUTES, async (mediaType: MediaType): Promise<TmdbTrendingItem[]> => {
+  const data = await call<{ results: TmdbTrendingItem[] }>(`/trending/${mediaType}/week`);
   return data.results;
 });

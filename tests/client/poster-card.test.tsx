@@ -30,10 +30,15 @@ describe('pôster sem selos sobre a imagem', () => {
     expect(html).toContain('2011');
   });
 
-  test('posição no Top 10 é um selo com o número sobre a arte', () => {
+  test('posição no Top 10 é o número grande do cartão, lido antes do nome', () => {
     const html = card({ rank: 3 });
-    expect(html).toContain('sn-poster-card__badge');
-    expect(html).toContain('#3');
+    expect(html).toMatch(/sn-poster-card__rank[^>]*>3</);
+    expect(html).not.toContain('sn-poster-card__badge');
+  });
+
+  test('vitrine só com a capa: sem capa o nome volta a aparecer, senão o cartão seria um quadro vazio', () => {
+    expect(card({ bare: true, posterUrl: 'p.jpg' })).toContain('poster-card--bare');
+    expect(card({ bare: true, posterUrl: null })).not.toContain('poster-card--bare');
   });
 });
 

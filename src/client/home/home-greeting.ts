@@ -14,6 +14,9 @@ export const greetingFor = (hour: number): string => {
 export const todayLabel = (date: Date): string =>
   new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
 
+/** "11:26", no relógio de 24 horas. */
+export const clockLabel = (date: Date): string => new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date);
+
 /** "3 em andamento · 8 na fila"; fila vazia ainda diz alguma coisa em vez de sobrar só a data. */
 export const homeDigest = (watching: number, queued: number): string => {
   const parts: string[] = [];

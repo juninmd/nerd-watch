@@ -7,7 +7,7 @@ import { titlePath } from '../ui/title-link.ts';
 /** Top 10 do ano: os títulos com mais atividade no histórico, em cartões numerados. */
 export function TopTitlesRail({ titles, year }: { titles: StatsTopTitleDto[]; year: number }) {
   return (
-    <Rail title={`Top 10 de ${year}`}>
+    <Rail title={`Top 10 de ${year}`} hint="o que você mais viu" shape="ranked">
       {titles.map((t, i) => (
         <PosterCard
           key={t.titleId}
