@@ -3,22 +3,21 @@ import type { ShareCardModel } from './share-model.ts';
 
 /**
  * Desenha o cartão "Meu ano" em um canvas, 100% no navegador: nada sai do aparelho. Formato 4:5 (1080 × 1350),
- * cores de fundo e de série vindas dos mesmos tokens da tela (paleta validada em references/palette.md).
+ * cores do tema escuro do app (styles/tokens.css), escritas aqui porque o canvas não lê variável de CSS.
  */
 export const CARD_W = 1080;
 export const CARD_H = 1350;
 
 const COLORS = {
-  bg: '#0e0b14',
-  panel: '#171223',
-  text: '#f6f1fb',
-  dim: '#c3b4d8',
-  finished: '#a78bfa',
-  rewatch: '#c9b8ff',
-  grid: '#3b2f4f',
+  bg: '#050506',
+  panel: '#121215',
+  text: '#f5f4f1',
+  dim: '#c6c5c8',
+  finished: '#ffcf70',
+  grid: '#34343b',
 };
 
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+const FONT = '"Inter Tight Variable", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
 
 const fit = (ctx: CanvasRenderingContext2D, text: string, maxWidth: number, font: string): string => {
   ctx.font = font;
@@ -43,6 +42,7 @@ export const drawShareCard = (ctx: CanvasRenderingContext2D, m: ShareCardModel):
   ctx.fillStyle = COLORS.text;
   ctx.font = `800 150px ${FONT}`;
   ctx.fillText(String(m.year), 92, 300);
+  drawReel(ctx, CARD_W - 174, 190, 72);
 
   ctx.font = `600 44px ${FONT}`;
   ctx.fillStyle = COLORS.text;
@@ -66,14 +66,26 @@ export const drawShareCard = (ctx: CanvasRenderingContext2D, m: ShareCardModel):
 
   ctx.fillStyle = COLORS.dim;
   ctx.font = `500 28px ${FONT}`;
-  ctx.fillText(m.footer, 96, CARD_H - 110);
+  ctx.fillText(m.footer, 96, CARD_H - 90);
+};
+
+/** O rolo de filme do topo do app (`reel` em ui/icons.ts), centrado em (cx, cy). */
+const drawReel = (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void => {
+  const unit = r / 9;
+  ctx.strokeStyle = COLORS.finished;
+  ctx.lineWidth = unit * 1.6;
+  for (const [x, y, radius] of [[0, 0, 9], [0, -5, 1.6], [0, 5, 1.6], [-5, 0, 1.6], [5, 0, 1.6]] as const) {
+    ctx.beginPath();
+    ctx.arc(cx + x * unit, cy + y * unit, radius * unit, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 };
 
 const drawMonths = (ctx: CanvasRenderingContext2D, months: number[]): void => {
   const left = 96;
   const right = CARD_W - 96;
-  const top = 920;
-  const bottom = 1180;
+  const top = 910;
+  const bottom = 1150;
   const max = Math.max(1, ...months);
   const slot = (right - left) / 12;
   const barW = slot * 0.6;

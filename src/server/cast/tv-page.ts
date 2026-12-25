@@ -48,8 +48,8 @@ export const renderTvWatchPage = (opts: TvWatchPageOptions): string => {
     .hud.hidden { opacity: 0; }
     .tap { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,6,10,.55); }
     .tap[hidden] { display: none; }
-    .tap button { font: inherit; font-size: 20px; font-weight: 700; padding: 16px 32px; border-radius: 999px; border: 0; background: #7c5cff; color: #fff; cursor: pointer; }
-    .tap button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    .tap button { font: inherit; font-size: 20px; font-weight: 700; padding: 16px 32px; border-radius: 999px; border: 0; background: #f5f4f1; color: #101013; cursor: pointer; }
+    .tap button:focus-visible { outline: 3px solid #ffcf70; outline-offset: 4px; }
   </style>
 </head>
 <body>

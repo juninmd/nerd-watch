@@ -12,22 +12,24 @@ export const loginPage = (message?: string): string => `<!doctype html>
 <meta name="robots" content="noindex">
 <title>nerd-watch · entrar</title>
 <style>
-:root { color-scheme: light dark; --bg: #f6f6f4; --fg: #1d1d1b; --card: #ffffff; --line: #c9c9c4; --accent: #9e3548; --on-accent: #ffffff; --err: #b3261e; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e0b14; --fg: #f6f1fb; --card: #171223; --line: #6b5a80; --accent: #a78bfa; --on-accent: #190f2b; --err: #ff8a80; } }
-:root[data-theme="dark"] { --bg: #0e0b14; --fg: #f6f1fb; --card: #171223; --line: #6b5a80; --accent: #a78bfa; --on-accent: #190f2b; --err: #ff8a80; }
+:root { color-scheme: light dark; --bg: #f6f6f4; --fg: #1d1d1b; --card: #ffffff; --line: #85857f; --soft: #deded9; --accent: #9a5b00; --btn: #1d1d1b; --on-btn: #ffffff; --err: #b3261e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #050506; --fg: #f5f4f1; --card: #121215; --line: #6b6b76; --soft: #232328; --accent: #ffcf70; --btn: #f5f4f1; --on-btn: #101013; --err: #ff8a80; } }
+:root[data-theme="dark"] { --bg: #050506; --fg: #f5f4f1; --card: #121215; --line: #6b6b76; --soft: #232328; --accent: #ffcf70; --btn: #f5f4f1; --on-btn: #101013; --err: #ff8a80; }
 body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, sans-serif; }
-main { width: 100%; max-width: 360px; box-sizing: border-box; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-h1 { margin: 0 0 8px; font-size: 20px; }
+main { width: 100%; max-width: 360px; box-sizing: border-box; padding: 24px; background: var(--card); border: 1px solid var(--soft); border-radius: 14px; }
+.marca { display: block; margin: 0 0 16px; color: var(--accent); }
+h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.02em; }
 p { margin: 0 0 16px; font-size: 14px; }
 label { display: block; font-size: 14px; }
-input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
-button { width: 100%; margin-top: 16px; padding: 10px; font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
+input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 12px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+button { width: 100%; margin-top: 16px; padding: 12px; font: inherit; font-weight: 600; color: var(--on-btn); background: var(--btn); border: 0; border-radius: 999px; cursor: pointer; }
 input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .erro { color: var(--err); font-weight: 600; }
 </style>
 </head>
 <body>
 <main>
+<svg class="marca" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="17" r="1.6"/><circle cx="7" cy="12" r="1.6"/><circle cx="17" cy="12" r="1.6"/></svg>
 <h1>Entrar no Nerd Watch</h1>
 <p>Este servidor pede o token de acesso configurado em <code>ACCESS_TOKEN</code>.</p>
 <form method="post" action="/login">
