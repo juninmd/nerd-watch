@@ -33,9 +33,9 @@ const isIsoDay = (value: string): boolean => {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 };
 
-/** Inteiro positivo curto (`1` a `9999`), sem sinal, zero à esquerda ou lixo. */
-const positiveInt = (raw: string | null): number | null => {
-  if (raw === null || !/^[1-9]\d{0,3}$/.test(raw)) return null;
+/** Inteiro curto (`0` a `9999`), sem sinal, zero à esquerda ou lixo. O zero vale: a TMDB numera os especiais como temporada 0 e alguns pilotos como episódio 0. */
+const shortInt = (raw: string | null): number | null => {
+  if (raw === null || !/^(?:0|[1-9]\d{0,3})$/.test(raw)) return null;
   return Number(raw);
 };
 
@@ -63,8 +63,8 @@ export const parseCalendarEventQuery = (params: URLSearchParams): CalendarEntry 
   let episodeNumber: number | null = null;
   let episodeName: string | null = null;
   if (kind === 'episode') {
-    seasonNumber = positiveInt(params.get('season'));
-    episodeNumber = positiveInt(params.get('episode'));
+    seasonNumber = shortInt(params.get('season'));
+    episodeNumber = shortInt(params.get('episode'));
     if (seasonNumber === null || episodeNumber === null) return 'season e episode inválidos';
     const rawName = params.get('episodeName');
     if (rawName !== null && rawName.trim() !== '') {
