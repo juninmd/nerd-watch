@@ -1,4 +1,4 @@
-import { parseAccessToken } from '../http/access.ts';
+import { parseAccessToken, parseSessionDays } from '../http/access.ts';
 import { parseHttpUrl } from '../notify/url.ts';
 
 interface TelegramRuntimeConfig {
@@ -228,6 +228,8 @@ export const config = {
   access: {
     token: parseAccessToken(process.env.ACCESS_TOKEN),
     trustProxy: process.env.ACCESS_TRUST_PROXY === 'true',
+    /** Validade do login no navegador, em dias (1 a 90). */
+    sessionDays: parseSessionDays(process.env.ACCESS_SESSION_DAYS),
   },
   /** Transmissão para a TV na rede local (DLNA/UPnP + link LAN sob demanda). `port: 0` escolhe porta livre. */
   cast: {

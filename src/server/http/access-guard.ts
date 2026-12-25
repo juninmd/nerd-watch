@@ -1,10 +1,12 @@
 import { type Context, Hono, type MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import { isPublicPath, isSecureRequest, newGeneration, safeEqual, sessionValue } from './access.ts';
+import { DEFAULT_SESSION_DAYS, isPublicPath, isSecureRequest, newGeneration, safeEqual, sessionExpiry, sessionTtlMs, sessionValue } from './access.ts';
 import { loginPage } from './access-page.ts';
 import { createRateLimiter } from '../lib/rate-limit.ts';
 
 export const SESSION_COOKIE = 'nerd_watch_session';
+/** Em https o nome leva `__Host-`: o navegador só aceita com `Secure`, `Path=/` e sem `Domain`, então um subdomínio vizinho não o sobrescreve. */
+export const SECURE_SESSION_COOKIE = `__Host-${SESSION_COOKIE}`;
 
 /** Falhas (formulário ou Bearer) por janela. A janela é global ao processo: memória limitada a `MAX` timestamps. */
 const LOGIN_MAX_FAILURES = 10;
@@ -27,6 +29,8 @@ export interface AccessOptions {
   /** Lê `X-Forwarded-Proto` para decidir o `Secure` do cookie. Só ligue atrás de um proxy que você controla. */
   trustProxy: boolean;
   now?: () => number;
+  /** Validade do cookie de sessão, em dias (`ACCESS_SESSION_DAYS`). Padrão 7. */
+  sessionDays?: number;
   /** Convidado do "assistir junto": libera só a sala dele e o vídeo dela, sem o token (ver `routes/party.ts`). */
   allowGuest?: (c: Context) => boolean;
 }
@@ -83,18 +87,29 @@ export const createAccess = (opts: AccessOptions): Access => {
   const { token, trustProxy } = opts;
   const failures = createRateLimiter('login', LOGIN_MAX_FAILURES, LOGIN_WINDOW_MS, opts.now);
   let generation = newGeneration();
+  const now = opts.now ?? Date.now;
+  const ttl = sessionTtlMs(opts.sessionDays ?? DEFAULT_SESSION_DAYS);
 
-  const hasValidSession = (c: Context): boolean => {
-    const value = getCookie(c, SESSION_COOKIE);
-    return value !== undefined && safeEqual(value, sessionValue(token, generation));
-  };
+  const secure = (c: Context): boolean => isSecureRequest(c.req.url, c.req.header('X-Forwarded-Proto'), trustProxy);
+  const cookieName = (c: Context): string => (secure(c) ? SECURE_SESSION_COOKIE : SESSION_COOKIE);
+
+  /** Expiração da sessão do cookie (qualquer um dos dois nomes), ou `null` se não há sessão válida. */
+  const sessionEnd = (c: Context): number | null =>
+    sessionExpiry(token, generation, getCookie(c, SECURE_SESSION_COOKIE), now()) ??
+    sessionExpiry(token, generation, getCookie(c, SESSION_COOKIE), now());
+  const hasValidSession = (c: Context): boolean => sessionEnd(c) !== null;
 
   const cookieFlags = (c: Context) => ({
     httpOnly: true,
     sameSite: 'Strict' as const,
     path: '/',
-    secure: isSecureRequest(c.req.url, c.req.header('X-Forwarded-Proto'), trustProxy),
+    secure: secure(c),
   });
+
+  const issueSession = (c: Context): void => {
+    const expiresAt = now() + ttl;
+    setCookie(c, cookieName(c), sessionValue(token, generation, expiresAt), { ...cookieFlags(c), maxAge: Math.floor(ttl / 1000) });
+  };
 
   const guard: MiddlewareHandler = async (c, next) => {
     const rawPath = new URL(c.req.url).pathname;
@@ -108,7 +123,12 @@ export const createAccess = (opts: AccessOptions): Access => {
       c.header('Retry-After', String(Math.ceil(LOGIN_WINDOW_MS / 1000)));
       return c.json({ error: 'muitas tentativas, aguarde alguns minutos' }, 429);
     }
-    if (hasValidSession(c)) return next();
+    const end = sessionEnd(c);
+    if (end !== null) {
+      // Renovação deslizante: com menos de 1/4 do prazo sobrando, quem está usando ganha um prazo novo.
+      if (end - now() < ttl / 4) issueSession(c);
+      return next();
+    }
     if (presented === undefined && opts.allowGuest?.(c)) return next();
     // Só erro de Bearer conta: uma requisição sem credenciais não é tentativa de adivinhar nada.
     if (presented !== undefined) failures.acquire();
@@ -135,7 +155,7 @@ export const createAccess = (opts: AccessOptions): Access => {
       return pageResponse(c, 'Muitas tentativas. Aguarde alguns minutos.', 429);
     }
     if (validCandidate) {
-      setCookie(c, SESSION_COOKIE, sessionValue(token, generation), cookieFlags(c));
+      issueSession(c);
       return c.redirect('/', 303);
     }
     failures.acquire();
@@ -146,6 +166,7 @@ export const createAccess = (opts: AccessOptions): Access => {
     // Só quem já tem sessão derruba as outras: senão qualquer um sem token poderia deslogar o dono em loop.
     if (hasValidSession(c)) generation = newGeneration();
     deleteCookie(c, SESSION_COOKIE, cookieFlags(c));
+    if (secure(c)) deleteCookie(c, SECURE_SESSION_COOKIE, cookieFlags(c));
     return c.redirect('/login', 303);
   });
 

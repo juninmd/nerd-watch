@@ -95,6 +95,7 @@ if (config.access.token !== undefined) {
   const access = createAccess({
     token: config.access.token,
     trustProxy: config.access.trustProxy,
+    sessionDays: config.access.sessionDays,
     allowGuest: (c) => partyGuestAllowed(partyRooms, c),
   });
   app.use('*', access.guard);
