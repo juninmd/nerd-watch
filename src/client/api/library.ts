@@ -52,6 +52,10 @@ export interface LibraryListResponse {
 export const listLibrary = (status?: WatchStatus, signal?: AbortSignal): Promise<LibraryListResponse> =>
   getJson<LibraryListResponse>(`/api/library${status ? `?status=${status}` : ''}`, signal);
 
+/** Ids dos títulos que batem com a busca no servidor (nome, nome original, gênero, sinopse, ano). */
+export const searchLibraryTitles = (q: string, signal?: AbortSignal): Promise<{ titleIds: string[] }> =>
+  getJson<{ titleIds: string[] }>(`/api/library/search?q=${encodeURIComponent(q)}`, signal);
+
 export interface AddToLibraryInput {
   source: CatalogSource;
   sourceId: string;

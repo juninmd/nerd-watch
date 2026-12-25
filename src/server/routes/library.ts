@@ -7,6 +7,7 @@ import { type BulkLibraryAction, bulkLibraryAction, listLibrary, removeLibraryEn
 import { listDiary, listLibraryHistory, parseHistoryPage } from '../repo/library-history.ts';
 import { InvalidProgressError, markProgressThrough, ProgressNotFoundError } from '../repo/library-progress.ts';
 import { getTitle } from '../repo/titles.ts';
+import { searchTitleIds, TITLE_SEARCH_LIMIT_MAX } from '../repo/title-search.ts';
 import { listUpNext } from '../repo/up-next.ts';
 import { parseCatalogTitle, TITLE_INPUT_ERROR, upsertCatalogTitle } from './library-title-input.ts';
 import { httpsUrlOrNull } from '../lib/catalog-text.ts';
@@ -65,6 +66,21 @@ libraryRoutes.get('/', async (c) => {
   const db = await getDb();
   const items = listLibrary(db, statusParam as WatchStatus | undefined);
   return c.json({ items: items.map(libraryItemResponse) });
+});
+
+const SEARCH_QUERY_MAX = 200;
+
+/**
+ * Busca no catálogo local (FTS5): nome, nome original, gênero, sinopse e ano, sem acento.
+ * Devolve só ids, do mais relevante para o menos; a tela cruza com a biblioteca que já carregou.
+ */
+libraryRoutes.get('/search', async (c) => {
+  const q = c.req.query('q')?.trim() ?? '';
+  if (!q || q.length > SEARCH_QUERY_MAX) return c.json({ error: `q deve ter de 1 a ${SEARCH_QUERY_MAX} caracteres` }, 400);
+  const raw = c.req.query('limit');
+  const limit = raw === undefined ? 200 : Number(raw);
+  if (!Number.isInteger(limit) || limit < 1 || limit > TITLE_SEARCH_LIMIT_MAX) return c.json({ error: `limit deve ser inteiro entre 1 e ${TITLE_SEARCH_LIMIT_MAX}` }, 400);
+  return c.json({ titleIds: searchTitleIds(await getDb(), q, limit) });
 });
 
 const UP_NEXT_LIMIT_MAX = 50;

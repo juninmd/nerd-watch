@@ -9,6 +9,7 @@ import { LIBRARY_HISTORY_KINDS, TELEGRAM_CHANNEL_MODES } from '../types.ts';
 import { LISTS_SCHEMA } from './schema-lists.ts';
 import { migrateProfiles } from './migrate-profiles.ts';
 import { migrateAddProfileKids } from './migrate-profile-kids.ts';
+import { ensureTitlesFts } from './titles-fts.ts';
 
 let instance: Database | undefined;
 
@@ -375,6 +376,7 @@ export const openDb = (path: string = config.dbPath): Database => {
   migrateProfiles(db);
   migrateAddProfilePin(db);
   migrateAddProfileKids(db);
+  ensureTitlesFts(db);
   // Consultas de toda abertura do Início: feed global do Telegram e vídeos vinculados por título.
   // Sem estes índices o SQLite faz SCAN + temp b-tree em telegram_items.
   db.exec(`

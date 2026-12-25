@@ -19,7 +19,7 @@ import {
   applyLibraryQuery,
   countByStatus,
   EMPTY_LIBRARY_STATE,
-  filterByName,
+  filterByQuery,
   filterBySource,
   filterByTag,
   libraryPath,
@@ -34,6 +34,7 @@ import { openManualTitleDialog } from './manual-title-dialog.tsx';
 import { openPickDialog } from './pick-dialog.tsx';
 import { SavedViewsBar } from './saved-views-bar.tsx';
 import { useAlive } from './use-alive.ts';
+import { useLibrarySearch } from './use-library-search.ts';
 
 /** Biblioteca: tudo que o usuário marcou. Status à vista; origem, tag e ordem no botão de filtros; tudo no endereço. */
 export function LibraryPage({ query }: { query: URLSearchParams }) {
@@ -53,7 +54,8 @@ export function LibraryPage({ query }: { query: URLSearchParams }) {
   const tags = useMemo(() => tagCounts(list), [list]);
   // A tag escolhida pode sumir (removida de todos os títulos): aí o filtro volta a "todas".
   const activeTag = tags.some((t) => t.tag === tag) ? tag : '';
-  const named = useMemo(() => filterByTag(filterByName(list, name), activeTag), [list, name, activeTag]);
+  const serverMatches = useLibrarySearch(name);
+  const named = useMemo(() => filterByTag(filterByQuery(list, name, serverMatches), activeTag), [list, name, serverMatches, activeTag]);
   const shown = useMemo(() => applyLibraryQuery(named, { status, source, sort }), [named, status, source, sort]);
   const counts = useMemo(() => countByStatus(filterBySource(named, source)), [named, source]);
 
