@@ -9,6 +9,7 @@ import tailwind from 'bun-plugin-tailwind';
 import { copyFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+import { pruneSonidoCss, usedBlocks } from './prune-css.ts';
 
 const OUT = 'public';
 const started = performance.now();
@@ -43,15 +44,25 @@ const entry = app.outputs.find((o) => o.kind === 'entry-point' && o.path.endsWit
 const styles = app.outputs.find((o) => o.path.endsWith('.css'));
 if (!entry || !styles) throw new Error('build sem o JS de entrada ou sem o CSS');
 
+// A folha do Sonido vem inteira; saem as regras de componente que nenhum chunk cita. O nome leva o hash do que sobrou:
+// `/assets/` tem cache imutável, e o corte muda quando só o JS muda.
+const template = await Bun.file('src/client/index.html').text();
+const fullCss = await styles.text();
+const scripts = await Promise.all(app.outputs.filter((o) => o.path.endsWith('.js')).map((o) => o.text()));
+const css = pruneSonidoCss(fullCss, usedBlocks([...scripts, template]));
+const stylesPath = join(OUT, 'assets', `styles-${Bun.hash(css).toString(36)}.css`);
+await rm(styles.path);
+await Bun.write(stylesPath, css);
+
 // Imports estáticos da entrada (`from"./chunk-x.js"`): o navegador os baixa em paralelo com ela, não em cascata.
 const preloads = [...(await entry.text()).matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g)].map((m) => `/assets/${m[1]}`);
 const preloadTags = [...new Set(preloads)].map((href) => `<link rel="modulepreload" href="${href}" />`).join('\n    ');
 
-const html = (await Bun.file('src/client/index.html').text())
-  .replace('href="/styles.css"', `href="${urlOf(styles.path)}"`)
+const html = template
+  .replace('href="/styles.css"', `href="${urlOf(stylesPath)}"`)
   .replace('src="/app.js"', `src="${urlOf(entry.path)}"`)
   .replace('<!-- preload -->', preloadTags);
-if (!html.includes(urlOf(entry.path)) || !html.includes(urlOf(styles.path))) throw new Error('index.html sem os marcadores /app.js e /styles.css');
+if (!html.includes(urlOf(entry.path)) || !html.includes(urlOf(stylesPath))) throw new Error('index.html sem os marcadores /app.js e /styles.css');
 await Bun.write(join(OUT, 'index.html'), html);
 
 await copyFile('src/client/pwa/manifest.webmanifest', join(OUT, 'manifest.webmanifest'));
@@ -77,5 +88,5 @@ for (const file of files.filter((f) => COMPRESSIBLE.test(f))) {
 const kb = (n: number): string => `${(n / 1024).toFixed(1)} kB`;
 const chunks = app.outputs.filter((o) => o.path.endsWith('.js')).length;
 console.log(
-  `client compilado em ${Math.round(performance.now() - started)} ms: ${chunks} chunks JS, entrada ${kb(entry.size)}, CSS ${kb(styles.size)}, total ${kb(raw)} (${kb(brotli)} em brotli)`,
+  `client compilado em ${Math.round(performance.now() - started)} ms: ${chunks} chunks JS, entrada ${kb(entry.size)}, CSS ${kb(Buffer.byteLength(css))} (${kb(Buffer.byteLength(fullCss))} antes do corte), total ${kb(raw)} (${kb(brotli)} em brotli)`,
 );

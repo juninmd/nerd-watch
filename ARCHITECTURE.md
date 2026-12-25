@@ -100,7 +100,9 @@ e o gráfico tem `dataTable` equivalente. Cores novas passam pelo validador de p
 
 ## Desempenho: o que sustenta os números
 
-- **Casca.** `scripts/build-client.ts` gera um chunk por tela, um CSS, nomes com hash e `.br`/`.gz`.
+- **Casca.** `scripts/build-client.ts` gera um chunk por tela, um CSS, nomes com hash e `.br`/`.gz`. O Sonido traz a folha
+  de todos os componentes; `scripts/prune-css.ts` tira os blocos `sn-*` que nenhum chunk cita. Classe montada em tempo de
+  execução continua valendo se o bloco (`sn-button`) ou o começo dele (`sn-tone-${x}`) aparecer inteiro no código.
   `http/static.ts` entrega `/assets/*` com `immutable` e o resto com `ETag`. Revisita = uma requisição 304.
 - **Telas.** `app/routes.tsx` baixa a tela pedida e, no tempo ocioso, só as 3 mais prováveis (respeita `saveData`).
 - **Imagens.** Pôster é `<img loading="lazy">` com `srcset` (TMDB): só baixa perto da área visível e na resolução da tela.
