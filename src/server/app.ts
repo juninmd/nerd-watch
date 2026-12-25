@@ -39,6 +39,7 @@ import { commonsRoutes } from './routes/commons.ts';
 import { nasaRoutes } from './routes/nasa.ts';
 import { iptvRoutes } from './routes/iptv.ts';
 import { profileScope, profilesRoutes } from './routes/profiles.ts';
+import { KIDS_HIDDEN, kidsEmpty } from './profiles/kids-guard.ts';
 import { createPartyRoutes, partyGuestAllowed } from './routes/party.ts';
 import { partyRooms } from './party/instance.ts';
 import { peertubeOpenRoutes } from './routes/peertube-open.ts';
@@ -102,6 +103,7 @@ if (config.access.token !== undefined) {
 
 // Perfil de quem pediu: lista, histórico e "continuar assistindo" são por pessoa. Depois do guard, antes das rotas.
 app.use('/api/*', profileScope);
+for (const [path, empty] of KIDS_HIDDEN) app.use(path, kidsEmpty(empty));
 
 app.get('/api/health', (c) =>
   c.json({

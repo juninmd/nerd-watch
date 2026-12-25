@@ -142,7 +142,7 @@ O servidor é um processo Bun que só escuta em `127.0.0.1`. Ele entrega o clien
 | Legendas | liga sozinha no idioma do aparelho, sincroniza pelas falas do áudio (no aparelho, sem serviço pago), segunda legenda para estudar idiomas, addons + OpenSubtitles por release | Netflix e HBO Max não mostram duas legendas ao mesmo tempo; sincronia pelas falas provada com vídeo de teste num Chrome real, não com filme de verdade |
 | Perfis | até 5 pessoas por casa, cada uma com a própria lista, histórico, "continuar assistindo" e sugestões; "Quem está assistindo?" ao abrir | Netflix, Plex e Jellyfin têm perfis |
 | Assistir junto | link de convite que abre só o vídeo da sala: play, pausa e pulo de qualquer um valem para todos, com chat ao lado | comparação com o mercado não conferida nesta rodada. Testado com duas telas no mesmo navegador numa bancada, não entre duas casas |
-| **Não faz ainda** | controle parental com PIN e classificação indicativa · baixar para ver offline · bitrate adaptativo (HLS) · busca local com FTS5 e dedupe entre fontes · pré-carga do próximo episódio | Netflix, Plex, Jellyfin e Infuse têm download |
+| **Não faz ainda** | classificação indicativa · baixar para ver offline · bitrate adaptativo (HLS) | Netflix, Plex, Jellyfin e Infuse têm download |
 
 Notas de 0 a 10 da própria crítica, em 20/12 (julgamento, não métrica; os perfis vieram depois): legendas 6, continuar 7, busca 4, playback 4, recomendações 3, offline 1. Quem quer "play e esquece" com offline hoje ainda está melhor servido pelos grandes; o nerd-watch vale se a sua fila está espalhada por várias fontes e você quer tudo num lugar só seu.
 
@@ -169,7 +169,12 @@ visões salvas continuam sendo da casa toda.
 - **Perfil infantil:** marque "Infantil" em Gerenciar perfis. A busca desse perfil mostra só o que a TMDB ou a
   TVmaze marcam como família ou infantil (terror, crime, suspense e guerra saem mesmo assim), deixa de fora as fontes
   sem gênero (AniList, Internet Archive, addons) e não sugere nomes enquanto se digita. O principal não pode ser
-  infantil. Ainda não filtra Explorar, os catálogos dos addons nem a tela inicial.
+  infantil. Catálogos dos addons, domínio público, Commons e PeerTube ficam fechados para ele (não dizem o gênero),
+  e "Para você" só recomenda família e infantil.
+- **PIN da casa:** em Gerenciar perfis, um PIN de 4 a 8 números passa a ser pedido para sair de um perfil infantil
+  para um adulto e para criar, renomear, apagar ou marcar perfis. Fica só o hash (argon2id), não vai no backup, e
+  cinco erros em um minuto bloqueiam novas tentativas por um minuto. É uma trava de casa, não login: quem mexe no
+  armazenamento do navegador ainda troca de perfil.
 - **Não é login:** quem abre o app escolhe o perfil, sem senha, como na TV da sala. Classificação indicativa ficou
   de fora: as fontes abertas não trazem classificação confiável.
 

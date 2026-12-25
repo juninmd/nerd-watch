@@ -27,6 +27,8 @@ import { enterRoute, installTvNav } from './tv/tv-nav.ts';
 import { rememberRouteFocus } from './tv/tv-focus-memory.ts';
 import { DEFAULT_PROFILE, needsPicker, PROFILE_PICKED_KEY, type Profile, readProfile, withProfileHeader, writeProfile } from './app/profile.ts';
 import { openProfilePicker, type ProfileActions } from './app/profiles-ui.tsx';
+import { needsPinToSwitch, setPinKnown } from './app/house-pin.ts';
+import { askHousePin } from './app/pin-dialog.tsx';
 import { listProfiles } from './api/profiles.ts';
 import { parseInvite } from './party/party-sync.ts';
 import { mountPartyGuest } from './party/party-guest.tsx';
@@ -106,11 +108,16 @@ const bootApp = (): void => {
 
   const profileActions: ProfileActions = {
     switchTo: (id) => {
-      if (id === store.get().profileId) {
+      const { profiles, profileId: from } = store.get();
+      if (id === from) {
         markPicked();
         return;
       }
-      switchProfile(id);
+      if (!needsPinToSwitch(profiles, from, id)) {
+        switchProfile(id);
+        return;
+      }
+      void askHousePin('Para sair do perfil infantil, digite o PIN da casa.').then((ok) => ok && switchProfile(id));
     },
     refreshed: (profiles: Profile[]) => store.set({ profiles }),
   };
@@ -139,7 +146,8 @@ const bootApp = (): void => {
 
   /** Perfis da casa: com mais de uma pessoa, pergunta quem está assistindo uma vez por sessão do navegador. */
   void listProfiles()
-    .then(({ items }) => {
+    .then(({ items, pinSet }) => {
+      setPinKnown(pinSet === true);
       store.set({ profiles: items });
       let picked = false;
       try {

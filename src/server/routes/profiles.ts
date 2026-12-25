@@ -2,6 +2,8 @@ import { Hono, type MiddlewareHandler } from 'hono';
 import { getDb } from '../db/database.ts';
 import { assertKnownKeys, guardInput, readJsonObject } from '../http/json-body.ts';
 import { DEFAULT_PROFILE, PROFILE_HEADER, PROFILE_ID_RE, withProfile } from '../profiles/context.ts';
+import { housePinSet } from '../profiles/house-pin.ts';
+import { pinGuard, pinRoutes } from './profile-pin.ts';
 import {
   ProfileLimitError,
   type ProfileRow,
@@ -47,7 +49,13 @@ const MAIN_NOT_KIDS = 'o perfil principal não pode ser infantil';
 /** Perfis da casa. Montado em /api/profiles. */
 export const profilesRoutes = new Hono();
 
-profilesRoutes.get('/', async (c) => c.json({ items: listProfileRows(await getDb()).map(profileResponse) }));
+profilesRoutes.use('*', pinGuard);
+profilesRoutes.route('/pin', pinRoutes);
+
+profilesRoutes.get('/', async (c) => {
+  const db = await getDb();
+  return c.json({ items: listProfileRows(db).map(profileResponse), pinSet: housePinSet(db) });
+});
 
 profilesRoutes.post('/', (c) =>
   guardInput(c, async () => {
