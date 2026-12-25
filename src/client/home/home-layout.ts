@@ -4,14 +4,18 @@ import { type OrderPrefs, strings, visibleBoards } from '../addons/catalog-prefs
 // Conteúdo primeiro: abrir o app e cair num painel de números esconde o que a pessoa quer ver (o próximo
 // episódio). O resumo e a saúde das fontes continuam disponíveis, no fim da página, e a ordem é editável.
 export const HOME_SECTIONS = [
-  { key: 'watching', label: 'Continuar assistindo' },
+  { key: 'resume', label: 'Continuar assistindo' },
+  { key: 'short', label: 'Para ver em menos de 1h30' },
+  { key: 'topmovies', label: 'Top 10 filmes' },
+  { key: 'topshows', label: 'Top 10 séries' },
+  { key: 'watching', label: 'Em andamento' },
   { key: 'upnext', label: 'Próximos episódios' },
   { key: 'soon', label: 'Hoje e amanhã' },
   { key: 'foryou', label: 'Para você' },
   { key: 'channels', label: 'Novo nos canais' },
   { key: 'addons', label: 'Dos seus addons' },
   { key: 'public', label: 'Domínio público' },
-  { key: 'top', label: 'Top 10 do ano' },
+  { key: 'top', label: 'Seu top 10 do ano' },
   { key: 'year', label: 'Seu ano' },
   { key: 'status', label: 'Resumo e fontes' },
 ] as const;

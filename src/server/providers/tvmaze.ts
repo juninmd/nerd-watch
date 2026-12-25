@@ -200,6 +200,17 @@ export const tvmazeShowInfo = withCache(60 * MINUTES, async (id: number): Promis
   return { name: raw.name, ...showExtras(raw) };
 });
 
+/** Id da TVmaze a partir do id do IMDb (`/lookup/shows` redireciona para a série); `null` = a TVmaze não conhece. */
+export const tvmazeIdByImdb = withCache(24 * 60 * MINUTES, async (imdbId: string): Promise<number | null> => {
+  try {
+    const raw = await tvmazeGet('/lookup/shows', { imdb: imdbId });
+    return isRecord(raw) && typeof raw.id === 'number' ? raw.id : null;
+  } catch (err) {
+    if (err instanceof CatalogRequestError && err.status === 404) return null;
+    throw err;
+  }
+});
+
 export interface TvmazeScheduleItem {
   extras: TvmazeShowExtras;
   showId: number;

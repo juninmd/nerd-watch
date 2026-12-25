@@ -121,6 +121,17 @@ export const listWatchedTitles = (db: Database): Array<Pick<TitleRow, 'source' |
     )
     .all(currentProfile());
 
+/** Títulos que já estão na lista da pessoa, como `fonte:tipo:id`: vitrines marcam o que ela já tem sem uma consulta por item. */
+export const libraryCatalogKeys = (db: Database): Set<string> =>
+  new Set(
+    db
+      .query<{ k: string }, [string]>(
+        `SELECT t.source || ':' || t.media_type || ':' || t.source_id AS k FROM library_entries le JOIN titles t ON t.id = le.title_id WHERE le.profile_id = ?`,
+      )
+      .all(currentProfile())
+      .map((r) => r.k),
+  );
+
 export interface LibraryPatch {
   watchStatus?: WatchStatus;
   rating?: number | null;

@@ -12,8 +12,17 @@
   min-block-size: 36px;
 }
 
-.rail__head > :nth-child(2) {
+.rail__action {
   margin-inline-start: auto;
+}
+
+.rail__hint {
+  margin: 0;
+  overflow: hidden;
+  color: var(--sn-color-text-faint);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A confirmação "Limpar tudo" quebra a linha em vez de espremer o título. */
@@ -24,6 +33,11 @@
 .rail__nav {
   display: flex;
   gap: 2px;
+  margin-inline-start: auto;
+}
+
+.rail__action + .rail__nav {
+  margin-inline-start: 0;
 }
 
 /* O trilho vai até a borda da tela, mas o primeiro cartão alinha com o título. */
@@ -58,6 +72,14 @@
 @media (width < 54rem) {
   .rail[data-shape="poster"] {
     --rail-item: 30vw;
+  }
+
+  .rail[data-shape="ranked"] {
+    --rail-poster: 27vw;
+  }
+
+  .rail__hint {
+    display: none;
   }
 
   .rail[data-shape="wide"] {
@@ -167,6 +189,61 @@
   }
 }
 
+/* Vitrine: só a capa. O nome continua no botão, para leitor de tela e busca por voz. */
+.poster-card--bare .sn-poster-card__body {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.poster-card--bare {
+  position: relative;
+}
+
+.poster-card .sn-poster-card__badge {
+  inset-inline: auto var(--sn-space-1-5);
+  inset-block-start: var(--sn-space-1-5);
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ——— Top 10: número em contorno ao lado da capa, encostado nela ——— */
+.rail[data-shape="ranked"] {
+  --rail-poster: clamp(7.5rem, 8.8vw, 10rem);
+  --rail-number: calc(var(--rail-poster) * 0.72);
+  --rail-item: calc(var(--rail-poster) + var(--rail-number));
+}
+
+.rail[data-shape="ranked"] .poster-card {
+  padding-inline-start: var(--rail-number);
+}
+
+.rail[data-shape="ranked"] .sn-poster-card__art {
+  overflow: visible;
+}
+
+.rail[data-shape="ranked"] .sn-poster-card__rank {
+  inset-inline: auto calc(100% - 0.06em);
+  inset-block-end: -0.03em;
+  z-index: -1;
+  /* Sem o corte, a caixa da fonte passa do trilho e ele ganha rolagem vertical (↓ no controle da TV parava ali). */
+  overflow-y: clip;
+  color: transparent;
+  font-size: calc(var(--rail-poster) * 1.12);
+  line-height: 0.8;
+  letter-spacing: -0.08em;
+  white-space: nowrap;
+  -webkit-text-stroke: 2px var(--sn-color-text-faint);
+}
+
+/* "10" tem dois algarismos no espaço de um. */
+.rail[data-shape="ranked"] .poster-card:nth-child(n + 10) .sn-poster-card__rank {
+  font-size: calc(var(--rail-poster) * 0.84);
+  letter-spacing: -0.12em;
+}
+
 /* ——— Grade de cartões ——— */
 .poster-grid {
   display: grid;
@@ -203,6 +280,7 @@
   gap: clamp(1.5rem, 2.6vw, 2.5rem);
 }
 
-.home-section:not(:has(> *)) {
+.home-section:not(:has(> *)),
+.home-section:has(> [hidden]:only-child) {
   display: none;
 }

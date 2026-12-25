@@ -3,11 +3,15 @@ import { type LogoRef, logoRef } from '../catalog/use-title-logo.ts';
 import { playPath } from '../player/episode-play-model.ts';
 import { scoreLabel } from '../ui/poster-badges.ts';
 import { libraryItemPath, titlePath } from '../ui/title-link.ts';
+import type { TrendingTitleDto } from '../api/trending.ts';
 import { type HeroSlide, progressLabel } from './home-hero.ts';
+import { trendingKey, trendingPath } from './trending-model.ts';
 import { type TrailerRef, trailerRef } from './trailer-preview.ts';
 
-/** Quantos títulos do acervo o destaque oferece quando não há nada em andamento. */
+/** Quantos títulos o destaque oferece. */
 export const FEATURED_MAX = 6;
+/** Com títulos em alta para mostrar, o que está em andamento fica com metade dos lugares. */
+const WATCHING_MAX = 3;
 
 export interface FeaturedItem {
   key: string;
@@ -18,6 +22,8 @@ export interface FeaturedItem {
   synopsis: string | null;
   backdrop: string | null;
   poster: string | null;
+  /** Veio do "Em alta", não da lista da pessoa: ganha o botão "Minha lista". */
+  trending?: TrendingTitleDto;
   play: { label: string; path: string };
   /** Ficha separada só quando o botão principal já toca (senão os dois iriam ao mesmo lugar). */
   details: string | null;
@@ -28,11 +34,38 @@ export interface FeaturedItem {
 }
 
 /**
- * Destaque do Início sem DOM: o que está em andamento vem primeiro (é o "continuar"); sem nada em andamento,
- * o acervo de domínio público ocupa a tela, porque um destaque vazio não convida a nada.
+ * Destaque do Início sem DOM: o que está em andamento vem primeiro (é o "continuar"), depois o que está em alta e a
+ * pessoa ainda não tem. Sem nenhum dos dois, o acervo de domínio público ocupa a tela: destaque vazio não convida a nada.
  */
-export const featuredItems = (slides: readonly HeroSlide[], archive: readonly ArchiveMovieDto[]): FeaturedItem[] =>
-  slides.length > 0 ? slides.map(fromSlide) : archive.slice(0, FEATURED_MAX).map(fromArchive);
+export const featuredItems = (
+  slides: readonly HeroSlide[],
+  archive: readonly ArchiveMovieDto[],
+  trending: readonly TrendingTitleDto[] = [],
+  kicker = 'Em alta',
+): FeaturedItem[] => {
+  const hot = trending.filter((t) => !t.inLibrary && t.backdropUrl);
+  if (slides.length === 0 && hot.length === 0) return archive.slice(0, FEATURED_MAX).map(fromArchive);
+  const mine = (hot.length > 0 ? slides.slice(0, WATCHING_MAX) : slides).map(fromSlide);
+  return [...mine, ...hot.slice(0, FEATURED_MAX - mine.length).map((t) => fromTrending(t, kicker))];
+};
+
+const fromTrending = (t: TrendingTitleDto, kicker: string): FeaturedItem => {
+  const score = scoreLabel(t.rating);
+  return {
+    key: trendingKey(t),
+    title: t.title,
+    kicker,
+    facts: [t.mediaType === 'tv' ? 'Série' : 'Filme', t.year, score && `★ ${score}`].filter((f): f is string => Boolean(f)),
+    synopsis: t.overview,
+    backdrop: t.backdropUrl,
+    poster: t.posterUrl,
+    trending: t,
+    play: { label: t.ref ? (t.mediaType === 'tv' ? 'Ver episódios' : 'Ver fontes') : 'Buscar fontes', path: trendingPath(t) },
+    details: null,
+    logo: { ...t.logo, mediaType: t.mediaType },
+    trailer: t.ref ? trailerRef(t.ref.source, t.mediaType, t.ref.id) : null,
+  };
+};
 
 const fromSlide = ({ item, highlight, next }: HeroSlide): FeaturedItem => {
   const { source, sourceId, mediaType, releaseDate, voteAverage } = item.title;
