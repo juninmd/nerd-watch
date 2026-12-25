@@ -12,7 +12,8 @@ import { sourceTriggerLabel } from '../addons/stream-switch.ts';
 import { getSourceMenu, subscribeSourceMenu } from './player-sources.ts';
 import { PLAYER_MENU_BAR, SleepTimerControl } from './sleep-timer-control.tsx';
 import { usePlayerUi } from './player-ui-store.ts';
-import { activeSegment, getSkipSegments, SKIP_LABEL, subscribeSkipSegments } from './skip-segments.ts';
+import { SkipButton } from './skip-button.tsx';
+import { activeSegment, getSkipSegments, subscribeSkipSegments } from './skip-segments.ts';
 
 const IDLE_MS = 2800;
 
@@ -115,17 +116,12 @@ export function PageControls({ stage }: { stage: HTMLElement }) {
       className={`absolute inset-0 z-[2] pointer-events-none [.watch-stage_video[hidden]~&]:hidden${idle ? ' pc-idle' : ''}`}
     >
       {skip && (
-        <Button
-          className="absolute right-[var(--sn-space-4)] bottom-[6.5rem] pointer-events-auto [.pc-idle_&]:bottom-[var(--sn-space-6)]"
-          variant="secondary"
-          data-tv-autofocus=""
-          iconEnd={<Icon name="skipNext" size="sm" />}
-          onClick={() => {
-            video.currentTime = skip.end;
+        <SkipButton
+          segment={skip}
+          onSkip={(to) => {
+            video.currentTime = to;
           }}
-        >
-          {SKIP_LABEL[skip.kind]}
-        </Button>
+        />
       )}
       {/* Degradê atrás da barra: o texto e os ícones continuam legíveis sobre cena clara. */}
       <div
