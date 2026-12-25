@@ -54,8 +54,7 @@ atalhos (Biblioteca, Agenda, Explorar) no toque longo, tela cheia em paisagem e 
   baixada abre. O cache é `nerd-watch-shell-<versão>`, e versões antigas são apagadas no `activate`.
 - **Nunca** entram no cache: `/api/*`, vídeo/áudio/legenda e qualquer requisição com `Range`. Lista, progresso,
   catálogo e reprodução continuam exigindo o servidor no ar; o offline vale só para a interface.
-- Ícones em `src/client/pwa/`: SVG, mais PNG de 192 e 512 px (com versão *maskable*). O `apple-touch-icon` que o iOS
-  procura ainda não está ligado no `index.html`.
+- Ícones em `src/client/pwa/`: SVG, mais PNG de 192 e 512 px (com versão *maskable*).
 
 ## App desktop (Tauri)
 
