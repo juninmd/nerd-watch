@@ -1,4 +1,4 @@
-import { cleanHttpUrl } from '../sources/http.ts';
+import { cleanHttpUrl, insecureHttpProblem } from '../sources/http.ts';
 import { readSetting } from '../sources/settings.ts';
 import { SourceError } from '../sources/types.ts';
 
@@ -17,7 +17,7 @@ export const validateWebdavUrl = (value: string): string | null => {
   const url = cleanHttpUrl(value);
   if (!url) return 'use uma URL http(s) sem usuário e senha (eles vão nos campos abaixo)';
   if (url.search || url.hash) return 'a URL não pode ter ? nem #';
-  return null;
+  return insecureHttpProblem(url);
 };
 
 /** Lê do ambiente a cada chamada: salvar pela UI vale na hora. Lança `SourceError` se faltar algo. */
@@ -25,7 +25,9 @@ export const webdavConfig = (): WebdavConfig => {
   const base = cleanHttpUrl(readSetting(WEBDAV_ENV.url) ?? '');
   const user = readSetting(WEBDAV_ENV.user);
   const password = readSetting(WEBDAV_ENV.password);
-  if (!base || !user || !password) throw new SourceError('configure o endereço, o usuário e a senha do WebDAV em Conexões', 501);
+  if (!base || base.search || base.hash || !user || !password) {
+    throw new SourceError('configure o endereço, o usuário e a senha do WebDAV em Conexões', 501);
+  }
   return { origin: base.origin, basePath: base.pathname.replace(/\/+$/, ''), user, password };
 };
 

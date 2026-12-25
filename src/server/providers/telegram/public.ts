@@ -5,10 +5,14 @@
  * bytes`, então o cliente toca direto nessa URL. O token expira (~3h), por isso `resolvePublicPlayUrl`
  * busca a página da mensagem individual de novo a cada play, pra sempre devolver um link fresco.
  */
-import { withCache } from '../../cache.ts';
+import { withCache } from '../../lib/cache.ts';
+import { readTextLimited } from '../sources/http.ts';
+import { TelegramFloodWaitError } from './flood-wait.ts';
 
 const BASE = 'https://t.me';
 const USER_AGENT = 'Mozilla/5.0 (compatible; nerd-watch/0.1)';
+const MAX_PAGE_BYTES = 4 * 1024 * 1024;
+const MAX_EMBED_BYTES = 2 * 1024 * 1024;
 
 export class TelegramChannelNotFoundError extends Error {
   constructor(handle: string) {
@@ -51,11 +55,13 @@ export interface TelegramChannelInfo {
   description: string | null;
 }
 
-/** Só CDNs do próprio Telegram: a URL da foto vem de HTML de terceiros e o servidor a baixa depois (evita SSRF). */
+/** Só CDNs do próprio Telegram: a URL vem de HTML de terceiros e é usada para download ou redirect (evita SSRF/open redirect). */
 export const isTelegramPhotoUrl = (raw: string): boolean => {
   try {
     const u = new URL(raw);
-    return u.protocol === 'https:' && /(^|\.)(telesco\.pe|cdn-telegram\.org|telegram\.org|t\.me)$/.test(u.hostname);
+    if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+    const host = u.hostname.toLowerCase().replace(/\.$/, '');
+    return /(^|\.)(telesco\.pe|cdn-telegram\.org|telegram\.org|t\.me)$/.test(host);
   } catch {
     return false;
   }
@@ -107,23 +113,46 @@ export const parsePublicChannelHtml = (html: string, handle: string): TelegramPu
   return items;
 };
 
+/** Menor id entre todos os posts do canal na página (com vídeo ou não): é de onde a próxima página (`before`) continua. */
+export const oldestPostId = (html: string, handle: string): string | null => {
+  const ids = [...html.matchAll(/data-post="([^/"]+)\/(\d+)"/g)].filter((m) => (m[1] as string).toLowerCase() === handle.toLowerCase()).map((m) => Number(m[2]));
+  return ids.length ? String(Math.min(...ids)) : null;
+};
+
+/** Sem `Retry-After` legível (ou com data em vez de segundos), espera um minuto: melhor esperar demais que insistir. */
+export const PUBLIC_DEFAULT_RETRY_SECONDS = 60;
+
+export const publicRetryAfter = (header: string | null): number => {
+  const seconds = header && /^\d+$/.test(header.trim()) ? Number(header.trim()) : Number.NaN;
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : PUBLIC_DEFAULT_RETRY_SECONDS;
+};
+
 export interface TelegramPublicPage {
   info: TelegramChannelInfo;
   items: TelegramPublicItem[];
+  oldestId: string | null;
 }
 
-export const fetchPublicChannelPage = async (handle: string, beforeMessageId?: string): Promise<TelegramPublicPage> => {
+/** `before` pagina pra trás e `query` usa a busca de texto da própria prévia (`?q=`). */
+export const fetchPublicChannelPage = async (handle: string, opts: { before?: string; query?: string } = {}): Promise<TelegramPublicPage> => {
   const url = new URL(`${BASE}/s/${encodeURIComponent(handle)}`);
-  if (beforeMessageId) url.searchParams.set('before', beforeMessageId);
+  if (opts.before) url.searchParams.set('before', opts.before);
+  if (opts.query) url.searchParams.set('q', opts.query);
 
   const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw new Error(`t.me respondeu ${res.status}`);
-  const html = await res.text();
-  return { info: parsePublicChannelInfo(html), items: parsePublicChannelHtml(html, handle) };
+  if (!res.ok) {
+    await res.body?.cancel();
+    // 429 da prévia é o "espere" do Telegram para quem lê rápido demais: vira o mesmo erro do FLOOD_WAIT da conta pessoal,
+    // e a rota responde 429 com Retry-After para o cliente pausar em vez de insistir.
+    if (res.status === 429) throw new TelegramFloodWaitError(publicRetryAfter(res.headers.get('Retry-After')));
+    throw new Error(`t.me respondeu ${res.status}`);
+  }
+  const html = await readTextLimited(res, MAX_PAGE_BYTES);
+  return { info: parsePublicChannelInfo(html), items: parsePublicChannelHtml(html, handle), oldestId: oldestPostId(html, handle) };
 };
 
 export const fetchPublicChannelItems = async (handle: string, beforeMessageId?: string): Promise<TelegramPublicItem[]> =>
-  (await fetchPublicChannelPage(handle, beforeMessageId)).items;
+  (await fetchPublicChannelPage(handle, { before: beforeMessageId })).items;
 
 /**
  * Refaz o fetch da mensagem individual pra sempre devolver uma URL de vídeo com token válido no momento do
@@ -135,8 +164,17 @@ export const resolvePublicPlayUrl = withCache(5 * 60_000, async (handle: string,
     headers: { 'User-Agent': USER_AGENT },
     signal: AbortSignal.timeout(15000),
   });
-  if (!res.ok) return null;
-  const html = await res.text();
+  if (!res.ok) {
+    await res.body?.cancel();
+    return null;
+  }
+  let html: string;
+  try {
+    html = await readTextLimited(res, MAX_EMBED_BYTES);
+  } catch {
+    return null;
+  }
   const match = html.match(/<video src="([^"]+)"/);
-  return match ? decodeEntities(match[1] as string) : null;
+  const url = match ? decodeEntities(match[1] as string) : null;
+  return url && isTelegramPhotoUrl(url) ? url : null;
 });

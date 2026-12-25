@@ -1,6 +1,7 @@
 {
   "name": "nerd-watch",
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,26 +13,48 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test tests",
     "check": "bun run lint && bun run typecheck && bun run test",
+    "check:pins": "bun run scripts/check-pins.ts",
     "smoke": "bun run scripts/smoke.ts",
+    "bench": "bun run scripts/bench.ts",
     "poc:torrent": "bun run scripts/poc-torrent.ts",
     "poc:subtitles": "bun run scripts/poc-subtitles.ts",
-    "seed": "bun run src/server/seed.ts",
-    "telegram:login": "bun run scripts/telegram-login.ts"
+    "seed": "bun run src/server/db/seed.ts",
+    "telegram:login": "bun run scripts/telegram-login.ts",
+    "build:server": "bun run scripts/build-server.ts",
+    "desktop:dev": "bun run build:client && bun run build:server && tauri dev",
+    "desktop:build": "bun run build:client && bun run build:server && tauri build"
   },
   "dependencies": {
-    "hono": "^4.6.14",
+    "@fontsource-variable/inter-tight": "5.3.1",
+    "@juninmd/sonido": "^3.22.3",
+    "@tauri-apps/api": "2.13.0",
+    "hls.js": "1.7.5",
+    "hono": "5.0.3",
     "parse-torrent": "^11.0.24",
     "qrcode": "^1.5.4",
-    "teleproto": "^1.229.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "teleproto": "^1.237.0",
     "webtorrent": "^3.0.21"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.14",
-    "@types/bun": "latest",
+    "@biomejs/biome": "2.6.11",
+    "@hono/bun": "1.0.2",
+    "@tauri-apps/cli": "2.13.1",
+    "@types/bun": "1.4.5",
     "@types/qrcode": "^1.5.6",
-    "typescript": "^5.7.2"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "bun-plugin-tailwind": "0.1.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "^7.0.2"
   },
   "trustedDependencies": [
     "node-datachannel"
-  ]
+  ],
+  "overrides": {
+    "ip-address": "^10.7.7",
+    "ws": "^8.23.1",
+    "cross-spawn": "^7.1.0"
+  }
 }

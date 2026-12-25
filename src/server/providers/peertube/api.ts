@@ -1,4 +1,4 @@
-import { withCache } from '../../cache.ts';
+import { withCache } from '../../lib/cache.ts';
 import type { NewTelegramItem } from '../../repo/telegram.ts';
 import { type FetchFn, fetchCapped, makeFetch } from '../public-http.ts';
 import { syntheticMessageId } from '../sources/service.ts';
@@ -57,7 +57,7 @@ const toItem = (host: string, video: Record<string, unknown>): NewTelegramItem |
   const uuid = typeof video.uuid === 'string' && isVideoUuid(video.uuid) ? video.uuid : null;
   if (!uuid) return null;
   const name = typeof video.name === 'string' ? video.name.trim() : '';
-  const duration = typeof video.duration === 'number' ? Math.round(video.duration) : null;
+  const duration = typeof video.duration === 'number' && Number.isFinite(video.duration) ? Math.round(video.duration) : null;
   const published = typeof video.publishedAt === 'string' && Number.isFinite(Date.parse(video.publishedAt)) ? video.publishedAt : null;
   return {
     messageId: syntheticMessageId(published, uuid),
@@ -129,7 +129,17 @@ export const downloadThumb = async (host: string, thumbnailUrl: string): Promise
   } catch {
     return null;
   }
-  if (url.protocol !== 'https:' || url.hostname !== host || !THUMB_PATH.test(url.pathname) || parseInstanceHost(host) === null) return null;
+  if (
+    url.protocol !== 'https:' ||
+    url.hostname !== host ||
+    url.username ||
+    url.password ||
+    url.port ||
+    !THUMB_PATH.test(url.pathname) ||
+    parseInstanceHost(host) === null
+  ) {
+    return null;
+  }
   const res = await fetchCapped(http.get(), url.href, {}, 10_000, THUMB_MAX_BYTES).catch(() => null);
   return res?.status === 200 && res.bytes && res.bytes.length > 0 ? res.bytes : null;
 };

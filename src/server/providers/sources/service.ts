@@ -1,7 +1,7 @@
 import type { Database } from 'bun:sqlite';
 import { listTelegramItems, getTelegramItem, pruneTelegramItems, setTelegramItemThumbnail, updateChannelCursor, upsertTelegramItems } from '../../repo/telegram.ts';
 import type { TelegramChannel } from '../../repo/telegram.ts';
-import { localizeThumbs, needsThumb } from '../../telegram-item-thumbs.ts';
+import { localizeThumbs, needsThumb } from '../../telegram/item-thumbs.ts';
 import { getSource } from './registry.ts';
 import { SourceError } from './types.ts';
 
@@ -40,7 +40,7 @@ export const uniqueMessageIds = <T extends { messageId: string; fileRef?: string
 
 export const syncSourceChannel = async (db: Database, channel: TelegramChannel): Promise<number> => {
   const items = uniqueMessageIds(await sourceOf(channel).list(channel.handle));
-  upsertTelegramItems(db, channel.id, items);
+  upsertTelegramItems(db, channel.id, items, false);
   pruneTelegramItems(
     db,
     channel.id,
@@ -49,7 +49,12 @@ export const syncSourceChannel = async (db: Database, channel: TelegramChannel):
   await localizeThumbs(db, channel, listTelegramItems(db, channel.id));
   // Link remoto que não virou arquivo local pode exigir token ou expirar: o navegador não deve tentar carregá-lo.
   const current = listTelegramItems(db, channel.id);
-  for (const item of current) if (needsThumb(item) && item.thumbnail_url) setTelegramItemThumbnail(db, channel.id, item.message_id, null);
+  const staleThumbs = current.filter((item) => needsThumb(item) && item.thumbnail_url);
+  if (staleThumbs.length > 0) {
+    db.transaction(() => {
+      for (const item of staleThumbs) setTelegramItemThumbnail(db, channel.id, item.message_id, null);
+    })();
+  }
   const oldest = current[0]?.message_id ?? null;
   if (oldest) updateChannelCursor(db, channel.id, oldest);
   return current.length;
@@ -83,6 +88,7 @@ export { errorBody as sourceErrorBody };
 /** Repassa o corpo e os cabeçalhos de mídia de uma resposta remota (os segredos ficam no servidor). */
 export const relayMedia = (upstream: Response, notFoundMessage: string): Response => {
   if (upstream.status !== 200 && upstream.status !== 206 && upstream.status !== 416) {
+    void upstream.body?.cancel().catch(() => undefined);
     const missing = upstream.status === 404;
     return Response.json({ error: missing ? notFoundMessage : `a origem respondeu ${upstream.status}` }, { status: missing ? 404 : 502 });
   }
@@ -108,7 +114,9 @@ const hash3 = (text: string): number => {
  */
 export const syntheticMessageId = (dateIso: string | null | undefined, stableKey: string): string => {
   const ms = Date.parse(dateIso ?? '');
-  return String((Number.isFinite(ms) ? ms : 0) * 1000 + hash3(stableKey));
+  // Garante inteiro não negativo e seguro (`^\d+$`): datas anteriores a 1970 gerariam id negativo e falhariam no store de miniaturas.
+  const safeMs = Number.isFinite(ms) && ms > 0 && ms < 9_000_000_000_000 ? ms : 0;
+  return String(safeMs * 1000 + hash3(stableKey));
 };
 
 export const VIDEO_EXT = /\.(mp4|m4v|mkv|webm|mov|avi|ogv|ts|wmv)$/i;

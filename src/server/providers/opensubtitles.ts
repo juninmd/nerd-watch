@@ -1,5 +1,8 @@
-import { withCache } from '../cache.ts';
-import { config, openSubtitlesEnabled } from '../config.ts';
+import { withCache } from '../lib/cache.ts';
+import { config, openSubtitlesEnabled } from '../config/config.ts';
+import { readTextLimited } from './sources/http.ts';
+
+const MAX_JSON_BYTES = 4 * 1024 * 1024;
 
 /**
  * REST API oficial da OpenSubtitles.com (a antiga API XML-RPC de opensubtitles.org foi
@@ -29,18 +32,32 @@ export class OpenSubtitlesRequestError extends Error {
 
 const call = async <T>(path: string, init: RequestInit = {}): Promise<T> => {
   if (!config.opensubtitles.apiKey) throw new OpenSubtitlesNotConfiguredError();
-  const res = await fetch(`${BASE}${path}`, {
-    ...init,
-    headers: {
-      'Api-Key': config.opensubtitles.apiKey,
-      'User-Agent': USER_AGENT,
-      'Content-Type': 'application/json',
-      ...init.headers,
-    },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok) throw new OpenSubtitlesRequestError(res.status, `OpenSubtitles respondeu ${res.status}`);
-  return (await res.json()) as T;
+  let res: Response;
+  try {
+    // `redirect: 'error'` evita vazar `Api-Key` para outro host via redirecionamento.
+    res = await fetch(`${BASE}${path}`, {
+      ...init,
+      redirect: 'error',
+      headers: {
+        'Api-Key': config.opensubtitles.apiKey,
+        'User-Agent': USER_AGENT,
+        'Content-Type': 'application/json',
+        ...init.headers,
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    throw new OpenSubtitlesRequestError(502, 'OpenSubtitles indisponível agora');
+  }
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw new OpenSubtitlesRequestError(res.status, `OpenSubtitles respondeu ${res.status}`);
+  }
+  try {
+    return JSON.parse(await readTextLimited(res, MAX_JSON_BYTES)) as T;
+  } catch {
+    throw new OpenSubtitlesRequestError(502, 'OpenSubtitles devolveu uma resposta inesperada');
+  }
 };
 
 interface OsSubtitleFile {

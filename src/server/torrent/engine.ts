@@ -1,9 +1,11 @@
 import { mkdirSync } from 'node:fs';
 import parseTorrent from 'parse-torrent';
-import WebTorrent from 'webtorrent';
-import { config, torrentEnabled } from '../config.ts';
+import type WebTorrent from 'webtorrent';
+import { config, torrentEnabled } from '../config/config.ts';
 import { isPlayableVideo } from '../media/playable.ts';
+import { createTorrentClient } from './client.ts';
 import { isSafeTorrentPath } from './magnet.ts';
+import { type EpisodeHint, episodeFileIndex } from './episode-file.ts';
 import { rankVideoFiles, resolveVideoIndex, type TorrentFileLike, type VideoCandidate } from './select.ts';
 
 /**
@@ -34,6 +36,8 @@ const MAX_TORRENT_BYTES = 16 * 1024 * 1024;
  * ~90s no pior caso.
  */
 const TORRENT_FETCH_TIMEOUT_MS = 20_000;
+const MAX_TORRENT_REDIRECTS = 4;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 export class TorrentDisabledError extends Error {
   constructor() {
@@ -132,8 +136,67 @@ export const assertArchiveOnlySources = (announce: readonly string[], urlList: r
   if (foreign.length > 0) throw new TorrentUntrustedSourceError(foreign);
 };
 
+const assertArchiveHttpsUrl = (raw: string): URL => {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new TorrentUntrustedSourceError([raw]);
+  }
+  const host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+  if (!ARCHIVE_HOST_RE.test(host)) throw new TorrentUntrustedSourceError([host || raw]);
+  if (parsed.protocol !== 'https:' || parsed.port || parsed.username || parsed.password) {
+    throw new TorrentUnavailableError('a URL do .torrent precisa ser https:// no archive.org');
+  }
+  return parsed;
+};
+
+const readCappedTorrent = async (res: Response): Promise<Buffer> => {
+  // Checar o header antes de ler o corpo: depois do download o teto já não evita o tráfego.
+  // (`Number(null)` é 0, então ausência de header precisa ser tratada explicitamente.)
+  const declaredHeader = res.headers.get('content-length');
+  const declared = declaredHeader === null ? Number.NaN : Number(declaredHeader);
+  if (Number.isFinite(declared) && declared > MAX_TORRENT_BYTES) {
+    await res.body?.cancel();
+    throw new TorrentUnavailableError('o .torrent deste item é grande demais (Content-Length)');
+  }
+
+  if (!res.body) {
+    // Fallback para mocks mínimos de Response em teste que implementam só `arrayBuffer()`.
+    let buffer: Buffer;
+    try {
+      buffer = Buffer.from(await res.arrayBuffer());
+    } catch (err) {
+      throw new TorrentUnavailableError(`a leitura do .torrent deste item falhou (${(err as Error).message})`);
+    }
+    if (buffer.length > MAX_TORRENT_BYTES) throw new TorrentUnavailableError('o .torrent deste item é grande demais');
+    return buffer;
+  }
+
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_TORRENT_BYTES) {
+        await reader.cancel();
+        throw new TorrentUnavailableError('o .torrent deste item é grande demais');
+      }
+      chunks.push(value);
+    }
+  } catch (err) {
+    if (err instanceof TorrentUnavailableError) throw err;
+    throw new TorrentUnavailableError(`a leitura do .torrent deste item falhou (${(err as Error).message})`);
+  }
+  return Buffer.concat(chunks, total);
+};
+
 /**
- * Baixa o `.torrent`, parseia e só devolve o buffer se as fontes forem do archive.org.
+ * Baixa o `.torrent`, parseia e só devolve o buffer se a URL, todos os redirecionamentos e as
+ * fontes declaradas dentro do arquivo forem do archive.org.
  *
  * O `add()` do webtorrent inicia a descoberta (tracker/DHT/web seed) na construção do Torrent, então
  * validar depois dele não adianta: a primeira requisição já teria saído. Esta função é a fronteira —
@@ -141,33 +204,35 @@ export const assertArchiveOnlySources = (announce: readonly string[], urlList: r
  * (sem isso, uma Archive fora do ar viraria 500 em vez de 502).
  */
 export const loadTrustedTorrentBuffer = async (url: string): Promise<Buffer> => {
-  let res: Response;
-  try {
-    res = await fetch(url, { signal: AbortSignal.timeout(TORRENT_FETCH_TIMEOUT_MS) });
-  } catch (err) {
-    throw new TorrentUnavailableError(`não consegui baixar o .torrent deste item (${(err as Error).message})`);
+  let current = assertArchiveHttpsUrl(url);
+  let res: Response | undefined;
+  for (let hop = 0; ; hop++) {
+    try {
+      // `manual`: a Archive redireciona para `ia*.us.archive.org`, e cada salto precisa continuar em `*.archive.org`.
+      res = await fetch(current.href, { redirect: 'manual', signal: AbortSignal.timeout(TORRENT_FETCH_TIMEOUT_MS) });
+    } catch (err) {
+      throw new TorrentUnavailableError(`não consegui baixar o .torrent deste item (${(err as Error).message})`);
+    }
+    if (!REDIRECT_STATUSES.has(res.status)) break;
+    await res.body?.cancel();
+    const location = res.headers.get('location');
+    if (!location) throw new TorrentUnavailableError('a Archive redirecionou o .torrent sem dizer para onde');
+    if (hop >= MAX_TORRENT_REDIRECTS) throw new TorrentUnavailableError('a Archive redirecionou o .torrent demais');
+    let nextHref: string;
+    try {
+      nextHref = new URL(location, current).href;
+    } catch {
+      throw new TorrentUnavailableError('a Archive redirecionou o .torrent para um endereço inválido');
+    }
+    current = assertArchiveHttpsUrl(nextHref);
   }
-  if (!res.ok) throw new TorrentUnavailableError(`a Archive respondeu ${res.status} para o .torrent deste item`);
-
-  // Checar o header antes de ler o corpo: depois do `arrayBuffer()` o teto já não evita o download.
-  // (`Number(null)` é 0, então ausência de header precisa ser tratada explicitamente.)
-  const declaredHeader = res.headers.get('content-length');
-  const declared = declaredHeader === null ? Number.NaN : Number(declaredHeader);
-  if (Number.isFinite(declared) && declared > MAX_TORRENT_BYTES) {
-    throw new TorrentUnavailableError('o .torrent deste item é grande demais (Content-Length)');
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw new TorrentUnavailableError(`a Archive respondeu ${res.status} para o .torrent deste item`);
   }
 
-  // O `arrayBuffer()` tem que ficar dentro do try: a conexão pode cair no meio do corpo (ou o
-  // timeout disparar depois dos headers), e sem isso a rejeição escaparia como 500 em vez de 502.
-  let buffer: Buffer;
-  try {
-    buffer = Buffer.from(await res.arrayBuffer());
-  } catch (err) {
-    throw new TorrentUnavailableError(`a leitura do .torrent deste item falhou (${(err as Error).message})`);
-  }
-
+  const buffer = await readCappedTorrent(res);
   if (buffer.length === 0) throw new TorrentUnavailableError('o .torrent deste item veio vazio');
-  if (buffer.length > MAX_TORRENT_BYTES) throw new TorrentUnavailableError('o .torrent deste item é grande demais');
 
   let parsed: { announce?: string[]; urlList?: string[]; files?: unknown };
   try {
@@ -199,9 +264,13 @@ interface Handle {
   identifier: string;
   torrent: Torrent;
   fileIndex: number;
+  /** Falso até o primeiro arquivo ser escolhido; antes disso nada é baixado. */
+  picked: boolean;
   lastAccess: number;
   /** Leituras em andamento. Enquanto houver uma, o handle não pode ser destruído. */
   activeStreams: number;
+  /** Aceita contêineres que o navegador não toca (mkv...): o stream sai convertido pelo ffmpeg. */
+  convert: boolean;
 }
 
 const handles = new Map<string, Handle>();
@@ -214,13 +283,15 @@ let sweeper: ReturnType<typeof setInterval> | null = null;
 let clientFactoryForTests: (() => InstanceType<typeof WebTorrent>) | null = null;
 
 const getClient = (): InstanceType<typeof WebTorrent> => {
-  if (client) return client;
+  // WebTorrent se autodestrói num erro de rede (listen TCP, DHT): sem recriar, todo torrent seguinte
+  // falharia com "client is destroyed" até reiniciar o servidor.
+  if (client && !(client as { destroyed?: boolean }).destroyed) return client;
   if (clientFactoryForTests) {
     client = clientFactoryForTests();
     return client;
   }
   mkdirSync(config.torrent.downloadPath, { recursive: true });
-  client = new WebTorrent({
+  client = createTorrentClient({
     maxConns: config.torrent.maxConnections,
     // Teto modesto de upload: o app é player, não seedbox. `0` bloquearia o upload de vez e os
     // peers nos chocariam (ver comentário em config.ts) — quem encerra o seeding é o sweeper.
@@ -257,18 +328,39 @@ const evictIfNeeded = (): void => {
 
 const waitForMetadata = (torrent: Torrent, identifier: string): Promise<void> =>
   new Promise((resolve, reject) => {
+    const detach = (event: string, fn: (...args: never[]) => void) => {
+      const emitter = torrent as unknown as { off?: (e: string, f: (...args: never[]) => void) => void; removeListener?: (e: string, f: (...args: never[]) => void) => void };
+      if (typeof emitter.off === 'function') emitter.off(event, fn);
+      else if (typeof emitter.removeListener === 'function') emitter.removeListener(event, fn);
+    };
+    const cleanup = () => {
+      clearTimeout(timer);
+      detach('ready', onReady);
+      detach('error', onError);
+      detach('close', onClose);
+    };
+    const onReady = () => {
+      cleanup();
+      resolve();
+    };
+    const onError = (err: Error) => {
+      cleanup();
+      reject(new TorrentUnavailableError(`${identifier}: ${err.message}`));
+    };
+    // O client que cai destrói os torrents sem 'error': sem isto a pessoa esperaria o timeout e leria "nenhum peer".
+    const onClose = () => {
+      cleanup();
+      reject(new TorrentUnavailableError('o motor P2P caiu ao abrir a rede deste computador; veja o log do servidor'));
+    };
     const timer = setTimeout(() => {
+      cleanup();
       reject(new TorrentUnavailableError(`metadata não chegou em ${config.torrent.metadataTimeoutMs / 1000}s (nenhum peer respondeu)`));
     }, config.torrent.metadataTimeoutMs);
+    timer.unref?.();
 
-    torrent.once('ready', () => {
-      clearTimeout(timer);
-      resolve();
-    });
-    torrent.once('error', (err: Error) => {
-      clearTimeout(timer);
-      reject(new TorrentUnavailableError(`${identifier}: ${err.message}`));
-    });
+    torrent.once('ready', onReady);
+    torrent.once('error', onError);
+    torrent.once('close', onClose);
   });
 
 export interface OpenTorrentResult {
@@ -283,17 +375,28 @@ export interface OpenTorrentResult {
   streamUrl: string;
 }
 
-const streamUrlFor = (infoHash: string, fileIndex: number): string => `/api/torrent/${infoHash}/stream/${fileIndex}`;
+const streamUrlFor = (infoHash: string, fileIndex: number, convert = false): string =>
+  `/api/torrent/${infoHash}/${convert ? 'live' : 'stream'}/${fileIndex}`;
+
+/** Baixa só o arquivo escolhido. O anterior é solto; quem ainda o lê segura os próprios pedaços pelo stream. */
+const pickFile = (handle: Handle, index: number): void => {
+  if (handle.picked && handle.fileIndex === index) return;
+  if (handle.picked) handle.torrent.files[handle.fileIndex]?.deselect();
+  handle.torrent.files[index]?.select();
+  handle.fileIndex = index;
+  handle.picked = true;
+};
 
 /** Troca o derivado de um handle já aberto (ou só descreve o atual, se `fileIndex` for omitido). */
 const applyFileIndex = (handle: Handle, fileIndex: number | undefined): OpenTorrentResult => {
-  const candidates = rankVideoFiles(filesOf(handle.torrent));
+  const opts = { convert: handle.convert };
+  const candidates = rankVideoFiles(filesOf(handle.torrent), opts);
   if (candidates.length === 0) throw new TorrentNoPlayableVideoError();
 
-  const selected = resolveVideoIndex(filesOf(handle.torrent), fileIndex);
+  const selected = resolveVideoIndex(filesOf(handle.torrent), fileIndex, opts);
   if (!selected) throw new TorrentBadFileIndexError(fileIndex ?? -1);
 
-  handle.fileIndex = selected.index;
+  pickFile(handle, selected.index);
   handle.lastAccess = Date.now();
   return {
     infoHash: handle.infoHash,
@@ -302,7 +405,7 @@ const applyFileIndex = (handle: Handle, fileIndex: number | undefined): OpenTorr
     totalLength: handle.torrent.length,
     videoFiles: candidates,
     selected,
-    streamUrl: streamUrlFor(handle.infoHash, selected.index),
+    streamUrl: streamUrlFor(handle.infoHash, selected.index, selected.convert),
   };
 };
 
@@ -310,7 +413,7 @@ const applyFileIndex = (handle: Handle, fileIndex: number | undefined): OpenTorr
  * Adiciona ao engine um torrent já validado pela fronteira (buffer da Archive ou magnet normalizado) e
  * espera a metadata. Quem chama garante que `torrentId` passou pela validação de fontes.
  */
-const openFresh = async (torrentId: string | Buffer, identifier: string, requirePlayable: boolean): Promise<Handle> => {
+const openFresh = async (torrentId: string | Buffer, identifier: string, requirePlayable: boolean, convert = false): Promise<Handle> => {
   evictIfNeeded();
   // `path` e `destroyStoreOnDestroy` só são lidos das options do `add` (o client não as repassa ao
   // construir o Torrent — ver `new Torrent(torrentId, this, opts)` no webtorrent). Sem repetir
@@ -321,14 +424,23 @@ const openFresh = async (torrentId: string | Buffer, identifier: string, require
     destroyStoreOnDestroy: true,
     // Pasta própria por torrent: destruir apaga arquivo por nome, e o nome vem de terceiros (ou já existe na pasta do usuário).
     addUID: true,
+    // Sem isto o webtorrent baixa o torrent inteiro: 661 MB para tocar um arquivo de 44 MB. Quem escolhe é `pickFile`.
+    deselect: true,
   });
 
   try {
     await waitForMetadata(torrent, identifier);
+    // Archive e P2P usam chaves diferentes no `openShared`; se o mesmo infoHash já está aberto por
+    // outro caminho, reaproveita o handle em vez de sobrescrevê-lo e deixar o antigo sem sweeper.
+    const existing = handles.get(torrent.infoHash);
+    if (existing && !existing.torrent.destroyed) {
+      if (existing.torrent !== torrent) torrent.destroy();
+      return existing;
+    }
     // Antes de qualquer pedaço ser gravado: o webtorrent escreve em `path.join(pasta, file.path)` com
     // nomes vindos de peers. Um caminho hostil recusa o torrent inteiro (falha fechada).
     if (torrent.files.some((f) => !isSafeTorrentPath(f.path))) throw new TorrentUnsafePathError();
-    if (requirePlayable && rankVideoFiles(filesOf(torrent)).length === 0) throw new TorrentNoPlayableVideoError();
+    if (requirePlayable && rankVideoFiles(filesOf(torrent), { convert }).length === 0) throw new TorrentNoPlayableVideoError();
   } catch (err) {
     torrent.destroy();
     throw err;
@@ -339,8 +451,10 @@ const openFresh = async (torrentId: string | Buffer, identifier: string, require
     identifier,
     torrent,
     fileIndex: 0,
+    picked: false,
     lastAccess: Date.now(),
     activeStreams: 0,
+    convert,
   };
   handles.set(handle.infoHash, handle);
   return handle;
@@ -375,6 +489,32 @@ export const openArchiveTorrent = async (identifier: string, fileIndex?: number)
 
   // A fronteira: o `.torrent` é baixado, parseado e validado ANTES de o engine existir para ele.
   const handle = await openShared(identifier, () => loadTrustedTorrentBuffer(url).then((buffer) => openFresh(buffer, identifier, true)));
+  return applyFileIndex(handle, fileIndex);
+};
+
+/**
+ * Abre um vídeo de um torrent que veio de addon, a partir do magnet já normalizado por
+ * `addonTorrentRef` (`torrent/addon-torrent.ts`). Usa a mesma chave do provider genérico, então um
+ * torrent que já está aberto por outro caminho é reaproveitado em vez de baixar duas vezes.
+ *
+ * `episode` só entra em jogo quando o addon não indica arquivo: em pack de temporada o nome do
+ * arquivo (`S01E02`) escolhe o episódio certo em vez do "primeiro vídeo tocável".
+ */
+export const openP2pVideo = async (
+  infoHash: string,
+  magnet: string,
+  fileIndex?: number,
+  episode?: EpisodeHint,
+  convert = false,
+): Promise<OpenTorrentResult> => {
+  if (!torrentEnabled()) throw new TorrentDisabledError();
+  const key = `torrent:${infoHash}`;
+  const handle = await openShared(key, () => openFresh(magnet, key, false, convert));
+  handle.convert = handle.convert || convert;
+  if (fileIndex === undefined && episode) {
+    const matched = episodeFileIndex(filesOf(handle.torrent), episode, { convert: handle.convert });
+    if (matched !== null) return applyFileIndex(handle, matched);
+  }
   return applyFileIndex(handle, fileIndex);
 };
 
@@ -442,9 +582,10 @@ export const torrentStatus = (infoHash: string): TorrentStatus | null => {
     progress: file.progress,
     downloadSpeed: handle.torrent.downloadSpeed,
     numPeers: handle.torrent.numPeers,
-    downloaded: handle.torrent.downloaded,
+    // Do arquivo, como `totalLength`: o contador do torrent soma sobras e dava "281 MB de 43.8 MB".
+    downloaded: Math.round(file.progress * file.length),
     totalLength: file.length,
-    streamUrl: streamUrlFor(infoHash, handle.fileIndex),
+    streamUrl: streamUrlFor(infoHash, handle.fileIndex, handle.convert && !isPlayableVideo(file.name)),
   };
 };
 
@@ -552,10 +693,10 @@ export const openTorrentStream = (infoHash: string, fileIndex: number, start: nu
   const file = handle.torrent.files[fileIndex] as TorrentFile | undefined;
   if (!file || file.length === 0) return null;
 
+  // Cria o iterador antes de contar o stream ativo: se lançar de forma síncrona, o handle não fica preso.
+  const iterator = file[Symbol.asyncIterator]({ start, end: paddedIterEnd(start, end) });
   handle.lastAccess = Date.now();
   handle.activeStreams++;
-
-  const iterator = file[Symbol.asyncIterator]({ start, end: paddedIterEnd(start, end) });
   return streamExactBytes(iterator, end - start + 1, () => {
     handle.activeStreams = Math.max(0, handle.activeStreams - 1);
   });

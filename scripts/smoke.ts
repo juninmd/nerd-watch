@@ -1,7 +1,17 @@
-import serverDef from '../src/server/index.ts';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const PORT = 7898;
 const BASE = `http://127.0.0.1:${PORT}`;
+// O smoke cria e apaga dados: precisa de um banco descartável. Sem isto ele usa
+// `data/nerd-watch.db` e deixa "Smoke Test Movie" na biblioteca real.
+const dir = mkdtempSync(join(tmpdir(), 'nerd-watch-smoke-'));
+process.env.DB_PATH = join(dir, 'smoke.db');
+process.env.PORT = String(PORT);
+process.env.TMDB_API_KEY = '';
+process.env.TORRENT_ENABLED = 'false';
+const serverDef = (await import('../src/server/index.ts')).default;
 
 const server = Bun.serve({
   port: PORT,
@@ -106,20 +116,49 @@ try {
   else fail('/api/subtitles formato inesperado');
 
   const home = await fetch(`${BASE}/`);
-  if (home.ok && (await home.text()).includes('<div id="app">')) console.log('✓ / serve o index.html');
+  const homeHtml = home.ok ? await home.text() : '';
+  if (homeHtml.includes('<div id="app">')) console.log('✓ / serve o index.html');
   else fail('/ não serviu o index.html esperado');
 
-  const appJs = await fetch(`${BASE}/app.js`);
-  if (appJs.ok && appJs.headers.get('content-type')?.includes('javascript')) console.log('✓ /app.js servido');
-  else fail('/app.js falhou ao ser servido');
+  // Os nomes têm hash do conteúdo: o smoke lê do index.html os mesmos caminhos que o navegador pediria.
+  const appJsPath = homeHtml.match(/<script[^>]+src="(\/assets\/[^"]+\.js)"/)?.[1];
+  const cssPath = homeHtml.match(/<link[^>]+href="(\/assets\/[^"]+\.css)"/)?.[1];
+  if (!appJsPath || !cssPath) fail('index.html sem o JS de entrada ou o CSS em /assets/');
 
-  const css = await fetch(`${BASE}/styles.css`);
-  if (css.ok && css.headers.get('content-type')?.includes('text/css')) console.log('✓ /styles.css servido');
-  else fail('/styles.css falhou ao ser servido');
+  const appJs = await fetch(`${BASE}${appJsPath}`, { headers: { 'Accept-Encoding': 'br' } });
+  if (appJs.ok && appJs.headers.get('content-type')?.includes('javascript')) console.log(`✓ ${appJsPath} servido`);
+  else fail('JS de entrada falhou ao ser servido');
+  if (appJs.headers.get('cache-control')?.includes('immutable')) console.log('✓ /assets/* com cache imutável');
+  else fail('/assets/* deveria ir com Cache-Control immutable');
+  if (appJs.headers.get('content-encoding') === 'br') console.log('✓ JS entregue pré-comprimido (brotli)');
+  else fail('JS de entrada deveria vir em brotli quando o cliente aceita');
+
+  const css = await fetch(`${BASE}${cssPath}`);
+  if (css.ok && css.headers.get('content-type')?.includes('text/css')) console.log(`✓ ${cssPath} servido`);
+  else fail('CSS falhou ao ser servido');
+
+  const revisit = await fetch(`${BASE}/`, { headers: { 'If-None-Match': home.headers.get('etag') ?? '' } });
+  if (revisit.status === 304) console.log('✓ index.html revalida com 304');
+  else fail(`index.html com If-None-Match deveria ser 304, veio ${revisit.status}`);
 } catch (err) {
   fail(err instanceof Error ? err.message : String(err));
 } finally {
   server.stop(true);
+  // Fecha o singleton antes de apagar o diretório: no Windows o SQLite em WAL ainda segura o
+  // handle por alguns ms e o `rmSync` falha com EBUSY. O diretório é descartável; se o SO ainda
+  // estiver com o handle, o cleanup do temp resolve depois.
+  const { closeDb } = await import('../src/server/db/database.ts');
+  closeDb();
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
+  } catch {
+    Bun.gc(true);
+    try {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
+    } catch {
+      /* temp dir do SO; o importante é não ter tocado o banco real */
+    }
+  }
 }
 
 if (!ok) {

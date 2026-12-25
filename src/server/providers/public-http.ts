@@ -40,7 +40,13 @@ export const fetchCapped = async (fetchFn: FetchFn, url: string, init: RequestIn
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetchFn(url, { ...init, redirect: 'manual', signal: controller.signal });
-    const declared = Number(res.headers.get('content-length'));
+    // Respostas fora de 2xx (redirects e erros) não têm corpo útil para os chamadores: cancela cedo sem baixar.
+    if (res.status < 200 || res.status >= 300) {
+      await res.body?.cancel().catch(() => undefined);
+      return { status: res.status, headers: res.headers, bytes: new Uint8Array() };
+    }
+    const declaredHeader = res.headers.get('content-length');
+    const declared = declaredHeader === null ? Number.NaN : Number(declaredHeader);
     if (Number.isFinite(declared) && declared > maxBytes) {
       await res.body?.cancel().catch(() => undefined);
       return { status: res.status, headers: res.headers, bytes: null };
@@ -49,15 +55,20 @@ export const fetchCapped = async (fetchFn: FetchFn, url: string, init: RequestIn
     if (!reader) return { status: res.status, headers: res.headers, bytes: new Uint8Array() };
     const chunks: Uint8Array[] = [];
     let total = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > maxBytes) {
-        await reader.cancel().catch(() => undefined);
-        return { status: res.status, headers: res.headers, bytes: null };
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel().catch(() => undefined);
+          return { status: res.status, headers: res.headers, bytes: null };
+        }
+        chunks.push(value);
       }
-      chunks.push(value);
+    } catch (err) {
+      await reader.cancel().catch(() => undefined);
+      throw err;
     }
     const bytes = new Uint8Array(total);
     let offset = 0;

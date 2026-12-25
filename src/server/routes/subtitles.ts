@@ -1,10 +1,16 @@
 import { Hono } from 'hono';
-import { config } from '../config.ts';
+import { guardInput, readJsonObject } from '../http/json-body.ts';
 import { OpenSubtitlesNotConfiguredError, OpenSubtitlesRequestError, openSubtitlesEnabled } from '../providers/opensubtitles.ts';
-import { isFetchableSubtitleUrl, resolveAddonFileUrl, resolveSubtitleDownload, searchAllSubtitles } from '../providers/subtitles/index.ts';
+import { resolveAddonFileUrl, resolveSubtitleDownload, searchAllSubtitles, subtitleAddonBases } from '../providers/subtitles/index.ts';
+import { sanitizeExtra } from '../providers/subtitles/release-match.ts';
+import { fetchSubtitleBytes } from '../subtitles/load.ts';
 import type { MediaType } from '../types.ts';
+import { subtitleFailureText, subtitleVttHandler } from './subtitles-vtt.ts';
 
 export const subtitlesRoutes = new Hono();
+
+/** Legenda já convertida para WebVTT, pronta para o `<track>` do player. */
+subtitlesRoutes.post('/vtt', subtitleVttHandler);
 
 /** Id do IMDb é `tt` + dígitos. Validar aqui evita que um valor cru chegue ao nome do arquivo. */
 const IMDB_ID_RE = /^tt\d{7,10}$/;
@@ -25,17 +31,21 @@ const parseNumber = (raw: string | undefined): number | undefined => {
  */
 subtitlesRoutes.get('/', async (c) => {
   const query = c.req.query('query')?.trim() || undefined;
-  const tmdbId = parseNumber(c.req.query('tmdbId'));
+  const tmdbRaw = c.req.query('tmdbId');
+  // Id da TMDB é inteiro positivo; qualquer outra coisa iria literal para /movie/<id>/external_ids.
+  const tmdbId = tmdbRaw === undefined ? undefined : parseNumber(tmdbRaw);
+  if (tmdbRaw !== undefined && !(Number.isInteger(tmdbId) && (tmdbId as number) > 0)) return c.json({ error: 'tmdbId inválido' }, 400);
   const mediaType = parseMediaType(c.req.query('mediaType'));
   const imdbIdRaw = c.req.query('imdbId')?.trim() || undefined;
   const imdbId = imdbIdRaw && IMDB_ID_RE.test(imdbIdRaw) ? imdbIdRaw : undefined;
   const season = parseNumber(c.req.query('season')) ?? null;
   const episode = parseNumber(c.req.query('episode')) ?? null;
+  const extra = sanitizeExtra({ filename: c.req.query('filename'), videoSize: parseNumber(c.req.query('videoSize')) });
 
   if (!query && !tmdbId && !imdbId) return c.json({ error: 'informe "tmdbId", "imdbId" ou "query"' }, 400);
 
   try {
-    const outcome = await searchAllSubtitles({ query, tmdbId, mediaType, imdbId, season, episode });
+    const outcome = await searchAllSubtitles({ query, tmdbId, mediaType, imdbId, season, episode, extra });
     return c.json({
       enabled: outcome.enabled,
       reason: outcome.reason,
@@ -51,48 +61,50 @@ subtitlesRoutes.get('/', async (c) => {
 });
 
 /** Legenda hospedada por addon: o cliente manda fonte + id, o servidor reencontra a URL. */
-subtitlesRoutes.post('/download', async (c) => {
-  const body = await c.req.json<Record<string, unknown>>().catch(() => null);
-  if (!body) return c.json({ error: 'corpo inválido' }, 400);
+subtitlesRoutes.post('/download', (c) =>
+  guardInput(c, async () => {
+    const body = await readJsonObject(c);
 
-  const fileId = body.fileId;
-  if (fileId !== undefined) {
-    if (!Number.isInteger(fileId)) return c.json({ error: 'fileId inválido' }, 400);
-    if (!openSubtitlesEnabled()) return c.json({ error: 'OpenSubtitles não configurado' }, 501);
+    const fileId = body.fileId;
+    if (fileId !== undefined) {
+      if (!Number.isInteger(fileId)) return c.json({ error: 'fileId inválido' }, 400);
+      if (!openSubtitlesEnabled()) return c.json({ error: 'OpenSubtitles não configurado' }, 501);
+      try {
+        const resolved = await resolveSubtitleDownload({ fileId: fileId as number });
+        if (resolved.kind !== 'link') return c.json({ error: 'não foi possível baixar essa legenda' }, 502);
+        return c.json({ url: resolved.url, remaining: resolved.remaining });
+      } catch (err) {
+        if (err instanceof OpenSubtitlesNotConfiguredError) return c.json({ error: 'OpenSubtitles não configurado' }, 501);
+        if (err instanceof OpenSubtitlesRequestError) return c.json({ error: err.message }, err.status === 406 ? 429 : 502);
+        throw err;
+      }
+    }
+
+    const source = typeof body.source === 'string' ? body.source : '';
+    const id = typeof body.id === 'string' ? body.id : '';
+    if (!source || !id) return c.json({ error: 'informe "fileId" ou "source" + "id"' }, 400);
+
+    const imdbIdRaw = typeof body.imdbId === 'string' ? body.imdbId : '';
     try {
-      const resolved = await resolveSubtitleDownload({ fileId: fileId as number });
-      if (resolved.kind !== 'link') return c.json({ error: 'não foi possível baixar essa legenda' }, 502);
-      return c.json({ url: resolved.url, remaining: resolved.remaining });
+      const resolved = await resolveSubtitleDownload({
+        source,
+        id,
+        imdbId: IMDB_ID_RE.test(imdbIdRaw) ? imdbIdRaw : undefined,
+        tmdbId: Number.isInteger(body.tmdbId) ? (body.tmdbId as number) : undefined,
+        mediaType: parseMediaType(typeof body.mediaType === 'string' ? body.mediaType : undefined),
+        season: Number.isInteger(body.season) ? (body.season as number) : null,
+        episode: Number.isInteger(body.episode) ? (body.episode as number) : null,
+        extra: sanitizeExtra(body),
+      });
+      if (resolved.kind === 'not_found') return c.json({ error: 'essa legenda não foi encontrada de novo na fonte' }, 404);
+      if (resolved.kind === 'invalid') return c.json({ error: 'pedido de download inválido' }, 400);
+      return c.json({ url: resolved.url });
     } catch (err) {
-      if (err instanceof OpenSubtitlesNotConfiguredError) return c.json({ error: 'OpenSubtitles não configurado' }, 501);
-      if (err instanceof OpenSubtitlesRequestError) return c.json({ error: err.message }, err.status === 406 ? 429 : 502);
+      if (err instanceof OpenSubtitlesRequestError) return c.json({ error: err.message }, 502);
       throw err;
     }
-  }
-
-  const source = typeof body.source === 'string' ? body.source : '';
-  const id = typeof body.id === 'string' ? body.id : '';
-  if (!source || !id) return c.json({ error: 'informe "fileId" ou "source" + "id"' }, 400);
-
-  const imdbIdRaw = typeof body.imdbId === 'string' ? body.imdbId : '';
-  try {
-    const resolved = await resolveSubtitleDownload({
-      source,
-      id,
-      imdbId: IMDB_ID_RE.test(imdbIdRaw) ? imdbIdRaw : undefined,
-      tmdbId: Number.isInteger(body.tmdbId) ? (body.tmdbId as number) : undefined,
-      mediaType: parseMediaType(typeof body.mediaType === 'string' ? body.mediaType : undefined),
-      season: Number.isInteger(body.season) ? (body.season as number) : null,
-      episode: Number.isInteger(body.episode) ? (body.episode as number) : null,
-    });
-    if (resolved.kind === 'not_found') return c.json({ error: 'essa legenda não foi encontrada de novo na fonte' }, 404);
-    if (resolved.kind === 'invalid') return c.json({ error: 'pedido de download inválido' }, 400);
-    return c.json({ url: resolved.url });
-  } catch (err) {
-    if (err instanceof OpenSubtitlesRequestError) return c.json({ error: err.message }, 502);
-    throw err;
-  }
-});
+  }),
+);
 
 /**
  * Proxy do arquivo de legenda.
@@ -110,34 +122,30 @@ subtitlesRoutes.get('/file', async (c) => {
   const season = parseNumber(c.req.query('season')) ?? null;
   const episode = parseNumber(c.req.query('episode')) ?? null;
 
-  if (!config.subtitles.addons.includes(source)) return c.json({ error: 'fonte de legenda não configurada' }, 403);
+  if (!(await subtitleAddonBases()).includes(source)) return c.json({ error: 'fonte de legenda não configurada' }, 403);
   if (!id || !IMDB_ID_RE.test(imdbId)) return c.json({ error: 'parâmetros incompletos ou inválidos' }, 400);
 
-  const resolved = await resolveAddonFileUrl({ source, id, imdbId, type, season, episode });
+  const extra = sanitizeExtra({ filename: c.req.query('filename'), videoSize: parseNumber(c.req.query('videoSize')) });
+  const resolved = await resolveAddonFileUrl({ source, id, imdbId, type, season, episode, extra });
   if (!resolved.ok) {
     if (resolved.reason === 'not_found') return c.json({ error: 'legenda não encontrada na fonte' }, 404);
     if (resolved.reason === 'untrusted_url') return c.json({ error: 'a fonte devolveu um endereço não permitido' }, 502);
     return c.json({ error: 'a fonte de legendas não respondeu' }, 502);
   }
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(resolved.url, { signal: AbortSignal.timeout(30_000) });
-  } catch {
-    return c.json({ error: 'não foi possível baixar a legenda da fonte' }, 502);
-  }
-  // Redirecionamento poderia levar a um host privado; a URL FINAL é o que vale.
-  if (!isFetchableSubtitleUrl(upstream.url || resolved.url)) return c.json({ error: 'a fonte devolveu um endereço não permitido' }, 502);
-  if (!upstream.ok) return c.json({ error: `a fonte respondeu ${upstream.status}` }, 502);
+  // Redirecionamento é seguido com checagem de host em cada salto (ver fetchSubtitleBytes).
+  const got = await fetchSubtitleBytes(resolved.url);
+  if (!got.ok) return c.json({ error: subtitleFailureText(got.reason) }, 502);
 
   // `imdbId` já foi validado contra `IMDB_ID_RE`, então isto não é texto livre do cliente.
-  const filename = `${imdbId}${season && episode ? `.S${season}E${episode}` : ''}.srt`;
-  return new Response(upstream.body, {
+  const filename = `${imdbId}${season !== null && episode !== null ? `.S${season}E${episode}` : ''}.srt`;
+  return new Response(got.bytes.slice(), {
     status: 200,
     headers: {
-      'Content-Type': upstream.headers.get('content-type') ?? 'text/plain; charset=utf-8',
+      'Content-Type': 'application/octet-stream',
       'Content-Disposition': `attachment; filename="${filename}"`,
       'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 });

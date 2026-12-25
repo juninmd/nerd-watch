@@ -1,6 +1,6 @@
-import { config } from '../../config.ts';
+import { config } from '../../config/config.ts';
 import type { NewTelegramItem } from '../../repo/telegram.ts';
-import { fetchHeaders } from '../sources/http.ts';
+import { fetchHeaders, readCapped, readTextLimited, safeRange } from '../sources/http.ts';
 import { DriveReauthRequiredError, driveFetch, getAccessToken, invalidateAccessToken } from './oauth.ts';
 
 export class DriveFolderNotFoundError extends Error {
@@ -12,6 +12,7 @@ export class DriveFolderNotFoundError extends Error {
 const ID_RE = /^[A-Za-z0-9_-]{10,100}$/;
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
 const MAX_FILES = 500;
+const MAX_PAGES = 20;
 const PAGE_SIZE = 200;
 
 /** Aceita o link da pasta (`/drive/folders/<id>`, `?id=<id>`) ou o ID puro; qualquer outra coisa é inválida. */
@@ -42,10 +43,12 @@ export interface DriveFile {
 }
 
 const authedGet = async (url: URL): Promise<Response> => {
+  // `redirect: 'error'` evita que o Bearer acompanhe um redirecionamento para outra origem.
   const call = async () =>
-    driveFetch(url, { headers: { Authorization: `Bearer ${await getAccessToken()}` }, signal: AbortSignal.timeout(20_000) });
+    driveFetch(url, { redirect: 'error', headers: { Authorization: `Bearer ${await getAccessToken()}` }, signal: AbortSignal.timeout(20_000) });
   const res = await call();
   if (res.status !== 401) return res;
+  await res.body?.cancel();
   // Token revogado/vencido antes da hora: uma renovação forçada e uma segunda tentativa.
   invalidateAccessToken();
   return call();
@@ -57,20 +60,30 @@ const api = (path: string, params: Record<string, string>): URL => {
   return url;
 };
 
+const MAX_JSON_BYTES = 8 * 1024 * 1024;
+
 export const getFolderName = async (folderId: string): Promise<string> => {
   const res = await authedGet(api(`/files/${folderId}`, { fields: 'id,name,mimeType' }));
-  if (res.status === 404 || res.status === 403) throw new DriveFolderNotFoundError();
-  if (!res.ok) throw new Error(`o Google Drive respondeu ${res.status}`);
-  const file = (await res.json()) as DriveFile;
+  if (!res.ok) {
+    await res.body?.cancel();
+    if (res.status === 404 || res.status === 403) throw new DriveFolderNotFoundError();
+    throw new Error(`o Google Drive respondeu ${res.status}`);
+  }
+  let file: DriveFile;
+  try {
+    file = JSON.parse(await readTextLimited(res, MAX_JSON_BYTES)) as DriveFile;
+  } catch {
+    throw new Error('resposta inesperada do Google Drive');
+  }
   if (file.mimeType !== FOLDER_MIME) throw new DriveFolderNotFoundError();
   return file.name;
 };
 
-/** Vídeos diretamente dentro da pasta, do mais novo ao mais antigo (teto de `MAX_FILES`). */
+/** Vídeos diretamente dentro da pasta, do mais novo ao mais antigo (teto de `MAX_FILES` e `MAX_PAGES`). */
 export const listFolderVideos = async (folderId: string): Promise<DriveFile[]> => {
   const files: DriveFile[] = [];
   let pageToken: string | undefined;
-  do {
+  for (let page = 0; page < MAX_PAGES && files.length < MAX_FILES; page++) {
     const params: Record<string, string> = {
       // `folderId` já passou por parseFolderInput (só [A-Za-z0-9_-]), então não há como escapar da aspa.
       q: `'${folderId}' in parents and trashed = false and mimeType contains 'video/'`,
@@ -81,12 +94,21 @@ export const listFolderVideos = async (folderId: string): Promise<DriveFile[]> =
     };
     if (pageToken) params.pageToken = pageToken;
     const res = await authedGet(api('/files', params));
-    if (res.status === 404 || res.status === 403) throw new DriveFolderNotFoundError();
-    if (!res.ok) throw new Error(`o Google Drive respondeu ${res.status}`);
-    const body = (await res.json()) as { files?: DriveFile[]; nextPageToken?: string };
+    if (!res.ok) {
+      await res.body?.cancel();
+      if (res.status === 404 || res.status === 403) throw new DriveFolderNotFoundError();
+      throw new Error(`o Google Drive respondeu ${res.status}`);
+    }
+    let body: { files?: DriveFile[]; nextPageToken?: string };
+    try {
+      body = JSON.parse(await readTextLimited(res, MAX_JSON_BYTES)) as { files?: DriveFile[]; nextPageToken?: string };
+    } catch {
+      throw new Error('resposta inesperada do Google Drive');
+    }
     files.push(...(body.files ?? []));
     pageToken = body.nextPageToken;
-  } while (pageToken && files.length < MAX_FILES);
+    if (!pageToken) break;
+  }
   return files.slice(0, MAX_FILES);
 };
 
@@ -138,24 +160,33 @@ export const downloadDriveThumb = async (thumbnailLink: string): Promise<Uint8Ar
   // O Google devolve `=s220`; um pouco maior fica nítido nos cards sem pesar.
   url.pathname = url.pathname.replace(/=s\d+$/, '=s480');
   const res = await authedGet(url).catch(() => null);
-  if (!res?.ok) return null;
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  return bytes.length > 0 && bytes.length <= THUMB_MAX_BYTES ? bytes : null;
+  if (!res) return null;
+  if (!res.ok) {
+    await res.body?.cancel().catch(() => undefined);
+    return null;
+  }
+  return readCapped(res, THUMB_MAX_BYTES);
 };
 
 /** Repassa o `Range` do navegador ao Drive e devolve o corpo em stream (o token nunca sai do servidor). */
 export const streamDriveFile = async (fileId: string, range: string | undefined): Promise<Response> => {
   const url = api(`/files/${fileId}`, { alt: 'media' });
+  const rangeHeader = safeRange(range);
   const call = async () =>
-    fetchHeaders(driveFetch, url, { headers: { Authorization: `Bearer ${await getAccessToken()}`, ...(range ? { Range: range } : {}) } }, 30_000);
+    fetchHeaders(driveFetch, url, { headers: { Authorization: `Bearer ${await getAccessToken()}`, ...(rangeHeader ? { Range: rangeHeader } : {}) } }, 30_000);
   let upstream = await call();
   if (upstream.status === 401) {
+    await upstream.body?.cancel().catch(() => undefined);
     invalidateAccessToken();
     upstream = await call();
   }
-  if (upstream.status === 401) throw new DriveReauthRequiredError();
+  if (upstream.status === 401) {
+    await upstream.body?.cancel().catch(() => undefined);
+    throw new DriveReauthRequiredError();
+  }
 
   if (upstream.status !== 200 && upstream.status !== 206 && upstream.status !== 416) {
+    await upstream.body?.cancel().catch(() => undefined);
     return new Response(JSON.stringify({ error: upstream.status === 404 ? 'vídeo não encontrado no Google Drive' : `o Google Drive respondeu ${upstream.status}` }), {
       status: upstream.status === 404 ? 404 : 502,
       headers: { 'Content-Type': 'application/json' },

@@ -1,7 +1,9 @@
 import { Hono } from 'hono';
-import { getDb } from '../db.ts';
-import { fetchHeaders } from '../providers/sources/http.ts';
-import { originAllowed } from '../security.ts';
+import { config } from '../config/config.ts';
+import { getDb } from '../db/database.ts';
+import { guardInput, readJsonObject } from '../http/json-body.ts';
+import { fetchHeaders, safeRange } from '../providers/sources/http.ts';
+import { requestAllowed } from '../http/security.ts';
 import {
   countTelegramItemsByChannel,
   deleteTelegramChannel,
@@ -15,23 +17,34 @@ import {
   upsertTelegramChannel,
   upsertTelegramItems,
 } from '../repo/telegram.ts';
+import { channelKinds, isChannelKind, setChannelKind } from '../repo/telegram-kind.ts';
 import { getLibraryEntryByTitle } from '../repo/library.ts';
-import { TelegramChannelNotFoundError, fetchPublicChannelItems, fetchPublicChannelPage, resolvePublicPlayUrl } from '../providers/telegram/public.ts';
+import { TelegramChannelNotFoundError, fetchPublicChannelPage, resolvePublicPlayUrl } from '../providers/telegram/public.ts';
 import { TelegramBotNotConfiguredError, resolveBotFileUrl, telegramBotEnabled } from '../providers/telegram/bot.ts';
 import { PrivateChannelNotFoundError } from '../providers/telegram/peer.ts';
 import { listPersonalChannels } from '../providers/telegram/personal-channels.ts';
-import { TelegramPersonalNotConfiguredError, fetchPersonalChannelItems, streamPersonalItem, telegramPersonalEnabled } from '../providers/telegram/personal.ts';
+import { TelegramPersonalNotConfiguredError, streamPersonalItem, telegramPersonalEnabled } from '../providers/telegram/personal.ts';
+import { TelegramFloodWaitError, floodWaitResponse } from '../providers/telegram/flood-wait.ts';
 import { parseTelegramRef } from '../providers/telegram/ref.ts';
+import { getChannelMeta } from '../repo/telegram-topics.ts';
+import { loadLinkedTitles } from '../repo/telegram-links.ts';
+import { fetchPersonalVideoPage } from '../providers/telegram/personal.ts';
+import { itemMediaDto } from '../telegram/item-dto.ts';
+import { fetchNewerItems, nextCursor, publicHistoryExhausted } from '../telegram/history.ts';
+import { telegramHistoryRoutes } from './telegram-history.ts';
+import { telegramLinkRoutes } from './telegram-links.ts';
 import { getSource } from '../providers/sources/registry.ts';
 import { playSourceItem, refreshSourceChannel } from '../providers/sources/service.ts';
 import type { TelegramChannel } from '../repo/telegram.ts';
-import { applyPublicInfo, syncChannelInfo } from '../telegram-channel-info.ts';
-import { localizeThumbs, needsThumb } from '../telegram-item-thumbs.ts';
-import { itemEmbedUrl, toChannelResponse } from '../telegram-channel-dto.ts';
-import { readPhoto, readThumb } from '../telegram-photos.ts';
+import { applyPublicInfo, syncChannelInfo } from '../telegram/channel-info.ts';
+import { ensureThumbs, localizeThumbs, needsThumb } from '../telegram/item-thumbs.ts';
+import { itemDto, toChannelResponse } from '../telegram/channel-dto.ts';
+import { readPhoto, readThumb } from '../telegram/photos.ts';
 import type { TelegramChannelMode } from '../types.ts';
 
 export const telegramRoutes = new Hono();
+telegramRoutes.route('/channels', telegramHistoryRoutes);
+telegramRoutes.route('/channels', telegramLinkRoutes);
 
 const isMode = (v: unknown): v is TelegramChannelMode => v === 'public' || v === 'personal' || v === 'bot';
 
@@ -39,8 +52,9 @@ telegramRoutes.get('/channels', async (c) => {
   const db = await getDb();
   const channels = listTelegramChannels(db);
   const counts = countTelegramItemsByChannel(db);
+  const kinds = channelKinds(db);
   return c.json({
-    channels: channels.map((ch) => toChannelResponse(ch, counts.get(ch.id) ?? 0)),
+    channels: channels.map((ch) => toChannelResponse(ch, counts.get(ch.id) ?? 0, kinds.get(ch.id) ?? null)),
   });
 });
 
@@ -61,19 +75,21 @@ telegramRoutes.get('/recent', async (c) => {
       durationSeconds: i.duration_seconds,
       thumbnailUrl: i.thumbnail_url,
       postedAt: i.posted_at,
+      ...itemMediaDto(i),
     })),
   });
 });
 
-telegramRoutes.post('/channels', async (c) => {
-  const body = await c.req.json<{ handle?: string; mode?: string }>().catch(() => null);
-  const ref = typeof body?.handle === 'string' ? parseTelegramRef(body.handle) : null;
-  if (!ref) return c.json({ error: 'canal inválido (use o @usuário, um link t.me/… ou o link de uma mensagem do canal privado, t.me/c/…)' }, 400);
-  if (!isMode(body?.mode)) return c.json({ error: 'mode deve ser "public", "personal" ou "bot"' }, 400);
-  if (ref.private && body.mode !== 'personal') {
-    return c.json({ error: 'canal ou grupo privado só funciona no modo conta pessoal (a conta precisa participar dele)' }, 400);
-  }
-  const { handle } = ref;
+telegramRoutes.post('/channels', (c) =>
+  guardInput(c, async () => {
+    const body = await readJsonObject(c);
+    const ref = typeof body.handle === 'string' ? parseTelegramRef(body.handle) : null;
+    if (!ref) return c.json({ error: 'canal inválido (use o @usuário, um link t.me/… ou o link de uma mensagem do canal privado, t.me/c/…)' }, 400);
+    if (!isMode(body.mode)) return c.json({ error: 'mode deve ser "public", "personal" ou "bot"' }, 400);
+    if (ref.private && body.mode !== 'personal') {
+      return c.json({ error: 'canal ou grupo privado só funciona no modo conta pessoal (a conta precisa participar dele)' }, 400);
+    }
+    const { handle } = ref;
 
   const db = await getDb();
 
@@ -95,8 +111,8 @@ telegramRoutes.post('/channels', async (c) => {
         })),
       );
       await localizeThumbs(db, channel, saved);
-      const oldest = saved[0]?.message_id ?? null;
-      if (oldest) updateChannelCursor(db, channel.id, oldest);
+      updateChannelCursor(db, channel.id, nextCursor({ oldestId: page.oldestId, exhausted: publicHistoryExhausted(page.oldestId) }, null));
+      channel = getTelegramChannel(db, channel.id) ?? channel;
       return c.json(toChannelResponse(channel, saved.length), 201);
     } catch (err) {
       if (err instanceof TelegramChannelNotFoundError) return c.json({ error: err.message }, 404);
@@ -115,42 +131,59 @@ telegramRoutes.post('/channels', async (c) => {
     return c.json({ error: 'conta pessoal do Telegram não configurada — rode `bun run telegram:login` e configure o .env' }, 501);
   }
   try {
-    const items = await fetchPersonalChannelItems(handle);
+    const page = await fetchPersonalVideoPage(handle);
     let channel = upsertTelegramChannel(db, { handle, mode: 'personal', displayName: ref.private ? `Canal privado ${handle.slice(2)}` : undefined });
+    // Quem importa por "Meus canais" já sabe o tipo; o valor é validado, nunca gravado como veio.
+    const kind = isChannelKind(body.kind) ? body.kind : null;
+    if (kind) setChannelKind(db, channel.id, kind);
     if (await syncChannelInfo(db, channel)) channel = getTelegramChannel(db, channel.id) ?? channel;
     const saved = upsertTelegramItems(
       db,
       channel.id,
-      items.map((i) => ({ messageId: i.messageId, caption: i.caption, durationSeconds: i.durationSeconds, postedAt: i.postedAt })),
+      page.items.map((i) => ({
+        messageId: i.messageId,
+        caption: i.caption,
+        durationSeconds: i.durationSeconds,
+        postedAt: i.postedAt,
+        width: i.width,
+        height: i.height,
+        supportsStreaming: i.supportsStreaming,
+        fileName: i.fileName,
+        topicId: i.topicId,
+      })),
     );
-    const oldest = saved[0]?.message_id ?? null;
-    if (oldest) updateChannelCursor(db, channel.id, oldest);
-    return c.json(toChannelResponse(channel, saved.length), 201);
+    // Sem isso o canal recém-importado só ganha miniaturas depois de um "atualizar" (o modo público já faz igual).
+    await localizeThumbs(db, channel, saved);
+    updateChannelCursor(db, channel.id, nextCursor(page, null));
+    channel = getTelegramChannel(db, channel.id) ?? channel;
+    return c.json(toChannelResponse(channel, saved.length, kind), 201);
   } catch (err) {
     if (err instanceof TelegramPersonalNotConfiguredError) return c.json({ error: err.message }, 501);
+    if (err instanceof TelegramFloodWaitError) return floodWaitResponse(c, err);
     if (err instanceof PrivateChannelNotFoundError) return c.json({ error: err.message }, 404);
     return c.json({ error: 'não foi possível ler esse canal com a conta pessoal agora' }, 502);
   }
-});
+  }),
+);
 
 telegramRoutes.get('/channels/:id', async (c) => {
   const db = await getDb();
   const channel = getTelegramChannel(db, c.req.param('id'));
   if (!channel) return c.json({ error: 'canal não encontrado' }, 404);
 
+  // A página do canal pede (`?thumbs=fill`) e espera ver a miniatura de todos os vídeos: o que ficou sem (download que
+  // falhou) é completado agora. A tela de reprodução também lê este detalhe e não deve esperar por isso.
+  const stored = listTelegramItems(db, channel.id);
+  const fill = c.req.query('thumbs') === 'fill' && (channel.mode === 'public' || channel.mode === 'personal');
+  const complete = fill ? await ensureThumbs(db, channel, stored) : stored;
   // Mais recente primeiro: é a ordem da lista de vídeos e da fila de reprodução (do último ao mais antigo).
-  const items = listTelegramItems(db, channel.id).reverse();
+  const items = complete.reverse();
+  const linkedTitles = loadLinkedTitles(db, items.flatMap((i) => (i.title_id ? [i.title_id] : [])));
   return c.json({
     ...toChannelResponse(channel, items.length),
     library: getLibraryEntryByTitle(db, channel.id),
-    items: items.map((i) => ({
-      messageId: i.message_id,
-      caption: i.caption,
-      durationSeconds: i.duration_seconds,
-      thumbnailUrl: i.thumbnail_url,
-      postedAt: i.posted_at,
-      embedUrl: itemEmbedUrl(channel, i.file_ref),
-    })),
+    ...getChannelMeta(db, channel.id),
+    items: items.map((i) => itemDto(channel, i, linkedTitles)),
   });
 });
 
@@ -189,15 +222,17 @@ telegramRoutes.post('/channels/refresh-info', async (c) => {
 
 const BULK_DELETE_MAX = 500;
 
-telegramRoutes.post('/channels/bulk-delete', async (c) => {
-  const body = await c.req.json<{ ids?: unknown }>().catch(() => null);
-  const ids = body?.ids;
-  if (!Array.isArray(ids) || ids.length === 0 || ids.length > BULK_DELETE_MAX || !ids.every((id) => typeof id === 'string')) {
-    return c.json({ error: `ids deve ser uma lista de 1 a ${BULK_DELETE_MAX} ids de canal` }, 400);
-  }
-  const db = await getDb();
-  return c.json({ removed: deleteTelegramChannels(db, ids) });
-});
+telegramRoutes.post('/channels/bulk-delete', (c) =>
+  guardInput(c, async () => {
+    const body = await readJsonObject(c, 64 * 1024);
+    const ids = body.ids;
+    if (!Array.isArray(ids) || ids.length === 0 || ids.length > BULK_DELETE_MAX || !ids.every((id) => typeof id === 'string')) {
+      return c.json({ error: `ids deve ser uma lista de 1 a ${BULK_DELETE_MAX} ids de canal` }, 400);
+    }
+    const db = await getDb();
+    return c.json({ removed: deleteTelegramChannels(db, ids) });
+  }),
+);
 
 telegramRoutes.get('/my-channels', async (c) => {
   if (!telegramPersonalEnabled()) return c.json({ error: 'entre com a conta pessoal (QR code) para listar os seus canais' }, 501);
@@ -208,6 +243,7 @@ telegramRoutes.get('/my-channels', async (c) => {
     return c.json({ channels: mine.map((ch) => ({ ...ch, added: added.has(ch.handle.toLowerCase()) })) });
   } catch (err) {
     if (err instanceof TelegramPersonalNotConfiguredError) return c.json({ error: err.message }, 501);
+    if (err instanceof TelegramFloodWaitError) return floodWaitResponse(c, err);
     return c.json({ error: 'não foi possível listar os seus canais agora' }, 502);
   }
 });
@@ -231,45 +267,27 @@ telegramRoutes.post('/channels/:id/refresh', async (c) => {
   }
 
   try {
-    const saved =
-      channel.mode === 'public'
-        ? upsertTelegramItems(
-            db,
-            channel.id,
-            (await fetchPublicChannelItems(channel.handle)).map((i) => ({
-              messageId: i.messageId,
-              caption: i.caption,
-              durationSeconds: i.durationSeconds,
-              thumbnailUrl: i.thumbnailUrl,
-              postedAt: i.postedAt,
-            })),
-          )
-        : upsertTelegramItems(
-            db,
-            channel.id,
-            (await fetchPersonalChannelItems(channel.handle)).map((i) => ({
-              messageId: i.messageId,
-              caption: i.caption,
-              durationSeconds: i.durationSeconds,
-              postedAt: i.postedAt,
-            })),
-          );
+    // Só o que é mais novo que o último vídeo guardado (lendo pra trás até encostar nele): o histórico já está no banco.
+    const saved = upsertTelegramItems(db, channel.id, await fetchNewerItems(db, channel));
     await syncChannelInfo(db, channel);
     await localizeThumbs(db, channel, saved);
     return c.json({ itemCount: saved.length });
   } catch (err) {
     if (err instanceof TelegramPersonalNotConfiguredError) return c.json({ error: err.message }, 501);
+    if (err instanceof TelegramFloodWaitError) return floodWaitResponse(c, err);
     if (err instanceof PrivateChannelNotFoundError) return c.json({ error: err.message }, 404);
     return c.json({ error: 'não foi possível atualizar esse canal agora' }, 502);
   }
 });
 
 telegramRoutes.get('/channels/:id/items/:messageId/play', async (c) => {
-  // GET é isento do check de Origin em toda a app por ser normalmente idempotente/barato (ver security.ts),
+  // GET é isento do check de Origin em toda a app por ser normalmente idempotente/barato (ver http/security.ts),
   // mas essa rota tem efeito colateral real e caro (proxy de download via MTProto/Bot API) — sem esse check
   // qualquer aba de terceiro aberta no mesmo navegador podia forçar downloads repetidos contra o Telegram
   // do usuário só com fetch(), sem precisar ler a resposta (CORS não bloqueia isso, é abuso por efeito colateral).
-  if (!originAllowed(c.req.header('Origin') ?? '', c.req.header('Host') ?? '')) return c.json({ error: 'origem não permitida' }, 403);
+  if (!requestAllowed('POST', c.req.header('Host') ?? '', c.req.header('Origin') ?? '', config.access.token !== undefined)) {
+    return c.json({ error: 'origem não permitida' }, 403);
+  }
 
   const db = await getDb();
   const channel = getTelegramChannel(db, c.req.param('id'));
@@ -278,7 +296,12 @@ telegramRoutes.get('/channels/:id/items/:messageId/play', async (c) => {
 
   if (channel.mode === 'public') {
     // Token do CDN público do Telegram já vem na própria URL e não é segredo nosso — redirect direto é seguro.
-    const url = await resolvePublicPlayUrl(channel.handle, messageId);
+    let url: string | null;
+    try {
+      url = await resolvePublicPlayUrl(channel.handle, messageId);
+    } catch {
+      return c.json({ error: 'não foi possível obter uma URL de reprodução válida agora' }, 502);
+    }
     if (!url) return c.json({ error: 'não foi possível obter uma URL de reprodução válida agora' }, 502);
     return c.redirect(url, 302);
   }
@@ -302,10 +325,18 @@ telegramRoutes.get('/channels/:id/items/:messageId/play', async (c) => {
         : c.json({ error: 'arquivo não encontrado no Telegram' }, 404);
     }
 
-    // Proxy: a URL da Bot API carrega o token do bot no path — nunca expor isso direto pro cliente.
-    const range = c.req.header('Range');
-    const upstream = await fetchHeaders(fetch, resolved.url, { headers: range ? { Range: range } : {} }, 30_000);
-    if (!upstream.ok && upstream.status !== 206) return c.json({ error: `Telegram respondeu ${upstream.status}` }, 502);
+    // Proxy: a URL da Bot API carrega o token do bot no path — nunca expor isso direto pro cliente nem seguir redirect.
+    const range = safeRange(c.req.header('Range'));
+    let upstream: Response;
+    try {
+      upstream = await fetchHeaders(fetch, resolved.url, { redirect: 'error', headers: range ? { Range: range } : {} }, 30_000);
+    } catch {
+      return c.json({ error: 'não foi possível baixar o vídeo do Telegram agora' }, 502);
+    }
+    if (!upstream.ok && upstream.status !== 206) {
+      await upstream.body?.cancel();
+      return c.json({ error: `Telegram respondeu ${upstream.status}` }, 502);
+    }
 
     const headers = new Headers();
     for (const h of ['content-type', 'content-length', 'content-range', 'accept-ranges']) {
@@ -325,6 +356,7 @@ telegramRoutes.get('/channels/:id/items/:messageId/play', async (c) => {
     resolved = await streamPersonalItem(channel.handle, messageId, range);
   } catch (err) {
     if (err instanceof TelegramPersonalNotConfiguredError) return c.json({ error: err.message }, 501);
+    if (err instanceof TelegramFloodWaitError) return floodWaitResponse(c, err);
     if (err instanceof PrivateChannelNotFoundError) return c.json({ error: err.message }, 404);
     return c.json({ error: 'não foi possível acessar o Telegram com a conta pessoal agora' }, 502);
   }

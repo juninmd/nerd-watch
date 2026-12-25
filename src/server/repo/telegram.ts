@@ -1,5 +1,6 @@
 import type { Database } from 'bun:sqlite';
 import type { TelegramChannelMode, TelegramChannelRow, TelegramItemRow, TitleRow } from '../types.ts';
+import { refreshChannelLinks } from './telegram-links.ts';
 import { upsertTitle } from './titles.ts';
 
 export type TelegramChannel = TelegramChannelRow & { title: TitleRow };
@@ -10,7 +11,9 @@ const JOIN_SELECT = `
     t.id as t_id, t.source as t_source, t.source_id as t_source_id, t.media_type as t_media_type,
     t.title as t_title, t.original_title as t_original_title, t.overview as t_overview,
     t.poster_path as t_poster_path, t.backdrop_path as t_backdrop_path,
-    t.release_date as t_release_date, t.vote_average as t_vote_average, t.created_at as t_created_at
+    t.release_date as t_release_date, t.vote_average as t_vote_average, t.created_at as t_created_at,
+    t.metadata_status as t_metadata_status, t.metadata_refreshed_at as t_metadata_refreshed_at,
+    t.genres as t_genres, t.runtime_minutes as t_runtime_minutes
   FROM telegram_channels c JOIN titles t ON t.id = c.id
 `;
 
@@ -32,6 +35,10 @@ interface JoinedRow {
   t_release_date: string | null;
   t_vote_average: number | null;
   t_created_at: string;
+  t_metadata_status: string | null;
+  t_metadata_refreshed_at: string | null;
+  t_genres: string | null;
+  t_runtime_minutes: number | null;
 }
 
 const toChannel = (row: JoinedRow): TelegramChannel => ({
@@ -53,6 +60,10 @@ const toChannel = (row: JoinedRow): TelegramChannel => ({
     release_date: row.t_release_date,
     vote_average: row.t_vote_average,
     created_at: row.t_created_at,
+    metadata_status: row.t_metadata_status,
+    metadata_refreshed_at: row.t_metadata_refreshed_at,
+    genres: row.t_genres,
+    runtime_minutes: row.t_runtime_minutes,
   },
 });
 
@@ -80,25 +91,26 @@ export const countTelegramItemsByChannel = (db: Database): Map<string, number> =
 export const upsertTelegramChannel = (
   db: Database,
   input: { handle: string; mode: TelegramChannelMode; displayName?: string; posterUrl?: string | null },
-): TelegramChannel => {
-  const existing = getTelegramChannelByHandle(db, input.handle);
-  if (existing) return existing;
+): TelegramChannel =>
+  db.transaction((): TelegramChannel => {
+    const existing = getTelegramChannelByHandle(db, input.handle);
+    if (existing) return existing;
 
-  const titleRow = upsertTitle(db, {
-    source: 'telegram',
-    sourceId: input.handle,
-    mediaType: 'tv',
-    title: input.displayName ?? `@${input.handle}`,
-    posterPath: input.posterUrl ?? null,
-  });
+    const titleRow = upsertTitle(db, {
+      source: 'telegram',
+      sourceId: input.handle,
+      mediaType: 'tv',
+      title: input.displayName ?? `@${input.handle}`,
+      posterPath: input.posterUrl ?? null,
+    });
 
-  db.query(
-    `INSERT INTO telegram_channels (id, mode, handle, cursor, created_at) VALUES ($id, $mode, $handle, NULL, $createdAt)`,
-  ).run({ $id: titleRow.id, $mode: input.mode, $handle: input.handle, $createdAt: new Date().toISOString() });
+    db.query(
+      `INSERT INTO telegram_channels (id, mode, handle, cursor, created_at) VALUES ($id, $mode, $handle, NULL, $createdAt)`,
+    ).run({ $id: titleRow.id, $mode: input.mode, $handle: input.handle, $createdAt: new Date().toISOString() });
 
-  // biome-ignore lint/style/noNonNullAssertion: acabamos de inserir esta linha
-  return getTelegramChannel(db, titleRow.id)!;
-};
+    // biome-ignore lint/style/noNonNullAssertion: acabamos de inserir esta linha
+    return getTelegramChannel(db, titleRow.id)!;
+  })();
 
 /** Apaga o `title` do canal; o ON DELETE CASCADE leva junto telegram_channels, telegram_items e a entrada da lista. */
 export const deleteTelegramChannel = (db: Database, id: string): boolean =>
@@ -108,9 +120,18 @@ export const deleteTelegramChannel = (db: Database, id: string): boolean =>
 export const deleteTelegramChannels = (db: Database, ids: string[]): number =>
   db.transaction((list: string[]) => list.reduce((n, id) => n + (deleteTelegramChannel(db, id) ? 1 : 0), 0))(ids);
 
+/**
+ * `cursor` é o id da mensagem mais antiga já lida (a próxima página começa antes dela). `HISTORY_END` diz que o
+ * histórico acabou, então nem adianta perguntar ao Telegram de novo.
+ */
+export const HISTORY_END = 'end';
+
 export const updateChannelCursor =(db: Database, channelId: string, cursor: string | null): void => {
   db.query('UPDATE telegram_channels SET cursor = $cursor WHERE id = $id').run({ $cursor: cursor, $id: channelId });
 };
+
+export const countTelegramItems = (db: Database, channelId: string): number =>
+  db.query<{ n: number }, [string]>('SELECT COUNT(*) AS n FROM telegram_items WHERE channel_id = ?').get(channelId)?.n ?? 0;
 
 export interface NewTelegramItem {
   messageId: string;
@@ -120,15 +141,21 @@ export interface NewTelegramItem {
   postedAt?: string | null;
   /** Referência específica do provider pra resolver o arquivo depois (ex: `file_id` da Bot API). Nulo no modo público, que resolve por scraping. */
   fileRef?: string | null;
+  width?: number | null;
+  height?: number | null;
+  supportsStreaming?: boolean | null;
+  fileName?: string | null;
+  topicId?: string | null;
 }
 
-export const upsertTelegramItems = (db: Database, channelId: string, items: NewTelegramItem[]): TelegramItemRow[] => {
+export const upsertTelegramItems = (db: Database, channelId: string, items: NewTelegramItem[], returnAll = true): TelegramItemRow[] => {
   const insert = db.query(
-    `INSERT INTO telegram_items (id, channel_id, message_id, caption, duration_seconds, thumbnail_url, posted_at, file_ref)
-     VALUES ($id, $channelId, $messageId, $caption, $durationSeconds, $thumbnailUrl, $postedAt, $fileRef)
+    `INSERT INTO telegram_items (id, channel_id, message_id, caption, duration_seconds, thumbnail_url, posted_at, file_ref, width, height, supports_streaming, file_name, topic_id)
+     VALUES ($id, $channelId, $messageId, $caption, $durationSeconds, $thumbnailUrl, $postedAt, $fileRef, $width, $height, $supportsStreaming, $fileName, $topicId)
      ON CONFLICT (channel_id, message_id) DO UPDATE SET
        caption = excluded.caption, duration_seconds = excluded.duration_seconds,
-       thumbnail_url = excluded.thumbnail_url, posted_at = excluded.posted_at, file_ref = excluded.file_ref`,
+       thumbnail_url = excluded.thumbnail_url, posted_at = excluded.posted_at, file_ref = excluded.file_ref,
+       width = excluded.width, height = excluded.height, supports_streaming = excluded.supports_streaming, file_name = excluded.file_name, topic_id = COALESCE(excluded.topic_id, topic_id)`,
   );
   const tx = db.transaction((rows: NewTelegramItem[]) => {
     for (const item of rows) {
@@ -141,17 +168,27 @@ export const upsertTelegramItems = (db: Database, channelId: string, items: NewT
         $thumbnailUrl: item.thumbnailUrl ?? null,
         $postedAt: item.postedAt ?? null,
         $fileRef: item.fileRef ?? null,
+        $width: item.width ?? null,
+        $height: item.height ?? null,
+        $supportsStreaming: item.supportsStreaming == null ? null : item.supportsStreaming ? 1 : 0,
+        $fileName: item.fileName ?? null,
+        $topicId: item.topicId ?? null,
       });
     }
   });
   tx(items);
-  return listTelegramItems(db, channelId);
+  // Só os recém-gravados: a importação de páginas antigas não reprocessa o canal inteiro.
+  refreshChannelLinks(db, channelId, items.map((i) => i.messageId));
+  // O bot poller não usa a lista de volta; devolver o canal inteiro a cada post é O(N) por mensagem.
+  return returnAll ? listTelegramItems(db, channelId) : [];
 };
 
 /** Remove os itens que não estão mais na origem (ex.: vídeo apagado da pasta do Drive). Devolve quantos saíram. */
 export const pruneTelegramItems = (db: Database, channelId: string, keepMessageIds: string[]): number => {
   const keep = new Set(keepMessageIds);
-  const stale = listTelegramItems(db, channelId).filter((i) => !keep.has(i.message_id));
+  const existing = db.query<{ message_id: string }, [string]>('SELECT message_id FROM telegram_items WHERE channel_id = ?').all(channelId);
+  const stale = existing.filter((i) => !keep.has(i.message_id));
+  if (stale.length === 0) return 0;
   const remove = db.query('DELETE FROM telegram_items WHERE channel_id = ? AND message_id = ?');
   db.transaction(() => {
     for (const item of stale) remove.run(channelId, item.message_id);
@@ -161,6 +198,10 @@ export const pruneTelegramItems = (db: Database, channelId: string, keepMessageI
 
 export const getTelegramItem = (db: Database, channelId: string, messageId: string): TelegramItemRow | null =>
   db.query<TelegramItemRow, [string, string]>('SELECT * FROM telegram_items WHERE channel_id = ? AND message_id = ?').get(channelId, messageId);
+
+/** Maior id de mensagem guardado do canal (o vídeo mais novo que o app já conhece); `null` sem nenhum. */
+export const maxTelegramMessageId = (db: Database, channelId: string): number | null =>
+  db.query<{ id: number | null }, [string]>('SELECT MAX(CAST(message_id AS INTEGER)) AS id FROM telegram_items WHERE channel_id = ?').get(channelId)?.id ?? null;
 
 export const listTelegramItems = (db: Database, channelId: string): TelegramItemRow[] =>
   db

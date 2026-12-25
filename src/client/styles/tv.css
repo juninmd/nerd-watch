@@ -1,0 +1,109 @@
+/* Modo TV (`<html data-tv>`): lido a três metros, com controle remoto. As medidas do app são em rem, então a base maior
+   aumenta texto, cartões e respiros juntos. */
+html[data-tv] {
+  font-size: clamp(16px, 1.25vw, 48px);
+  scrollbar-width: none;
+  /* Margem de segurança: parte das TVs corta a borda da imagem. */
+  --nw-gutter: 4vw;
+  --sn-hit: 3rem;
+  --sn-control-h: 3rem;
+  --sn-text-xs: 0.875rem;
+}
+
+html[data-tv] .topbar {
+  block-size: 5rem;
+}
+
+html[data-tv] :is(.topbar__link, .section-links__link) {
+  font-size: 1.0625rem;
+}
+
+/* Dica de atalho não serve a quem não tem teclado; setas de trilho só para o ponteiro do navegador da TV. */
+html[data-tv] .topbar__search kbd,
+html[data-tv]:not([data-tv-pointer]) .rail__nav {
+  display: none;
+}
+
+html[data-tv][data-tv-pointer] .rail__nav {
+  display: flex;
+}
+
+/* "Ver tudo" encostado no título: na outra ponta da tela, ↑ a partir do primeiro cartão nunca o alcançaria. */
+html[data-tv] .rail__head > :nth-child(2) {
+  margin-inline-start: 0;
+}
+
+/* Foco visível do sofá: anel claro e grosso, igual em tudo. */
+html[data-tv] :is(a, button, input, select, textarea, summary, video, [tabindex]):focus-visible,
+html[data-tv] label:has(> input:is([type="checkbox"], [type="radio"]):focus-visible) {
+  outline: 4px solid var(--sn-color-text);
+  outline-offset: 4px;
+}
+
+html[data-tv] .poster-card:is(:focus-visible, :has(:focus-visible)) .sn-artwork__img--in {
+  transform: scale(1.045);
+}
+
+html[data-tv] .rail__track {
+  padding-block: 0.75rem;
+}
+
+.tv-options > .sn-button {
+  justify-content: space-between;
+  inline-size: 100%;
+}
+
+/* Vídeo em tela inteira: o palco se estica em player-stage.tsx (TV_CINEMA); aqui a página de trás para de rolar. */
+html[data-tv-cinema],
+html[data-tv-cinema] body {
+  overflow: hidden;
+}
+
+/* Ancestral com transform ou contain prenderia o palco fixo dentro da coluna. */
+html[data-tv-cinema] :has(.watch-stage > video) {
+  transform: none;
+  contain: none;
+  container-type: normal;
+}
+
+/* O volume é do controle da TV, e transmitir ou destacar a janela não faz sentido nela. */
+html[data-tv] .watch-stage :is(.sn-video__volume, .sn-video__pip, [aria-label="Enviar para a TV"]) {
+  display: none;
+}
+
+html[data-tv-cinema] .watch-stage > video:focus-visible {
+  outline: none;
+}
+
+/* Campo dentro de caixa própria: o anel vai na caixa, senão aparecem dois, um dentro do outro. */
+html[data-tv] :is(.sn-search, .sn-input-group, .sn-omni):focus-within {
+  outline: 4px solid var(--sn-color-text);
+  outline-offset: 4px;
+}
+
+html[data-tv] :is(.sn-search, .sn-input-group, .sn-omni, .sn-palette__in) input:focus-visible {
+  outline: none;
+}
+
+/* Barra do player lida de longe, e nada por cima do filme quando ela some. */
+html[data-tv-cinema] .sn-video__bar {
+  padding: 1.5rem var(--nw-gutter);
+}
+
+html[data-tv-cinema] .sn-video__bar :is(.sn-button, .sn-menu__trigger) {
+  min-block-size: 3.5rem;
+  min-inline-size: 3.5rem;
+}
+
+html[data-tv-cinema] .sn-video__bar .sn-button svg {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+
+html[data-tv-cinema] .watch-stage:has(.pc-idle) > :is(.media-badge, .captions-control):not(:focus-within) {
+  opacity: 0;
+}
+
+html[data-tv-cinema] .nw-season-fx {
+  display: none;
+}

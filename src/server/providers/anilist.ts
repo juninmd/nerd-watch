@@ -1,6 +1,9 @@
-import { withCache } from '../cache.ts';
-import { CatalogRequestError, htmlToText, httpsUrlOrNull } from '../catalog-text.ts';
-import { createRateLimiter, RateLimitExceededError } from '../rate-limit.ts';
+import { withCache } from '../lib/cache.ts';
+import { CatalogRequestError, htmlToText, httpsUrlOrNull } from '../lib/catalog-text.ts';
+import { normalizeGenres, normalizeRuntimeMinutes } from '../stats/catalog-fields.ts';
+import { validTrailerKey } from '../calendar/info.ts';
+import { createRateLimiter, RateLimitExceededError } from '../lib/rate-limit.ts';
+import { readTextLimited } from './sources/http.ts';
 
 /**
  * AniList: anime. GraphQL público, sem chave. Limite documentado: 90 req/min, mas o próprio
@@ -10,6 +13,7 @@ import { createRateLimiter, RateLimitExceededError } from '../rate-limit.ts';
 const MINUTES = 60_000;
 const ENDPOINT = 'https://graphql.anilist.co';
 const TIMEOUT_MS = 10_000;
+const MAX_JSON_BYTES = 4 * 1024 * 1024;
 
 const limiter = createRateLimiter('AniList', 30, MINUTES);
 
@@ -25,6 +29,7 @@ query ($search: String!, $perPage: Int!) {
   Page(page: 1, perPage: $perPage) {
     media(search: $search, type: ANIME, isAdult: false) {
       id
+      idMal
       title { romaji english native }
       format
       status
@@ -49,8 +54,13 @@ query ($id: Int!) {
     coverImage { large }
     averageScore
     episodes
+    duration
+    genres
     description(asHtml: false)
     nextAiringEpisode { airingAt episode }
+    bannerImage
+    trailer { id site }
+    externalLinks { site url type }
   }
 }`;
 
@@ -94,6 +104,7 @@ const query = async (gql: string, variables: Record<string, unknown>): Promise<R
   try {
     res = await fetch(ENDPOINT, {
       method: 'POST',
+      redirect: 'error',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ query: gql, variables }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -101,12 +112,15 @@ const query = async (gql: string, variables: Record<string, unknown>): Promise<R
   } catch {
     throw new CatalogRequestError(502, 'AniList indisponível no momento');
   }
-  if (res.status === 429) throw new CatalogRequestError(429, 'AniList: limite de requisições atingido, tente de novo em instantes');
-  if (!res.ok) throw new CatalogRequestError(502, `AniList respondeu ${res.status}`);
+  if (!res.ok) {
+    await res.body?.cancel();
+    if (res.status === 429) throw new CatalogRequestError(429, 'AniList: limite de requisições atingido, tente de novo em instantes');
+    throw new CatalogRequestError(502, `AniList respondeu ${res.status}`);
+  }
 
   let body: unknown;
   try {
-    body = await res.json();
+    body = JSON.parse(await readTextLimited(res, MAX_JSON_BYTES));
   } catch {
     throw unexpected();
   }
@@ -123,6 +137,8 @@ const query = async (gql: string, variables: Record<string, unknown>): Promise<R
 
 export interface AnilistSearchItem {
   id: number;
+  /** Id do MyAnimeList (chave da AniSkip); nulo quando o AniList não tem. */
+  idMal: number | null;
   title: string;
   romaji: string | null;
   english: string | null;
@@ -140,6 +156,7 @@ const toSearchItem = (raw: unknown): AnilistSearchItem | null => {
   const t = pickTitle(raw.title);
   return {
     id: raw.id,
+    idMal: typeof raw.idMal === 'number' ? raw.idMal : null,
     ...t,
     format: typeof raw.format === 'string' ? raw.format : null,
     year: yearOf(raw.startDate),
@@ -160,11 +177,42 @@ export const anilistSearch = withCache(15 * MINUTES, async (search: string, perP
   });
 });
 
+const BY_MAL_QUERY = `
+query ($ids: [Int]!, $perPage: Int!) {
+  Page(page: 1, perPage: $perPage) {
+    media(idMal_in: $ids, type: ANIME, isAdult: false) {
+      id idMal title { romaji english native } format status startDate { year }
+      coverImage { large } averageScore episodes description(asHtml: false)
+    }
+  }
+}`;
+
+/** Máximo de ids por consulta (o `perPage` do AniList também vai até 50). */
+export const ANILIST_BY_MAL_CHUNK = 50;
+
+/** Animes do AniList pelos ids do MyAnimeList (uma chamada, no máximo 50 ids). Ids sem correspondência não voltam. */
+export const anilistByMalIds = async (malIds: number[]): Promise<AnilistSearchItem[]> => {
+  const ids = [...new Set(malIds.filter((n) => Number.isInteger(n) && n > 0))].slice(0, ANILIST_BY_MAL_CHUNK);
+  if (ids.length === 0) return [];
+  const data = await query(BY_MAL_QUERY, { ids, perPage: ANILIST_BY_MAL_CHUNK });
+  const page = isRecord(data.Page) ? data.Page : null;
+  if (!page || !Array.isArray(page.media)) throw unexpected();
+  return page.media.flatMap((m) => {
+    const item = toSearchItem(m);
+    return item ? [item] : [];
+  });
+};
+
 export interface AnilistDetails extends AnilistSearchItem {
   status: string | null;
   siteUrl: string | null;
+  /** Gêneros do anime (`[]` se ausentes). */
+  genres: string[];
+  /** Duração de cada episódio em minutos (campo `duration` do AniList). */
+  runtimeMinutes: number | null;
   /** Próximo episódio ainda não exibido; `null` quando o anime terminou ou não há data. */
   nextAiringEpisode: { airingAt: number; episode: number } | null;
+  extras: AnilistExtras;
 }
 
 export const anilistDetails = withCache(60 * MINUTES, async (id: number): Promise<AnilistDetails> => {
@@ -180,6 +228,75 @@ export const anilistDetails = withCache(60 * MINUTES, async (id: number): Promis
     ...item,
     status: typeof media.status === 'string' ? media.status : null,
     siteUrl: httpsUrlOrNull(media.siteUrl),
+    genres: normalizeGenres(media.genres) ?? [],
+    runtimeMinutes: normalizeRuntimeMinutes(media.duration),
     nextAiringEpisode: airingAt !== null && episode !== null ? { airingAt, episode } : null,
+    extras: anilistExtras(media),
   };
+});
+
+const AIRING_QUERY = `
+query ($from: Int!, $to: Int!) {
+  Page(page: 1, perPage: 50) {
+    airingSchedules(airingAt_greater: $from, airingAt_lesser: $to, episode: 1, sort: TIME) {
+      airingAt
+      episode
+      media {
+        id title { romaji english native } coverImage { large } isAdult countryOfOrigin
+        siteUrl bannerImage trailer { id site } externalLinks { site url type } genres averageScore description(asHtml: false)
+      }
+    }
+  }
+}`;
+
+/** Trailer (só YouTube), serviços de streaming e capa larga, comuns à estreia e ao detalhe. */
+export interface AnilistExtras {
+  trailerKey: string | null;
+  streaming: Array<{ name: string; url: string | null }>;
+  bannerUrl: string | null;
+}
+
+export const anilistExtras = (media: Raw): AnilistExtras => {
+  const trailer = isRecord(media.trailer) ? media.trailer : null;
+  const links = Array.isArray(media.externalLinks) ? media.externalLinks : [];
+  return {
+    trailerKey: trailer && trailer.site === 'youtube' ? validTrailerKey(trailer.id) : null,
+    streaming: links.flatMap((l) => (isRecord(l) && l.type === 'STREAMING' && typeof l.site === 'string' ? [{ name: l.site, url: httpsUrlOrNull(l.url) }] : [])),
+    bannerUrl: httpsUrlOrNull(media.bannerImage),
+  };
+};
+
+export interface AnilistPremiere extends AnilistExtras {
+  id: number;
+  title: string;
+  imageUrl: string | null;
+  airingAt: number;
+  siteUrl: string | null;
+  overview: string | null;
+  score: number | null;
+  genres: string[];
+}
+
+/** Estreias (episódio 1) de anime entre dois instantes em segundos Unix. */
+export const anilistPremieres = withCache(3 * 60 * MINUTES, async (from: number, to: number): Promise<AnilistPremiere[]> => {
+  const data = await query(AIRING_QUERY, { from, to });
+  const page = isRecord(data.Page) ? data.Page : null;
+  if (!page || !Array.isArray(page.airingSchedules)) throw unexpected();
+  const out: AnilistPremiere[] = [];
+  for (const s of page.airingSchedules) {
+    if (!isRecord(s) || typeof s.airingAt !== 'number' || !isRecord(s.media) || s.media.isAdult === true) continue;
+    if (typeof s.media.id !== 'number') continue;
+    out.push({
+      id: s.media.id,
+      title: pickTitle(s.media.title).title,
+      imageUrl: coverOf(s.media.coverImage),
+      airingAt: s.airingAt,
+      siteUrl: httpsUrlOrNull(s.media.siteUrl),
+      overview: descriptionText(s.media.description),
+      score: typeof s.media.averageScore === 'number' ? s.media.averageScore / 10 : null,
+      genres: normalizeGenres(s.media.genres) ?? [],
+      ...anilistExtras(s.media),
+    });
+  }
+  return out;
 });

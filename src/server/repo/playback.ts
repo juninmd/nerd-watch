@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import { currentProfile } from '../profiles/context.ts';
 
 /** Progresso de reprodução (o cliente é local-first; isto é a cópia que sobrevive ao navegador e entra no backup). */
 export interface PlaybackMeta {
@@ -77,19 +78,30 @@ export const parsePlaybackMeta = (raw: unknown): PlaybackMeta | null => {
   return meta;
 };
 
-/** Valida uma posição vinda de fora (PUT ou backup). `done` aceita boolean ou 0/1 (formato da linha do SQLite). */
+/**
+ * Valida uma posição vinda de fora (PUT ou backup). `done` aceita boolean ou 0/1 (formato da linha do SQLite).
+ *
+ * Com `sentAt` (relógio do aparelho na hora do envio), o `at` é trazido para o relógio do servidor: a diferença
+ * entre os dois relógios sai da conta, então um celular com a hora errada não vence nem perde para a TV por causa
+ * do relógio. Sem `sentAt` (app antigo, backup) o `at` fica como veio.
+ */
 export const parsePlaybackEntry = (key: unknown, raw: unknown, now: number = Date.now()): PlaybackEntry => {
   const k = parsePlaybackKey(key);
   if (!isPlainObject(raw)) return invalid('corpo inválido');
   if (!inRange(raw.seconds, 0, MAX_SECONDS)) return invalid('seconds fora da faixa 0..1000000');
   if (raw.duration !== undefined && raw.duration !== null && !inRange(raw.duration, 0, MAX_SECONDS)) return invalid('duration fora da faixa');
-  if (!Number.isSafeInteger(raw.at) || (raw.at as number) < 0 || (raw.at as number) > now + FUTURE_SKEW_MS) return invalid('at inválido ou no futuro');
+  const sentAt = raw.sentAt;
+  if (sentAt !== undefined && (!Number.isSafeInteger(sentAt) || (sentAt as number) < 0)) return invalid('sentAt inválido');
+  // `at` no relógio de quem mandou: com `sentAt`, "futuro" é em relação ao envio, não ao relógio do servidor.
+  const reference = typeof sentAt === 'number' ? sentAt : now;
+  if (!Number.isSafeInteger(raw.at) || (raw.at as number) < 0 || (raw.at as number) > reference + FUTURE_SKEW_MS) return invalid('at inválido ou no futuro');
+  const at = typeof sentAt === 'number' ? Math.max(0, Math.min(now, (raw.at as number) + (now - sentAt))) : (raw.at as number);
   if (raw.done !== undefined && typeof raw.done !== 'boolean' && raw.done !== 0 && raw.done !== 1) return invalid('done inválido');
   return {
     key: k,
     seconds: raw.seconds,
     duration: typeof raw.duration === 'number' ? raw.duration : null,
-    at: raw.at as number,
+    at,
     done: raw.done === true || raw.done === 1,
     meta: parsePlaybackMeta(raw.meta),
   };
@@ -106,19 +118,24 @@ const toEntry = (row: PlaybackRow): PlaybackEntry => {
 };
 
 /**
- * Last-write-wins por `at`: uma gravação mais antiga que a já guardada é ignorada (um aparelho com relógio ou
- * fila atrasada não pode regredir a posição). Devolve se a gravação foi aplicada.
+ * Last-write-wins por `at`: uma gravação mais antiga que a já guardada é ignorada (uma fila atrasada não pode
+ * regredir a posição). Devolve se a gravação foi aplicada.
+ *
+ * Linha com `at` no futuro do servidor veio de um aparelho com relógio adiantado, antes de o `at` ser corrigido no
+ * envio: ela não trava as gravações novas até aquela hora chegar.
  */
-export const upsertPlaybackEntry = (db: Database, e: PlaybackEntry): boolean =>
+export const upsertPlaybackEntry = (db: Database, e: PlaybackEntry, now: number = Date.now()): boolean =>
   db.transaction((): boolean => {
-    const current = db.query<{ at: number }, [string]>('SELECT at FROM playback_positions WHERE key = ?').get(e.key);
-    if (current && current.at > e.at) return false;
+    const profile = currentProfile();
+    const current = db.query<{ at: number }, [string, string]>('SELECT at FROM playback_positions WHERE profile_id = ? AND key = ?').get(profile, e.key);
+    if (current && current.at > e.at && current.at <= now) return false;
     db.query(
-      `INSERT INTO playback_positions (key, seconds, duration, at, done, meta)
-       VALUES ($key, $seconds, $duration, $at, $done, $meta)
-       ON CONFLICT (key) DO UPDATE SET
+      `INSERT INTO playback_positions (profile_id, key, seconds, duration, at, done, meta)
+       VALUES ($profile, $key, $seconds, $duration, $at, $done, $meta)
+       ON CONFLICT (profile_id, key) DO UPDATE SET
          seconds = excluded.seconds, duration = excluded.duration, at = excluded.at, done = excluded.done, meta = excluded.meta`,
     ).run({
+      $profile: profile,
       $key: e.key,
       $seconds: e.seconds,
       $duration: e.duration,
@@ -126,17 +143,23 @@ export const upsertPlaybackEntry = (db: Database, e: PlaybackEntry): boolean =>
       $done: e.done ? 1 : 0,
       $meta: e.meta ? JSON.stringify(e.meta) : null,
     });
-    db.exec(`DELETE FROM playback_positions WHERE key IN (SELECT key FROM playback_positions ORDER BY at DESC LIMIT -1 OFFSET ${PLAYBACK_MAX_ROWS})`);
+    // Teto por perfil: quem assiste muito não apaga o histórico de outra pessoa da casa.
+    const count = db.query<{ n: number }, [string]>('SELECT COUNT(*) AS n FROM playback_positions WHERE profile_id = ?').get(profile)?.n ?? 0;
+    if (count <= PLAYBACK_MAX_ROWS) return true;
+    db.query(
+      `DELETE FROM playback_positions WHERE profile_id = $profile AND key IN (
+         SELECT key FROM playback_positions WHERE profile_id = $profile ORDER BY at DESC, key ASC LIMIT -1 OFFSET ${PLAYBACK_MAX_ROWS})`,
+    ).run({ $profile: profile });
     // A gravação mais antiga do teto cai no próprio prune: dizer "aplicada" faria o cliente achar que ela está no servidor.
-    return db.query('SELECT 1 FROM playback_positions WHERE key = ?').get(e.key) !== null;
+    return db.query('SELECT 1 FROM playback_positions WHERE profile_id = ? AND key = ?').get(profile, e.key) !== null;
   })();
 
 /** Mais recentes primeiro; `key` desempata para a paginação ser estável. */
 export const listPlaybackEntries = (db: Database, limit: number, offset: number): PlaybackEntry[] =>
   db
-    .query<PlaybackRow, [number, number]>('SELECT * FROM playback_positions ORDER BY at DESC, key ASC LIMIT ? OFFSET ?')
-    .all(limit, offset)
+    .query<PlaybackRow, [string, number, number]>('SELECT * FROM playback_positions WHERE profile_id = ? ORDER BY at DESC, key ASC LIMIT ? OFFSET ?')
+    .all(currentProfile(), limit, offset)
     .map(toEntry);
 
 export const deletePlaybackEntry = (db: Database, key: string): boolean =>
-  db.query('DELETE FROM playback_positions WHERE key = ?').run(key).changes > 0;
+  db.query('DELETE FROM playback_positions WHERE profile_id = ? AND key = ?').run(currentProfile(), key).changes > 0;

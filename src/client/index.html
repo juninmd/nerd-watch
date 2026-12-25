@@ -2,10 +2,18 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>nerd-watch</title>
-    <link rel="icon" href="data:," />
+    <meta name="description" content="Controle local do que você assistiu, está assistindo e quer assistir." />
+    <meta name="theme-color" content="#050506" />
+    <meta name="color-scheme" content="dark light" />
+    <!-- Pinta o fundo antes do CSS chegar: sem clarão branco na primeira carga. -->
+    <style>html{background:#050506}html[data-theme="light"]{background:#f3f4f7}</style>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="preconnect" href="https://image.tmdb.org" crossorigin />
+    <!-- preload -->
   </head>
   <body>
     <div id="app"></div>

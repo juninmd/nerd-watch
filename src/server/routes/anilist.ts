@@ -1,16 +1,17 @@
 import type { Database } from 'bun:sqlite';
 import { Hono, type Context } from 'hono';
-import { CatalogRequestError } from '../catalog-text.ts';
-import { todayIso } from '../date.ts';
-import { getDb } from '../db.ts';
+import { CatalogRequestError } from '../lib/catalog-text.ts';
+import { todayIso } from '../lib/date.ts';
+import { hasControlChar } from '../lib/text-guards.ts';
+import { getDb } from '../db/database.ts';
 import { anilistDetails, anilistSearch } from '../providers/anilist.ts';
 import { getLibraryEntryByTitle } from '../repo/library.ts';
-import { replaceEpisodes, upsertSeason, upsertTitle } from '../repo/titles.ts';
+import { replaceEpisodes, setCatalogStats, upsertSeason, upsertTitle } from '../repo/titles.ts';
 import type { MediaType } from '../types.ts';
 
 export const anilistRoutes = new Hono();
 
-const ID_RE = /^\d{1,10}$/;
+const ID_RE = /^[1-9]\d{0,9}$/;
 const SEARCH_LIMIT = 12;
 
 const providerError = (c: Context, err: unknown) => {
@@ -37,7 +38,7 @@ const persistNextEpisode = (db: Database, titleId: string, next: { airingAt: num
 anilistRoutes.get('/search', async (c) => {
   const query = c.req.query('q')?.trim() ?? '';
   if (!query) return c.json({ error: 'parâmetro "q" é obrigatório' }, 400);
-  if (query.length > 200) return c.json({ error: 'termo de busca muito longo' }, 400);
+  if (query.length > 200 || hasControlChar(query)) return c.json({ error: 'termo de busca inválido' }, 400);
   try {
     return c.json({ results: await anilistSearch(query, SEARCH_LIMIT), attribution: { name: 'AniList', url: 'https://anilist.co/' } });
   } catch (err) {
@@ -53,18 +54,22 @@ anilistRoutes.get('/:id', async (c) => {
     const media = await anilistDetails(Number(id));
     const db = await getDb();
     const mediaType = mediaTypeOf(media.format);
-    const titleRow = upsertTitle(db, {
-      source: 'anilist',
-      sourceId: String(media.id),
-      mediaType,
-      title: media.title,
-      originalTitle: media.romaji,
-      overview: media.overview,
-      posterPath: media.imageUrl,
-      releaseDate: media.year ? `${media.year}-01-01` : null,
-      voteAverage: media.averageScore === null ? null : media.averageScore / 10,
-    });
-    persistNextEpisode(db, titleRow.id, media.nextAiringEpisode);
+    const titleRow = db.transaction(() => {
+      const row = upsertTitle(db, {
+        source: 'anilist',
+        sourceId: String(media.id),
+        mediaType,
+        title: media.title,
+        originalTitle: media.romaji,
+        overview: media.overview,
+        posterPath: media.imageUrl,
+        releaseDate: media.year ? `${media.year}-01-01` : null,
+        voteAverage: media.averageScore === null ? null : media.averageScore / 10,
+      });
+      setCatalogStats(db, row.id, { genres: media.genres, runtimeMinutes: media.runtimeMinutes });
+      persistNextEpisode(db, row.id, media.nextAiringEpisode);
+      return row;
+    })();
 
     return c.json({
       titleId: titleRow.id,
@@ -81,6 +86,8 @@ anilistRoutes.get('/:id', async (c) => {
       posterUrl: media.imageUrl,
       voteAverage: media.averageScore === null ? null : media.averageScore / 10,
       episodes: media.episodes,
+      trailerKey: media.extras.trailerKey,
+      bannerUrl: media.extras.bannerUrl,
       pageUrl: media.siteUrl,
       nextEpisode: media.nextAiringEpisode
         ? { episode: media.nextAiringEpisode.episode, airDate: todayIso(new Date(media.nextAiringEpisode.airingAt * 1000)) }

@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+    # O build do Tauri exige api/cli do npm na mesma minor do crate `tauri` do Cargo.lock; o Dependabot não
+    # atualiza o Cargo.lock, então essas duas sobem à mão, junto com `cargo update -p tauri`.
+    ignore:
+      - dependency-name: '@tauri-apps/*'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Imagem base do Dockerfile fixada por digest (issue #40): sem isto o digest envelhece parado.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2

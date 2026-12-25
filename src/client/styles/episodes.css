@@ -1,0 +1,186 @@
+/* Episódios da ficha: grade 16:9 no computador, linhas com miniatura no celular. Mesma marcação nos dois. */
+.episodes {
+  display: grid;
+  gap: var(--sn-space-4);
+}
+
+.episodes__note {
+  margin: 0;
+  color: var(--sn-color-text-faint);
+  font-size: 0.875rem;
+}
+
+.episodes__complete {
+  margin-inline-start: auto;
+}
+
+.episodes__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(1.25rem, 2vw, 2rem) clamp(0.875rem, 1.4vw, 1.25rem);
+}
+
+.ep-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ep-card__art {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--sn-radius-control);
+  background: var(--sn-color-surface-2);
+}
+
+.ep-card__art .sn-artwork {
+  border-radius: inherit;
+}
+
+.ep-card__art > span {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  padding: 1.5rem 0.75rem 0.5rem;
+  border-block-end: 3px solid var(--sn-color-accent);
+  background: linear-gradient(0deg, color-mix(in oklab, var(--sn-color-bg) 85%, transparent), transparent);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.ep-card[data-state="watched"] .sn-artwork__img--in {
+  opacity: 0.5;
+}
+
+.ep-card[data-hidden] .sn-artwork__img {
+  filter: blur(14px) brightness(0.65);
+  scale: 1.15;
+}
+
+.ep-card__body {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.ep-card__body > * {
+  margin: 0;
+}
+
+.ep-card h3 {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.ep-card .facts {
+  color: var(--sn-color-text-faint);
+  font-size: 0.8125rem;
+}
+
+.ep-card__overview {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--sn-color-text-dim);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+/* Cobre o cartão inteiro: um alvo só para dedo, teclado e leitor de tela. */
+.ep-card__open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  border-radius: var(--sn-radius-control);
+  background: transparent;
+  cursor: pointer;
+}
+
+.ep-card__open:focus-visible {
+  outline-offset: 4px;
+}
+
+.ep-card__reveal {
+  position: relative;
+  z-index: 2;
+  justify-self: start;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--sn-color-text-dim);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--sn-color-text-faint);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.ep-card__mark {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  z-index: 2;
+  background: color-mix(in oklab, var(--sn-color-bg) 78%, transparent);
+}
+
+.ep-card__mark[aria-pressed="true"] {
+  background: var(--sn-color-text);
+  color: var(--sn-color-bg);
+}
+
+@media (hover: hover) {
+  .ep-card__mark:not([aria-pressed="true"]) {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .ep-card:is(:hover, :focus-within) .ep-card__mark {
+    opacity: 1;
+  }
+
+  .ep-card:has(.ep-card__open:hover) .ep-card__art {
+    box-shadow: 0 0 0 2px var(--sn-color-text);
+  }
+}
+
+@media (width < 40rem) {
+  .episodes__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ep-card {
+    grid-template-columns: 8.75rem minmax(0, 1fr);
+    padding-inline-end: 3rem;
+  }
+
+  .ep-card__art {
+    align-self: start;
+  }
+
+  .ep-card__art > span {
+    font-size: 0;
+    padding: 0;
+  }
+
+  .ep-card h3 {
+    font-size: 0.9375rem;
+  }
+
+  .ep-card__overview {
+    font-size: 0.8125rem;
+    -webkit-line-clamp: 2;
+  }
+
+  .ep-card__mark {
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    background: transparent;
+  }
+}

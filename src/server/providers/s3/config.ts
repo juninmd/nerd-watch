@@ -1,4 +1,4 @@
-import { cleanHttpUrl } from '../sources/http.ts';
+import { cleanHttpUrl, insecureHttpProblem } from '../sources/http.ts';
 import { readSetting } from '../sources/settings.ts';
 import { SourceError } from '../sources/types.ts';
 
@@ -18,7 +18,7 @@ export const validateS3Endpoint = (value: string): string | null => {
   const url = cleanHttpUrl(value);
   if (!url) return 'use uma URL http(s) sem usuário e senha (as chaves vão nos campos abaixo)';
   if (url.search || url.hash) return 'o endpoint não pode ter ? nem #';
-  return null;
+  return insecureHttpProblem(url);
 };
 
 export const validateS3Region = (value: string): string | null => (/^[a-z0-9-]{2,32}$/.test(value) ? null : 'use letras minúsculas, números e hífen (ex.: us-east-1, auto)');
@@ -33,7 +33,9 @@ export const s3Config = (): S3Config => {
   const region = readSetting(S3_ENV.region);
   const accessKey = readSetting(S3_ENV.accessKey);
   const secretKey = readSetting(S3_ENV.secretKey);
-  if (!endpoint || !region || !accessKey || !secretKey) throw new SourceError('configure o endpoint, a região e as chaves do S3 em Conexões', 501);
+  if (!endpoint || endpoint.search || endpoint.hash || !region || !accessKey || !secretKey) {
+    throw new SourceError('configure o endpoint, a região e as chaves do S3 em Conexões', 501);
+  }
   return { origin: endpoint.origin, basePath: endpoint.pathname.replace(/\/+$/, ''), region, accessKey, secretKey };
 };
 

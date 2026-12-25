@@ -1,167 +1,229 @@
-import { type CatalogSource, getTelegramSettings } from './api.ts';
-import { openCommandPalette } from './components/command-palette.ts';
-import { releaseTorrentPlayers } from './components/torrent-player.ts';
-import { icon, type IconName } from './icons.ts';
-import { onRouteChange, type Route } from './router.ts';
-import { mountPlayerDock, parkPlayer, stopIfOnPage } from './components/player-dock.ts';
-import { installShortcuts } from './shortcuts.ts';
-import { getShowSpoilers, onSpoilerChange, setShowSpoilers } from './state.ts';
-import { renderCalendar } from './views/calendar.ts';
-import { renderConnections } from './views/connections.ts';
-import { renderDiscover } from './views/discover.ts';
-import { renderLibrary } from './views/library.ts';
-import { renderWatch } from './views/watch.ts';
-import { renderPublicDomain } from './views/public-domain.ts';
-import { renderSearch } from './views/search.ts';
-import { renderTelegramChannel } from './views/telegram-channel.ts';
-import { renderTelegramChannels } from './views/telegram-channels.ts';
-import { renderTitleDetail } from './views/media-detail.ts';
+import { swapView } from './ui/effects.ts';
+import { openCommandPalette } from './app/command-palette.ts';
+import { releaseTorrentPlayers } from './player/torrent-player.tsx';
+import { paletteKeyLabel } from './app/shortcut-keys.ts';
+import { navigate, onRouteChange, type Route } from './app/router.ts';
+import { canonicalPath, preloadPages, resolveRoute } from './app/routes.tsx';
+import { NOT_FOUND_LABEL, routeLabel, routeTitle } from './app/route-meta.ts';
+import { isRevisit, readScroll, restoreWhenRendered, stampRoute, writeScroll } from './app/scroll-memory.ts';
+import { parkPlayer, stopIfOnPage } from './player/player-dock.ts';
+import { installShortcuts, openShortcutHelp } from './app/shortcuts.ts';
+import { installScrollChrome } from './app/scroll-chrome.ts';
+import { createShellStore } from './app/shell-store.ts';
+import { commitShell, mountShell } from './app/shell.tsx';
+import { loadErrorPage, notFoundPage } from './app/route-fallback.tsx';
+import { installTheme } from './app/theme.ts';
+import { installSeason } from './app/season-store.ts';
+import { logout } from './app/logout.ts';
+import { health } from './api/index.ts';
+import { rememberLoginHash, takeLoginHash, withLoginRedirect } from './app/auth-redirect.ts';
+import { registerShellWorker } from './pwa/register.ts';
+import { installDesktopBridge } from './platform/tauri.ts';
+import { canShareAppLink, copyCurrentScreenLink } from './app/share-link.ts';
+import { installWakeLock } from './player/wake-lock.ts';
+import { installSpatialNav } from './ui/spatial-nav.ts';
+import { installTvMode } from './tv/tv-mode.ts';
+import { enterRoute, installTvNav } from './tv/tv-nav.ts';
+import { rememberRouteFocus } from './tv/tv-focus-memory.ts';
+import { DEFAULT_PROFILE, needsPicker, PROFILE_PICKED_KEY, type Profile, readProfile, withProfileHeader, writeProfile } from './app/profile.ts';
+import { openProfilePicker, type ProfileActions } from './app/profiles-ui.tsx';
+import { listProfiles } from './api/profiles.ts';
+import { parseInvite } from './party/party-sync.ts';
+import { mountPartyGuest } from './party/party-guest.tsx';
 
-const NAV_ITEMS: Array<{ path: string; label: string; icon: IconName }> = [
-  { path: '/', label: 'Início', icon: 'home' },
-  { path: '/library', label: 'Biblioteca', icon: 'library' },
-  { path: '/telegram', label: 'Canais', icon: 'send' },
-  { path: '/agenda', label: 'Agenda', icon: 'calendar' },
-  { path: '/connections', label: 'Conexões', icon: 'sliders' },
-];
+// Tema antes de tudo: sem clarão do tema errado na primeira pintura.
+installTheme();
+// Modo TV também antes da pintura: a tela não pode nascer pequena e crescer depois.
+installTvMode();
+// Data comemorativa: marca `data-season` no <html> antes da primeira pintura.
+installSeason();
 
-/** Rotas antigas continuam funcionando (favoritos, links em views ainda não migradas). */
-const ALIASES: Record<string, string> = { '/my-list': '/library', '/calendar': '/agenda' };
+// Desktop: frontend embutido, `/api` por IPC e links no navegador. No navegador não faz nada.
+installDesktopBridge();
 
-const app = document.getElementById('app');
-if (!app) throw new Error('#app não encontrado');
+/**
+ * Convite do "assistir junto" (`#/party/<sala>/<segredo>`): o convidado não tem acesso ao app, então a página monta só
+ * a sala, sem a casca, sem o redirecionamento de login e sem as chamadas do início.
+ */
+const partyInvite = parseInvite(location.hash);
 
-app.innerHTML = `
-  <a class="skip" href="#view">pular para o conteúdo</a>
-  <div class="shell">
-    <nav class="navrail" id="nav" aria-label="principal"></nav>
-    <div class="main">
-      <header class="topbar">
-        <button class="cmd" id="cmd-open" type="button" aria-haspopup="dialog">
-          ${icon('search')}<span class="cmd-text">Buscar títulos, canais e ações…</span><kbd>Ctrl K</kbd>
-        </button>
-        <button class="pill" id="spoiler-toggle" type="button"></button>
-        <a class="pill" id="conn-pill" href="#/connections"></a>
-      </header>
-      <main id="view" tabindex="-1"></main>
-    </div>
-  </div>
-  <div id="dock"></div>
-`;
+const bootApp = (): void => {
 
-const navEl = document.getElementById('nav') as HTMLElement;
-const viewEl = document.getElementById('view') as HTMLElement;
-const spoilerBtn = document.getElementById('spoiler-toggle') as HTMLButtonElement;
-const connPill = document.getElementById('conn-pill') as HTMLAnchorElement;
-
-const isActive = (item: { path: string }, activePath: string): boolean => {
-  if (item.path === '/') return activePath === '/';
-  if (item.path === '/library') return activePath.startsWith('/library') || activePath.startsWith('/title/');
-  if (item.path === '/telegram') return activePath.startsWith('/telegram') || activePath.startsWith('/watch');
-  return activePath.startsWith(item.path);
-};
-
-const renderNav = (activePath: string) => {
-  navEl.innerHTML = `<div class="brand" aria-hidden="true">${icon('film')}</div>`;
-  for (const item of NAV_ITEMS) {
-    const a = document.createElement('a');
-    a.href = `#${item.path}`;
-    a.className = `navlink${isActive(item, activePath) ? ' active' : ''}`;
-    if (isActive(item, activePath)) a.setAttribute('aria-current', 'page');
-    a.innerHTML = `${icon(item.icon)}<span class="label">${item.label}</span>`;
-    navEl.appendChild(a);
+  // Volta para a rota que pediu login (link de vídeo com `?t=`), antes de o roteador ler o hash.
+  try {
+    const loginHash = takeLoginHash(sessionStorage);
+    // `replaceState` não dispara um hashchange extra: o roteador lê o hash restaurado na primeira carga.
+    if (loginHash) history.replaceState(null, '', loginHash);
+  } catch {
+    // sem sessionStorage: segue no início
   }
+
+  // Sem ACCESS_TOKEN o servidor nunca responde 401, então este wrapper não muda nada no modo local.
+  globalThis.fetch = withLoginRedirect(globalThis.fetch.bind(globalThis), location.href, (href) => {
+    try {
+      rememberLoginHash(sessionStorage, location.hash);
+    } catch {
+      // sem sessionStorage: o login continua, só perde o ponto de retorno
+    }
+    location.replace(href);
+  }) as typeof fetch;
+
+  // Perfil de quem assiste: vai em toda chamada `/api`. Perfil apagado em outro aparelho volta este para o principal.
+  const localStore = ((): Storage | null => {
+    try {
+      return localStorage;
+    } catch {
+      return null;
+    }
+  })();
+  const profileId = localStore ? readProfile(localStore) : DEFAULT_PROFILE;
+  const markPicked = (): void => {
+    try {
+      sessionStorage.setItem(PROFILE_PICKED_KEY, '1');
+    } catch {
+      // sem sessionStorage: a pergunta volta na próxima recarga, nada além disso
+    }
+  };
+  const switchProfile = (id: string): void => {
+    if (localStore) writeProfile(localStore, id);
+    markPicked();
+    // Recarrega inteiro: cache de posições, player e telas abertas começam do zero para a outra pessoa.
+    location.reload();
+  };
+  globalThis.fetch = withProfileHeader(globalThis.fetch.bind(globalThis), location.href, () => profileId, () => switchProfile(DEFAULT_PROFILE)) as typeof fetch;
+
+  const app = document.getElementById('app');
+  if (!app) throw new Error('#app não encontrado');
+
+  const store = createShellStore({
+    activePath: canonicalPath(location.hash.replace(/^#/, '').split('?')[0] || '/'),
+    showLogout: false,
+    profiles: [],
+    profileId,
+    page: null,
+    routeKey: '',
+  });
+
+  const profileActions: ProfileActions = {
+    switchTo: (id) => {
+      if (id === store.get().profileId) {
+        markPicked();
+        return;
+      }
+      switchProfile(id);
+    },
+    refreshed: (profiles: Profile[]) => store.set({ profiles }),
+  };
+
+  mountShell(app, {
+    store,
+    paletteKey: paletteKeyLabel(navigator.platform),
+    // No desktop não há origem web para um link abrir: o botão sairia da tela sem ter o que copiar.
+    canShare: canShareAppLink(),
+    actions: {
+      openSettings: () => navigate('/settings'),
+      openShortcuts: openShortcutHelp,
+      logout: () => void logout(),
+      openPalette: openCommandPalette,
+      copyLink: copyCurrentScreenLink,
+      profiles: profileActions,
+    },
+  });
+
+  const viewEl = document.getElementById('view') as HTMLElement;
+
+  // "Sair" só aparece quando o servidor exige token (sem token não há sessão para encerrar).
+  void health()
+    .then((h) => store.set({ showLogout: h.accessEnabled }))
+    .catch(() => undefined);
+
+  /** Perfis da casa: com mais de uma pessoa, pergunta quem está assistindo uma vez por sessão do navegador. */
+  void listProfiles()
+    .then(({ items }) => {
+      store.set({ profiles: items });
+      let picked = false;
+      try {
+        picked = sessionStorage.getItem(PROFILE_PICKED_KEY) === '1';
+      } catch {
+        picked = false;
+      }
+      if (needsPicker(items, picked)) {
+        markPicked();
+        openProfilePicker(items, profileId, profileActions);
+      }
+    })
+    .catch(() => undefined);
+
+  installShortcuts();
+  installWakeLock();
+  installScrollChrome();
+  installSpatialNav();
+  installTvNav();
+
+  const announcerEl = document.getElementById("route-announcer") as HTMLElement;
+  let currentKey: string | null = null;
+  let stopRestore: (() => void) | null = null;
+  /** Só a navegação mais recente desenha: um chunk que chega atrasado não pisa na tela que o usuário já abriu. */
+  let navSeq = 0;
+
+  /** Depois de trocar de tela o foco vai ao título da página, e o nome da rota é anunciado a leitores de tela. */
+  const focusRouteHeading = (label: string) => {
+    const heading = viewEl.querySelector<HTMLElement>("h1");
+    if (heading) heading.tabIndex = -1;
+    (heading ?? viewEl).focus({ preventScroll: true });
+    announcerEl.textContent = label;
+  };
+
+  const dispatch = async (route: Route, key: string, revisit: boolean): Promise<void> => {
+    const seq = ++navSeq;
+    const path = canonicalPath(route.path);
+    const match = resolveRoute(path);
+    // Fecha torrents (e mata os pollers) da tela anterior antes de trocar de view.
+    releaseTorrentPlayers();
+    // O vídeo só sobrevive fora da tela de reprodução se o usuário minimizou; senão encerra (e guarda a posição).
+    parkPlayer();
+    if (match?.def.id !== "watch") stopIfOnPage();
+    // Endereço que parece de uma tela mas não abre nenhuma (parâmetro inválido) não pode levar o nome dela.
+    const label = match ? routeLabel(path, route.query) : NOT_FOUND_LABEL;
+    document.title = match ? routeTitle(path, route.query) : `${NOT_FOUND_LABEL} · nerd-watch`;
+
+    const page = match ? await match.def.open(match.params).catch(() => loadErrorPage) : notFoundPage;
+    if (seq !== navSeq) return;
+
+    await swapView(() => {
+      // O menu muda junto com a tela, dentro da transição: é o que faz o destaque deslizar de um item ao outro.
+      commitShell(store, { activePath: path, page: page(route.query), routeKey: key });
+      focusRouteHeading(label);
+      if (revisit) stopRestore = restoreWhenRendered(viewEl, readScroll(key));
+      else window.scrollTo(0, 0);
+    }, { direction: revisit ? "back" : "forward" });
+    if (seq === navSeq) enterRoute(key, revisit);
+  };
+
+  let firstRoute = true;
+
+  onRouteChange((route) => {
+    const key = location.hash.replace(/^#/, "") || "/";
+    const revisit = isRevisit(history.state, key);
+    if (currentKey !== null) {
+      writeScroll(currentKey, window.scrollY);
+      rememberRouteFocus(currentKey);
+    }
+    stampRoute(key, currentKey !== null);
+    currentKey = key;
+    stopRestore?.();
+    stopRestore = null;
+    void dispatch(route, key, revisit).then(() => {
+      if (!firstRoute) return;
+      firstRoute = false;
+      // Com a primeira tela no ar, o tempo ocioso baixa as outras: navegar depois não espera a rede.
+      (window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 1200)))(() => void preloadPages());
+    });
+  });
+
+  void registerShellWorker();
 };
 
-const renderSpoilerButton = () => {
-  const on = getShowSpoilers();
-  spoilerBtn.setAttribute('aria-pressed', String(on));
-  const label = on ? 'Spoilers visíveis' : 'Spoilers ocultos';
-  spoilerBtn.setAttribute('aria-label', label);
-  spoilerBtn.innerHTML = `${icon(on ? 'eye' : 'eyeOff', 'sm')}<span class="pill-label">${label}</span>`;
-};
-
-spoilerBtn.addEventListener('click', () => setShowSpoilers(!getShowSpoilers()));
-onSpoilerChange(renderSpoilerButton);
-renderSpoilerButton();
-
-/** Status do Telegram na barra superior. Leitura barata (sem falar com o Telegram); a verificação real fica em Conexões. */
-const renderConnectionPill = (connected: boolean | null) => {
-  const label = connected === null ? 'Telegram' : connected ? 'Telegram conectado' : 'Telegram desconectado';
-  connPill.setAttribute('aria-label', label);
-  connPill.innerHTML = `<span class="led${connected ? '' : ' off'}"></span><span class="pill-label">${label}</span>`;
-};
-/** Outras telas avisam com `window.dispatchEvent(new Event('nw:connection-changed'))` depois de entrar/sair do Telegram. */
-const refreshConnectionPill = (): void => {
-  getTelegramSettings()
-    .then((s) => renderConnectionPill(s.personalConfigured))
-    .catch(() => renderConnectionPill(null));
-};
-window.addEventListener('nw:connection-changed', refreshConnectionPill);
-renderConnectionPill(null);
-refreshConnectionPill();
-
-document.getElementById('cmd-open')?.addEventListener('click', openCommandPalette);
-installShortcuts();
-mountPlayerDock(document.getElementById('dock') as HTMLElement);
-
-const TITLE_RE = /^\/title\/(tmdb|archive|tvmaze|anilist)\/(movie|tv|_)\/(.+)$/;
-const TELEGRAM_CHANNEL_RE = /^\/telegram\/(.+)$/;
-const WATCH_RE = /^\/watch\/([^/]+)\/(\d+|start)$/;
-
-const dispatch = (route: Route) => {
-  // Fecha torrents (e mata os pollers) da tela anterior antes de trocar de view.
-  releaseTorrentPlayers();
-  const path = ALIASES[route.path] ?? route.path;
-  // O vídeo só sobrevive fora da tela de reprodução se o usuário minimizou; senão encerra (e guarda a posição).
-  parkPlayer();
-  if (!WATCH_RE.test(path)) stopIfOnPage();
-  document.title = 'nerd-watch';
-  renderNav(path);
-  const watchMatch = path.match(WATCH_RE);
-  if (watchMatch) {
-    renderWatch(viewEl, watchMatch[1] as string, watchMatch[2] as string);
-    return;
-  }
-  const titleMatch = path.match(TITLE_RE);
-  if (titleMatch) {
-    const [, source, mediaType, id] = titleMatch as unknown as [string, CatalogSource, 'movie' | 'tv' | '_', string];
-    renderTitleDetail(viewEl, source, mediaType, decodeURIComponent(id));
-    return;
-  }
-  const telegramMatch = path.match(TELEGRAM_CHANNEL_RE);
-  if (telegramMatch) {
-    renderTelegramChannel(viewEl, decodeURIComponent(telegramMatch[1] as string));
-    return;
-  }
-  switch (path) {
-    case '/':
-      renderDiscover(viewEl);
-      return;
-    case '/search':
-      renderSearch(viewEl, route.query.get('q') ?? '');
-      return;
-    case '/library':
-      renderLibrary(viewEl);
-      return;
-    case '/agenda':
-      renderCalendar(viewEl);
-      return;
-    case '/public-domain':
-      renderPublicDomain(viewEl);
-      return;
-    case '/telegram':
-      renderTelegramChannels(viewEl, route.query);
-      return;
-    case '/connections':
-      renderConnections(viewEl, route.query);
-      return;
-    default:
-      viewEl.innerHTML = `<div class="empty-state"><div class="big">${icon('search')}</div>página não encontrada <a href="#/">voltar ao início</a></div>`;
-  }
-};
-
-onRouteChange((route) => {
-  dispatch(route);
-  window.scrollTo(0, 0);
-});
+const root = document.getElementById('app');
+if (partyInvite && root) mountPartyGuest(root, partyInvite);
+else bootApp();

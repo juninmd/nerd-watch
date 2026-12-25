@@ -1,10 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { readTextLimited } from '../sources/http.ts';
 import { SourceError } from '../sources/types.ts';
 import { readSetting, writeSetting } from '../sources/settings.ts';
 
 const FLOW_TTL_MS = 10 * 60_000;
 /** Renova um pouco antes do vencimento para uma requisição longa não começar com token quase expirado. */
 const EXPIRY_MARGIN_MS = 60_000;
+const MAX_TOKEN_BYTES = 64 * 1024;
 
 export class OAuthNotConnectedError extends SourceError {
   constructor(name: string) {
@@ -87,18 +89,26 @@ export const createOAuthClient = (spec: OAuthSpec): OAuthClient => {
 
   const postToken = async (params: Record<string, string>): Promise<TokenResponse & { status: number }> => {
     const body = { client_id: clientId() ?? '', ...(clientSecret() ? { client_secret: clientSecret() as string } : {}), ...params };
+    // `redirect: 'error'` evita vazar client_secret/refresh_token/code em caso de redirecionamento.
     const res = await fetchImpl(spec.endpoints().tokenUrl, {
       method: 'POST',
+      redirect: 'error',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
       body: new URLSearchParams(body).toString(),
       signal: AbortSignal.timeout(15_000),
     });
-    const json = (await res.json().catch(() => ({}))) as TokenResponse;
+    let json: TokenResponse = {};
+    try {
+      json = JSON.parse(await readTextLimited(res, MAX_TOKEN_BYTES)) as TokenResponse;
+    } catch {
+      // corpo inválido ou grande demais: segue com objeto vazio para cair na checagem de status/campos
+    }
     return { ...json, status: res.status };
   };
 
   const remember = (token: string, expiresIn: number | undefined, now: number) => {
-    cache = { token, expiresAt: now + (expiresIn ?? 3600) * 1000 };
+    const ttlSeconds = typeof expiresIn === 'number' && Number.isFinite(expiresIn) && expiresIn > 0 ? expiresIn : 3600;
+    cache = { token, expiresAt: now + ttlSeconds * 1000 };
   };
 
   const refresh = async (now: number): Promise<string> => {
@@ -164,8 +174,13 @@ export const createOAuthClient = (spec: OAuthSpec): OAuthClient => {
       if (!flow || flow.expiresAt <= now) return fail('pedido de autorização desconhecido ou expirado — tente conectar de novo');
       if (input.error || !input.code) return fail(input.error === 'access_denied' ? `acesso negado em ${spec.name}` : `${spec.name} não devolveu o código de autorização`);
 
-      const result = await postToken({ code: input.code, code_verifier: flow.verifier, grant_type: 'authorization_code', redirect_uri: flow.redirectUri }).catch(() => null);
-      if (result?.status !== 200 || !result.access_token) return fail(`${spec.name} recusou o código de autorização`);
+      // Rede fora/timeout não é recusa: o usuário precisa saber que é para tentar de novo, não revisar a conta.
+      const result = await postToken({ code: input.code, code_verifier: flow.verifier, grant_type: 'authorization_code', redirect_uri: flow.redirectUri }).catch((err: unknown) => {
+        console.warn(`[oauth] troca do código com ${spec.name} falhou na rede: ${err instanceof Error ? err.message : 'erro desconhecido'}`);
+        return null;
+      });
+      if (!result) return fail(`não foi possível falar com ${spec.name} — confira a conexão e tente conectar de novo`);
+      if (result.status !== 200 || !result.access_token) return fail(`${spec.name} recusou o código de autorização`);
       if (!result.refresh_token) return fail(`${spec.name} não devolveu o refresh token — revogue o app na sua conta e conecte de novo`);
 
       writeSetting(spec.refreshTokenEnv, result.refresh_token);
@@ -188,14 +203,21 @@ export const createOAuthClient = (spec: OAuthSpec): OAuthClient => {
 
     async authedFetch(url, init = {}) {
       // Sem seguir redirect por padrão: o Bearer não pode acompanhar um 3xx para outra origem.
-      const call = async () =>
-        fetchImpl(url, { redirect: 'manual', ...init, headers: { ...(init.headers as Record<string, string> | undefined), Authorization: `Bearer ${await client.accessToken()}` } });
+      const call = async () => {
+        const headers = new Headers(init.headers);
+        headers.set('Authorization', `Bearer ${await client.accessToken()}`);
+        return fetchImpl(url, { redirect: 'manual', ...init, headers });
+      };
       let res = await call();
       if (res.status === 401) {
+        await res.body?.cancel();
         client.invalidate();
         res = await call();
       }
-      if (res.status === 401) throw new OAuthReauthRequiredError(spec.name);
+      if (res.status === 401) {
+        await res.body?.cancel();
+        throw new OAuthReauthRequiredError(spec.name);
+      }
       return res;
     },
 

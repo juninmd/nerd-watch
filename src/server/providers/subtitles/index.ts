@@ -1,8 +1,12 @@
-import { config } from '../../config.ts';
+import { config } from '../../config/config.ts';
 import { tmdbExternalIds } from '../tmdb.ts';
+import { archiveMovieDetails } from '../archive.ts';
+import { isFetchableSubtitleUrl } from '../../subtitles/url-guard.ts';
 import { searchSubtitles as searchOpenSubtitlesRest, requestSubtitleDownload, openSubtitlesEnabled } from '../opensubtitles.ts';
 import { canonicalLanguage, languageAccepted, languageRank, normalizeLanguage } from './languages.ts';
-import { addonContentId, fetchAddonSubtitles, fetchManifest, supportsSubtitles } from './stremio-addon.ts';
+import { subtitleAddonBases } from './addon-list.ts';
+import { type AddonSubtitle, addonContentId, fetchAddonSubtitles, fetchManifest, supportsSubtitles } from './stremio-addon.ts';
+import { releaseScore, type VideoExtra } from './release-match.ts';
 import type { MediaType } from '../../types.ts';
 
 /**
@@ -48,6 +52,8 @@ export interface SubtitleSearchOptions {
   imdbId?: string;
   season?: number | null;
   episode?: number | null;
+  /** Arquivo que está tocando: vai ao addon e ordena as legendas pelo release. */
+  extra?: VideoExtra;
 }
 
 export interface SubtitleSearchOutcome {
@@ -91,22 +97,33 @@ interface AddonSearchOutcome {
   unavailable: string[];
 }
 
+/** Só o domínio vai para a interface: o caminho de um addon instalado pode carregar token. */
+const hostLabel = (baseUrl: string | undefined): string => {
+  try {
+    return new URL(baseUrl ?? '').host;
+  } catch {
+    return 'addon';
+  }
+};
+
 const searchAddons = async (
   imdbId: string,
   type: 'movie' | 'series',
   season?: number | null,
   episode?: number | null,
+  extra?: VideoExtra,
 ): Promise<AddonSearchOutcome> => {
   const contentId = addonContentId(imdbId, season, episode);
   const accepted = acceptedLanguages();
+  const bases = await subtitleAddonBases();
 
   const settled = await Promise.allSettled(
-    config.subtitles.addons.map(async (baseUrl) => {
+    bases.map(async (baseUrl) => {
       const manifest = await fetchManifest(baseUrl);
-      if (!supportsSubtitles(manifest)) throw new Error(`${manifest.name || baseUrl} não serve legendas`);
-      const addonSubtitles = await fetchAddonSubtitles(baseUrl, type, contentId);
+      const name = manifest.name || hostLabel(baseUrl);
+      if (!supportsSubtitles(manifest)) throw new Error(`${name} não serve legendas`);
+      const addonSubtitles = await fetchAddonSubtitles(baseUrl, type, contentId, extra);
 
-      const name = manifest.name || baseUrl;
       return {
         name,
         results: addonSubtitles
@@ -136,7 +153,7 @@ const searchAddons = async (
       responded.push(outcome.value.name);
       results.push(...outcome.value.results);
     } else {
-      unavailable.push(`${config.subtitles.addons[index] ?? 'addon'}: ${outcome.reason?.message ?? outcome.reason}`);
+      unavailable.push(`${hostLabel(bases[index])}: ${outcome.reason?.message ?? outcome.reason}`);
     }
   });
   return { results, responded, unavailable };
@@ -170,15 +187,20 @@ const dedupe = (results: SubtitleResult[]): SubtitleResult[] => {
 };
 
 /** Ordena pelo idioma preferido (posição exata na configuração) e, dentro dele, por popularidade. */
-const sortByPreference = (results: SubtitleResult[]): SubtitleResult[] => {
+const sortByPreference = (results: SubtitleResult[], filename?: string): SubtitleResult[] => {
   const preferred = acceptedLanguages();
+  // Release parecido com o arquivo vem antes da popularidade: é o que mantém a legenda em sincronia.
+  const scores = new Map(results.map((r) => [r, releaseScore(filename, r.release)]));
   return [...results].sort(
-    (a, b) => languageRank(a.languageCode, preferred) - languageRank(b.languageCode, preferred) || (b.downloads ?? 0) - (a.downloads ?? 0),
+    (a, b) =>
+      languageRank(a.languageCode, preferred) - languageRank(b.languageCode, preferred) ||
+      (scores.get(b) ?? 0) - (scores.get(a) ?? 0) ||
+      (b.downloads ?? 0) - (a.downloads ?? 0),
   );
 };
 
 export const searchAllSubtitles = async (opts: SubtitleSearchOptions): Promise<SubtitleSearchOutcome> => {
-  const configuredAddons = config.subtitles.addons;
+  const configuredAddons = await subtitleAddonBases();
   const restEnabled = openSubtitlesEnabled();
 
   if (configuredAddons.length === 0 && !restEnabled) {
@@ -189,7 +211,7 @@ export const searchAllSubtitles = async (opts: SubtitleSearchOptions): Promise<S
   if (!imdbId && !restEnabled) {
     // Nenhum addon responde sem id do IMDb (o protocolo só aceita `tt…`), e sem chave a REST
     // também não. Dizer "desligado" aqui mandaria o usuário configurar o que já está configurado.
-    return { results: [], sources: [], unavailable: [...configuredAddons], enabled: false, reason: 'no_imdb_id', imdbId: null };
+    return { results: [], sources: [], unavailable: configuredAddons.map(hostLabel), enabled: false, reason: 'no_imdb_id', imdbId: null };
   }
 
   const unavailable: string[] = [];
@@ -199,7 +221,7 @@ export const searchAllSubtitles = async (opts: SubtitleSearchOptions): Promise<S
 
   if (imdbId) {
     jobs.push(
-      searchAddons(imdbId, opts.mediaType === 'tv' ? 'series' : 'movie', opts.season, opts.episode).then((outcome) => {
+      searchAddons(imdbId, opts.mediaType === 'tv' ? 'series' : 'movie', opts.season, opts.episode, opts.extra).then((outcome) => {
         allResults.push(...outcome.results);
         responded.push(...outcome.responded);
         unavailable.push(...outcome.unavailable);
@@ -221,7 +243,7 @@ export const searchAllSubtitles = async (opts: SubtitleSearchOptions): Promise<S
   }
 
   return {
-    results: sortByPreference(dedupe(allResults)),
+    results: sortByPreference(dedupe(allResults), opts.extra?.filename),
     sources: [...new Set(responded)],
     unavailable,
     enabled: true,
@@ -240,6 +262,8 @@ export interface SubtitleDownloadPayload {
   episode?: number | null;
   /** Caminho da OpenSubtitles REST. */
   fileId?: number;
+  /** Mesmos extras da busca: o addon pode devolver outra lista com eles. */
+  extra?: VideoExtra;
 }
 
 export type SubtitleDownloadResolution =
@@ -247,6 +271,38 @@ export type SubtitleDownloadResolution =
   | { kind: 'proxy'; url: string }
   | { kind: 'not_found' }
   | { kind: 'invalid' };
+
+/**
+ * Acha a legenda na lista atual do addon. O servidor reencontra a URL pela fonte e pelo id, e nunca aceita
+ * uma URL vinda do cliente.
+ */
+const findAddonSubtitle = async (
+  payload: SubtitleDownloadPayload,
+): Promise<{ baseUrl: string; imdbId: string; type: 'movie' | 'series'; match: AddonSubtitle } | null> => {
+  if (!payload.source || !payload.id) return null;
+  // Aceita o id do IMDb direto (mais barato) ou a dupla tmdbId+mediaType, que é o que a interface
+  // tem em mãos. Antes só o primeiro caminho existia, e por isso o painel nunca conseguia baixar.
+  const imdbId = await resolveImdbId({ imdbId: payload.imdbId, tmdbId: payload.tmdbId, mediaType: payload.mediaType });
+  if (!imdbId) return null;
+
+  const type = payload.mediaType === 'tv' ? 'series' : 'movie';
+  const contentId = addonContentId(imdbId, payload.season, payload.episode);
+
+  for (const baseUrl of await subtitleAddonBases()) {
+    let manifestName: string;
+    try {
+      manifestName = (await fetchManifest(baseUrl)).name || baseUrl;
+    } catch {
+      continue;
+    }
+    if (manifestName !== payload.source && baseUrl !== payload.source) continue;
+
+    const found = await fetchAddonSubtitles(baseUrl, type, contentId, payload.extra).catch(() => []);
+    const match = found.find((s) => s.id === payload.id);
+    if (match) return { baseUrl, imdbId, type, match };
+  }
+  return null;
+};
 
 /**
  * Resolve o download. Para addon, devolve uma URL **do próprio app** que faz o proxy do arquivo.
@@ -263,60 +319,39 @@ export const resolveSubtitleDownload = async (payload: SubtitleDownloadPayload):
   }
 
   if (!payload.source || !payload.id) return { kind: 'invalid' };
+  const found = await findAddonSubtitle(payload);
+  if (!found) return { kind: 'not_found' };
 
-  // Aceita o id do IMDb direto (mais barato) ou a dupla tmdbId+mediaType, que é o que a interface
-  // tem em mãos. Antes só o primeiro caminho existia, e por isso o painel nunca conseguia baixar.
-  const imdbId = await resolveImdbId({ imdbId: payload.imdbId, tmdbId: payload.tmdbId, mediaType: payload.mediaType });
-  if (!imdbId) return { kind: 'not_found' };
-
-  const type = payload.mediaType === 'tv' ? 'series' : 'movie';
-  const contentId = addonContentId(imdbId, payload.season, payload.episode);
-
-  for (const baseUrl of config.subtitles.addons) {
-    let manifestName: string;
-    try {
-      manifestName = (await fetchManifest(baseUrl)).name || baseUrl;
-    } catch {
-      continue;
-    }
-    if (manifestName !== payload.source && baseUrl !== payload.source) continue;
-
-    const found = await fetchAddonSubtitles(baseUrl, type, contentId).catch(() => []);
-    const match = found.find((s) => s.id === payload.id);
-    if (!match) continue;
-
-    const params = new URLSearchParams({ source: baseUrl, id: match.id, imdbId, type });
-    if (payload.season && payload.episode) {
-      params.set('season', String(payload.season));
-      params.set('episode', String(payload.episode));
-    }
-    return { kind: 'proxy', url: `/api/subtitles/file?${params}` };
+  const params = new URLSearchParams({ source: found.baseUrl, id: found.match.id, imdbId: found.imdbId, type: found.type });
+  if (payload.season !== null && payload.season !== undefined && payload.episode !== null && payload.episode !== undefined) {
+    params.set('season', String(payload.season));
+    params.set('episode', String(payload.episode));
   }
-
-  return { kind: 'not_found' };
+  // O proxy refaz a busca: sem os mesmos extras o addon pode devolver outra lista e o id some.
+  if (payload.extra?.filename) params.set('filename', payload.extra.filename);
+  if (payload.extra?.videoSize) params.set('videoSize', String(payload.extra.videoSize));
+  return { kind: 'proxy', url: `/api/subtitles/file?${params}` };
 };
 
-const PRIVATE_HOST = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?$|0\.0\.0\.0$)/i;
-
-/**
- * Só deixamos o servidor buscar um arquivo de legenda em `http(s)`, e nunca de um host privado.
- *
- * A URL vem do **addon**, que é código de terceiro: sem esta checagem, um addon configurado pode
- * devolver `file:///…` ou `http://127.0.0.1:<porta>` e transformar o proxy numa leitura de arquivo
- * local / de serviço interno. `redirect: 'manual'` fecha o desvio por redirecionamento, e a URL
- * final é conferida de novo.
- */
-export const isFetchableSubtitleUrl = (raw: string): boolean => {
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch {
-    return false;
+/** Mesmo caminho de `resolveSubtitleDownload`, mas devolve a URL do arquivo para o servidor baixar e converter. */
+export const resolveSubtitleFile = async (
+  payload: SubtitleDownloadPayload,
+): Promise<{ kind: 'file'; url: string } | { kind: 'not_found' } | { kind: 'invalid' }> => {
+  if (payload.fileId !== undefined) {
+    if (!Number.isInteger(payload.fileId) || !openSubtitlesEnabled()) return { kind: 'invalid' };
+    const { url } = await requestSubtitleDownload(payload.fileId);
+    return { kind: 'file', url };
   }
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
-  if (PRIVATE_HOST.test(url.hostname.toLowerCase())) return false;
-  return true;
+  if (!payload.source || !payload.id) return { kind: 'invalid' };
+  const found = await findAddonSubtitle(payload);
+  return found ? { kind: 'file', url: found.match.url } : { kind: 'not_found' };
 };
+
+/** Legenda que o próprio Internet Archive hospeda para o item (cache do detalhe). Null quando o item não tem. */
+export const resolveArchiveSubtitleUrl = async (identifier: string): Promise<string | null> =>
+  (await archiveMovieDetails(identifier))?.subtitleUrl ?? null;
+
+export { isFetchableSubtitleUrl };
 
 export type AddonFileResolution = { ok: true; url: string } | { ok: false; reason: 'not_found' | 'untrusted_url' | 'source_error' };
 
@@ -328,8 +363,9 @@ export const resolveAddonFileUrl = async (params: {
   type: string;
   season?: number | null;
   episode?: number | null;
+  extra?: VideoExtra;
 }): Promise<AddonFileResolution> => {
-  const baseUrl = config.subtitles.addons.find((a) => a === params.source);
+  const baseUrl = (await subtitleAddonBases()).find((a) => a === params.source);
   if (!baseUrl) return { ok: false, reason: 'source_error' };
 
   const contentId = addonContentId(params.imdbId, params.season, params.episode);
@@ -337,7 +373,7 @@ export const resolveAddonFileUrl = async (params: {
 
   let found: Awaited<ReturnType<typeof fetchAddonSubtitles>>;
   try {
-    found = await fetchAddonSubtitles(baseUrl, type, contentId);
+    found = await fetchAddonSubtitles(baseUrl, type, contentId, params.extra);
   } catch {
     // Distinguir "addon fora do ar" de "legenda não existe" evita um 404 enganoso.
     return { ok: false, reason: 'source_error' };
@@ -349,4 +385,4 @@ export const resolveAddonFileUrl = async (params: {
   return { ok: true, url: match.url };
 };
 
-export { canonicalLanguage };
+export { canonicalLanguage, subtitleAddonBases };

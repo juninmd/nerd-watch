@@ -1,0 +1,41 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "dev.nerdwatch.android"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "dev.nerdwatch.android"
+        minSdk 26
+        targetSdk 35
+        // Mesma versão do desktop (src-tauri/tauri.conf.json).
+        versionCode 1
+        versionName "0.1.0"
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError true
+        warningsAsErrors false
+    }
+}
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+}

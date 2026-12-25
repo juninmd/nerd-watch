@@ -1,0 +1,96 @@
+/* Perfis da casa: "Quem está assistindo?" e a lista do gerenciamento. */
+
+.nw-profile-picker {
+  width: min(44rem, calc(100vw - 2 * var(--sn-space-4)));
+}
+
+.nw-profile-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sn-space-5);
+  margin: var(--sn-space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nw-profile-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sn-space-2);
+  min-width: 7rem;
+  padding: var(--sn-space-3);
+  border: 0;
+  border-radius: var(--sn-radius-lg, 1rem);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.nw-profile-tile:hover,
+.nw-profile-tile:focus-visible {
+  background: var(--sn-color-surface-2, rgb(255 255 255 / 0.06));
+  transform: translateY(-2px);
+}
+
+.nw-profile-tile:focus-visible {
+  outline: 2px solid var(--sn-color-accent, currentColor);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-profile-tile {
+    transition: none;
+  }
+  .nw-profile-tile:hover,
+  .nw-profile-tile:focus-visible {
+    transform: none;
+  }
+}
+
+.nw-profile-rows {
+  display: grid;
+  gap: var(--sn-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nw-profile-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--sn-space-2) var(--sn-space-3);
+}
+
+.nw-profile-row__avatar {
+  align-self: end;
+  padding-bottom: 2px;
+}
+
+/* Infantil fica embaixo do nome, na largura do campo. */
+.nw-profile-row__kids {
+  grid-column: 2 / -1;
+}
+
+/* Apagar fica numa linha só dele: a pergunta de confirmação tem espaço e não espreme o campo do nome. */
+.nw-profile-row__danger {
+  grid-column: 2 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.nw-profile-new {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--sn-space-3);
+}
+
+/* O campo encolhe em vez de empurrar o diálogo para os lados. */
+.nw-profile-row > *,
+.nw-profile-new > * {
+  min-width: 0;
+}

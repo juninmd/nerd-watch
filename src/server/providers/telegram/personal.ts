@@ -1,8 +1,10 @@
 import { Api, TelegramClient } from 'teleproto';
 import { StringSession } from 'teleproto/sessions';
-import { config, telegramPersonalEnabled } from '../../config.ts';
-import { updateEnvVar } from '../../env-file.ts';
+import { config, telegramPersonalEnabled } from '../../config/config.ts';
+import { updateEnvVar } from '../../config/env-file.ts';
 import { resolvePeer } from './peer.ts';
+import { type TelegramPersonalItem, toItem } from './personal-item.ts';
+import { withFloodWait } from './flood-wait.ts';
 
 /**
  * Conta pessoal via MTProto (`teleproto`, fork mantido do GramJS): único modo estruturalmente capaz de
@@ -10,10 +12,8 @@ import { resolvePeer } from './peer.ts';
  * Bot API na nuvem. Login é sempre via `bun run telegram:login` (CLI local) — a session string resultante
  * fica só no .env, nunca é aceita por HTTP.
  *
- * LIMITAÇÃO ATUAL: só a 1ª página (30 mensagens mais recentes) é importada — `beforeMessageId` existe
- * pra paginar pra trás mas nada ainda chama com esse argumento, e `telegram_channels.cursor` é gravado
- * mas nunca lido de volta. "Histórico completo" hoje é uma capacidade do protocolo, não algo entregue
- * pela UI/rotas atuais.
+ * Histórico: `fetchPersonalVideoPage` pagina pra trás (`before`) e busca por texto (`query`); o app importa a página mais recente
+ * e a tela do canal lê as mais antigas uma por vez (`POST /channels/:id/load-more`) até o começo do histórico.
  */
 export class TelegramPersonalNotConfiguredError extends Error {
   constructor() {
@@ -23,6 +23,29 @@ export class TelegramPersonalNotConfiguredError extends Error {
 }
 
 let clientPromise: Promise<TelegramClient> | null = null;
+
+/** Conta que a session atual representa (nome e @usuário, sem telefone). Preenchida pela última verificação bem-sucedida. */
+export interface PersonalAccount {
+  name: string;
+  username: string | null;
+  /** Foto de perfil pequena (JPEG) guardada em memória; `null` se a conta não tem foto. */
+  avatar: { bytes: Uint8Array; type: string; photoId: string } | null;
+}
+let knownAccount: PersonalAccount | null = null;
+
+/** Último nome conhecido da conta; `null` se nunca foi verificada nesta execução ou se a session saiu. */
+export const getKnownPersonalAccount = (): PersonalAccount | null => knownAccount;
+
+/** Foto da conta pessoal, para a rota de imagem. Só é baixada de novo quando o `photoId` muda. */
+export const getKnownPersonalAvatar = (): PersonalAccount['avatar'] => knownAccount?.avatar ?? null;
+
+const photoIdOf = (me: Api.User): string | null => {
+  const photo = me.photo as { photoId?: unknown } | undefined;
+  return photo && photo.photoId !== undefined ? String(photo.photoId) : null;
+};
+
+/** floodSleepThreshold 0: sem isso o teleproto dorme sozinho até 60 s em FLOOD_WAIT, fora do nosso teto e do sleep injetável. */
+export const PERSONAL_CLIENT_OPTIONS = { connectionRetries: 5, floodSleepThreshold: 0 } as const;
 
 /** Erros do Telegram que significam "essa session não vale mais" (ex.: encerrada em Ajustes → Dispositivos). */
 const DEAD_SESSION_ERRORS = new Set(['AUTH_KEY_UNREGISTERED', 'SESSION_REVOKED', 'SESSION_EXPIRED', 'USER_DEACTIVATED', 'USER_DEACTIVATED_BAN', 'AUTH_KEY_DUPLICATED']);
@@ -34,6 +57,7 @@ export const isDeadSessionError = (err: unknown): boolean =>
 const dropSession = async (): Promise<void> => {
   const pending = clientPromise;
   clientPromise = null;
+  knownAccount = null;
   config.telegram.session = undefined;
   updateEnvVar('TELEGRAM_SESSION', '');
   await pending?.then((client) => client.disconnect()).catch(() => {});
@@ -42,7 +66,7 @@ const dropSession = async (): Promise<void> => {
 export const withLiveSession = async <T>(fn: (client: TelegramClient) => Promise<T>): Promise<T> => {
   const client = await getClient();
   try {
-    return await fn(client);
+    return await withFloodWait(() => fn(client));
   } catch (err) {
     if (!isDeadSessionError(err)) throw err;
     await dropSession();
@@ -52,6 +76,21 @@ export const withLiveSession = async <T>(fn: (client: TelegramClient) => Promise
 
 const VERIFY_TIMEOUT_MS = 8_000;
 
+/** Corrida com prazo que limpa o timer ao terminar, sem deixar handles pendurados no event loop. */
+const withTimeout = async <T>(promise: Promise<T>, ms: number): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
+
 /**
  * Pergunta ao Telegram se a session ainda vale. Só uma rejeição explícita de auth derruba a session —
  * rede fora ou timeout contam como "não sei" e mantêm tudo como está.
@@ -60,10 +99,22 @@ export const verifyPersonalSession = async (): Promise<boolean> => {
   if (!telegramPersonalEnabled()) return false;
   try {
     await withLiveSession(async (client) => {
-      await Promise.race([client.getMe(), new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), VERIFY_TIMEOUT_MS))]);
+      const me = (await withTimeout(client.getMe(), VERIFY_TIMEOUT_MS)) as Api.User;
+      const name = [me.firstName, me.lastName].filter(Boolean).join(' ').trim();
+      const photoId = photoIdOf(me);
+      // Mesma foto de antes: reaproveita os bytes em vez de baixar a imagem a cada abertura de Conexões.
+      const previous = knownAccount?.avatar;
+      let avatar: PersonalAccount['avatar'] = null;
+      if (photoId && previous?.photoId === photoId) avatar = previous;
+      else if (photoId) {
+        const bytes = await client.downloadProfilePhoto(me, { isBig: false }).catch(() => undefined);
+        if (bytes instanceof Uint8Array && bytes.byteLength > 0) avatar = { bytes, type: 'image/jpeg', photoId };
+      }
+      knownAccount = { name: name || me.username || 'conta sem nome', username: me.username ?? null, avatar };
     });
     return true;
   } catch (err) {
+    if (err instanceof TelegramPersonalNotConfiguredError) knownAccount = null;
     return !(err instanceof TelegramPersonalNotConfiguredError);
   }
 };
@@ -77,7 +128,7 @@ export const logoutPersonalSession = async (): Promise<void> => {
   if (!telegramPersonalEnabled()) return;
   try {
     const client = await getClient();
-    await Promise.race([client.invoke(new Api.auth.LogOut()), new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), VERIFY_TIMEOUT_MS))]);
+    await withTimeout(client.invoke(new Api.auth.LogOut()), VERIFY_TIMEOUT_MS);
   } catch {
     // session já morta ou Telegram inalcançável: o descarte local abaixo é o que importa
   }
@@ -88,9 +139,7 @@ const getClient = async (): Promise<TelegramClient> => {
   if (!telegramPersonalEnabled()) throw new TelegramPersonalNotConfiguredError();
   if (!clientPromise) {
     // biome-ignore lint/style/noNonNullAssertion: telegramPersonalEnabled() já garante os 3 campos presentes
-    const client = new TelegramClient(new StringSession(config.telegram.session!), config.telegram.apiId!, config.telegram.apiHash!, {
-      connectionRetries: 5,
-    });
+    const client = new TelegramClient(new StringSession(config.telegram.session!), config.telegram.apiId!, config.telegram.apiHash!, PERSONAL_CLIENT_OPTIONS);
     clientPromise = client.connect().then(
       () => client,
       (err) => {
@@ -102,43 +151,48 @@ const getClient = async (): Promise<TelegramClient> => {
   return clientPromise;
 };
 
-export interface TelegramPersonalItem {
-  messageId: string;
-  caption: string | null;
-  durationSeconds: number | null;
-  postedAt: string | null;
+export type { TelegramPersonalItem } from './personal-item.ts';
+
+/** Máximo que o Telegram devolve por chamada de `getMessages`. */
+export const PERSONAL_PAGE_SIZE = 100;
+
+export interface PersonalVideoPage {
+  items: TelegramPersonalItem[];
+  /** Confirmado: não há mais mensagens antes dessas. */
+  exhausted: boolean;
+  /** Menor id de mensagem da página (vídeo ou não): é de onde a próxima página continua. */
+  oldestId: string | null;
 }
 
-const toItem = (msg: Api.Message): TelegramPersonalItem | null => {
-  if (!(msg.media instanceof Api.MessageMediaDocument) || !(msg.media.document instanceof Api.Document)) return null;
-  const doc = msg.media.document;
-  const isVideo = doc.mimeType?.startsWith('video/') || doc.attributes.some((a) => a instanceof Api.DocumentAttributeVideo);
-  if (!isVideo) return null;
-  const videoAttr = doc.attributes.find((a): a is Api.DocumentAttributeVideo => a instanceof Api.DocumentAttributeVideo);
-  return {
-    messageId: String(msg.id),
-    caption: msg.message || null,
-    durationSeconds: videoAttr ? Math.round(videoAttr.duration) : null,
-    postedAt: new Date(msg.date * 1000).toISOString(),
-  };
-};
-
-/** Lista vídeos do canal, do mais recente pro mais antigo. `beforeMessageId` pagina pra trás no histórico. */
-export const fetchPersonalChannelItems = async (handle: string, beforeMessageId?: string): Promise<TelegramPersonalItem[]> => {
-  const messages = await withLiveSession(async (client) =>
-    client.getMessages(await resolvePeer(client, handle), {
-      limit: 30,
-      filter: new Api.InputMessagesFilterVideo(),
-      offsetId: beforeMessageId ? Number(beforeMessageId) : 0,
-    }),
-  );
+/**
+ * Uma página de vídeos, do mais recente pro mais antigo. `before` pagina pra trás no histórico e `query` busca no texto
+ * da mensagem pelo canal inteiro (no servidor do Telegram), não só no que já foi importado.
+ */
+export const fetchPersonalVideoPage = async (handle: string, opts: { before?: string; query?: string } = {}): Promise<PersonalVideoPage> => {
+  const { messages, confirmedEnd } = await withLiveSession(async (client) => {
+    const peer = await resolvePeer(client, handle);
+    const filter = new Api.InputMessagesFilterVideo();
+    const search = opts.query ? { search: opts.query } : {};
+    const page = await client.getMessages(peer, { limit: PERSONAL_PAGE_SIZE, filter, offsetId: opts.before ? Number(opts.before) : 0, ...search });
+    if (page.length === 0) return { messages: page, confirmedEnd: true };
+    if (page.length === PERSONAL_PAGE_SIZE) return { messages: page, confirmedEnd: false };
+    // Página curta não prova o fim (o Telegram pode devolver menos que o pedido): confirma com uma consulta antes da mais antiga.
+    // Marcar o fim cedo demais deixaria o resto do histórico inalcançável.
+    const probe = await client.getMessages(peer, { limit: 1, filter, offsetId: Math.min(...page.map((m) => m.id)), ...search });
+    return { messages: page, confirmedEnd: probe.length === 0 };
+  });
   const items: TelegramPersonalItem[] = [];
   for (const msg of messages) {
     const item = toItem(msg);
     if (item) items.push(item);
   }
-  return items;
+  const ids = messages.map((m) => m.id);
+  return { items, exhausted: confirmedEnd, oldestId: ids.length ? String(Math.min(...ids)) : null };
 };
+
+/** Lista vídeos do canal, do mais recente pro mais antigo. `beforeMessageId` pagina pra trás no histórico. */
+export const fetchPersonalChannelItems = async (handle: string, beforeMessageId?: string): Promise<TelegramPersonalItem[]> =>
+  (await fetchPersonalVideoPage(handle, { before: beforeMessageId })).items;
 
 export interface PersonalStream {
   stream: ReadableStream<Uint8Array>;
@@ -168,6 +222,7 @@ export const trimChunkStream = (
       for (;;) {
         const { value, done } = await generator.next();
         if (done || remaining <= 0) {
+          if (!done) await generator.return(undefined);
           controller.close();
           return;
         }
@@ -181,10 +236,14 @@ export const trimChunkStream = (
         remaining -= chunk.length;
         if (chunk.length > 0) {
           controller.enqueue(chunk);
-          if (remaining <= 0) controller.close();
+          if (remaining <= 0) {
+            await generator.return(undefined);
+            controller.close();
+          }
           return;
         }
         if (remaining <= 0) {
+          await generator.return(undefined);
           controller.close();
           return;
         }
