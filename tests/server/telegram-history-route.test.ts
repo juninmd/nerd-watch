@@ -72,7 +72,7 @@ const fakePage = (messageIds: number[], opts: { exhausted?: boolean } = {}) => {
 
 describe('POST /channels/:id/load-more — conta pessoal', () => {
   test('continua de onde o cursor parou, grava os vídeos mais antigos e avança o cursor', async () => {
-    const { db, channel } = setup('personal', 'c/2675951342', ids(130, 101), '101');
+    const { db, channel } = setup('personal', 'c/1234567890', ids(130, 101), '101');
     const page = fakePage(ids(100, 71));
     const res = await post(channel.id, 'load-more');
     expect(res.status).toBe(200);
@@ -81,13 +81,13 @@ describe('POST /channels/:id/load-more — conta pessoal', () => {
     // A página volta inteira, do mais novo pro mais antigo e já com miniatura local: o cliente só junta, não relê o canal.
     expect(body.items.map((i) => i.messageId)).toEqual(ids(100, 71).map(String));
     expect(body.items.every((i) => i.thumbnailUrl?.startsWith('/api/telegram/channels/'))).toBe(true);
-    expect(page.mock.calls[0]).toEqual(['c/2675951342', { before: '101' }]);
+    expect(page.mock.calls[0]).toEqual(['c/1234567890', { before: '101' }]);
     expect(listTelegramItems(db, channel.id)).toHaveLength(60);
     expect(getTelegramChannel(db, channel.id)?.cursor).toBe('71');
   });
 
   test('os vídeos novos já chegam com miniatura local', async () => {
-    const { db, channel } = setup('personal', 'c/2675951342', [200], '200');
+    const { db, channel } = setup('personal', 'c/1234567890', [200], '200');
     fakePage([199, 198]);
     await post(channel.id, 'load-more');
     const fresh = listTelegramItems(db, channel.id).filter((i) => ['199', '198'].includes(i.message_id));
@@ -176,7 +176,7 @@ describe('POST /channels/:id/load-more — conta pessoal', () => {
   });
 
   test('conta que saiu do canal privado: 404 com a mensagem certa; falha qualquer: 502 e o cursor não mexe', async () => {
-    const { db, channel } = setup('personal', 'c/2675951342', [10], '10');
+    const { db, channel } = setup('personal', 'c/1234567890', [10], '10');
     const page = fakePage([9]);
     page.mockRejectedValueOnce(new PrivateChannelNotFoundError());
     const gone = await post(channel.id, 'load-more');
@@ -209,12 +209,12 @@ describe('POST /channels/:id/load-more — conta pessoal', () => {
 
 describe('POST /channels/:id/search', () => {
   test('busca o texto no Telegram inteiro, guarda os achados e não mexe no cursor', async () => {
-    const { db, channel } = setup('personal', 'c/2675951342', [100, 99], '99');
+    const { db, channel } = setup('personal', 'c/1234567890', [100, 99], '99');
     const page = fakePage([40, 12]);
     const res = await post(channel.id, 'search', { q: '  Enrolados  ' });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ found: 2, added: 2, total: 4 });
-    expect(page.mock.calls[0]).toEqual(['c/2675951342', { query: 'Enrolados' }]);
+    expect(page.mock.calls[0]).toEqual(['c/1234567890', { query: 'Enrolados' }]);
     expect(getTelegramChannel(db, channel.id)?.cursor).toBe('99');
     expect(
       listTelegramItems(db, channel.id)

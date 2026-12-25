@@ -18,10 +18,10 @@ describe('channelInfoFromDialog', () => {
   });
 
   test('canal privado: vira c/<id>, importável pela conta pessoal', () => {
-    const entity = channel({ title: 'Privado', id: id('2675951342') });
+    const entity = channel({ title: 'Privado', id: id('1234567890') });
     expect(channelInfoFromDialog({ isChannel: true, isGroup: false, title: 'Privado', entity })).toEqual({
       title: 'Privado',
-      handle: 'c/2675951342',
+      handle: 'c/1234567890',
       members: null,
       kind: 'channel',
     });
