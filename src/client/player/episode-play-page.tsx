@@ -20,6 +20,7 @@ import {
   type StreamPick,
 } from './episode-play-model.ts';
 import { saveStreamPref } from './episode-play-pref.ts';
+import { preloadAt, preloadNextEpisode } from './next-episode-preload.ts';
 import { EpisodePlaySide } from './episode-play-side.tsx';
 import { loadPlayContext, type PlayContext } from './play-context.ts';
 import { usePlayerChange } from './player-events.ts';
@@ -86,6 +87,8 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
   // ligada, conta até abrir o próximo. Os créditos disparam uma vez só por episódio.
   const creditsFired = useRef(false);
   const skipped = useRef(new Set<number>());
+  // Pré-carga do próximo (fontes, trechos e capa): uma vez por episódio, perto do fim.
+  const preloaded = useRef(false);
   // O `<video>` global nasce quando a primeira fonte toca: o efeito religa quando o player muda.
   const playerVersion = usePlayerChange();
   useEffect(() => {
@@ -102,8 +105,14 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
           video.currentTime = hit.to;
         }
       }
-      if (creditsFired.current || !video || !next) return;
+      if (!video || !next) return;
       const at = creditsStart(getSkipSegments(), video.duration);
+      const preloadFrom = preloaded.current ? null : preloadAt(video.duration, at);
+      if (preloadFrom !== null && video.currentTime >= preloadFrom) {
+        preloaded.current = true;
+        void preloadNextEpisode(ctx, next).catch(() => undefined);
+      }
+      if (creditsFired.current) return;
       if (at === null || video.currentTime < at) return;
       creditsFired.current = true;
       finish();
@@ -117,7 +126,7 @@ function PlayView({ ctx, list, ep, explicit }: PlayViewProps) {
       video?.removeEventListener('play', end.stop);
       video?.removeEventListener('timeupdate', onTime);
     };
-  }, [marker, ep, next, mark, end.start, end.stop, playerVersion]);
+  }, [ctx, marker, ep, next, mark, end.start, end.stop, playerVersion]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
