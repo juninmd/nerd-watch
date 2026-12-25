@@ -62,6 +62,7 @@ Convenções do cliente:
 | `providers/` | Um diretório por serviço externo (TMDB, Archive, Telegram, Drive, S3, ...). `providers/sources/` é o contrato comum das fontes de vídeo. |
 | `media/`, `torrent/`, `telegram/` | Subsistemas com processo ou estado próprio (ffmpeg, WebTorrent, canais). |
 | `lib/` | Utilitários sem dono: cache TTL, limite de taxa, datas, guardas de texto. |
+| `net/` | Rede sem dono: leitura de corpo com teto de bytes (`capped.ts`) e `fetchHeaders` com timeout até os cabeçalhos e redirect manual (`fetch.ts`). Não copie o laço de `getReader()`: embrulhe estes. |
 | `types.ts` | Tipos de linha do banco e enums compartilhados com o cliente (só `import type`). |
 
 Fluxo de uma leitura: `routes/x.ts` → `repo/x.ts` (SQL) → função pura do domínio → JSON.

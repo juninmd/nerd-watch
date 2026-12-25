@@ -1,4 +1,5 @@
 import type { Context } from 'hono';
+import { readBodyCapped } from '../net/capped.ts';
 import { OpenSubtitlesRequestError } from '../providers/opensubtitles.ts';
 import { sanitizeExtra } from '../providers/subtitles/release-match.ts';
 import { resolveArchiveSubtitleUrl, resolveSubtitleFile } from '../providers/subtitles/index.ts';
@@ -12,23 +13,10 @@ const ARCHIVE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;
 /** Um pedido de legenda cabe folgado em 4 KB; o resto é abuso, não uso. */
 const MAX_BODY_BYTES = 4096;
 
-/** Lê o corpo até um teto, sem confiar em Content-Length (que pode faltar em transferência em partes). */
+/** Corpo como texto até o teto; null quando passa (Content-Length pode faltar em transferência em partes, o laço confere). */
 const readCapped = async (req: Request, max: number): Promise<string | null> => {
-  const reader = req.body?.getReader();
-  if (!reader) return '';
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > max) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  return new TextDecoder().decode(Buffer.concat(chunks));
+  const bytes = await readBodyCapped(req, max);
+  return bytes === null ? null : new TextDecoder().decode(bytes);
 };
 
 /** Texto fixo por motivo: nunca repete mensagem ou HTML da fonte. */
