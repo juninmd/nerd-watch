@@ -39,14 +39,14 @@ describe('POST /api/telegram/channels', () => {
 
   test('canal privado (link de mensagem) só no modo conta pessoal: público e bot recebem 400 com o motivo', async () => {
     for (const mode of ['public', 'bot']) {
-      const res = await telegramRoutes.request('/channels', { method: 'POST', body: JSON.stringify({ handle: 'https://t.me/c/2675951342/7', mode }) });
+      const res = await telegramRoutes.request('/channels', { method: 'POST', body: JSON.stringify({ handle: 'https://t.me/c/1234567890/7', mode }) });
       expect(res.status).toBe(400);
       expect(((await res.json()) as { error: string }).error).toContain('conta pessoal');
     }
   });
 
   test('canal privado no modo personal sem sessão: 501 (e nada é gravado)', async () => {
-    const res = await telegramRoutes.request('/channels', { method: 'POST', body: JSON.stringify({ handle: 'https://t.me/c/2675951342/7', mode: 'personal' }) });
+    const res = await telegramRoutes.request('/channels', { method: 'POST', body: JSON.stringify({ handle: 'https://t.me/c/1234567890/7', mode: 'personal' }) });
     expect(res.status).toBe(501);
     const list = await telegramRoutes.request('/channels');
     expect(((await list.json()) as { channels: unknown[] }).channels).toHaveLength(0);
@@ -336,7 +336,7 @@ describe('canal privado já importado', () => {
   test('não tem link de canal e o refresh-info nunca pergunta à prévia pública', async () => {
     const db = openDb(':memory:');
     resetDbForTests(db);
-    upsertTelegramChannel(db, { handle: 'c/2675951342', mode: 'personal', displayName: 'Canal privado 2675951342' });
+    upsertTelegramChannel(db, { handle: 'c/1234567890', mode: 'personal', displayName: 'Canal privado 1234567890' });
     const calls: string[] = [];
     globalThis.fetch = (async (url: URL | string) => {
       calls.push(String(url));
@@ -344,7 +344,7 @@ describe('canal privado já importado', () => {
     }) as unknown as typeof fetch;
 
     const list = (await (await telegramRoutes.request('/channels')).json()) as { channels: Array<{ handle: string; link: string | null; title: string }> };
-    expect(list.channels[0]).toMatchObject({ handle: 'c/2675951342', link: null, title: 'Canal privado 2675951342' });
+    expect(list.channels[0]).toMatchObject({ handle: 'c/1234567890', link: null, title: 'Canal privado 1234567890' });
 
     await telegramRoutes.request('/channels/refresh-info', { method: 'POST' });
     expect(calls.filter((u) => u.includes('t.me'))).toEqual([]);

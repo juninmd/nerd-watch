@@ -49,7 +49,7 @@ const fakeTelegram = (messageIds: string[], thumbsFail = false) => {
 describe('importar pela conta pessoal', () => {
   test('já devolve as miniaturas locais: não precisa clicar em atualizar para elas aparecerem', async () => {
     const thumbs = fakeTelegram(['10', '11']);
-    const res = await telegramRoutes.request('/channels', { method: 'POST', body: JSON.stringify({ handle: 'https://t.me/c/2675951342/7', mode: 'personal' }) });
+    const res = await telegramRoutes.request('/channels', { method: 'POST', body: JSON.stringify({ handle: 'https://t.me/c/1234567890/7', mode: 'personal' }) });
     expect(res.status).toBe(201);
     const { titleId } = (await res.json()) as { titleId: string };
 
@@ -57,19 +57,19 @@ describe('importar pela conta pessoal', () => {
     expect(detail.items).toHaveLength(2);
     for (const item of detail.items) expect(item.thumbnailUrl).toBe(`/api/telegram/channels/${titleId}/items/${item.messageId}/thumb`);
     expect(thumbs).toHaveBeenCalledTimes(1);
-    expect(thumbs.mock.calls[0]?.[0]).toBe('c/2675951342');
+    expect(thumbs.mock.calls[0]?.[0]).toBe('c/1234567890');
     expect((await telegramRoutes.request(`/channels/${titleId}/items/10/thumb`)).status).toBe(200);
   });
 
   test('canal privado importado: handle c/<id>, nome vindo da conta e sem link externo', async () => {
     fakeTelegram(['10']);
-    const res = await telegramRoutes.request('/channels', { method: 'POST', body: JSON.stringify({ handle: '2675951342', mode: 'personal' }) });
-    expect(await res.json()).toMatchObject({ handle: 'c/2675951342', mode: 'personal', title: 'Canal falso', link: null, itemCount: 1 });
+    const res = await telegramRoutes.request('/channels', { method: 'POST', body: JSON.stringify({ handle: '1234567890', mode: 'personal' }) });
+    expect(await res.json()).toMatchObject({ handle: 'c/1234567890', mode: 'personal', title: 'Canal falso', link: null, itemCount: 1 });
   });
 
   test('falha ao baixar miniaturas não derruba a importação', async () => {
     fakeTelegram(['10'], true);
-    const res = await telegramRoutes.request('/channels', { method: 'POST', body: JSON.stringify({ handle: 'c/2675951342', mode: 'personal' }) });
+    const res = await telegramRoutes.request('/channels', { method: 'POST', body: JSON.stringify({ handle: 'c/1234567890', mode: 'personal' }) });
     expect(res.status).toBe(201);
     expect(((await res.json()) as { itemCount: number }).itemCount).toBe(1);
   });
@@ -79,7 +79,7 @@ describe('importar pela conta pessoal', () => {
 const channelWithoutThumbs = (messageIds: string[]) => {
   const db = openDb(':memory:');
   resetDbForTests(db);
-  const channel = upsertTelegramChannel(db, { handle: 'c/2675951342', mode: 'personal', displayName: 'Canal privado 2675951342' });
+  const channel = upsertTelegramChannel(db, { handle: 'c/1234567890', mode: 'personal', displayName: 'Canal privado 1234567890' });
   upsertTelegramItems(db, channel.id, messageIds.map((messageId) => ({ messageId, caption: `v${messageId}`, durationSeconds: 60, postedAt: '2026-10-01T00:00:00.000Z' })));
   return { db, channel };
 };
