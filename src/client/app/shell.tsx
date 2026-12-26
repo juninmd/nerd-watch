@@ -15,7 +15,6 @@ import { OverlayHost } from '../ui/overlay.tsx';
 import { ToastBridge } from '../ui/toast-bridge.tsx';
 import type { ProfileActions } from './profiles-ui.tsx';
 import { OfflineBanner } from './route-fallback.tsx';
-import { SeasonFx } from './season-fx.tsx';
 import { SectionTabs } from './section-tabs.tsx';
 import type { ShellStore } from './shell-store.ts';
 import { TabBar } from './tab-bar.tsx';
@@ -42,7 +41,6 @@ function Shell({ store, actions, paletteKey, canShare }: ShellOptions) {
   const locked = activeProfile(s.profiles, s.profileId)?.kids === true && kidsLockedPath(s.activePath);
   return (
     <ToastProvider>
-      <SeasonFx />
       <ToastBridge />
       {/* biome-ignore lint/a11y/useValidAnchor: skip link aponta para a região `#view` e move o foco; o onClick impede o roteador de tratar o hash como rota */}
       <a

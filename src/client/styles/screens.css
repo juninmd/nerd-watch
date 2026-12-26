@@ -86,6 +86,17 @@
   .billboard__more {
     min-block-size: var(--sn-hit);
   }
+
+  .sn-subtab {
+    min-block-size: var(--sn-hit);
+    min-inline-size: var(--sn-hit);
+  }
+
+  .nw-version-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--sn-hit);
+  }
 }
 
 /* Só o que o Sonido não cobre: `code` em texto corrido e a caixa nativa da seleção em massa. */

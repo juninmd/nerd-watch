@@ -4,6 +4,15 @@
   gap: var(--sn-space-5);
 }
 
+/* A fileira de abas sangra até a borda como as abas de seção: rola sem cortar e some na borda. */
+.title-tabs .sn-tabs {
+  margin-inline: calc(-1 * var(--nw-gutter));
+  padding-inline: var(--nw-gutter);
+  scroll-padding-inline: var(--nw-gutter);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--nw-gutter), #000 calc(100% - var(--nw-gutter)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--nw-gutter), #000 calc(100% - var(--nw-gutter)), transparent 100%);
+}
+
 .title-panel {
   display: grid;
   gap: var(--sn-space-6);

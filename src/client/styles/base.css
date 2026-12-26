@@ -187,12 +187,12 @@ img {
   }
 }
 
-/* Fileira de abas que rola de lado no celular em vez de quebrar em duas linhas. */
+/* Fileira de abas: no celular quebra em linhas em vez de cortar rótulo no meio. */
 .chip-row {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  row-gap: 4px;
   max-inline-size: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow-x: visible;
 }
 
 .library-filters {

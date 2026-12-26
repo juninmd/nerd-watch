@@ -53,7 +53,7 @@ describe('kpiCards: números e dicas em pt-BR, vazio vira travessão e não zero
     expect(cards.hours?.hint).toContain('1 exibição sem duração');
     expect(cards.rating?.value).toBe('7,5');
     expect(cards.genre?.value).toBe('Drama');
-    expect(cards.weekday?.value).toBe('quarta-feira');
+    expect(cards.weekday?.value).toBe('Quarta-feira');
     expect(cards.days?.hint).toContain('4 dias');
   });
 

@@ -30,7 +30,7 @@ function SeasonCard() {
   const [on, setOn] = useState(seasonEnabled);
   return (
     <Card padding="md">
-      <SectionHead icon="star" title="Datas comemorativas" text="Natal, Ano Novo, Carnaval, Halloween e outros feriados ganham um emoji na marca e uma chuva leve de enfeites." />
+      <SectionHead icon="star" title="Datas comemorativas" text="Natal, Ano Novo, Carnaval, Halloween e outros feriados ganham um emoji na marca e uma saudação." />
       <Switch
         label="Mostrar enfeites"
         checked={on}
