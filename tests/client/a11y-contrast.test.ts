@@ -91,6 +91,17 @@ describe('contraste dos cabeçalhos de dia da agenda', () => {
   });
 });
 
+describe('contraste do gatilho de busca do topo', () => {
+  for (const [name, blocks] of [
+    ['escuro', DARK],
+    ['claro', LIGHT],
+  ] as const) {
+    test(`borda de controle tem 3:1 contra o fundo no tema ${name}`, () => {
+      expect(contrastRatio(hex(blocks, 'color-border-control'), hex(blocks, 'color-bg'))).toBeGreaterThanOrEqual(3);
+    });
+  }
+});
+
 describe('contraste do rótulo sobre o gradiente primário', () => {
   test('botões e chips ativos: o texto sobre acento tem 4.5:1 em cada parada do gradiente', () => {
     const stops = gradientStops(DARK);

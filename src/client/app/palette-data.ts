@@ -7,8 +7,7 @@ import type { PaletteEntry } from './palette-search.ts';
 import { openReportIssue } from './report-issue.ts';
 import { navigate } from './router.ts';
 import { getThemePref, nextThemePref, setThemePref } from './theme.ts';
-
-const STATUS_LABEL: Record<string, string> = { want: 'quero ver', watching: 'assistindo', watched: 'assistido', dropped: 'abandonado' };
+import { STATUS_LABEL } from '../ui/poster-badges.ts';
 
 /** Ações fixas: navegação e atalhos. Os mesmos atalhos "g + letra" são registrados em `shortcuts.ts`. */
 export const staticActions = (): PaletteEntry[] => [

@@ -27,6 +27,33 @@ describe('polimento de acessibilidade e toque', () => {
     expect(tokens).toMatch(/--nw-gutter:[^;]*env\(safe-area-inset-left/);
     expect(tokens).toMatch(/--nw-gutter:[^;]*env\(safe-area-inset-right/);
   });
+
+  test('o gatilho de busca tem borda de controle visível nos dois temas', () => {
+    const shell = source('styles/shell.css');
+    expect(shell).toMatch(/\.topbar__search \{[^}]*border:\s*1px solid var\(--sn-color-border-control\)/);
+  });
+
+  test('overlay sazonal não desenha partículas sobre conteúdo, botões ou títulos', () => {
+    expect(source('app/shell.tsx')).not.toContain('SeasonFx');
+    expect(source('app/season-fx.tsx')).not.toContain('SeasonFx');
+    expect(source('styles/season.css')).not.toMatch(/\.nw-season-fx/);
+  });
+
+  test('paleta esconde teclas de desktop no toque e oferece um botão de fechar de 44 px', () => {
+    const shell = source('styles/shell.css');
+    expect(shell).toMatch(
+      /@media \(pointer: coarse\), \(width <= 768px\) \{[\s\S]*\.sn-palette__foot,[\s\S]*display:\s*none/,
+    );
+    expect(shell).toMatch(
+      /@media \(pointer: coarse\), \(width <= 768px\) \{[\s\S]*\.sn-palette__in > kbd,[\s\S]*\.sn-palette__keys/,
+    );
+    const palette = source('app/palette-dialog.tsx');
+    expect(palette).toContain('nw-palette-close');
+    expect(palette).toMatch(/aria-label="Fechar/);
+    const close = shell.match(/\.nw-palette-close \{[^}]*\}/)?.[0] ?? '';
+    expect(close).toContain('inline-size: var(--sn-hit)');
+    expect(close).toContain('block-size: var(--sn-hit)');
+  });
 });
 
 describe('polimento visual e de movimento', () => {

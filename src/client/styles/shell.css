@@ -114,7 +114,7 @@ body[data-scrolled="true"] .topbar::after {
   min-block-size: 40px;
   min-inline-size: 13rem;
   padding-inline: 0.75rem;
-  border: 0;
+  border: 1px solid var(--sn-color-border-control);
   border-radius: 999px;
   background: color-mix(in oklab, var(--sn-color-surface-2) 88%, transparent);
   color: var(--sn-color-text);
@@ -256,6 +256,13 @@ body[data-scrolled="true"] .topbar::after {
   }
 }
 
+/* Nenhuma tecla de atalho de desktop aparece em tela de toque, mesmo em largura média. */
+@media (pointer: coarse) {
+  .topbar__search kbd {
+    display: none;
+  }
+}
+
 /* Largura média: a busca perde o texto antes de os links encostarem nela. */
 @media (54rem <= width < 68rem) {
   .topbar__search {
@@ -282,7 +289,10 @@ body[data-scrolled="true"] .topbar::after {
   margin-inline: calc(-1 * var(--nw-gutter));
   padding-inline: var(--nw-gutter);
   overflow-x: auto;
+  scroll-padding-inline: var(--nw-gutter);
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--nw-gutter), #000 calc(100% - var(--nw-gutter)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--nw-gutter), #000 calc(100% - var(--nw-gutter)), transparent 100%);
 }
 
 .section-links ul {
@@ -322,4 +332,43 @@ body[data-scrolled="true"] .topbar::after {
 
 .section-links__link:focus-visible {
   outline-offset: -2px;
+}
+
+/* ——— Paleta de comandos: fechar explícito no toque; teclas de desktop somem em ponteiro grosso e tela estreita ——— */
+.nw-palette-close {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--sn-hit);
+  block-size: var(--sn-hit);
+  padding: 0;
+  border: 1px solid var(--sn-color-border-control);
+  border-radius: var(--sn-radius-control);
+  background: var(--sn-color-surface-2);
+  color: var(--sn-color-text);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nw-palette-close:hover {
+    background: var(--sn-color-surface-hover);
+  }
+}
+
+@media (pointer: coarse), (width <= 768px) {
+  .sn-palette__in > kbd,
+  .sn-palette__esc,
+  .sn-palette__foot,
+  .sn-palette__keys {
+    display: none;
+  }
+}
+
+@media (width <= 360px) {
+  .sn-palette__in {
+    gap: var(--sn-space-2);
+    padding-inline: var(--sn-space-3);
+  }
 }

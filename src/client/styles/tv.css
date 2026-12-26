@@ -103,7 +103,3 @@ html[data-tv-cinema] .sn-video__bar .sn-button svg {
 html[data-tv-cinema] .watch-stage:has(.pc-idle) > :is(.media-badge, .captions-control):not(:focus-within) {
   opacity: 0;
 }
-
-html[data-tv-cinema] .nw-season-fx {
-  display: none;
-}

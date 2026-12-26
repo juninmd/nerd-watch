@@ -99,3 +99,18 @@ describe('casca e player em tela estreita', () => {
     expect(source('home/home-sections.tsx')).toMatch(/<Stack gap="xs" align="stretch">/);
   });
 });
+
+describe('faixas horizontais sem corte', () => {
+  test('chips de status quebram em linhas em vez de cortar o rótulo no celular', () => {
+    const base = source('styles/base.css');
+    expect(base).toMatch(/\.chip-row \{[^}]*flex-wrap:\s*wrap/);
+    expect(base).toMatch(/\.chip-row \{[^}]*overflow-x:\s*visible/);
+  });
+
+  test('abas de seção têm padding de rolagem e máscara de borda', () => {
+    const shell = source('styles/shell.css');
+    expect(shell).toMatch(/\.section-links \{[^}]*scroll-padding-inline:\s*var\(--nw-gutter\)/);
+    expect(shell).toMatch(/\.section-links \{[^}]*mask-image:\s*linear-gradient/);
+    expect(shell).toMatch(/\.section-links \{[^}]*padding-inline:\s*var\(--nw-gutter\)/);
+  });
+});

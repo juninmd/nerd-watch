@@ -127,6 +127,7 @@ export function EpisodeBrowser(props: EpisodeBrowserProps) {
 
   return (
     <section className="episodes" aria-label="Episódios">
+      <h2 className="sn-visually-hidden">Episódios</h2>
       <div className="toolbar">
         <Select
           label="Temporada"

@@ -1,5 +1,6 @@
 import { type Command, CommandPalette } from '@juninmd/sonido';
 import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '../ui/icon.tsx';
 import { catalogEntry, loadDataEntries, staticActions } from './palette-data.ts';
 import { filterEntries, type PaletteEntry } from './palette-search.ts';
@@ -11,7 +12,8 @@ const toCommand = (e: PaletteEntry): Command => ({
   label: e.title,
   group: e.group,
   icon: <Icon name={GROUP_ICON[e.group]} />,
-  hint: e.keys ?? e.sub,
+  hint: e.sub,
+  shortcut: e.keys?.split(/\s+/),
   keywords: e.sub,
   run: e.run,
 });
@@ -21,6 +23,11 @@ const keepAll = (): boolean => true;
 /** Paleta de comandos: biblioteca, canais e visões salvas (carregados ao abrir), ações fixas e busca no catálogo. */
 export function PaletteDialog({ onClose }: { onClose: () => void }) {
   const [data, setData] = useState<PaletteEntry[]>([]);
+  const [header, setHeader] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setHeader(document.querySelector<HTMLElement>('dialog[data-slot="command-palette"] .sn-palette__in'));
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -42,13 +49,22 @@ export function PaletteDialog({ onClose }: { onClose: () => void }) {
   );
 
   return (
-    <CommandPalette
-      open
-      onClose={onClose}
-      commands={commands}
-      filter={keepAll}
-      placeholder="Buscar títulos e ações…"
-      emptyText="Nada encontrado. Tente outro termo."
-    />
+    <>
+      <CommandPalette
+        open
+        onClose={onClose}
+        commands={commands}
+        filter={keepAll}
+        placeholder="Buscar títulos e ações…"
+        emptyText="Nada encontrado. Tente outro termo."
+      />
+      {header &&
+        createPortal(
+          <button type="button" className="nw-palette-close" aria-label="Fechar paleta" onClick={onClose}>
+            <span aria-hidden="true">×</span>
+          </button>,
+          header,
+        )}
+    </>
   );
 }

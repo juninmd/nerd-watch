@@ -81,7 +81,7 @@ function VersionInfo() {
         {status.installed ? versionLabel(status.version) : `Versão: v${status.version}`}
       </Text>
       {status.latest && (
-        <a href={status.latest.url} target="_blank" rel="noopener noreferrer">
+        <a className="nw-version-link" href={status.latest.url} target="_blank" rel="noopener noreferrer">
           Nova versão v{status.latest.version} disponível
         </a>
       )}
