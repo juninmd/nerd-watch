@@ -30,7 +30,7 @@ export function Topbar({ activePath, paletteKey, onOpenPalette, ...account }: To
         </ul>
       </nav>
       <div className="topbar__tools">
-        <button type="button" className="topbar__search" aria-haspopup="dialog" aria-label="Buscar" onClick={onOpenPalette}>
+        <button type="button" className="topbar__search" aria-haspopup="dialog" onClick={onOpenPalette}>
           <Icon name="search" />
           <span>Buscar</span>
           <kbd>{paletteKey}</kbd>

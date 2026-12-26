@@ -45,10 +45,10 @@
   --sn-glass-strong: var(--sn-color-surface);
   --sn-glass-edge: var(--sn-color-border);
 
-  /* Margem lateral única: cabeçalho, trilhos e destaque alinham na mesma linha. */
-  --nw-gutter: clamp(1rem, 4vw, 4rem);
+  /* Margem lateral única: cabeçalho, trilhos e destaque alinham na mesma linha, respeitando notch em paisagem. */
+  --nw-gutter: max(clamp(1rem, 4vw, 4rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --nw-view-top: clamp(1rem, 2vw, 1.75rem);
-  --nw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --nw-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :focus-visible {

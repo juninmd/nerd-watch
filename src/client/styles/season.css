@@ -40,3 +40,5 @@ html[data-season] .topbar__brand > svg {
   .nw-season-fx { display: none; }
   .nw-season-mark { animation: none; }
 }
+
+/* O enfeite é decorativo: quem prefere menos estímulo pode desligar em Ajustes > Datas comemorativas. */

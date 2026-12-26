@@ -25,6 +25,10 @@ button {
   font-family: inherit;
 }
 
+:where(a, button, summary, [role="button"]) {
+  touch-action: manipulation;
+}
+
 img {
   max-width: 100%;
 }
@@ -175,6 +179,11 @@ img {
 @media (width < 40rem) {
   .toolbar > :is(.sn-search, .sn-select, .sn-field) {
     flex: 1 1 9rem;
+  }
+
+  /* A temporada ocupa a linha inteira: o rótulo cabe sem quebrar em duas linhas. */
+  .toolbar > .sn-field {
+    flex-basis: 100%;
   }
 }
 

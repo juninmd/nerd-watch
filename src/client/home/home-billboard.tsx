@@ -50,12 +50,13 @@ export function HomeBillboard({ items, fractions }: { items: readonly FeaturedIt
   if (!item) return <div className="billboard" data-size="home" aria-hidden="true" />;
   const seen = fractions.get(item.key);
   const toList = item.trending ? trendingToLibrary(item.trending) : null;
+  const art = item.backdrop ? 'wide' : item.poster ? 'poster' : 'none';
   return (
-    <section className="billboard" data-size="home" data-art={item.backdrop ? 'wide' : 'poster'} aria-label="Em destaque">
+    <section className="billboard" data-size="home" data-art={art} aria-label="Em destaque">
       <div className="billboard__art" aria-hidden="true">
         {items.map((it, i) => {
           const src = it.backdrop ?? it.poster;
-          return src && <BillboardImage key={it.key} src={src} soft={!it.backdrop} active={i === active} />;
+          return src && <BillboardImage key={it.key} src={src} soft={!it.backdrop} active={i === active} priority={i === 0} />;
         })}
         {preview.src && (
           <iframe
@@ -125,7 +126,13 @@ export function HomeBillboard({ items, fractions }: { items: readonly FeaturedIt
             const src = it.backdrop ?? it.poster;
             return (
               <button key={it.key} type="button" className="billboard__pick" aria-pressed={i === active} onClick={() => setIndex(i)}>
-                {src && <img src={mediaUrl(src)} alt="" loading="lazy" decoding="async" />}
+                {src ? (
+                  <img src={mediaUrl(src)} alt="" width={320} height={180} loading="lazy" decoding="async" />
+                ) : (
+                  <span className="billboard__pick-fallback" aria-hidden="true">
+                    {it.title.slice(0, 1)}
+                  </span>
+                )}
                 <span className="billboard__pick-label">{it.title}</span>
               </button>
             );

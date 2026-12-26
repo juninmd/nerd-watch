@@ -10,7 +10,8 @@
   display: flex;
   align-items: center;
   gap: clamp(1rem, 2.4vw, 2.5rem);
-  block-size: 68px;
+  block-size: calc(68px + env(safe-area-inset-top, 0px));
+  padding-block-start: env(safe-area-inset-top, 0px);
   padding-inline: var(--nw-gutter);
   view-transition-name: nw-topbar;
 }
@@ -23,7 +24,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  transition: opacity 180ms var(--nw-ease);
 }
 
 .topbar::before {
@@ -83,14 +84,17 @@ body[data-scrolled="true"] .topbar::after {
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.15s ease;
+  transition: color 120ms ease;
 }
 
-.topbar__link:is(:hover, [aria-current="page"]) {
-  color: var(--sn-color-text);
+@media (hover: hover) and (pointer: fine) {
+  .topbar__link:hover {
+    color: var(--sn-color-text);
+  }
 }
 
 .topbar__link[aria-current="page"] {
+  color: var(--sn-color-text);
   font-weight: 700;
 }
 
@@ -103,6 +107,7 @@ body[data-scrolled="true"] .topbar::after {
 }
 
 .topbar__search {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
@@ -115,11 +120,13 @@ body[data-scrolled="true"] .topbar::after {
   color: var(--sn-color-text);
   font-size: 0.875rem;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background-color 120ms ease;
 }
 
-.topbar__search:hover {
-  background: var(--sn-color-surface-hover);
+@media (hover: hover) and (pointer: fine) {
+  .topbar__search:hover {
+    background: var(--sn-color-surface-hover);
+  }
 }
 
 .topbar__search svg {
@@ -199,7 +206,7 @@ body[data-scrolled="true"] .topbar::after {
 
 @media (width < 54rem) {
   .topbar {
-    block-size: 60px;
+    block-size: calc(60px + env(safe-area-inset-top, 0px));
   }
 
   .topbar__nav {
@@ -217,8 +224,18 @@ body[data-scrolled="true"] .topbar::after {
     color: var(--sn-color-text);
   }
 
-  .topbar__search :is(span, kbd) {
+  .topbar__search kbd {
     display: none;
+  }
+
+  /* O nome visível sai da tela, mas continua no nome acessível do botão (sem aria-label divergente). */
+  .topbar__search span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
   }
 
   .topbar__search svg {
@@ -245,8 +262,18 @@ body[data-scrolled="true"] .topbar::after {
     min-inline-size: 0;
   }
 
-  .topbar__search :is(span, kbd) {
+  .topbar__search kbd {
     display: none;
+  }
+
+  /* O nome visível sai da tela, mas continua no nome acessível do botão (sem aria-label divergente). */
+  .topbar__search span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
   }
 }
 
@@ -282,8 +309,10 @@ body[data-scrolled="true"] .topbar::after {
   white-space: nowrap;
 }
 
-.section-links__link:hover {
-  color: var(--sn-color-text);
+@media (hover: hover) and (pointer: fine) {
+  .section-links__link:hover {
+    color: var(--sn-color-text);
+  }
 }
 
 .section-links__link[aria-current="page"] {

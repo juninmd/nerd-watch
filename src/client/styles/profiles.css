@@ -26,16 +26,20 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: transform 160ms ease, background-color 160ms ease;
+  transition:
+    transform 160ms var(--nw-ease),
+    background-color 160ms ease;
 }
 
-.nw-profile-tile:hover,
+@media (hover: hover) and (pointer: fine) {
+  .nw-profile-tile:hover {
+    background: var(--sn-color-surface-2, rgb(255 255 255 / 0.06));
+    transform: translateY(-2px);
+  }
+}
+
 .nw-profile-tile:focus-visible {
   background: var(--sn-color-surface-2, rgb(255 255 255 / 0.06));
-  transform: translateY(-2px);
-}
-
-.nw-profile-tile:focus-visible {
   outline: 2px solid var(--sn-color-accent, currentColor);
   outline-offset: 2px;
 }
@@ -44,8 +48,7 @@
   .nw-profile-tile {
     transition: none;
   }
-  .nw-profile-tile:hover,
-  .nw-profile-tile:focus-visible {
+  .nw-profile-tile:hover {
     transform: none;
   }
 }
