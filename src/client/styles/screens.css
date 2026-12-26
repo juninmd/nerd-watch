@@ -72,6 +72,20 @@
   :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea, summary) {
     min-height: var(--sn-hit);
   }
+
+  /* 16 px evita o zoom automático do iOS ao focar; vence o corpo de 15 px dos campos do Sonido. */
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea) {
+    font-size: max(16px, 1em);
+  }
+
+  .section-links__link {
+    justify-content: center;
+    min-inline-size: var(--sn-hit);
+  }
+
+  .billboard__more {
+    min-block-size: var(--sn-hit);
+  }
 }
 
 /* Só o que o Sonido não cobre: `code` em texto corrido e a caixa nativa da seleção em massa. */

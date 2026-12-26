@@ -138,7 +138,7 @@
 @media (hover: hover) {
   .ep-card__mark:not([aria-pressed="true"]) {
     opacity: 0;
-    transition: opacity 0.15s ease;
+    transition: opacity 120ms ease;
   }
 
   .ep-card:is(:hover, :focus-within) .ep-card__mark {

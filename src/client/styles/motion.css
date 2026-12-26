@@ -1,10 +1,10 @@
 /* Movimento: curto e com função. Troca de tela em fusão, e a capa clicada segue até a ficha. */
 ::view-transition-old(root) {
-  animation: nw-fade-out 0.14s ease both;
+  animation: nw-fade-out 120ms ease both;
 }
 
 ::view-transition-new(root) {
-  animation: nw-fade-in 0.26s 0.06s var(--nw-ease) both;
+  animation: nw-fade-in 220ms 40ms var(--nw-ease) both;
 }
 
 /* Topo e barra inferior trocam na hora: sem fusão, o item antigo não fica aceso sobre o novo. */
@@ -22,7 +22,7 @@
 
 ::view-transition-group(poster-fly) {
   z-index: 10;
-  animation-duration: 0.42s;
+  animation-duration: 300ms;
   animation-timing-function: var(--nw-ease);
 }
 
@@ -46,20 +46,37 @@
 }
 
 .billboard__copy {
-  animation: nw-fade-in 0.4s var(--nw-ease) both;
+  animation: nw-fade-in 300ms var(--nw-ease) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .billboard__copy,
   .billboard__art > img,
+  .billboard__pick img,
+  .billboard__pick-fallback,
   .poster-card .sn-artwork__img,
+  .topbar::before,
+  .topbar::after,
+  .topbar__link,
+  .topbar__search,
+  .section-links__link,
+  .home-prompt__field,
+  .billboard__more,
+  .ep-card__mark,
+  .continue-watching-card .sn-poster-card__actions,
+  .nw-profile-tile,
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
     transition: none;
   }
 
-  .poster-card:hover .sn-artwork__img--in {
+  .poster-card:hover .sn-artwork__img--in,
+  .nw-profile-tile:hover {
     transform: none;
   }
 }

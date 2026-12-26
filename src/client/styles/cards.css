@@ -117,8 +117,8 @@
 
 .poster-card .sn-artwork__img {
   transition:
-    opacity 0.3s ease,
-    transform 0.5s var(--nw-ease);
+    opacity 180ms ease,
+    transform 220ms var(--nw-ease);
 }
 
 .poster-card .sn-poster-card__progress {
@@ -176,7 +176,7 @@
     inset-block-start: 6px;
     inset-inline-end: 6px;
     opacity: 0;
-    transition: opacity 0.15s ease;
+    transition: opacity 120ms ease;
   }
 
   .continue-watching-card .sn-poster-card__actions .sn-button {

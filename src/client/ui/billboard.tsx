@@ -29,8 +29,31 @@ const LONG_TITLE = 24;
 export const LONG_SYNOPSIS = 220;
 
 /** Imagem do fundo. `soft` = só há pôster: vira cor, porque esticado ele aparece cortado e borrado. */
-export function BillboardImage({ src, soft, active = true }: { src: string; soft: boolean; active?: boolean }) {
-  return <img src={mediaUrl(src)} alt="" decoding="async" data-active={active || undefined} data-soft={soft || undefined} />;
+export function BillboardImage({
+  src,
+  soft,
+  active = true,
+  priority = false,
+}: {
+  src: string;
+  soft: boolean;
+  active?: boolean;
+  /** Capa principal da tela: entra primeiro e nunca fica em lazy. */
+  priority?: boolean;
+}) {
+  return (
+    <img
+      src={mediaUrl(src)}
+      alt=""
+      width={1280}
+      height={720}
+      decoding="async"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'low'}
+      data-active={active || undefined}
+      data-soft={soft || undefined}
+    />
+  );
 }
 
 export function BillboardCopy({ title, titleAs: Title = 'h1', logo, kicker, facts, synopsis, progress, note, actions }: Omit<BillboardProps, 'backdropUrl' | 'posterUrl'>) {
@@ -80,7 +103,7 @@ export function Billboard({ backdropUrl, posterUrl, ...copy }: BillboardProps) {
   return (
     <section className="billboard" data-art={backdropUrl ? 'wide' : posterUrl ? 'poster' : 'none'} data-inset={copy.titleAs === 'h2' || undefined}>
       <div className="billboard__art" aria-hidden="true">
-        {art && <BillboardImage src={art} soft={!backdropUrl} />}
+        {art && <BillboardImage src={art} soft={!backdropUrl} priority />}
       </div>
       <div className="billboard__main">
         {!backdropUrl && posterUrl && (

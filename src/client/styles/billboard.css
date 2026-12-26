@@ -56,7 +56,7 @@
   object-fit: cover;
   object-position: 50% 22%;
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transition: opacity 240ms var(--nw-ease);
 }
 
 .billboard__art > img[data-active] {
@@ -254,15 +254,36 @@
   object-fit: cover;
   object-position: 50% 25%;
   opacity: 0.55;
-  transition: opacity 0.2s ease;
+  transition: opacity 150ms ease;
 }
 
-.billboard__pick:is(:hover, [aria-pressed="true"]) img {
+@media (hover: hover) and (pointer: fine) {
+  .billboard__pick:hover img {
+    opacity: 1;
+  }
+}
+
+.billboard__pick[aria-pressed="true"] img {
   opacity: 1;
 }
 
 .billboard__pick[aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--sn-color-bg), 0 0 0 4px var(--sn-color-text);
+}
+
+.billboard__pick-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--sn-color-text-faint);
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.billboard__pick[aria-pressed="true"] .billboard__pick-fallback {
+  color: var(--sn-color-text);
 }
 
 .billboard__pick-label {
