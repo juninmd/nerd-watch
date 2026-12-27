@@ -13,6 +13,7 @@ import { PageHead } from '../ui/page-head.tsx';
 import { RetryState } from '../ui/retry-state.tsx';
 import { ConnCard } from './conn-card.tsx';
 import { DriveConnect } from './drive-connect.tsx';
+import { IptvCard } from './iptv-card.tsx';
 import { SourceCard } from './source-card.tsx';
 import { TraktActions } from './trakt-actions.tsx';
 
@@ -134,6 +135,7 @@ export function ConnectionsPage({ query }: { query: URLSearchParams }) {
         <section aria-labelledby="video-connections">
           <Stack gap="md">
             <Text as="h2" id="video-connections" size="lg" weight="strong">Fontes de vídeo</Text>
+            <IptvCard />
             {sources === 'loading' ? (
               <Skeleton label="Carregando fontes de vídeo" rows={3} />
             ) : sources === 'error' ? (

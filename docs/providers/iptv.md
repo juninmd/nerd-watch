@@ -1,6 +1,20 @@
-# IPTV (lista M3U)
+# IPTV (servidor Xtream e lista M3U)
 
-Cole o link de uma lista M3U/M3U8 em **Canais → Conexões → IPTV** e cada canal da lista vira um item para assistir ao vivo.
+Duas formas de entrar, as duas no cartão **IPTV** de **Conexões**:
+
+1. **Servidor com usuário e senha** (padrão Xtream Codes, o que a maioria dos provedores entrega): servidor, usuário e senha, ou o link
+   completo que o provedor mandou (`get.php?username=…&password=…`, ou o endereço com `usuário:senha@` antes do servidor). **Testar conexão** mostra se a conta está ativa,
+   a validade e quantas telas ao mesmo tempo; as categorias de **TV ao vivo** e **Filmes** aparecem com a contagem, é só marcar o que quer e **Adicionar**.
+   Cada tipo vira um canal do app (`servidor · TV ao vivo`, `servidor · Filmes`).
+2. **Lista M3U/M3U8**: cole o link e cada canal da lista vira um item.
+
+Ao vivo toca em HLS (`.m3u8`): o padrão dos painéis é MPEG-TS cru, que o navegador não toca, então o app pede `.m3u8` (também troca `.ts` por `.m3u8` em
+listas M3U no formato Xtream). Filmes tocam em MP4/WebM/MOV; os em MKV/AVI ficam de fora e o cartão diz quantos. Canais que exigem `Referer` ou
+`User-Agent` (`http-referrer`/`http-user-agent` e `#EXTVLCOPT`) recebem os mesmos cabeçalhos, inclusive nos segmentos.
+
+Não faz ainda: séries (Xtream `get_series`), guia de programação (EPG), favoritos por canal e catch-up.
+
+
 **O app não traz nenhuma lista**: o link é seu, fica só no seu banco local e as listas públicas do GitHub (por exemplo as do
 projeto iptv-org) servem apenas de teste. Use só listas legais e que você tem direito de assistir.
 
@@ -24,7 +38,8 @@ projeto iptv-org) servem apenas de teste. Use só listas legais e que você tem 
 O servidor busca qualquer endereço que a lista aponta, então a barreira de SSRF (`providers/iptv/guard.ts`) vale em **cada salto**,
 inclusive redirects: só `http(s)` sem usuário e senha, e só host cujo DNS resolve **somente** para IP público (loopback, rede local,
 CGNAT, link-local/metadata e IPv6 equivalentes são recusados). Risco que sobra: DNS rebinding entre a checagem e a conexão.
-O link da lista pode levar usuário e senha do provedor na query, por isso ele nunca vira link clicável na tela.
+O link da lista, o usuário e a senha do provedor ficam só no banco local (no `handle` do canal e no endereço de cada item, que vão junto no backup): trate o arquivo de backup como segredo.
+Eles nunca viram link clicável na tela nem aparecem em mensagem de erro.
 
 ## Homologação (2026-12-20)
 

@@ -4,6 +4,8 @@ export interface IptvEntry {
   logo: string | null;
   group: string | null;
   tvgId: string | null;
+  referrer: string | null;
+  userAgent: string | null;
 }
 
 const ATTR = /([A-Za-z0-9_-]+)="([^"]*)"/g;
@@ -24,10 +26,17 @@ const isHttp = (value: string): boolean => /^https?:\/\//i.test(value);
 export const parseM3u = (text: string, limit: number): IptvEntry[] => {
   const out: IptvEntry[] = [];
   let pending: { name: string; attrs: Map<string, string> } | null = null;
+  const opts = new Map<string, string>();
   for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
     const line = raw.trim();
     if (line === '') continue;
+    if (line.startsWith('#EXTVLCOPT:')) {
+      const eq = line.indexOf('=');
+      if (eq > 0) opts.set(line.slice('#EXTVLCOPT:'.length, eq).toLowerCase(), line.slice(eq + 1).trim());
+      continue;
+    }
     if (line.startsWith('#EXTINF')) {
+      opts.clear();
       const comma = line.lastIndexOf(',');
       const attrs = attributesOf(comma === -1 ? line : line.slice(0, comma));
       const title = comma === -1 ? '' : line.slice(comma + 1).trim();
@@ -44,6 +53,8 @@ export const parseM3u = (text: string, limit: number): IptvEntry[] => {
         logo: logo && isHttp(logo) ? logo : null,
         group: group ? group.slice(0, 120) : null,
         tvgId: pending.attrs.get('tvg-id') || null,
+        referrer: pending.attrs.get('http-referrer') || opts.get('http-referrer') || null,
+        userAgent: pending.attrs.get('http-user-agent') || opts.get('http-user-agent') || null,
       });
       if (out.length >= limit) break;
     }
