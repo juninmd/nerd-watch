@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { assertPublicUrl, isPublicIp, setResolverForTests } from '../../../src/server/providers/iptv/guard.ts';
+import { cleanHints, headersOf, splitHints, withHints } from '../../../src/server/providers/iptv/hints.ts';
 import { makeToken, readToken, rewriteManifest } from '../../../src/server/providers/iptv/hls.ts';
 import { looksLikeM3u, parseM3u } from '../../../src/server/providers/iptv/m3u.ts';
 
@@ -20,7 +21,7 @@ describe('parseM3u', () => {
   test('lê nome, grupo, logo e id; ignora opções, URL não http e logo perigoso', () => {
     const out = parseM3u(LIST, 100);
     expect(out.map((e) => e.name)).toEqual(['Canal A (720p)', 'Canal D']);
-    expect(out[0]).toEqual({ name: 'Canal A (720p)', url: 'https://a.example/live.m3u8', logo: 'https://img/a.png', group: 'News;Brasil', tvgId: 'A.br' });
+    expect(out[0]).toEqual({ name: 'Canal A (720p)', url: 'https://a.example/live.m3u8', logo: 'https://img/a.png', group: 'News;Brasil', tvgId: 'A.br', referrer: null, userAgent: 'X' });
     expect(out[1]?.logo).toBeNull();
   });
   test('respeita o teto e recusa o que não é lista', () => {
@@ -46,12 +47,46 @@ describe('guarda de SSRF', () => {
   });
 });
 
+describe('cabeçalhos por canal', () => {
+  test('lê http-referrer e http-user-agent do #EXTINF e do #EXTVLCOPT, sem vazar de um canal para o outro', () => {
+    const out = parseM3u(
+      `#EXTM3U
+#EXTINF:-1 http-referrer="https://site.example/",Com atributo
+https://a.example/1.m3u8
+#EXTINF:-1,Com opção
+#EXTVLCOPT:http-referrer=https://outro.example/
+#EXTVLCOPT:http-user-agent=Player/1.0
+https://a.example/2.m3u8
+#EXTINF:-1,Sem nada
+https://a.example/3.m3u8
+`,
+      10,
+    );
+    expect(out.map((e) => [e.referrer, e.userAgent])).toEqual([
+      ['https://site.example/', null],
+      ['https://outro.example/', 'Player/1.0'],
+      [null, null],
+    ]);
+  });
+  test('valor de lista de terceiros não vira injeção de cabeçalho; vai e volta pelo fragmento e pelo token', async () => {
+    expect(cleanHints({ referrer: 'javascript:alert(1)', userAgent: 'ok\r\nX-Evil: 1' })).toEqual({});
+    expect(cleanHints({ referrer: 'https://a.example/', userAgent: 'P/1' })).toEqual({ referrer: 'https://a.example/', userAgent: 'P/1' });
+    const ref = withHints('https://cdn.example/a.m3u8?x=1', { referrer: 'https://site.example/', userAgent: 'P/1' });
+    expect(splitHints(ref)).toEqual({ url: 'https://cdn.example/a.m3u8?x=1', hints: { referrer: 'https://site.example/', userAgent: 'P/1' } });
+    expect(withHints('https://cdn.example/a.m3u8', {})).toBe('https://cdn.example/a.m3u8');
+    expect(headersOf({ referrer: 'https://site.example/' })).toEqual({ Referer: 'https://site.example/' });
+    const rewritten = await rewriteManifest('#EXTM3U\nseg.ts\n', 'https://cdn.example/x/i.m3u8', { referrer: 'https://site.example/' });
+    const token = /t=(\S+)/.exec(rewritten)?.[1] as string;
+    expect(await readToken(token)).toEqual({ url: 'https://cdn.example/x/seg.ts', hints: { referrer: 'https://site.example/' } });
+  });
+});
+
 describe('proxy HLS', () => {
   test('token só vale para o que foi assinado', async () => {
     const token = await makeToken('https://cdn.example/seg1.ts');
-    expect(await readToken(token)).toBe('https://cdn.example/seg1.ts');
+    expect(await readToken(token)).toEqual({ url: 'https://cdn.example/seg1.ts', hints: {} });
     const [payload] = token.split('.');
-    const forged = `${Buffer.from('http://127.0.0.1/admin').toString('base64url')}.${token.split('.')[1]}`;
+    const forged = `${Buffer.from(JSON.stringify({ u: 'http://127.0.0.1/admin' })).toString('base64url')}.${token.split('.')[1]}`;
     expect(await readToken(forged)).toBeNull();
     expect(await readToken(`${payload}.`)).toBeNull();
     expect(await readToken('lixo')).toBeNull();
@@ -69,7 +104,7 @@ https://other.example/2.ts?a=1
     const out = await rewriteManifest(manifest, 'https://cdn.example/live/index.m3u8');
     const proxied = [...out.matchAll(/\/api\/iptv\/hls\?t=([\w-]+\.[\w-]+)/g)].map((m) => m[1] as string);
     expect(proxied).toHaveLength(4);
-    expect(await Promise.all(proxied.map(readToken))).toEqual(['https://cdn.example/live/key.bin', 'https://cdn.example/live/init.mp4', 'https://cdn.example/live/seg/1.ts', 'https://other.example/2.ts?a=1']);
+    expect((await Promise.all(proxied.map(readToken))).map((t) => t?.url)).toEqual(['https://cdn.example/live/key.bin', 'https://cdn.example/live/init.mp4', 'https://cdn.example/live/seg/1.ts', 'https://other.example/2.ts?a=1']);
     expect(out).toContain('URI="data:text/plain,x"');
     expect(out).toContain('#EXT-X-KEY:METHOD=AES-128');
     expect(out).not.toContain('seg/1.ts\n');

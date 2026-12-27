@@ -41,15 +41,15 @@ describe('handle e itens', () => {
   });
   test('id estável por link, sem repetir canal, grupo vira segunda linha', () => {
     const items = toItems([
-      { name: 'A', url: 'https://x.example/a.m3u8', logo: null, group: 'News', tvgId: null },
-      { name: 'A2', url: 'https://x.example/a.m3u8', logo: null, group: null, tvgId: null },
-      { name: 'B', url: 'https://x.example/b.m3u8', logo: null, group: null, tvgId: null },
+      { name: 'A', url: 'https://x.example/a.m3u8', logo: null, group: 'News', tvgId: null, referrer: null, userAgent: null },
+      { name: 'A2', url: 'https://x.example/a.m3u8', logo: null, group: null, tvgId: null, referrer: null, userAgent: null },
+      { name: 'B', url: 'https://x.example/b.m3u8', logo: null, group: null, tvgId: null, referrer: null, userAgent: null },
     ]);
     expect(items).toHaveLength(2);
     expect(items[0]?.caption).toBe('A\nNews');
     expect(items[0]?.messageId).toMatch(/^\d+$/);
     expect(Number.isSafeInteger(Number(items[0]?.messageId))).toBe(true);
-    expect(toItems([{ name: 'A', url: 'https://x.example/a.m3u8', logo: null, group: null, tvgId: null }])[0]?.messageId).toBe(items[0]?.messageId as string);
+    expect(toItems([{ name: 'A', url: 'https://x.example/a.m3u8', logo: null, group: null, tvgId: null, referrer: null, userAgent: null }])[0]?.messageId).toBe(items[0]?.messageId as string);
   });
   test('HLS é tudo que não tem extensão de vídeo comum', () => {
     expect(isHlsRef('https://x.example/a.m3u8')).toBe(true);
@@ -90,6 +90,21 @@ describe('source', () => {
     expect(await hls.text()).toMatch(/^#EXTM3U\n#EXTINF:6,\n\/api\/iptv\/hls\?t=/);
     const mp4 = await iptvSource.play({ handle: 'x', fileRef: 'https://cdn.example/b/stream.mp4', range: 'bytes=0-9' });
     expect(await mp4.text()).toBe('bytes');
+  });
+  test('play manda o Referer e o User-Agent do canal, também nos segmentos', async () => {
+    const seen: Record<string, string>[] = [];
+    respond = (url, init) => {
+      seen.push(Object.fromEntries(new Headers(init?.headers).entries()));
+      return url.endsWith('.m3u8') ? new Response('#EXTM3U\n#EXTINF:6,\nseg1.ts\n') : new Response('seg', { headers: { 'content-type': 'video/mp2t' } });
+    };
+    const [item] = toItems([{ name: 'A', url: 'https://cdn.example/a/index.m3u8', logo: null, group: null, tvgId: null, referrer: 'https://site.example/', userAgent: 'Player/1.0' }]);
+    expect(item?.fileRef).toContain('#nw-r=');
+    const manifest = await (await iptvSource.play({ handle: 'x', fileRef: item?.fileRef as string, range: undefined })).text();
+    await new Hono().route('/api/iptv', iptvRoutes).request(/\/api\/iptv\/hls\?t=\S+/.exec(manifest)?.[0] as string, { headers: { Host: 'localhost' } });
+    expect(seen.map((h) => [h.referer, h['user-agent']])).toEqual([
+      ['https://site.example/', 'Player/1.0'],
+      ['https://site.example/', 'Player/1.0'],
+    ]);
   });
   test('corpo que não é manifesto nem vídeo vira erro claro', async () => {
     respond = () => new Response('<html>login</html>', { headers: { 'content-type': 'text/html' } });

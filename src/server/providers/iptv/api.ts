@@ -88,6 +88,21 @@ export const fetchPlaylist = async (url: string): Promise<{ entries: IptvEntry[]
   return { entries, finalUrl: res.finalUrl };
 };
 
+const JSON_MAX_BYTES = 40 * 1024 * 1024;
+
+/** GET JSON de um painel. Erro de rede, corpo grande demais ou texto que não é JSON viram mensagem nossa (o corpo cru nunca sai daqui). */
+export const fetchJson = async (url: string): Promise<unknown> => {
+  const res = await guardedCapped(url, JSON_MAX_BYTES, PLAYLIST_TIMEOUT_MS);
+  if (res.status === 401 || res.status === 403) throw new SourceError('usuário ou senha não aceitos pelo servidor', 400);
+  if (res.status < 200 || res.status >= 300) throw new SourceError(`o servidor respondeu ${res.status}`, 502);
+  if (!res.bytes) throw new SourceError('resposta grande demais do servidor', 502);
+  try {
+    return JSON.parse(new TextDecoder().decode(res.bytes)) as unknown;
+  } catch {
+    throw new SourceError('o endereço não parece um servidor IPTV (Xtream Codes)', 400);
+  }
+};
+
 const isImage = (bytes: Uint8Array): boolean => (bytes[0] === 0xff && bytes[1] === 0xd8) || (bytes[0] === 0x89 && bytes[1] === 0x50);
 
 /** Logo do canal (jpeg/png; SVG e o resto ficam de fora, o `saveThumb` também só aceita estes). */
