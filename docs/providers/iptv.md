@@ -3,7 +3,7 @@
 Duas formas de entrar, as duas no cartão **IPTV** de **Conexões**:
 
 1. **Servidor com usuário e senha** (padrão Xtream Codes, o que a maioria dos provedores entrega): servidor, usuário e senha, ou o link
-   completo que o provedor mandou (`get.php?username=…&password=…`, ou `http://usuario:senha@servidor`). **Testar conexão** mostra se a conta está ativa,
+   completo que o provedor mandou (`get.php?username=…&password=…`, ou o endereço com `usuário:senha@` antes do servidor). **Testar conexão** mostra se a conta está ativa,
    a validade e quantas telas ao mesmo tempo; as categorias de **TV ao vivo** e **Filmes** aparecem com a contagem, é só marcar o que quer e **Adicionar**.
    Cada tipo vira um canal do app (`servidor · TV ao vivo`, `servidor · Filmes`).
 2. **Lista M3U/M3U8**: cole o link e cada canal da lista vira um item.

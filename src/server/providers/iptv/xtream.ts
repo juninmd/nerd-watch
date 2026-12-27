@@ -33,7 +33,7 @@ const num = (v: unknown): number | null => {
 };
 
 /**
- * Aceita como o usuário cola: `host:8080`, `http://host:8080/c/`, `http://usuario:senha@host`, ou o link `get.php?username=…&password=…`
+ * Aceita como o usuário cola: `host:8080`, `http://host:8080/c/`, o endereço com `usuário:senha@` antes do host, ou o link `get.php?username=…&password=…`
  * (o que o provedor entrega). Usuário e senha dos campos separados valem quando o endereço não os traz.
  */
 export const parseXtreamLogin = (server: string, username: string, password: string): XtreamLogin | null => {
