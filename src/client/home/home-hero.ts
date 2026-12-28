@@ -1,4 +1,5 @@
 import type { LibraryItemDto } from '../api/index.ts';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
 export interface EpisodeRef {
   season: number;
@@ -10,9 +11,9 @@ export interface EpisodeRef {
  * episódio conhecido (fila de próximos), mostra ele; sem isso, diz onde a pessoa parou. Sem DOM.
  */
 export const progressLabel = (item: LibraryItemDto, next?: EpisodeRef): string | undefined => {
-  if (next) return `T${next.season} · Ep ${next.episode}`;
+  if (next) return episodeLabel(next.season, next.episode);
   const { currentSeason: season, currentEpisode: episode } = item;
-  return season !== null && episode !== null ? `parou em T${season} · Ep ${episode}` : undefined;
+  return season !== null && episode !== null ? `parou ${season === 0 ? 'no' : 'em'} ${episodeLabel(season, episode)}` : undefined;
 };
 
 /** Quantos títulos em andamento o destaque oferece para escolher. */

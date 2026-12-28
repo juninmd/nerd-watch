@@ -117,7 +117,7 @@ describe('GET /api/calendar/event.ics', () => {
     expect(res.status).toBe(200);
     const lines = unfold(await res.text());
     expect(lines).toContain('UID:episode|tmdb|demo-horizonte-vermelho|S0E1@nerd-watch');
-    expect(lines).toContain('SUMMARY:Horizonte Vermelho · T0 Ep 1');
+    expect(lines).toContain('SUMMARY:Horizonte Vermelho · Especial 1');
   });
 
   test('filme vira evento de estreia de dia inteiro', async () => {

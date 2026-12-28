@@ -1,4 +1,5 @@
 import type { CalendarEntry } from '../repo/calendar.ts';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
 /** Gerador de iCalendar (RFC 5545) puro: entradas in, texto out, sem I/O nem relógio oculto. */
 
@@ -89,7 +90,7 @@ const eventLines = (entry: CalendarEntry, stamp: string): string[] => {
   const start = parseDay(entry.date);
   if (!start) return [];
   const end = new Date(start.getTime() + DAY_MS);
-  const summary = entry.kind === 'episode' ? `${entry.titleName} · T${entry.seasonNumber} Ep ${entry.episodeNumber}` : `${entry.titleName} (estreia)`;
+  const summary = entry.kind === 'episode' ? `${entry.titleName} · ${episodeLabel(entry.seasonNumber, entry.episodeNumber, `T${entry.seasonNumber} Ep ${entry.episodeNumber}`)}` : `${entry.titleName} (estreia)`;
   const lines = [
     'BEGIN:VEVENT',
     `UID:${uidOf(entry)}`,

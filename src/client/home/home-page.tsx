@@ -29,6 +29,7 @@ import { interleave, trendingLabels } from './trending-model.ts';
 import { upNextPath } from './up-next-path.ts';
 import { useHomeData } from './use-home-data.ts';
 import { resumeRoutes, useResumeEntries, watchingFraction } from './watching-progress.ts';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
 const list = <T,>(value: T[] | string | null): T[] => (Array.isArray(value) ? value : []);
 
@@ -130,7 +131,7 @@ export function HomePage() {
                 key={`${item.titleId}:${item.seasonNumber}:${item.episodeNumber}`}
                 title={item.title.title}
                 posterUrl={item.title.posterUrl}
-                meta={`T${item.seasonNumber} · Ep ${item.episodeNumber}${item.episodeName ? `: ${item.episodeName}` : ''}`}
+                meta={`${episodeLabel(item.seasonNumber, item.episodeNumber)}${item.episodeName ? `: ${item.episodeName}` : ''}`}
                 flag={posterFlag('watching', item.newEpisodes)}
                 onClick={() => navigate(upNextPath(item))}
               />

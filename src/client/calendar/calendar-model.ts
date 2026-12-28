@@ -1,4 +1,5 @@
 import type { CalendarEntryDto, CalendarInfoDto, CalendarOrigin } from '../api/index.ts';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
 /** Regras da Agenda sem DOM: origem, onde assistir, chaves e rótulos dos cartões. */
 
@@ -45,7 +46,7 @@ export const calendarEventIcsPath = (e: AgendaEntry): string => {
 
 export const episodeLine = (e: AgendaEntry): string =>
   e.kind === 'episode'
-    ? `T${e.seasonNumber} · Ep ${e.episodeNumber}${e.episodeName ? `: ${e.episodeName}` : ''}`
+    ? `${episodeLabel(e.seasonNumber, e.episodeNumber)}${e.episodeName ? `: ${e.episodeName}` : ''}`
     : 'Estreia do filme';
 
 export const ratingText = (rating: number | null | undefined): string => (rating ? rating.toFixed(1) : '');

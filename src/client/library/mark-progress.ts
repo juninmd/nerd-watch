@@ -1,6 +1,7 @@
 import { markProgressThrough, patchLibrary, removeFromLibrary, type MarkThroughResult } from '../api/index.ts';
 import { showToast } from '../app/state.ts';
 import type { EpisodeMarker } from './episode-progress.ts';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
 /** Desfaz a marcação com o estado que estava antes (ou tira a entrada, se a série não estava na lista). */
 const undoMark = (titleId: string, result: MarkThroughResult, onChange: (m: EpisodeMarker | null) => void): void => {
@@ -28,7 +29,7 @@ export const markThrough = (titleId: string, season: number, episode: number, on
         return;
       }
       onChange({ season, episode });
-      showToast(`Marcado até T${season} · Ep ${episode}`, { label: 'Desfazer', run: () => undoMark(titleId, res, onChange) });
+      showToast(`Marcado até ${episodeLabel(season, episode)}`, { label: 'Desfazer', run: () => undoMark(titleId, res, onChange) });
     },
     (err: unknown) => {
       showToast('Não foi possível marcar');

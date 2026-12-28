@@ -11,6 +11,7 @@ import { Rail } from '../ui/rail.tsx';
 import { StatStrip } from '../ui/stat-strip.tsx';
 import { titlePath } from '../ui/title-link.ts';
 import type { HomeKpi, SourceRow } from './home-status.ts';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
 /** Faixa de números do dia e saúde das fontes: o que fazer agora e o que falta ligar, sem sair do início. */
 export function HomeStatus({ kpis, rows }: { kpis: HomeKpi[]; rows: SourceRow[] }) {
@@ -62,7 +63,7 @@ export function HomeYearStrip({ strip }: { strip: YearStrip }) {
 
 const entryLine = (e: CalendarEntryDto): string =>
   e.kind === 'episode'
-    ? `T${e.seasonNumber} · Ep ${e.episodeNumber}${e.episodeName ? `: ${e.episodeName}` : ''}`
+    ? `${episodeLabel(e.seasonNumber, e.episodeNumber)}${e.episodeName ? `: ${e.episodeName}` : ''}`
     : 'estreia do filme';
 
 /** "Hoje e amanhã": lançamentos dos dois dias; cada cartão leva à ficha do título. */

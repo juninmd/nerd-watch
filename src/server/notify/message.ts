@@ -1,4 +1,5 @@
 import type { CalendarEntry } from '../repo/calendar.ts';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
 /** Conteúdo do aviso. Só título e datas: nada de conta, e-mail ou identificador do usuário. */
 export interface NotifyMessage {
@@ -13,7 +14,7 @@ export interface NotifyMessage {
 
 export const buildMessage = (entry: CalendarEntry, daysUntil: number): NotifyMessage => {
   const when = daysUntil === 0 ? 'hoje' : `em ${daysUntil} dia${daysUntil === 1 ? '' : 's'}`;
-  const what = entry.kind === 'episode' ? `T${entry.seasonNumber}E${entry.episodeNumber}` : 'estreia';
+  const what = entry.kind === 'episode' ? episodeLabel(entry.seasonNumber, entry.episodeNumber, `T${entry.seasonNumber}E${entry.episodeNumber}`) : 'estreia';
   return {
     kind: entry.kind,
     title: entry.titleName,
