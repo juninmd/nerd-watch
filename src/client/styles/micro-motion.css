@@ -1,0 +1,206 @@
+/* Microanimações: resposta ao toque, ao cursor e à chegada do conteúdo. Só `opacity`, `translate`, `scale` e `rotate`,
+   que não refazem o layout. Tudo mora sob `no-preference`: com movimento reduzido vale o estado parado, já completo.
+   Propriedades individuais em vez de `transform`, que os componentes do Sonido já usam no clique e no hover. */
+@keyframes nw-card-in {
+  from {
+    opacity: 0;
+    /* Encolhe em vez de descer: deslocar para baixo criaria rolagem vertical dentro do trilho (↓ no controle da TV). */
+    scale: 0.92;
+  }
+}
+
+@keyframes nw-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes nw-fill {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes nw-pop {
+  from {
+    scale: 0.4;
+  }
+}
+
+@keyframes nw-rank-in {
+  from {
+    opacity: 0;
+    translate: 35% 0;
+  }
+}
+
+@keyframes nw-drift {
+  to {
+    opacity: 0.25;
+    translate: 0 4rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ——— Chegada: cartões em cascata, do primeiro ao oitavo; daí em diante entram juntos ——— */
+  .rail__track > *,
+  .poster-grid > :nth-child(-n + 24),
+  .episodes__grid > :nth-child(-n + 12),
+  .stat-strip > * {
+    animation: nw-card-in 380ms var(--nw-ease) calc(var(--nw-step, 8) * 35ms) backwards;
+  }
+
+  :is(.rail__track, .poster-grid, .episodes__grid, .stat-strip, .billboard__copy) > :nth-child(1) { --nw-step: 0; }
+  :is(.rail__track, .poster-grid, .episodes__grid, .stat-strip, .billboard__copy) > :nth-child(2) { --nw-step: 1; }
+  :is(.rail__track, .poster-grid, .episodes__grid, .stat-strip, .billboard__copy) > :nth-child(3) { --nw-step: 2; }
+  :is(.rail__track, .poster-grid, .episodes__grid, .stat-strip, .billboard__copy) > :nth-child(4) { --nw-step: 3; }
+  :is(.rail__track, .poster-grid, .episodes__grid, .stat-strip, .billboard__copy) > :nth-child(5) { --nw-step: 4; }
+  :is(.rail__track, .poster-grid, .episodes__grid, .stat-strip, .billboard__copy) > :nth-child(6) { --nw-step: 5; }
+  :is(.rail__track, .poster-grid, .episodes__grid, .stat-strip, .billboard__copy) > :nth-child(7) { --nw-step: 6; }
+  :is(.rail__track, .poster-grid, .episodes__grid, .stat-strip, .billboard__copy) > :nth-child(8) { --nw-step: 7; }
+
+  .billboard__copy > * {
+    animation: nw-rise 420ms var(--nw-ease) calc(var(--nw-step, 8) * 45ms) backwards;
+  }
+
+  .title-panel:not([hidden]) {
+    animation: nw-rise 240ms var(--nw-ease) backwards;
+  }
+
+  .rail[data-shape="ranked"] .sn-poster-card__rank {
+    animation: nw-rank-in 520ms var(--nw-ease) 220ms backwards;
+  }
+
+  /* Progresso enche até onde a pessoa parou. */
+  .billboard__progress i,
+  .poster-card .sn-poster-card__progress > * {
+    transform-origin: 0 50%;
+    animation: nw-fill 700ms var(--nw-ease) 260ms backwards;
+  }
+
+  /* Trilho fora da tela espera: a cascata começa quando ele aparece (ui/rail.tsx). */
+  .rail:not([data-seen]) > .rail__track * {
+    animation-play-state: paused;
+  }
+
+  /* ——— Destaque: a arte assenta ao entrar em cena ——— */
+  .billboard__art > img:not([data-soft]) {
+    scale: 1.06;
+    transition:
+      opacity 420ms var(--nw-ease),
+      scale 1400ms var(--nw-ease);
+  }
+
+  .billboard__art > img[data-active]:not([data-soft]) {
+    scale: 1;
+
+    @starting-style {
+      scale: 1.06;
+    }
+  }
+
+  .billboard__pick {
+    transition: scale 220ms var(--nw-ease);
+  }
+
+  .billboard__pick:active {
+    scale: 0.95;
+  }
+
+  /* ——— Ícones: respondem ao cursor e confirmam a ação ——— */
+  .topbar__brand > svg,
+  .topbar__search > svg,
+  .home-prompt__field > svg,
+  .rail__nav svg {
+    transition:
+      rotate 700ms var(--nw-ease),
+      scale 220ms var(--nw-ease),
+      translate 220ms var(--nw-ease);
+  }
+
+  .ep-card__mark svg {
+    transition: scale 320ms var(--sn-ease-spring);
+  }
+
+  .tabbar__link svg {
+    transition: scale 280ms var(--sn-ease-spring);
+  }
+
+  .nw-pop {
+    animation: nw-pop 320ms var(--sn-ease-spring);
+  }
+
+  .ep-card__mark[aria-pressed="true"] svg {
+    scale: 1.2;
+  }
+
+  .tabbar__link[aria-current="page"] svg {
+    scale: 1.1;
+  }
+
+  .tabbar__link:active svg {
+    scale: 0.86;
+  }
+
+  /* ——— Cartões ——— */
+  .poster-card .sn-poster-card__art,
+  .ep-card__art {
+    transition:
+      translate 220ms var(--nw-ease),
+      scale 220ms var(--nw-ease),
+      box-shadow 160ms ease;
+  }
+
+  .ep-card__art .sn-artwork__img {
+    transition:
+      opacity 240ms ease,
+      transform 420ms var(--nw-ease);
+  }
+
+  .poster-card:active .sn-poster-card__art,
+  .ep-card:has(.ep-card__open:active) .ep-card__art {
+    scale: 0.97;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .poster-card:hover .sn-poster-card__art {
+      translate: 0 -4px;
+    }
+
+    .ep-card:has(.ep-card__open:hover) .sn-artwork__img--in {
+      transform: scale(1.045);
+    }
+
+    .billboard__pick:hover {
+      scale: 1.05;
+    }
+
+    /* O rolo de filme da marca gira. */
+    .topbar__brand:hover > svg {
+      rotate: 180deg;
+    }
+
+    :is(.topbar__search, .home-prompt__field):hover > svg {
+      rotate: -12deg;
+      scale: 1.12;
+    }
+
+    .rail__nav > :first-child:hover svg {
+      translate: -3px 0;
+    }
+
+    .rail__nav > :last-child:hover svg {
+      translate: 3px 0;
+    }
+  }
+
+  /* A arte fica para trás e escurece enquanto a página rola. Sem suporte, ela só rola junto. */
+  @supports ((animation-timeline: scroll()) and (animation-range: 0 60svh)) {
+    html:not([data-tv]) .billboard:not([data-inset]) > .billboard__art {
+      animation: nw-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70svh;
+    }
+  }
+}

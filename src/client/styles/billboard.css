@@ -56,7 +56,7 @@
   object-fit: cover;
   object-position: 50% 22%;
   opacity: 0;
-  transition: opacity 240ms var(--nw-ease);
+  transition: opacity 420ms var(--nw-ease);
 }
 
 .billboard__art > img[data-active] {

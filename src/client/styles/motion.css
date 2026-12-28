@@ -4,7 +4,12 @@
 }
 
 ::view-transition-new(root) {
-  animation: nw-fade-in 220ms 40ms var(--nw-ease) both;
+  animation: nw-page-in 260ms 40ms var(--nw-ease) both;
+}
+
+/* A tela nova vem do lado para onde a pessoa está indo; "Voltar" inverte. */
+html[data-vt="back"]::view-transition-new(root) {
+  --nw-page-from: -20px;
 }
 
 /* Topo e barra inferior trocam na hora: sem fusão, o item antigo não fica aceso sobre o novo. */
@@ -38,15 +43,34 @@
   }
 }
 
-@keyframes nw-fade-in {
+@keyframes nw-page-in {
   from {
     opacity: 0;
-    translate: 0 8px;
+    translate: var(--nw-page-from, 20px) 0;
   }
 }
 
-.billboard__copy {
-  animation: nw-fade-in 300ms var(--nw-ease) both;
+/* A marca do item atual desliza de um link ao outro: cada menu tem a sua, e só uma existe por vez. */
+::view-transition-group(nw-mark-top),
+::view-transition-group(nw-mark-tab),
+::view-transition-group(nw-mark-section) {
+  z-index: 11;
+  animation-duration: 320ms;
+  animation-timing-function: var(--nw-ease);
+}
+
+::view-transition-old(nw-mark-top),
+::view-transition-old(nw-mark-tab),
+::view-transition-old(nw-mark-section) {
+  display: none;
+}
+
+::view-transition-new(nw-mark-top),
+::view-transition-new(nw-mark-tab),
+::view-transition-new(nw-mark-section) {
+  block-size: 100%;
+  inline-size: 100%;
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -54,7 +78,6 @@
     scroll-behavior: auto;
   }
 
-  .billboard__copy,
   .billboard__art > img,
   .billboard__pick img,
   .billboard__pick-fallback,
