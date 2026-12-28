@@ -4,6 +4,7 @@ import { getTitleStreams, type TitleStreamsQuery } from '../api/stremio.ts';
 import { navigate } from '../app/router.ts';
 import { type PlaySource, playPath, playTarget, type SeasonCount } from '../player/episode-play-model.ts';
 import { Icon } from '../ui/icon.tsx';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
 export interface PlayTargetButtonProps {
   source: PlaySource;
@@ -27,7 +28,7 @@ export function PlayTargetButton({ source, id, seasons, marker, query }: PlayTar
     if (q) void getTitleStreams(q).catch(() => undefined);
   }, [key]);
   if (!target) return null;
-  const code = `T${target.season} E${target.episode}`;
+  const code = episodeLabel(target.season, target.episode, `T${target.season} E${target.episode}`);
   return (
     <Button
       variant="primary"

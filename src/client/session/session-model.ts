@@ -1,4 +1,5 @@
 import type { SessionOptionDto } from '../api/recommendations.ts';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
 /**
  * Lógica pura de "Sessão agora": dado o tempo disponível e os candidatos (filmes da fila e próximos episódios),
@@ -87,7 +88,7 @@ export const formatSessionMinutes = (minutes: number): string => {
 };
 
 export const episodeCode = (episode: NonNullable<SessionOptionDto['episode']>): string =>
-  `T${episode.seasonNumber} E${episode.episodeNumber}`;
+  episodeLabel(episode.seasonNumber, episode.episodeNumber, `T${episode.seasonNumber} E${episode.episodeNumber}`);
 
 /** Linha curta do cartão: tipo/episódio, duração e sobra (ou "no limite"). */
 export const sessionPickMeta = (pick: SessionPick): string => {

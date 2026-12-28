@@ -1,10 +1,11 @@
 import { patchLibrary, removeFromLibrary } from '../api/index.ts';
 import type { LinkedProgressDto } from '../api/playback.ts';
 import { showToast } from '../app/state.ts';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
 /** Vídeo de canal vinculado avançou "Onde parei": avisa com desfazer, que volta exatamente ao estado anterior. */
 export const announceLinkedProgress = (p: LinkedProgressDto): void => {
-  showToast(`Onde parei: T${p.seasonNumber} · Ep ${p.episodeNumber}`, { label: 'Desfazer', run: () => undoLinkedProgress(p) });
+  showToast(`Onde parei: ${episodeLabel(p.seasonNumber, p.episodeNumber)}`, { label: 'Desfazer', run: () => undoLinkedProgress(p) });
 };
 
 const undoLinkedProgress = (p: LinkedProgressDto): void => {

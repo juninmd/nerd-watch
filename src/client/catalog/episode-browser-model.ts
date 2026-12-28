@@ -1,6 +1,7 @@
 import type { WatchStatus } from '../../server/types.ts';
 import { pluralize } from '../ui/pluralize.ts';
 import { type EpisodeMarker, isEpisodeWatched } from '../library/episode-progress.ts';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
 /** Episódio no formato comum das fichas (TMDB e TVmaze): a tela de episódios não sabe de onde veio. */
 export interface EpisodeView {
@@ -97,8 +98,9 @@ export const seasonCompletionTarget = <T extends Pick<EpisodeView, 'season' | 'n
   return last;
 };
 
-/** `T2 · E07`: código curto usado nos cartões e no modal. */
-export const episodeCode = (ep: Pick<EpisodeView, 'season' | 'number'>): string => `T${ep.season} · E${String(ep.number).padStart(2, '0')}`;
+/** `T2 · E07` ou `Especial 7`: código curto usado nos cartões e no modal. */
+export const episodeCode = (ep: Pick<EpisodeView, 'season' | 'number'>): string =>
+  episodeLabel(ep.season, ep.number, `T${ep.season} · E${String(ep.number).padStart(2, '0')}`);
 
 /**
  * Anti-spoiler: episódio depois do marcador esconde imagem e sinopse. Só vale para série com marcador (na sua

@@ -6,8 +6,9 @@ import { openDialog } from './open-dialog.tsx';
 import { LinkCatalog } from './link-catalog.tsx';
 import type { LinkHint } from './link-hint.ts';
 import { normalizeSearch } from './telegram-items.ts';
+import { episodeLabel } from '../../shared/episode-label.ts';
 
-const episodeLabel = (l: TelegramItemLinkDto): string => `T${l.seasonNumber} · Ep ${l.episodeNumber}${l.episodeEnd ? `–${l.episodeEnd}` : ''}`;
+const linkedEpisodes = (l: TelegramItemLinkDto): string => `${episodeLabel(l.seasonNumber, l.episodeNumber)}${l.episodeEnd ? `–${l.episodeEnd}` : ''}`;
 
 /** Só pôster https: a lista do canal não carrega imagem de origem arbitrária. */
 const safePoster = (url: string | null): string | undefined => (url && /^https:\/\/[^\s'"()\\<>]+$/.test(url) ? url : undefined);
@@ -26,11 +27,11 @@ export function LinkBadge({ link }: { link: TelegramItemLinkDto | null }) {
       {src && <img src={src} alt="" loading="lazy" width={36} height={54} />}
       {link.status === 'linked' ? (
         <Text tone="success">
-          Vinculado · {name} · {episodeLabel(link)}
+          Vinculado · {name} · {linkedEpisodes(link)}
         </Text>
       ) : (
         <Text tone="dim">
-          Sugerido{pct}: {name} · {episodeLabel(link)}, confirme
+          Sugerido{pct}: {name} · {linkedEpisodes(link)}, confirme
         </Text>
       )}
     </Stack>

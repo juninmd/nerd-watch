@@ -27,8 +27,8 @@ describe('destaque Continuar', () => {
     expect(progressLabel(item({ currentSeason: null, currentEpisode: null }))).toBeUndefined();
   });
 
-  test('especial da temporada 0 aparece no rótulo', () => {
-    expect(progressLabel(item({ currentSeason: 0, currentEpisode: 1 }))).toBe('parou em T0 · Ep 1');
+  test('especial aparece pelo nome, não como temporada 0', () => {
+    expect(progressLabel(item({ currentSeason: 0, currentEpisode: 1 }))).toBe('parou no Especial 1');
   });
 
   test('sem título em andamento não há destaque', () => {

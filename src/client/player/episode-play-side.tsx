@@ -44,7 +44,7 @@ export function EpisodePlaySide({ ctx, list, ep, marker, streams, hd, host, onPi
         value={tab}
         onChange={setTab}
         items={[
-          { key: 'q', label: `Episódios · T${ep.season}` },
+          { key: 'q', label: ep.season === 0 ? 'Especiais' : `Episódios · T${ep.season}` },
           { key: 's', label: 'Onde assistir' },
         ]}
       />
