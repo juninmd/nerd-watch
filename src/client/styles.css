@@ -14,6 +14,7 @@
 @import "./styles/title.css" layer(components);
 @import "./styles/episodes.css" layer(components);
 @import "./styles/motion.css" layer(components);
+@import "./styles/micro-motion.css" layer(components);
 @import "./styles/season.css" layer(components);
 @import "./styles/player.css" layer(components);
 @import "./styles/screens.css" layer(components);

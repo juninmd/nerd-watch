@@ -83,6 +83,7 @@ body[data-scrolled="true"] .topbar::after {
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
+  position: relative;
   white-space: nowrap;
   transition: color 120ms ease;
 }
@@ -96,6 +97,18 @@ body[data-scrolled="true"] .topbar::after {
 .topbar__link[aria-current="page"] {
   color: var(--sn-color-text);
   font-weight: 700;
+}
+
+/* Marca do item atual: desliza entre os links na troca de tela (styles/motion.css). */
+.topbar__link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline: 0.625rem;
+  block-size: 2px;
+  border-radius: 2px;
+  background: var(--sn-color-accent);
+  view-transition-name: nw-mark-top;
 }
 
 .topbar__tools {
@@ -185,6 +198,7 @@ body[data-scrolled="true"] .topbar::after {
 }
 
 .tabbar__link {
+  position: relative;
   display: grid;
   justify-items: center;
   align-content: center;
@@ -198,6 +212,17 @@ body[data-scrolled="true"] .topbar::after {
 
 .tabbar__link[aria-current="page"] {
   color: var(--sn-color-text);
+}
+
+.tabbar__link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline: calc(50% - 14px);
+  block-size: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--sn-color-accent);
+  view-transition-name: nw-mark-tab;
 }
 
 .tabbar__link[aria-current="page"] svg {
@@ -310,8 +335,7 @@ body[data-scrolled="true"] .topbar::after {
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
-  border-block-end: 2px solid transparent;
-  margin-block-end: -1px;
+  position: relative;
   color: var(--sn-color-text-faint);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -326,8 +350,17 @@ body[data-scrolled="true"] .topbar::after {
 }
 
 .section-links__link[aria-current="page"] {
-  border-color: var(--sn-color-accent);
   color: var(--sn-color-text);
+}
+
+.section-links__link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline: 0;
+  block-size: 2px;
+  background: var(--sn-color-accent);
+  view-transition-name: nw-mark-section;
 }
 
 .section-links__link:focus-visible {

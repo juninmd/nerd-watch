@@ -20,6 +20,7 @@ export function Rail({ title, shape = 'poster', hint, action, children }: RailPr
   const id = useId();
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
+  const [seen, setSeen] = useState(false);
 
   useEffect(() => {
     const el = track.current;
@@ -43,12 +44,28 @@ export function Rail({ title, shape = 'poster', hint, action, children }: RailPr
     };
   }, []);
 
+  // Os cartões entram em cascata quando o trilho aparece na tela, não quando monta lá embaixo (styles/micro-motion.css).
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const entry = new IntersectionObserver(
+      (seenNow) => {
+        if (!seenNow.some((e) => e.isIntersecting)) return;
+        setSeen(true);
+        entry.disconnect();
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+    entry.observe(el);
+    return () => entry.disconnect();
+  }, []);
+
   const move = (side: -1 | 1) => {
     const el = track.current;
     el?.scrollBy({ left: side * el.clientWidth * 0.85, behavior: calm() ? 'auto' : 'smooth' });
   };
   return (
-    <section className="rail" data-shape={shape} aria-labelledby={id}>
+    <section className="rail" data-shape={shape} data-seen={seen || undefined} aria-labelledby={id}>
       <div className="rail__head">
         <h2 id={id} className="block-title">
           {title}

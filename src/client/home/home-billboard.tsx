@@ -30,7 +30,7 @@ function MyListButton({ input }: { input: AddToLibraryInput }) {
   };
   // `aria-disabled` em vez de `disabled`: o botão que acabou de ser clicado não pode perder o foco.
   return (
-    <Button variant="secondary" size="lg" aria-disabled={state !== 'idle' || undefined} iconStart={<Icon name={state === 'added' ? 'check' : 'plus'} size="sm" />} onClick={state === 'idle' ? add : undefined}>
+    <Button variant="secondary" size="lg" aria-disabled={state !== 'idle' || undefined} iconStart={<Icon name={state === 'added' ? 'check' : 'plus'} size="sm" pop={state === 'added'} />} onClick={state === 'idle' ? add : undefined}>
       {state === 'added' ? 'Na sua lista' : 'Minha lista'}
     </Button>
   );
