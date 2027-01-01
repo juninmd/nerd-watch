@@ -26,7 +26,7 @@
   },
   "dependencies": {
     "@fontsource-variable/inter-tight": "6.0.1",
-    "@juninmd/sonido": "^3.22.3",
+    "@juninmd/sonido": "^4.5.1",
     "@tauri-apps/api": "2.13.0",
     "hls.js": "1.7.5",
     "hono": "5.0.6",
