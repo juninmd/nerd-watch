@@ -5,7 +5,7 @@
     "": {
       "name": "nerd-watch",
       "dependencies": {
-        "@fontsource-variable/inter-tight": "5.3.1",
+        "@fontsource-variable/inter-tight": "6.0.1",
         "@juninmd/sonido": "^3.22.3",
         "@tauri-apps/api": "2.13.0",
         "hls.js": "1.7.5",
@@ -78,7 +78,7 @@
 
     "@cifrante/win32-x64": ["@cifrante/win32-x64@0.8.1", "", { "os": "win32", "cpu": "x64" }, "sha512-GGxGANoFAfe1VCkFcsAaHyFNCnP6DKFcKG6RJRabGDQRuoDT55Uy/bqn72r9azchcDCkcckz385+M9WTmBb72g=="],
 
-    "@fontsource-variable/inter-tight": ["@fontsource-variable/inter-tight@5.3.1", "", {}, "sha512-+MF6IfFFDb20tp/oy9Cux6tGv363Li5ctAYrEuSiJHvyTDF18fWzBKRDBfCpo1XYe9qYo3KA3zjJT0q6xP5X9g=="],
+    "@fontsource-variable/inter-tight": ["@fontsource-variable/inter-tight@6.0.1", "", {}, "sha512-pSzeznKrY7K7MQMNXTEUMMZqNE1kUFRUn/ob4HOnmZ6/ni+LIUWenmbRiWPJsEzidNgzNUSM/2MulEL+bxrrrQ=="],
 
     "@hono/bun": ["@hono/bun@1.0.3", "", { "peerDependencies": { "hono": ">=4.13.9 || ^5.0.0-0" } }, "sha512-1wbXG+EUJw7q96U/KOLudYF3Qd8FAvmteh/p7oFofEYcpuOD7Y3B0l6alafU4+58ubtEldIW+gMDNGBIQ+VEQQ=="],
 
